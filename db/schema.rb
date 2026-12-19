@@ -241,6 +241,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110060) do
     t.index ["slug"], name: "index_libraries_on_slug", unique: true
   end
 
+  create_table "read_statuses", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.integer "status", null: false
+    t.datetime "finished_at"
+    t.integer "source", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_read_statuses_on_book_id"
+    t.index ["user_id", "book_id"], name: "index_read_statuses_on_user_id_and_book_id", unique: true
+    t.index ["user_id", "status", "updated_at"], name: "index_read_statuses_on_user_id_and_status_and_updated_at"
+    t.index ["user_id"], name: "index_read_statuses_on_user_id"
+  end
+
   create_table "reading_list_items", force: :cascade do |t|
     t.integer "reading_list_id", null: false
     t.integer "book_id", null: false
@@ -339,6 +353,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110060) do
   add_foreign_key "epub_repairs", "file_backups"
   add_foreign_key "epub_repairs", "users"
   add_foreign_key "file_backups", "books", on_delete: :nullify
+  add_foreign_key "read_statuses", "books", on_delete: :cascade
+  add_foreign_key "read_statuses", "users", on_delete: :cascade
   add_foreign_key "reading_list_items", "books", on_delete: :cascade
   add_foreign_key "reading_list_items", "reading_lists", on_delete: :cascade
   add_foreign_key "reading_lists", "users", on_delete: :cascade
