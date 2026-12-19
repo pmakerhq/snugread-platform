@@ -184,7 +184,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
       book = comic_book("empty.cbz") { |path| build_cbz(path, entries: { "readme.txt" => "hi" }) }
 
       expect { described_class.perform_now(book) }.not_to raise_error
-      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.archive_no_images"))
+      expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.archive_no_images")
     end
 
     it "fails an oversized entry" do
@@ -193,7 +193,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
 
       described_class.perform_now(book)
       expect(book.reload).to be_failed
-      expect(book.error_message).to include("too large")
+      expect(book.error_message).to eq("extractors.errors.entry_too_large")
     end
   end
 
