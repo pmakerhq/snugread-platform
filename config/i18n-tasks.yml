@@ -188,6 +188,8 @@ ignore_unused:
   - "extractors.errors.*"
   - "browse.sort.*"
   - "collections.sort.*"
+  - "books.index.{chips,lengths,sorts}.*"
+  - "shelves.*.{name,description,empty}"
   - "browse.roles.*"
   - "browse.status.*"
   - "duplicate_group_component.kinds.*"

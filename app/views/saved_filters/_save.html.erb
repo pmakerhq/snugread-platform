@@ -1,0 +1,7 @@
+<%# locals: (filter:, saved_filter: SavedFilter.new) %>
+<details class="relative" data-controller="details-menu" data-action="keydown.esc->details-menu#close click@window->details-menu#clickOutside">
+  <summary class="sr-btn sr-btn--secondary list-none [&::-webkit-details-marker]:hidden"><%= sr_icon "bookmark" %><%= t("saved_filters.save.trigger") %></summary>
+  <div class="sr-menu absolute left-0 z-10 mt-2 w-80 max-w-[calc(100vw-2rem)]">
+    <%= render "saved_filters/form", filter: filter, saved_filter: saved_filter %>
+  </div>
+</details>

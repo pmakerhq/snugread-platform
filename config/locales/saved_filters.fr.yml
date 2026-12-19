@@ -1,0 +1,100 @@
+---
+fr:
+  activerecord:
+    attributes:
+      saved_filter:
+        name: Nom
+    errors:
+      models:
+        saved_filter:
+          attributes:
+            name:
+              taken: est déjà utilisé par un de vos filtres enregistrés
+            params:
+              too_long: est trop long
+  books:
+    index:
+      any: Tous
+      apply: Appliquer
+      asc: Croissant
+      chips:
+        added_since: 'Ajouté depuis le : %{value}'
+        author: 'Auteur : %{value}'
+        formats: 'Format : %{value}'
+        has_cover: 'Couverture : %{value}'
+        language: 'Langue : %{value}'
+        length: 'Durée : %{value}'
+        library: 'Bibliothèque : %{value}'
+        series: 'Série : %{value}'
+        status: 'Statut : %{value}'
+      clear: Effacer les filtres
+      cover_with: Avec couverture
+      cover_without: Sans couverture
+      desc: Décroissant
+      empty_text: Essayez de retirer un filtre pour voir plus de livres.
+      empty_title: Aucun livre ne correspond à ces filtres
+      fields:
+        added_since: Ajouté depuis le
+        author: Auteur
+        cover: Couverture
+        direction: Ordre
+        formats: Format
+        language: Langue
+        length: Durée de lecture
+        library: Bibliothèque
+        series: Série
+        sort: Trier par
+        status: Statut de lecture
+      filters: Filtres
+      lengths:
+        long: Long (plus de 6 heures)
+        medium: Moyen (2 à 6 heures)
+        short: Court (moins de 2 heures)
+      remove_filter: 'Retirer le filtre : %{filter}'
+      sorts:
+        added: Ajouts récents
+        author: Auteur
+        reading_time: Durée de lecture
+        series: Série
+        title: Titre
+      stale: Certains filtres ne s’appliquent plus.
+      title: Tous les livres
+      unknown_value: n’existe plus
+  saved_filters:
+    create:
+      created: Filtre enregistré.
+    destroy:
+      destroyed: Filtre enregistré supprimé.
+    index:
+      delete: Supprimer
+      delete_confirm: Supprimer le filtre enregistré « %{name} » ?
+      empty_text: Combinez des filtres sur la page des livres, puis enregistrez-les pour les rouvrir en un clic.
+      empty_title: Aucun filtre enregistré
+      open: Ouvrir
+      rename: Renommer
+      title: Filtres enregistrés
+    save:
+      submit: Enregistrer le filtre
+      taken_hint: Vous avez déjà un filtre enregistré avec ce nom. Choisissez un autre nom, ou renommez l’existant dans
+      trigger: Enregistrer ce filtre
+    update:
+      updated: Filtre enregistré renommé.
+  shelves:
+    incomplete_series:
+      description: Séries dont un numéro de tome manque entre le premier et le dernier.
+      empty: Aucune série avec des tomes manquants
+      name: Séries incomplètes
+    nav:
+      all_books: Tous les livres
+      label: Étagères et filtres enregistrés
+      manage: Gérer les filtres enregistrés
+      saved_filters: Filtres enregistrés
+      smart_shelves: Étagères intelligentes
+    no_cover:
+      description: Livres sans image de couverture.
+      empty: Tous les livres ont une couverture
+      name: Sans couverture
+    recently_added:
+      description: Livres ajoutés ces %{count} derniers jours.
+      empty: Aucun livre ajouté récemment
+      name: Ajouts récents

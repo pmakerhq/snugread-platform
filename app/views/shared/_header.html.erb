@@ -2,7 +2,8 @@
   <div class="mx-auto flex w-full <%= content_for?(:wide) ? "max-w-7xl" : "max-w-5xl" %> flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
     <%= render "shared/brand" %>
     <nav class="sr-tabs" aria-label="<%= t("browse.nav.label") %>">
-      <%= link_to t("browse.nav.libraries"), libraries_path, class: "sr-tab", "aria-current": ("page" if controller_name == "libraries" || controller_name == "home" || controller_name == "books") %>
+      <%= link_to t("browse.nav.libraries"), libraries_path, class: "sr-tab", "aria-current": ("page" if controller_name == "libraries" || controller_name == "home" || (controller_name == "books" && action_name != "index")) %>
+      <%= link_to t("shelves.nav.all_books"), books_path, class: "sr-tab", "aria-current": ("page" if %w[ books shelves saved_filters ].include?(controller_name) && (controller_name != "books" || action_name == "index")) %>
       <%= link_to t("browse.nav.series"), series_index_path, class: "sr-tab", "aria-current": ("page" if controller_name == "series") %>
       <%= link_to t("browse.nav.authors"), authors_path, class: "sr-tab", "aria-current": ("page" if controller_name == "authors") %>
       <%= link_to t("collections.nav"), collections_path, class: "sr-tab", "aria-current": ("page" if controller_name == "collections") %>

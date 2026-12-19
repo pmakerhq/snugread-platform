@@ -1,0 +1,11 @@
+<% content_for :title, "#{t("saved_filters.save.trigger")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<%= render layout: "shelves/frame", locals: { filter: @filter } do %>
+  <h1 class="font-display text-display-lg"><%= t("saved_filters.save.trigger") %></h1>
+  <div class="mt-6 max-w-md rounded-xl bg-surface p-4 shadow-sm">
+    <p class="px-2 text-body-sm text-ink-muted"><%= t("saved_filters.save.taken_hint") %> <%= link_to t("saved_filters.index.title"), saved_filters_path, class: "sr-link" %></p>
+    <%= render "saved_filters/form", filter: @filter, saved_filter: @saved_filter %>
+  </div>
+  <p class="mt-4"><%= link_to t("shared.cancel"), books_path(@filter.to_params), class: "sr-link" %></p>
+<% end %>

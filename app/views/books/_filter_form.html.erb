@@ -1,0 +1,63 @@
+<%# locals: (filter:) %>
+<%= form_with url: books_path, method: :get, class: "mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3",
+      data: { controller: "auto-submit", auto_submit_delay_value: 300, action: "change->auto-submit#submit", turbo_frame: "books", turbo_action: "advance" } do %>
+  <% libraries = Library.order(:name).pluck(:name, :id) %>
+  <% if libraries.many? %>
+    <fieldset class="sr-field">
+      <legend class="sr-label"><%= t("books.index.fields.library") %></legend>
+      <% libraries.each do |name, id| %>
+        <label class="sr-check"><%= check_box_tag "library_ids[]", id, filter.library_ids.include?(id), id: "library_ids_#{id}" %><%= name %></label>
+      <% end %>
+    </fieldset>
+  <% end %>
+
+  <fieldset class="sr-field">
+    <legend class="sr-label"><%= t("books.index.fields.formats") %></legend>
+    <div class="flex flex-wrap gap-x-4">
+      <% Book.formats.each_key do |format| %>
+        <label class="sr-check"><%= check_box_tag "formats[]", format, filter.formats.include?(format), id: "formats_#{format}" %><%= format.upcase %></label>
+      <% end %>
+    </div>
+  </fieldset>
+
+  <div class="sr-field">
+    <%= label_tag :author_id, t("books.index.fields.author"), class: "sr-label" %>
+    <%= select_tag :author_id, options_for_select(common_authors(filter.author_id), filter.author_id), include_blank: t("books.index.any"), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :series_id, t("books.index.fields.series"), class: "sr-label" %>
+    <%= select_tag :series_id, options_for_select(common_series(filter.series_id), filter.series_id), include_blank: t("books.index.any"), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :language, t("books.index.fields.language"), class: "sr-label" %>
+    <%= select_tag :language, options_for_select(([ filter.language ].compact | languages), filter.language), include_blank: t("books.index.any"), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :length, t("books.index.fields.length"), class: "sr-label" %>
+    <%= select_tag :length, options_for_select(BookFilter::LENGTHS.map { |key| [ t("books.index.lengths.#{key}"), key ] }, filter.length), include_blank: t("books.index.any"), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :status, t("books.index.fields.status"), class: "sr-label" %>
+    <%= select_tag :status, options_for_select(ReadStatusFilter::FILTERS.map { |key| [ t("read_status.filter.#{key}"), key ] }, filter.status), include_blank: t("books.index.any"), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :has_cover, t("books.index.fields.cover"), class: "sr-label" %>
+    <%= select_tag :has_cover, options_for_select([ [ t("books.index.cover_with"), "1" ], [ t("books.index.cover_without"), "0" ] ], (filter.has_cover ? "1" : "0" unless filter.has_cover.nil?)), include_blank: t("books.index.any"), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :added_since, t("books.index.fields.added_since"), class: "sr-label" %>
+    <%= date_field_tag :added_since, filter.added_since, class: "sr-input" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :sort, t("books.index.fields.sort"), class: "sr-label" %>
+    <%= select_tag :sort, options_for_select(sort_options, filter.effective_sort), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :direction, t("books.index.fields.direction"), class: "sr-label" %>
+    <%= select_tag :direction, options_for_select([ [ t("books.index.asc"), "asc" ], [ t("books.index.desc"), "desc" ] ], filter.effective_direction), class: "sr-select" %>
+  </div>
+
+  <div class="flex items-end sm:col-span-2 xl:col-span-3">
+    <%= button_tag t("books.index.apply"), type: :submit, name: nil, class: "sr-btn", data: { auto_submit_target: "button" } %>
+  </div>
+<% end %>

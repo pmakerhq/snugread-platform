@@ -1,0 +1,24 @@
+<%# locals: (filter: nil) %>
+<% saved_filters = Current.user.saved_filters.order(Arel.sql("name COLLATE NOCASE, id")) %>
+<nav class="flex flex-wrap gap-x-2 gap-y-1 lg:flex-col lg:gap-1" aria-label="<%= t("shelves.nav.label") %>">
+  <%= link_to books_path, class: "sr-nav-item", "aria-current": ("page" if controller_name == "books" && filter && !filter.filtered?) do %>
+    <%= sr_icon "book-open" %><%= t("shelves.nav.all_books") %>
+  <% end %>
+
+  <h2 class="sr-sidebar__group w-full" id="smart-shelves-heading"><%= t("shelves.nav.smart_shelves") %></h2>
+  <% SmartShelf.all.each do |shelf| %>
+    <%= link_to shelf_path(shelf), class: "sr-nav-item", "aria-current": ("page" if controller_name == "shelves" && params[:id] == shelf.key) do %>
+      <%= sr_icon shelf.icon %><%= shelf.name %>
+    <% end %>
+  <% end %>
+
+  <h2 class="sr-sidebar__group w-full" id="saved-filters-heading"><%= t("shelves.nav.saved_filters") %></h2>
+  <% saved_filters.each do |saved| %>
+    <%= link_to saved_filter_path(saved), class: "sr-nav-item min-w-0", "aria-current": ("page" if filter&.filtered? && filter.to_params == saved.params) do %>
+      <%= sr_icon "funnel" %><span class="truncate"><%= saved.name %></span>
+    <% end %>
+  <% end %>
+  <%= link_to saved_filters_path, class: "sr-nav-item", "aria-current": ("page" if controller_name == "saved_filters") do %>
+    <%= sr_icon "adjustments-horizontal" %><%= t("shelves.nav.manage") %>
+  <% end %>
+</nav>

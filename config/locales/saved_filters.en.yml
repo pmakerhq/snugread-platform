@@ -1,0 +1,100 @@
+---
+en:
+  activerecord:
+    attributes:
+      saved_filter:
+        name: Name
+    errors:
+      models:
+        saved_filter:
+          attributes:
+            name:
+              taken: is already used by another of your saved filters
+            params:
+              too_long: is too long
+  books:
+    index:
+      any: Any
+      apply: Apply
+      asc: Ascending
+      chips:
+        added_since: 'Added since: %{value}'
+        author: 'Author: %{value}'
+        formats: 'Format: %{value}'
+        has_cover: 'Cover: %{value}'
+        language: 'Language: %{value}'
+        length: 'Length: %{value}'
+        library: 'Library: %{value}'
+        series: 'Series: %{value}'
+        status: 'Status: %{value}'
+      clear: Clear filters
+      cover_with: With cover
+      cover_without: Without cover
+      desc: Descending
+      empty_text: Try removing a filter to see more books.
+      empty_title: No books match these filters
+      fields:
+        added_since: Added since
+        author: Author
+        cover: Cover
+        direction: Direction
+        formats: Format
+        language: Language
+        length: Reading time
+        library: Library
+        series: Series
+        sort: Sort by
+        status: Reading status
+      filters: Filters
+      lengths:
+        long: Long (over 6 hours)
+        medium: Medium (2 to 6 hours)
+        short: Short (under 2 hours)
+      remove_filter: 'Remove filter: %{filter}'
+      sorts:
+        added: Recently added
+        author: Author
+        reading_time: Reading time
+        series: Series
+        title: Title
+      stale: Some filters no longer apply.
+      title: All books
+      unknown_value: no longer available
+  saved_filters:
+    create:
+      created: Filter saved.
+    destroy:
+      destroyed: Saved filter deleted.
+    index:
+      delete: Delete
+      delete_confirm: Delete the saved filter "%{name}"?
+      empty_text: Combine filters on the books page, then save them to open them again in one click.
+      empty_title: No saved filters yet
+      open: Open
+      rename: Rename
+      title: Saved filters
+    save:
+      submit: Save filter
+      taken_hint: You already have a saved filter with that name. Choose another name, or rename the existing one in
+      trigger: Save this filter
+    update:
+      updated: Saved filter renamed.
+  shelves:
+    incomplete_series:
+      description: Series with a volume number missing between the first and the last.
+      empty: No series with missing volumes
+      name: Incomplete series
+    nav:
+      all_books: All books
+      label: Shelves and saved filters
+      manage: Manage saved filters
+      saved_filters: Saved filters
+      smart_shelves: Smart shelves
+    no_cover:
+      description: Books without a cover image.
+      empty: Every book has a cover
+      name: No cover
+    recently_added:
+      description: Books added in the last %{count} days.
+      empty: No books added recently
+      name: Recently added

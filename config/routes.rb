@@ -88,7 +88,9 @@ Rails.application.routes.draw do
   resources :reading_lists do
     resources :items, only: %i[ create update destroy ], controller: "reading_list_items"
   end
-  resources :books, only: %i[ show edit update ] do
+  resources :saved_filters, only: %i[ index show create update destroy ]
+  resources :shelves, only: :show
+  resources :books, only: %i[ index show edit update ] do
     resource :enrichment, only: :create, module: :books
     get :download, on: :member
     get :related, on: :member
