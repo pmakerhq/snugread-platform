@@ -89,8 +89,15 @@ basics; favor Rails conventions and simplicity.
 - Ruby on Rails 8, Tailwind CSS, esbuild (jsbundling-rails), Hotwire (Turbo + Stimulus)
 - SQLite in production + Solid Queue / Solid Cache / Solid Cable (no Postgres, no Redis)
 - Authentication: built-in Rails 8 generator + API tokens
-- Book files: plain files on disk in library folders (managed or external), never
-  Active Storage blobs. Active Storage only for derived assets (covers, thumbnails).
+- Storage, two separate stores with different rules:
+  - Books: plain files on disk in library folders (managed under `storage/library/`,
+    or external mounted folders). Precious: never modified without backing up the
+    original first; external folders read-only by default; readable layout usable by
+    other tools. Never stored through Active Storage.
+  - Images (covers, thumbnails): Active Storage service `images` (`storage/images/`,
+    `SNUGREAD_IMAGES_PATH`). Disposable: regenerable from the books, excluded from
+    backups, safe to purge. Other disposable caches (e.g. extracted comic pages) live
+    in `storage/cache/` with the same rules.
 
 ## Self-hosted distribution
 Community project: ship a Docker image anyone can deploy on their own instance.
