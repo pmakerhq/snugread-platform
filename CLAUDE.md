@@ -89,7 +89,8 @@ basics; favor Rails conventions and simplicity.
 - Ruby on Rails 8, Tailwind CSS, esbuild (jsbundling-rails), Hotwire (Turbo + Stimulus)
 - SQLite in production + Solid Queue / Solid Cache / Solid Cable (no Postgres, no Redis)
 - Authentication: built-in Rails 8 generator + API tokens
-- Files: Active Storage, local disk
+- Book files: plain files on disk in library folders (managed or external), never
+  Active Storage blobs. Active Storage only for derived assets (covers, thumbnails).
 
 ## Self-hosted distribution
 Community project: ship a Docker image anyone can deploy on their own instance.
@@ -120,8 +121,9 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 - Tests: `rspec-rails`, `factory_bot_rails`, `shoulda-matchers`, `rubocop-rspec`,
   `rswag` (API specs → OpenAPI docs).
 - Database: `strong_migrations`, `annotaterb`. Full-text search via native SQLite FTS5.
-- Uploads: Active Storage + `active_storage_validations` (type and size validated),
-  `image_processing` for cover variants, native blob checksum to detect duplicates.
+- Uploads: type and size validated before a file enters a library; covers stored with
+  Active Storage + `active_storage_validations`, `image_processing` for variants;
+  file checksum (SHA-256) to detect duplicates.
 - Pagination: `pagy`.
 - Jobs: `mission_control-jobs` to monitor Solid Queue.
 - Front: `view_component`.
@@ -133,11 +135,13 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 - EPUB: epub-parser gem; PDF: pdf-reader gem; previews via Poppler
 - Incremental sync: clients only fetch what changed (stable identifiers + updated_at)
 
+## Product scope
+The V1 product specification is `docs/v1.md`. Build only what it describes.
+
 ## Out of scope (for now)
-- Web reader and OPDS feed: undecided. Do not build or propose anything about them.
-- Mobile apps: planned, but implementation undecided. Do not build or propose
-  anything about them.
-- No proposals for future phases: stick to the priorities below.
+- Everything listed as out of scope in `docs/v1.md` (OPDS, device sync, mobile apps,
+  format conversion, send by email…). Do not build or propose anything about them.
+- No proposals for future phases: stick to the V1 specification.
 
 ## API
 - REST JSON: book list (pagination, filter by update date), download, cover, progress.
@@ -159,7 +163,8 @@ Community project: ship a Docker image anyone can deploy on their own instance.
     written by hand.
 
 ## Initial models
-User, Book (attached file, metadata, format), ReadingProgress (user, book,
+Library (folder, managed or external, writable flag), Book (file path in a library,
+checksum, metadata, format), ReadingProgress (user, book,
 locator JSON, device, updated_at), Device / ApiToken.
 
 ## Public repository rules
@@ -172,5 +177,6 @@ locator JSON, device, updated_at), Device / ApiToken.
 - License: AGPL-3.0 (hosted forks stay open).
 
 ## Priorities
-1. Import + metadata extraction
-2. Library API + progress sync
+1. Libraries, import and file analysis (metadata extraction)
+2. Web reader + progress sync
+3. Organization, search and the rest of `docs/v1.md`
