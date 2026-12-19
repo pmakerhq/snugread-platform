@@ -1,0 +1,7 @@
+<p>
+  <%= t(".text_intro") %>
+  <%= link_to t(".link_text"), @url %>.
+
+  <%= t(".expires", duration: distance_of_time_in_words(0, @duration)) %>
+</p>
+<p><%= t(".ignore") %></p>

@@ -2,14 +2,15 @@
 #
 # Table name: users
 #
-#  id              :integer          not null, primary key
-#  disabled_at     :datetime
-#  email_address   :string           not null
-#  locale          :string
-#  password_digest :string           not null
-#  role            :string           default("member"), not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
+#  id                     :integer          not null, primary key
+#  disabled_at            :datetime
+#  email_address          :string           not null
+#  locale                 :string
+#  magic_link_consumed_at :datetime
+#  password_digest        :string           not null
+#  role                   :string           default("member"), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
 #
 # Indexes
 #

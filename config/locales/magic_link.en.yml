@@ -1,0 +1,43 @@
+---
+en:
+  admin:
+    users:
+      index:
+        send_invitation: Email the invitation
+      invitations:
+        create:
+          sent: Invitation emailed to %{email}.
+  invitation_mailer:
+    invite:
+      expires: This link works once and expires in %{duration}.
+      link_text: this page
+      subject: You are invited to SnugRead
+      text_intro: You have been invited to SnugRead. Choose your password on
+  magic_link_mailer:
+    sign_in_link:
+      expires: This link works once and expires in %{duration}.
+      ignore: If you did not ask for this link, you can ignore this email.
+      link_text: this page
+      subject: Your SnugRead sign-in link
+      text_intro: Sign in to SnugRead on
+  magic_links:
+    create:
+      back: Back to sign in
+      sent: If an account exists for this email address, a sign-in link is on its way.
+      title: Check your email
+    new:
+      back: Back to sign in
+      intro: Enter your email address. If an account exists, you receive a link to sign in without a password.
+      submit: Email me a link
+      submitting: Sending
+      title: Sign in by email
+    show:
+      intro: Confirm that you want to sign in on this device.
+      invalid: This sign-in link is invalid, already used or expired.
+      request_new: Request a new link
+      submit: Sign in as %{email}
+      submitting: Signing in
+      title: Sign in
+  sessions:
+    new:
+      magic_link: Email me a sign-in link

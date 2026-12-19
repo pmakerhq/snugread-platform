@@ -1,5 +1,8 @@
 Rails.application.routes.draw do
   resource :session, only: %i[ new create destroy ]
+  resource :magic_link, only: %i[ new create ]
+  get "magic_link/:token", to: "magic_links#show", as: :magic_link_token
+  post "magic_link/:token", to: "magic_links#update"
   resource :account, only: %i[ edit update ]
   resources :passwords, param: :token, only: %i[ new create edit update ]
   mount Rswag::Ui::Engine => "/api-docs"
@@ -25,6 +28,7 @@ Rails.application.routes.draw do
     resources :libraries
     resources :users, except: %i[ show destroy ] do
       resource :disablement, only: %i[ create destroy ], module: :users
+      resource :invitation, only: :create, module: :users
     end
   end
 

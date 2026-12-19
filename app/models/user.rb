@@ -2,14 +2,15 @@
 #
 # Table name: users
 #
-#  id              :integer          not null, primary key
-#  disabled_at     :datetime
-#  email_address   :string           not null
-#  locale          :string
-#  password_digest :string           not null
-#  role            :string           default("member"), not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
+#  id                     :integer          not null, primary key
+#  disabled_at            :datetime
+#  email_address          :string           not null
+#  locale                 :string
+#  magic_link_consumed_at :datetime
+#  password_digest        :string           not null
+#  role                   :string           default("member"), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
 #
 # Indexes
 #
@@ -17,6 +18,7 @@
 #
 class User < ApplicationRecord
   PASSWORD_MINIMUM_LENGTH = 8
+  MAGIC_LINK_EXPIRY = 15.minutes
 
   class AlreadySetUp < StandardError; end
 
@@ -30,6 +32,11 @@ class User < ApplicationRecord
   # Single use: the token embeds password_digest, which changes once the invitee picks a password.
   generates_token_for :invitation, expires_in: 7.days do
     password_digest
+  end
+
+  # Single use: consuming the link sets magic_link_consumed_at, which invalidates every pending link.
+  generates_token_for :magic_link, expires_in: MAGIC_LINK_EXPIRY do
+    magic_link_consumed_at
   end
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
@@ -57,6 +64,16 @@ class User < ApplicationRecord
   def self.find_by_invitation_token(token)
     user = find_by_token_for(:invitation, token)
     user if user&.active?
+  end
+
+  def self.find_by_magic_link_token(token)
+    user = find_by_token_for(:magic_link, token)
+    user if user&.active?
+  end
+
+  # Atomic compare-and-set so two simultaneous clicks cannot both succeed.
+  def consume_magic_link
+    self.class.where(id: id, magic_link_consumed_at: magic_link_consumed_at).update_all(magic_link_consumed_at: Time.current) == 1
   end
 
   def active?

@@ -1,0 +1,43 @@
+---
+fr:
+  admin:
+    users:
+      index:
+        send_invitation: Envoyer l'invitation par e-mail
+      invitations:
+        create:
+          sent: Invitation envoyée à %{email}.
+  invitation_mailer:
+    invite:
+      expires: Ce lien ne fonctionne qu'une fois et expire dans %{duration}.
+      link_text: cette page
+      subject: Vous êtes invité sur SnugRead
+      text_intro: Vous avez été invité sur SnugRead. Choisissez votre mot de passe sur
+  magic_link_mailer:
+    sign_in_link:
+      expires: Ce lien ne fonctionne qu'une fois et expire dans %{duration}.
+      ignore: Si vous n'avez pas demandé ce lien, ignorez cet e-mail.
+      link_text: cette page
+      subject: Votre lien de connexion SnugRead
+      text_intro: Connectez-vous à SnugRead sur
+  magic_links:
+    create:
+      back: Retour à la connexion
+      sent: Si un compte existe pour cette adresse e-mail, un lien de connexion est en route.
+      title: Vérifiez votre messagerie
+    new:
+      back: Retour à la connexion
+      intro: Saisissez votre adresse e-mail. Si un compte existe, vous recevez un lien pour vous connecter sans mot de passe.
+      submit: Envoyez-moi un lien
+      submitting: Envoi en cours
+      title: Connexion par e-mail
+    show:
+      intro: Confirmez que vous voulez vous connecter sur cet appareil.
+      invalid: Ce lien de connexion est invalide, déjà utilisé ou expiré.
+      request_new: Demander un nouveau lien
+      submit: Se connecter en tant que %{email}
+      submitting: Connexion en cours
+      title: Connexion
+  sessions:
+    new:
+      magic_link: Recevoir un lien de connexion par e-mail

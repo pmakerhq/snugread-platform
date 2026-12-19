@@ -4,14 +4,15 @@ require "rails_helper"
 #
 # Table name: users
 #
-#  id              :integer          not null, primary key
-#  disabled_at     :datetime
-#  email_address   :string           not null
-#  locale          :string
-#  password_digest :string           not null
-#  role            :string           default("member"), not null
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
+#  id                     :integer          not null, primary key
+#  disabled_at            :datetime
+#  email_address          :string           not null
+#  locale                 :string
+#  magic_link_consumed_at :datetime
+#  password_digest        :string           not null
+#  role                   :string           default("member"), not null
+#  created_at             :datetime         not null
+#  updated_at             :datetime         not null
 #
 # Indexes
 #
@@ -67,6 +68,32 @@ RSpec.describe User do
     it "refuses once a user exists" do
       create(:user)
       expect { described_class.create_first_admin!(attributes) }.to raise_error(User::AlreadySetUp)
+    end
+  end
+
+  describe "magic link token" do
+    let(:user) { create(:user) }
+
+    it "resolves to the user until consumed" do
+      token = user.generate_token_for(:magic_link)
+      found = described_class.find_by_magic_link_token(token)
+      expect(found).to eq(user)
+      expect(found.consume_magic_link).to be(true)
+      expect(described_class.find_by_magic_link_token(token)).to be_nil
+    end
+
+    it "can be consumed only once" do
+      stale = described_class.find(user.id)
+      expect(user.consume_magic_link).to be(true)
+      expect(stale.consume_magic_link).to be(false)
+    end
+
+    it "expires after 15 minutes" do
+      token = user.generate_token_for(:magic_link)
+      travel 14.minutes
+      expect(described_class.find_by_magic_link_token(token)).to eq(user)
+      travel 2.minutes
+      expect(described_class.find_by_magic_link_token(token)).to be_nil
     end
   end
 
