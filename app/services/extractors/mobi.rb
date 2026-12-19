@@ -44,7 +44,7 @@ module Extractors
     def text(type) = @header.texts(type).first
 
     def title
-      Extractors.clean(text(503)) || Extractors.clean(@header.full_name) || Extractors.clean(@db.name)
+      Extractors.clean(text(503)) || Extractors.clean(@header.full_name) || Extractors.clean(@header.decode(@db.name))
     end
 
     def authors

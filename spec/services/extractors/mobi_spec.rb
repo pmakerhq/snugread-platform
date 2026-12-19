@@ -49,6 +49,7 @@ RSpec.describe Extractors::Mobi do
     bytes[record0_start + 16 + 0x58, 4] = [ 0 ].pack("N")
     path.binwrite(bytes)
     expect(described_class.call(path).title).to eq("Old_Name")
+    expect(described_class.call(path).title.encoding).to eq(Encoding::UTF_8)
   end
 
   it "converts CP1252 text" do
