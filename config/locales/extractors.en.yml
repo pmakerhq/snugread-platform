@@ -9,4 +9,6 @@ en:
       missing_package: The EPUB container does not point to a package document.
       mobi_malformed: The MOBI/AZW3 file is malformed or truncated and cannot be read.
       not_an_epub: The file is not a valid EPUB archive (it may be truncated).
+      pdf_encrypted: The PDF is encrypted with a password and cannot be read.
+      pdf_malformed: The PDF is damaged or uses a format that cannot be read.
       unsafe_entry: The archive contains an unsafe path (%{name}).

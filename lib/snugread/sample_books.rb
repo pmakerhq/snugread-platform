@@ -77,18 +77,21 @@ module Snugread
       path
     end
 
-    # Minimal one-font PDF with Title/Author metadata and one text line per page.
-    def pdf(path, title:, author: "Unknown", pages: 3)
+    # Minimal one-font PDF with Title/Author metadata and one text line per page. `info` replaces the
+    # info dictionary body with raw PDF syntax ("" = empty dictionary); `encrypted` adds a standard
+    # security handler whose user password is unknown, so readers cannot open it.
+    def pdf(path, title:, author: "Unknown", pages: 3, info: nil, encrypted: false)
       path = prepare(path)
       objects = [ "<< /Type /Catalog /Pages 2 0 R >>",
                   "<< /Type /Pages /Kids [#{(0...pages).map { |i| "#{4 + (i * 2)} 0 R" }.join(' ')}] /Count #{pages} >>",
-                  "<< /Title (#{pdf_escape(title)}) /Author (#{pdf_escape(author)}) >>" ]
+                  "<< #{info || "/Title (#{pdf_escape(title)}) /Author (#{pdf_escape(author)})"} >>" ]
       pages.times do |i|
         stream = "BT /F1 24 Tf 72 700 Td (#{pdf_escape(title)} - page #{i + 1}) Tj ET"
         objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents #{5 + (i * 2)} 0 R " \
                    "/Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>"
         objects << "<< /Length #{stream.bytesize} >>\nstream\n#{stream}\nendstream"
       end
+      objects << "<< /Filter /Standard /V 1 /R 2 /P -4 /O <#{'11' * 32}> /U <#{'22' * 32}> >>" if encrypted
       out = +"%PDF-1.4\n"
       offsets = objects.each_with_index.map do |object, i|
         offset = out.bytesize
@@ -98,7 +101,7 @@ module Snugread
       xref = out.bytesize
       out << "xref\n0 #{objects.size + 1}\n0000000000 65535 f \n"
       offsets.each { |o| out << format("%010d 00000 n \n", o) }
-      out << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n#{xref}\n%%EOF\n"
+      out << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R /Info 3 0 R#{encrypted ? " /Encrypt #{objects.size} 0 R /ID [<00> <00>]" : ""} >>\nstartxref\n#{xref}\n%%EOF\n"
       path.binwrite(out)
       path
     end

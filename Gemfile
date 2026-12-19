@@ -43,6 +43,7 @@ gem "thruster", require: false
 gem "image_processing", "~> 2.0"
 gem "ruby-vips", "~> 2.3"
 gem "rubyzip", "~> 3.0"
+gem "pdf-reader", "~> 2.16"
 
 gem "active_storage_validations"
 gem "litestream"

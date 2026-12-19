@@ -74,6 +74,40 @@ RSpec.describe BookAnalysisJob, :library_roots do
       expect { described_class.perform_now(book) }.not_to change { [ Author.count, Series.count, ActiveStorage::Blob.count ] }
     end
 
+    it "extracts metadata, page count and cover from a generated PDF" do
+      book = epub_book("guide.pdf", format: "pdf") { |path| Snugread::SampleBooks.pdf(path, title: "Field Guide", author: "Ada Marlowe", pages: 5) }
+
+      described_class.perform_now(book)
+      expect(book.reload).to be_ready
+      expect(book).to have_attributes(title: "Field Guide", page_count: 5)
+      expect(book.authors.map(&:name)).to eq([ "Ada Marlowe" ])
+      expect(book.cover).to be_attached if system("pdftoppm", "-v", out: File::NULL, err: File::NULL)
+    end
+
+    it "keeps the book ready without a cover when pdftoppm is missing" do
+      book = epub_book("guide.pdf", format: "pdf") { |path| Snugread::SampleBooks.pdf(path, title: "Field Guide") }
+      allow(Open3).to receive(:popen3).and_raise(Errno::ENOENT)
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(status: "ready", title: "Field Guide")
+      expect(book.cover).not_to be_attached
+    end
+
+    it "keeps the fallback title when the PDF title is producer junk" do
+      book = epub_book("Real Name.pdf", format: "pdf") { |path| Snugread::SampleBooks.pdf(path, title: "Microsoft Word - x.docx") }
+      book.update!(title: "Real Name")
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(title: "Real Name", status: "ready")
+    end
+
+    it "fails an encrypted PDF with a translated message" do
+      book = epub_book("locked.pdf", format: "pdf") { |path| Snugread::SampleBooks.pdf(path, title: "Locked", encrypted: true) }
+
+      expect { described_class.perform_now(book) }.not_to raise_error
+      expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.pdf_encrypted")
+    end
+
     it "fails a truncated EPUB with a stable i18n key" do
       book = epub_book("cut.epub") { |path| path.binwrite("PK\x03\x04".b + "x" * 40) }
 
