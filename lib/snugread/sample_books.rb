@@ -191,6 +191,7 @@ module Snugread
     end
 
     def rar_block(body) = [ Zlib.crc32(body) & 0xFFFF ].pack("v") + body
+
     # MOBI 6 text: sections split at <mbp:pagebreak/>, a guide pointing at the contents page, and
     # `filepos` links (10-digit byte offsets, so the text keeps its length between the two passes).
     def mobi_text(title, chapters)
