@@ -4,7 +4,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
   let(:book) { create(:book, library: create(:library)) }
 
   it "marks a book ready when no extractor exists" do
-    book.update!(format: "cbz")
+    allow(Extractors).to receive(:for).with("epub").and_return(nil)
     described_class.perform_now(book)
     expect(book.reload).to be_ready
   end
@@ -28,7 +28,8 @@ RSpec.describe BookAnalysisJob, :library_roots do
   end
 
   it "clears the previous error and records the attempt time on success" do
-    book.update!(format: "cbz", status: :failed, error_message: "boom", analyzed_at: 1.day.ago)
+    allow(Extractors).to receive(:for).with("epub").and_return(nil)
+    book.update!(status: :failed, error_message: "boom", analyzed_at: 1.day.ago)
 
     described_class.perform_now(book)
 
