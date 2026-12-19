@@ -12,3 +12,10 @@ plugins:
 
 AllCops:
   NewCops: enable
+
+# Filesystem and job specs assert several side effects per scenario.
+RSpec/ExampleLength:
+  Max: 15
+
+RSpec/MultipleExpectations:
+  Max: 8

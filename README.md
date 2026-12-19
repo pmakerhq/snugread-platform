@@ -39,7 +39,11 @@ Everything is configured through environment variables.
 | `MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD` | No | HTTP basic auth for the background jobs dashboard at `/jobs`. Access is denied unless both are set. |
 | `LITESTREAM_REPLICA_BUCKET` | No | Enables continuous SQLite backups to this S3 bucket. |
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | With Litestream | Credentials for the backup bucket. |
+| `SNUGREAD_BACKUP_PATH` | No | Backup root for database snapshots and original files (default `/rails/storage/backups`). |
+| `SNUGREAD_DB_BACKUP_KEEP` | No | Number of daily database snapshots to keep (default `14`). |
 | `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |
+
+See [docs/backups.md](docs/backups.md) for backups and restores.
 
 ## Development
 

@@ -1,0 +1,60 @@
+# Backups
+
+SnugRead keeps two safety nets. Only precious data is backed up: the primary database and
+the original book files. Images (`storage/images/`) and caches (`storage/cache/`) are
+disposable, regenerable from the books, and never backed up.
+
+Back up the whole `/rails/storage` volume as well: it holds the database, the images and the
+backups below.
+
+## Where
+
+Backups live in the backup root: `SNUGREAD_BACKUP_PATH`, default `/rails/storage/backups`
+(`storage/backups` in development). Directories are `0700`, files `0600`. Library folders
+must never be placed inside it.
+
+```
+backups/
+  db/snugread-production-20261219T030000Z.sqlite3
+  files/2026/12/20261219T101500Z-write_back-3fa91c2e/book.epub
+```
+
+## Database snapshots
+
+`DatabaseBackupJob` runs every day at 3am (`config/recurring.yml`). It writes a consistent
+online copy of the primary database (`VACUUM INTO`), checks it with `PRAGMA integrity_check`
+and deletes it, raising an error, if the check fails. The newest `SNUGREAD_DB_BACKUP_KEEP`
+snapshots are kept (default `14`, never fewer than one). Older ones are removed only after a
+successful backup.
+
+Run it on demand:
+
+```sh
+bin/rails snugread:backup:db
+```
+
+### Restore the database
+
+1. Stop the container.
+2. Copy the chosen snapshot over `storage/production.sqlite3`.
+3. Delete `storage/production.sqlite3-wal` and `storage/production.sqlite3-shm`.
+4. Start the container.
+
+## Original files
+
+SnugRead copies a file to `files/` before changing its content (metadata write-back, EPUB
+repair) and aborts the change if the copy fails. Moving or renaming a file creates no backup.
+Removing a book moves its file into the same area instead of deleting it.
+
+```sh
+bin/rails "snugread:backup:list_files[20]"     # id, date, reason, original path
+bin/rails "snugread:backup:restore_file[ID]"   # restore by id
+```
+
+Restoring copies the file back to its original path. If a file is already there, the copy is
+written next to it as `name (restored).ext`; nothing is ever overwritten.
+
+## Litestream (optional)
+
+For continuous replication of the SQLite databases, set `LITESTREAM_REPLICA_BUCKET`,
+`LITESTREAM_ACCESS_KEY_ID` and `LITESTREAM_SECRET_ACCESS_KEY`. Nothing else depends on it.
