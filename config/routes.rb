@@ -98,6 +98,7 @@ Rails.application.routes.draw do
     resource :reader, only: :show
     resource :progress, only: :update
     resource :read_status, only: %i[ update destroy ]
+    resources :bookmarks, only: %i[ index create edit update destroy ]
     resource :file, only: :show, module: :books
     resource :cover, only: %i[ update destroy ], module: :books
     resource :epub_diagnosis, only: :show, module: :books

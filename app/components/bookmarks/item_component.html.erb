@@ -1,0 +1,22 @@
+<li id="<%= dom_id(@bookmark) %>" class="rounded-md hover:bg-hover"
+    data-reader-bookmark-target="item" data-locator="<%= @bookmark.locator.to_json %>" data-url="<%= book_bookmark_path(@book, @bookmark) %>">
+  <turbo-frame id="<%= dom_id(@bookmark, :row) %>" class="flex items-center gap-1">
+    <% if @editing %>
+      <%= form_with model: @bookmark, url: book_bookmark_path(@book, @bookmark), method: :patch, class: "flex min-w-0 flex-1 flex-wrap items-center gap-2 p-2" do |form| %>
+        <%= form.label :label, t("bookmarks.rename.label"), class: "sr-sr-only" %>
+        <%= form.text_field :label, value: display_label, maxlength: Bookmark::MAX_LABEL_LENGTH, autocomplete: "off", class: "sr-input min-w-0 flex-1", data: { controller: "autofocus" } %>
+        <%= form.button t("bookmarks.rename.save"), class: "sr-btn" %>
+        <%= link_to t("bookmarks.rename.cancel"), book_bookmarks_path(@book), class: "sr-btn sr-btn--secondary", data: { turbo_frame: "bookmarks" } %>
+      <% end %>
+    <% else %>
+      <a href="<%= book_reader_path(@book, bookmark: @bookmark.id) %>" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-md px-3 py-1 text-ink no-underline"
+         data-turbo="false" data-turbo-frame="_top" data-action="click->reader-bookmark#jump click->bookmarks-dialog#close">
+        <span class="truncate font-semibold" title="<%= display_label %>"><%= display_label %></span>
+        <span class="truncate text-body-sm text-ink-muted"><%= meta %></span>
+      </a>
+      <%= render Sr::IconButtonComponent.new(icon: "pencil", label: t("bookmarks.rename.action", label: display_label), href: edit_book_bookmark_path(@book, @bookmark)) %>
+      <%= button_to book_bookmark_path(@book, @bookmark), method: :delete, class: "sr-icon-btn", form_class: "inline", form: { data: { turbo_confirm: t("bookmarks.delete.confirm", label: display_label) } },
+            "aria-label": t("bookmarks.delete.action", label: display_label) do %><%= sr_icon "trash" %><% end %>
+    <% end %>
+  </turbo-frame>
+</li>

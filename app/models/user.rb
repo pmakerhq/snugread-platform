@@ -35,6 +35,7 @@ class User < ApplicationRecord
   has_many :collections, dependent: :destroy
   has_many :saved_filters, dependent: :destroy
   has_many :reading_progresses, dependent: :destroy
+  has_many :bookmarks, dependent: :destroy
   has_many :reading_lists, dependent: :destroy
   has_many :bulk_operations, dependent: :destroy
   has_many :read_statuses, dependent: :delete_all

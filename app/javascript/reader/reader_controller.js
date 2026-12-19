@@ -107,10 +107,19 @@ export default class extends Controller {
   // Where to reopen the book: the exact CFI, else the book-wide fraction (the file may have changed, or
   // the locator may come from another reader), else the stored percentage, else the beginning.
   resumeTarget(view) {
-    const { cfi, totalProgression } = this.resumeValue.locations ?? {}
+    return this.locatorTarget(view, this.resumeValue, this.resumePercentageValue)
+  }
+
+  // Opens a bookmark of the panel: same resolution as resuming, the beginning when nothing resolves.
+  goToLocator({ detail: { locator } }) {
+    if (this.view) this.view.goTo(this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
+  }
+
+  locatorTarget(view, locator, percentage) {
+    const { cfi, totalProgression } = locator.locations ?? {}
     // A CFI from an older version of the file can point past the last section: treat it as unresolved.
     if (cfi && view.book.sections[view.resolveNavigation(cfi)?.index]) return cfi
-    const fraction = typeof totalProgression === "number" ? totalProgression : this.resumePercentageValue
+    const fraction = typeof totalProgression === "number" ? totalProgression : percentage
     return fraction > 0 ? { fraction: Math.min(1, fraction) } : null
   }
 
@@ -139,7 +148,7 @@ export default class extends Controller {
     this.dispatch("toc", { detail: { toc: toc ?? [] } })
   }
 
-  relocated({ index, fraction }) {
+  relocated({ index, fraction, size }) {
     const location = this.view.lastLocation ?? {}
     const sections = this.view.book.sections
     const section = sections[index]
@@ -159,7 +168,8 @@ export default class extends Controller {
       }
     }
     this.show(title, total)
-    this.dispatch("relocate", { detail: { locator, tocItem: location.tocItem } })
+    // span: share of the section one page covers, to tell whether a bookmark is on the current page.
+    this.dispatch("relocate", { detail: { locator, tocItem: location.tocItem, span: size ?? 0 } })
   }
 
   show(chapter, total) {
@@ -186,6 +196,7 @@ export default class extends Controller {
     const actions = {
       ArrowLeft: () => this.view.goLeft(),
       ArrowRight: () => this.view.goRight(),
+      b: () => this.dispatch("toggle-bookmark"),
       PageUp: () => this.view.prev(),
       PageDown: () => this.view.next(),
       " ": () => event.shiftKey ? this.view.prev() : this.view.next(),

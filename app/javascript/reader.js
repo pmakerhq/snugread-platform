@@ -2,6 +2,9 @@
 import { Application } from "@hotwired/stimulus"
 import Dialog from "@stimulus-components/dialog"
 import Notification from "@stimulus-components/notification"
+import "./reader/turbo_frames"
+import AutofocusController from "./controllers/autofocus_controller"
+import ReaderBookmarkController from "./reader/reader_bookmark_controller"
 import ReadingProgressController from "./reader/reading_progress_controller"
 import ReaderController from "./reader/reader_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
@@ -9,6 +12,9 @@ import ReaderTocController from "./reader/reader_toc_controller"
 
 const application = Application.start()
 application.register("dialog", Dialog)
+application.register("bookmarks-dialog", Dialog)
+application.register("autofocus", AutofocusController)
+application.register("reader-bookmark", ReaderBookmarkController)
 application.register("notification", Notification)
 application.register("reader", ReaderController)
 application.register("reading-progress", ReadingProgressController)

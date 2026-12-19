@@ -1,0 +1,33 @@
+---
+fr:
+  activerecord:
+    errors:
+      models:
+        bookmark:
+          attributes:
+            locator:
+              missing_position: doit contenir un href ou des locations
+              not_an_object: doit être un objet
+              too_large: est trop volumineux (10 Ko maximum)
+  bookmarks:
+    button:
+      add: Ajouter cette page aux signets
+      open_list: Signets
+    default_label:
+      fallback: Signet
+      page: Page %{number}
+      percent: "%{percent} %"
+    delete:
+      action: Supprimer le signet %{label}
+      confirm: Supprimer le signet « %{label} » ?
+    drawer:
+      close: Fermer les signets
+      title: Signets
+    empty: Aucun signet pour l'instant. Appuyez sur B ou sur le bouton de signet pour en ajouter un.
+    list_label: Signets
+    page_section: Signets
+    rename:
+      action: Renommer le signet %{label}
+      cancel: Annuler
+      label: Nom du signet
+      save: Enregistrer

@@ -1,0 +1,7 @@
+<%# Pressed = a bookmark sits on this page: the icon fills in, not only the background. %>
+<button type="button" class="group sr-icon-btn" aria-label="<%= t("bookmarks.button.add") %>" aria-pressed="false" aria-keyshortcuts="b" disabled
+        data-reader-bookmark-target="button" data-action="reader-bookmark#toggle">
+  <%= helpers.heroicon "bookmark", variant: :outline, options: { class: "sr-icon group-aria-pressed:hidden", "aria-hidden": true } %>
+  <%= helpers.heroicon "bookmark", variant: :solid, options: { class: "sr-icon hidden group-aria-pressed:block", "aria-hidden": true } %>
+</button>
+<%= render Sr::IconButtonComponent.new(icon: "bookmark-square", label: t("bookmarks.button.open_list"), aria: { haspopup: "dialog" }, data: { action: "bookmarks-dialog#open" }) %>
