@@ -15,14 +15,15 @@ class BookAnalysisJob < ApplicationJob
     book.analyzing = true
     result = Extractors.for(book.format)&.call(book.absolute_path)
     book.assign_metadata(result, source: "file") if result
-    book.update!(status: :ready, error_message: nil)
+    book.update!(status: :ready, error_message: nil, analyzed_at: Time.current)
     BookOrganizeJob.perform_later(book) if book.library.managed?
   rescue *TRANSIENT_ERRORS
     raise
   rescue Extractors::UnreadableFile => e
-    book.update!(status: :failed, error_message: e.message.truncate(500))
+    # Stable i18n key, translated at display time by Book#error_reason.
+    book.update!(status: :failed, error_message: "extractors.errors.#{e.key}", analyzed_at: Time.current)
   rescue StandardError => e
-    book.update!(status: :failed, error_message: "#{e.class}: #{e.message}".truncate(500))
+    book.update!(status: :failed, error_message: "#{e.class}: #{e.message}".truncate(500), analyzed_at: Time.current)
   ensure
     result&.cover&.fetch(:io)&.close
     book.analyzing = false

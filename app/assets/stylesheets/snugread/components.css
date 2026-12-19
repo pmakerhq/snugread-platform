@@ -309,6 +309,22 @@
   .sr-btn:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
   .sr-bottom-item:focus-visible { outline-offset: -3px; }
   .sr-spin { animation: sr-spin 0.8s linear infinite; }
+
+  /* ---------- Data table ---------- */
+  .sr-table-wrap { overflow: auto; max-height: 70vh; background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--line); }
+  .sr-table { width: 100%; min-width: 56rem; border-collapse: separate; border-spacing: 0; text-align: left; font: 400 16px/24px var(--font-sans); }
+  .sr-table caption { text-align: left; }
+  .sr-table :is(th, td) { padding: 12px 16px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  .sr-table thead th { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom-color: var(--line-strong); font: 600 14px/20px var(--font-sans); color: var(--ink-muted); }
+  .sr-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
+  .sr-table tbody tr:hover { background: var(--hover); }
+  .sr-table tbody th { font-weight: 400; }
+  .sr-table__path { max-width: 22rem; overflow-wrap: anywhere; word-break: break-all; font: 400 14px/20px var(--font-mono); }
+  .sr-table__num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sr-table__actions { text-align: right; white-space: nowrap; }
+  .sr-table__details { margin-top: 4px; }
+  .sr-table__details summary { cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); font-weight: 600; }
+  .sr-table__details code { display: block; padding: 8px 12px; border-radius: var(--radius-md); background: var(--sunk); font: 400 14px/20px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
 @keyframes sr-spin { to { transform: rotate(360deg); } }

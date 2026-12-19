@@ -35,6 +35,11 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :problem_files, only: :index do
+    post :retry, on: :member
+    post :retry_all, on: :collection
+  end
+
   namespace :admin do
     resources :libraries do
       resource :rescan, only: :create, module: :libraries

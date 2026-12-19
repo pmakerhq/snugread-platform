@@ -1,0 +1,45 @@
+---
+en:
+  books:
+    errors:
+      generic: Could not read this file
+  extractors:
+    errors:
+      empty_file: The file is empty
+  problem_file_row_component:
+    ago: "%{time} ago"
+    details: Technical details
+    queued: Queued
+    retry: Retry
+    retry_file: Retry %{path}
+  problem_files:
+    index:
+      actions: Actions
+      all_libraries: All libraries
+      count:
+        one: "%{count} file could not be read"
+        other: "%{count} files could not be read"
+        zero: Nothing to fix
+      empty_text: Every file was read successfully.
+      empty_title: No problem files
+      error: Error
+      filter: Filter
+      format: Format
+      last_attempt: Last attempt
+      library: Library
+      pages: Pages
+      path: Path
+      retry_all: Retry all
+      size: Size
+      title: Problem files
+    nav: Problem files
+    nav_count:
+      one: "%{count} problem file"
+      other: "%{count} problem files"
+    retry:
+      queued: Analysis queued
+    retry_all:
+      queued:
+        one: "%{count} file queued for analysis"
+        other: "%{count} files queued for analysis"
+        zero: No file to retry

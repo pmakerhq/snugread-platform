@@ -5,6 +5,7 @@ require "rails_helper"
 # Table name: books
 #
 #  id               :integer          not null, primary key
+#  analyzed_at      :datetime
 #  checksum         :string(64)       not null
 #  description      :text
 #  error_message    :text
@@ -38,6 +39,7 @@ require "rails_helper"
 #  index_books_on_library_id_and_relative_path  (library_id,relative_path) UNIQUE
 #  index_books_on_series_id                     (series_id)
 #  index_books_on_status                        (status)
+#  index_books_on_status_and_library_id         (status,library_id)
 #
 # Foreign Keys
 #
@@ -83,6 +85,40 @@ RSpec.describe Book, :library_roots do
         book.relative_path = bad
         expect { book.absolute_path }.to raise_error(ArgumentError)
       end
+    end
+  end
+
+  describe ".problem_files" do
+    it "lists failed books that are not removed" do
+      failed = create(:book, library: library, status: "failed")
+      create(:book, library: library, status: "ready")
+      create(:book, library: library, status: "failed", removed_at: Time.current)
+
+      expect(described_class.problem_files).to contain_exactly(failed)
+    end
+  end
+
+  describe "#error_reason" do
+    it "translates an extractor i18n key" do
+      book.error_message = "extractors.errors.empty_file"
+      expect(book.error_reason).to eq("The file is empty")
+      I18n.with_locale(:fr) { expect(book.error_reason).to eq("Le fichier est vide") }
+    end
+
+    it "falls back to a generic reason for an unknown key or raw text" do
+      [ "extractors.errors.nope", "Errno::EIO: Input/output error" ].each do |message|
+        book.error_message = message
+        expect(book.error_reason).to eq("Could not read this file")
+      end
+    end
+
+    it "falls back to generic when the key needs interpolation details" do
+      book.error_message = "extractors.errors.unsafe_entry"
+      expect(book.error_reason).to eq("Could not read this file")
+    end
+
+    it "is nil without an error" do
+      expect(book.error_reason).to be_nil
     end
   end
 end
