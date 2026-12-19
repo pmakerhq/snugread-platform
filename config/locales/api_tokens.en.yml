@@ -1,0 +1,36 @@
+---
+en:
+  account:
+    api_tokens:
+      destroy:
+        revoked: Token revoked
+      index:
+        actions: Actions
+        active: Active
+        confirm_revoke: Revoke "%{name}"? Anything using it will stop working immediately.
+        copied: Copied
+        copy: Copy token
+        create: Create token
+        created_title: Token "%{name}" created
+        docs: Read the API documentation.
+        empty: No tokens yet. A token lets a script or an app read your library on your behalf.
+        intro: API tokens let a script or an app access your library on your behalf.
+        name: Name
+        name_help: What this token is for, for example "Backup script".
+        never: Never
+        new_title: Create a token
+        once: Copy this token now. It will not be shown again.
+        revoke: Revoke
+        revoke_token: Revoke %{name}
+        revoked: Revoked
+        status: Status
+        title: API tokens
+        token: Token
+  activerecord:
+    attributes:
+      api_token:
+        created_at: Created
+        last_used_at: Last used
+        name: Name
+  shared:
+    api_tokens: API tokens

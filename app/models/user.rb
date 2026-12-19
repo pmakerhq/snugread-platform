@@ -24,6 +24,7 @@ class User < ApplicationRecord
 
   has_secure_password
   has_many :sessions, dependent: :destroy
+  has_many :api_tokens, dependent: :destroy
 
   enum :role, { admin: "admin", member: "member" }, validate: true
 

@@ -1,0 +1,36 @@
+---
+fr:
+  account:
+    api_tokens:
+      destroy:
+        revoked: Jeton révoqué
+      index:
+        actions: Actions
+        active: Actif
+        confirm_revoke: Révoquer « %{name} » ? Tout ce qui l'utilise cessera de fonctionner immédiatement.
+        copied: Copié
+        copy: Copier le jeton
+        create: Créer un jeton
+        created_title: Jeton « %{name} » créé
+        docs: Lire la documentation de l'API.
+        empty: Aucun jeton pour l'instant. Un jeton permet à un script ou à une application de lire votre bibliothèque en votre nom.
+        intro: Les jetons d'API permettent à un script ou à une application d'accéder à votre bibliothèque en votre nom.
+        name: Nom
+        name_help: À quoi sert ce jeton, par exemple « Script de sauvegarde ».
+        never: Jamais
+        new_title: Créer un jeton
+        once: Copiez ce jeton maintenant. Il ne sera plus affiché.
+        revoke: Révoquer
+        revoke_token: Révoquer %{name}
+        revoked: Révoqué
+        status: Statut
+        title: Jetons d'API
+        token: Jeton
+  activerecord:
+    attributes:
+      api_token:
+        created_at: Créé
+        last_used_at: Dernière utilisation
+        name: Nom
+  shared:
+    api_tokens: Jetons d'API

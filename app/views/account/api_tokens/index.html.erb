@@ -1,0 +1,75 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+<p class="mt-2 max-w-prose text-ink-muted"><%= t(".intro") %> <%= link_to t(".docs"), "/api-docs", class: "underline" %></p>
+
+<% if @plaintext %>
+  <section class="mt-8 grid gap-4 rounded-xl bg-surface p-6 shadow-sm" aria-labelledby="token_title"
+           data-controller="clipboard" data-clipboard-success-content-value="<%= t(".copied") %>">
+    <h2 class="font-display text-display-xs" id="token_title"><%= t(".created_title", name: @created_name) %></h2>
+    <div class="sr-banner sr-banner--warning" role="alert">
+      <%= sr_icon "exclamation-triangle" %>
+      <div class="sr-banner__body"><%= t(".once") %></div>
+    </div>
+    <div class="sr-field">
+      <label class="sr-label" for="plaintext_token"><%= t(".token") %></label>
+      <input class="sr-input font-mono" id="plaintext_token" type="text" readonly value="<%= @plaintext %>" data-clipboard-target="source">
+    </div>
+    <div>
+      <button type="button" class="sr-btn" data-action="clipboard#copy" data-clipboard-target="button"><%= sr_icon "clipboard-document" %><%= t(".copy") %></button>
+    </div>
+  </section>
+<% end %>
+
+<%# Full page response: the plaintext token is rendered once, never redirected. %>
+<%= form_with model: @api_token, url: account_api_tokens_path, data: { turbo: false }, class: "mt-8 grid max-w-lg gap-4 rounded-xl bg-surface p-6 shadow-sm" do |form| %>
+  <h2 class="font-display text-display-xs"><%= t(".new_title") %></h2>
+  <%= render "shared/error_summary", record: @api_token %>
+  <%= render Sr::TextFieldComponent.new(form: form, attribute: :name, label: t(".name"), help: t(".name_help"), required: true, autocomplete: "off") %>
+  <div>
+    <%= render(Sr::ButtonComponent.new(type: :submit, icon: "key")) { t(".create") } %>
+  </div>
+<% end %>
+
+<% if @api_tokens.empty? %>
+  <p class="mt-8 max-w-prose text-ink-muted"><%= t(".empty") %></p>
+<% else %>
+  <div class="mt-8 overflow-x-auto rounded-xl bg-surface shadow-sm">
+    <table class="w-full min-w-[40rem] text-left">
+      <caption class="sr-sr-only"><%= t(".title") %></caption>
+      <thead class="border-b border-line text-label text-ink-muted">
+        <tr>
+          <th scope="col" class="px-4 py-3"><%= ApiToken.human_attribute_name(:name) %></th>
+          <th scope="col" class="px-4 py-3"><%= ApiToken.human_attribute_name(:created_at) %></th>
+          <th scope="col" class="px-4 py-3"><%= ApiToken.human_attribute_name(:last_used_at) %></th>
+          <th scope="col" class="px-4 py-3"><%= t(".status") %></th>
+          <th scope="col" class="relative px-4 py-3"><span class="sr-sr-only"><%= t(".actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @api_tokens.each do |token| %>
+          <tr class="border-b border-line last:border-0">
+            <th scope="row" class="px-4 py-2 font-normal"><%= token.name %></th>
+            <td class="px-4 py-2 tabular-nums"><%= l(token.created_at.to_date, format: :long) %></td>
+            <td class="px-4 py-2 tabular-nums"><%= token.last_used_at ? l(token.last_used_at.to_date, format: :long) : t(".never") %></td>
+            <td class="px-4 py-2">
+              <% if token.revoked? %>
+                <span class="sr-pill sr-pill--danger"><%= sr_icon "no-symbol" %><%= t(".revoked") %></span>
+              <% else %>
+                <span class="sr-pill sr-pill--success"><%= sr_icon "check-circle" %><%= t(".active") %></span>
+              <% end %>
+            </td>
+            <td class="px-4 py-2">
+              <% unless token.revoked? %>
+                <div class="flex justify-end">
+                  <%= button_to account_api_token_path(token), method: :delete, class: "sr-btn sr-btn--secondary", "aria-label": t(".revoke_token", name: token.name),
+                        data: { turbo_confirm: t(".confirm_revoke", name: token.name) } do %><%= sr_icon "no-symbol" %><%= t(".revoke") %><% end %>
+                </div>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

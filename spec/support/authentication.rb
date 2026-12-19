@@ -16,5 +16,8 @@ end
 
 RSpec.configure do |config|
   # Rate limits are counted in the controller cache store: start every example from zero.
-  config.before { ActionController::Base.cache_store.clear }
+  config.before do
+    ActionController::Base.cache_store.clear
+    ActionController::API.cache_store.clear
+  end
 end

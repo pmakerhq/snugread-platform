@@ -3,6 +3,7 @@
     <%= render "shared/brand" %>
     <nav class="flex flex-wrap items-center gap-2" aria-label="<%= t("shared.account_nav") %>">
       <span class="text-body-sm text-ink-muted px-2"><%= t("shared.signed_in_as", email: Current.user.email_address) %></span>
+      <%= render(Sr::ButtonComponent.new(variant: :ghost, href: account_api_tokens_path, icon: "key")) { t("shared.api_tokens") } %>
       <% if Current.user.admin? %>
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_libraries_path, icon: "book-open")) { t("libraries.nav") } %>
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_users_path, icon: "users")) { t("shared.admin") } %>
