@@ -102,11 +102,12 @@ class Library < ApplicationRecord
     def external_path_allowed
       return errors.add(:path, :blank) if path.blank?
       return errors.add(:path, :not_absolute) unless Pathname(path).absolute?
+      # Containment first: never touch a user-provided path outside the allowed roots.
+      return errors.add(:path, :outside_roots) unless self.class.external_roots.any? { |root| self.class.inside?(Pathname(path), root) }
       return errors.add(:path, :not_found) unless File.exist?(path)
       return errors.add(:path, :not_directory) unless File.directory?(path)
-      return errors.add(:path, :not_readable) unless File.readable?(path) && File.executable?(path)
 
-      errors.add(:path, :outside_roots) unless self.class.external_roots.any? { |root| self.class.inside?(Pathname(path), root) }
+      errors.add(:path, :not_readable) unless File.readable?(path) && File.executable?(path)
     end
 
     def path_outside_protected_roots
