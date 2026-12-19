@@ -145,6 +145,8 @@ RSpec.describe Book, :library_roots do
     it "bumps updated_at when a cover is attached" do
       book.cover.attach(io: StringIO.new(EpubBuilder::PNG), filename: "cover.png", content_type: "image/png")
       expect(book.reload.updated_at).to be > 1.hour.ago
+    end
+  end
 
   describe "browse scopes" do
     it "lists pending and ready books that are not removed" do
