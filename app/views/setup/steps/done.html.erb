@@ -1,0 +1,21 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<% content_for :main_class, "mx-auto w-full max-w-3xl px-4 py-8 sm:px-8" %>
+<% library = setup_library %>
+
+<%= render Sr::WizardComponent.new(steps: wizard_steps, current: step, scope: "setup", form: "setup-form", next_label: t(".submit")) do %>
+  <div class="grid gap-3">
+    <h1 class="sr-h1"><%= t(".title") %></h1>
+    <p class="max-w-prose text-lg text-ink-muted"><%= t(".intro") %></p>
+  </div>
+
+  <dl class="grid gap-4 rounded-xl bg-surface p-6 shadow-sm sm:grid-cols-[10rem_1fr]">
+    <dt class="text-ink-muted"><%= t(".account") %></dt>
+    <dd><%= Current.user.email_address %></dd>
+    <dt class="text-ink-muted"><%= t(".library") %></dt>
+    <dd class="flex flex-wrap items-center gap-2"><%= library.name %> <%= render LibraryKindBadgeComponent.new(library: library) %></dd>
+    <dt class="text-ink-muted"><%= t(".books") %></dt>
+    <dd><%= t(".book_count", count: library.books.count) %></dd>
+  </dl>
+
+  <%= form_with url: wizard_path, method: :put, id: "setup-form" do %><% end %>
+<% end %>

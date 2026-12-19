@@ -97,6 +97,7 @@ class Book < ApplicationRecord
 
   before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
   after_update_commit :detect_duplicates_later, if: -> { saved_changes.keys.intersect?(%w[ checksum isbn duplicate_key removed_at ]) }
+  after_update_commit :broadcast_library_refresh, if: :saved_change_to_status?
   after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }
 
   # What browse pages list: failed, missing and removed books stay out (the scanner owns those states).
@@ -204,6 +205,11 @@ class Book < ApplicationRecord
 
     def organize_later
       BookOrganizeJob.perform_later(self) if library.writable?
+    end
+
+    # Open library pages (the setup import step) follow the analysis; the broadcast is debounced.
+    def broadcast_library_refresh
+      library.broadcast_refresh_later
     end
 
     # Keeps open problem file pages current: the row follows a failure and leaves once fixed.

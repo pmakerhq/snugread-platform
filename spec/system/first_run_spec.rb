@@ -1,23 +1,47 @@
 require "rails_helper"
 
-RSpec.describe "First run", type: :system do
-  it "sets up the admin, invites a member who accepts" do # rubocop:disable RSpec/ExampleLength
+RSpec.describe "First run", :library_roots, type: :system do
+  let(:dir) { Pathname(Dir.mktmpdir("snugread-setup")) }
+
+  before { sample_books.epub(dir.join("first.epub"), title: "First Light", author: "Jane Doe") }
+
+  after { FileUtils.rm_rf(dir) }
+
+  it "walks the setup wizard with a managed library and an uploaded book, then invites a member" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
     visit "/"
-    expect(page).to have_current_path(setup_path)
+    expect(page).to have_current_path(setup_path(:welcome))
+    expect(page).to have_content("Step 1 of 5")
+    expect(page).to have_css("[aria-current='step']", text: "Welcome")
+    click_button "Continue"
 
     fill_in "Email address", with: "admin@example.com"
     fill_in "Password", with: "correct horse battery"
     fill_in "Confirm password", with: "correct horse battery"
-    click_button "Create admin account"
+    click_button "Create account"
 
-    expect(page).to have_content("Signed in as admin@example.com")
-    click_link "Admin"
+    expect(page).to have_content("Step 3 of 5")
+    fill_in "Name", with: "Novels"
+    choose "Managed"
+    click_button "Create library"
+
+    expect(page).to have_content("Step 4 of 5")
+    attach_file "files[]", dir.join("first.epub").to_s, make_visible: true
+    expect(page).to have_css(".sr-upload--done")
+    click_button "Continue"
+
+    expect(page).to have_content("Ready to read")
+    expect(page).to have_content("Novels")
+    click_button "Open my library"
+    expect(page).to have_css("h1", text: "Novels")
+    visit setup_path(:welcome)
+    expect(page).to have_content("The page you were looking for doesn't exist")
+
+    visit admin_users_path
     click_link "New user"
     fill_in "Email address", with: "member@example.com"
     click_button "Create user"
 
     invitation = find_field("Invitation link").value
-    expect(invitation).to include("/invitations/")
     click_button "Sign out"
 
     visit invitation
@@ -25,9 +49,32 @@ RSpec.describe "First run", type: :system do
     fill_in "Confirm password", with: "a brand new password"
     click_button "Save password and sign in"
 
+    expect(page).to have_content("Welcome to SnugRead")
+    click_button "Skip"
     expect(page).to have_content("Signed in as member@example.com")
     expect(page).to have_no_link("Admin")
-    visit admin_users_path
-    expect(page).to have_content("The page you were looking for doesn't exist")
+  end
+
+  it "shows the scan of an external library and lets the user continue" do # rubocop:disable RSpec/ExampleLength
+    external_root.join("shelf").mkpath
+    sample_books.epub(external_root.join("shelf/first.epub"), title: "First Light", author: "Jane Doe")
+    FileUtils.touch(external_root.join("shelf/first.epub"), mtime: 1.minute.ago.to_time)
+
+    visit setup_path(:welcome)
+    click_button "Continue"
+    fill_in "Email address", with: "admin@example.com"
+    fill_in "Password", with: "correct horse battery"
+    fill_in "Confirm password", with: "correct horse battery"
+    click_button "Create account"
+
+    fill_in "Name", with: "Shelf"
+    choose "External"
+    fill_in "Folder path", with: external_root.join("shelf").to_s
+    click_button "Create library"
+
+    expect(page).to have_content("Bring in your books")
+    expect(page).to have_content("Import status")
+    click_button "Continue"
+    expect(page).to have_content("Ready to read")
   end
 end

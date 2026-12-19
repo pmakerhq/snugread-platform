@@ -1,0 +1,15 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<% content_for :main_class, "mx-auto w-full max-w-3xl px-4 py-8 sm:px-8" %>
+
+<%= render Sr::WizardComponent.new(steps: wizard_steps, current: step, scope: "onboarding", form: "onboarding-form", skip_path: skip_onboarding_path) do %>
+  <div class="grid gap-3">
+    <h1 class="sr-h1"><%= t(".title") %></h1>
+    <p class="max-w-prose text-lg text-ink-muted"><%= t(".intro") %></p>
+  </div>
+  <ul class="grid max-w-prose gap-3">
+    <% %w[ library reader sync ].each do |item| %>
+      <li class="flex gap-3"><%= sr_icon({ "library" => "book-open", "reader" => "eye", "sync" => "arrow-path" }.fetch(item), class: "sr-icon mt-1 text-ink-muted") %><span><%= t(".#{item}") %></span></li>
+    <% end %>
+  </ul>
+  <%= form_with url: wizard_path, method: :put, id: "onboarding-form" do %><% end %>
+<% end %>

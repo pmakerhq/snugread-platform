@@ -1,0 +1,102 @@
+---
+en:
+  onboarding:
+    step_names:
+      done: Done
+      preferences: Preferences
+      welcome: Welcome
+    steps:
+      done:
+        intro: You can change these choices at any time from your account page.
+        submit: Start reading
+        title: You are all set
+      preferences:
+        intro: Pick how SnugRead speaks to you and how books look by default. The reader can change them later.
+        language: Language
+        reading_font: Reading font
+        reading_fonts:
+          dyslexic: Dyslexia friendly
+          sans: Sans serif
+          serif: Serif
+        reading_theme: Reading theme
+        reading_themes:
+          dark: Dark
+          light: Light
+          sepia: Sepia
+        title: Make it yours
+      welcome:
+        intro: Your library lives on this server and follows you to every device.
+        library: Browse the whole library and find any book in a few keystrokes.
+        reader: Read in the browser with themes and fonts that suit your eyes.
+        sync: Your reading progress is saved and picked up where you left off.
+        title: Welcome to SnugRead
+  setup:
+    admin_created: Your admin account is ready
+    rate_limited: Too many attempts. Try again later.
+    step_names:
+      admin_account: Admin account
+      done: Done
+      import: Import
+      library: Library
+      welcome: Welcome
+    steps:
+      admin_account:
+        intro: This account manages the instance and the libraries. Only you will be able to add other people.
+        submit: Create account
+        title: Create your admin account
+      done:
+        account: Admin account
+        book_count:
+          one: "%{count} book"
+          other: "%{count} books"
+          zero: No books yet
+        books: Books
+        intro: Your instance is ready. New books appear in the library on their own.
+        library: Library
+        submit: Open my library
+        title: Ready to read
+      import:
+        analyzed: All books analyzed
+        analyzing: Analyzing books
+        empty: No books yet
+        empty_external: No book files were found in this folder. Books you add to it later are picked up automatically.
+        empty_managed: Upload books above, or continue and add them later.
+        failed:
+          one: "%{count} book could not be read"
+          other: "%{count} books could not be read"
+        intro_external: SnugRead is reading %{library}. Books show up below as they are found.
+        intro_managed: Add your first books to %{library}. They are analyzed as they arrive.
+        keeps_running: 'You can continue at any time: scanning and analysis keep running in the background.'
+        progress: "%{settled} of %{total} books"
+        progress_label: Analysis progress
+        scanning: Scanning the folder
+        scanning_help: This usually takes a few seconds.
+        status: Import status
+        submit: Continue
+        title: Bring in your books
+        unreadable: "%{path} is missing or not readable. Check that the folder is mounted, then rescan it from the library page."
+        unreadable_title: The folder cannot be read
+      library:
+        intro: A library is one folder of books. Start with one now; you can add others later.
+        kind: Where do the books live?
+        read_only: Read-only
+        submit: Create library
+        title: Give your books a home
+      welcome:
+        detail: A few steps and your library is ready. It takes about two minutes.
+        intro: SnugRead is your own e-book library, with a web reader and your reading progress in sync everywhere.
+        language: Language
+        title: Welcome to SnugRead
+  sr:
+    status_pill:
+      analyzing: Analyzing
+      failed: Failed
+      finished: Finished
+      not_started: Not started
+    wizard:
+      back: Back
+      done: done
+      next: Continue
+      progress: Progress
+      skip: Skip
+      step_of: Step %{current} of %{total}

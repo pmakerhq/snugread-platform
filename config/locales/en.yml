@@ -82,15 +82,6 @@ en:
       submitting: Signing in
       title: Sign in
     rate_limited: Too many attempts. Try again later.
-  setups:
-    create:
-      created: Your admin account is ready
-    new:
-      intro: Create the admin account for this SnugRead instance. Only you will be able to add other people.
-      submit: Create admin account
-      submitting: Creating account
-      title: Welcome to SnugRead
-    rate_limited: Too many attempts. Try again later.
   shared:
     account_nav: Account
     admin: Admin

@@ -46,10 +46,10 @@ Canvas: https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4 (board name in bracket
 These patterns appear in the mockups but are not yet `.sr-*` components. Add each one to the design system
 (artifact, then `components.css` and a card here) before building the first screen that needs it:
 
-- Radio card (library type, setup): bordered choice card with title, description and a native radio.
+- ~~Radio card~~ done: see components/RadioCard.md (library type, setup, language).
 - Segmented control (reader settings, grid or list toggle): buttons with `aria-pressed`.
 - ~~Data table~~ done: see components/DataTable.md (problem files, duplicate comparison): header row, aligned columns, row states.
-- Step indicator (setup): named steps, `aria-current="step"`.
+- ~~Step indicator~~ done: see components/StepIndicator.md (setup, onboarding), `aria-current="step"`.
 - Bottom sheet (mobile reader settings).
 - Filter chip (library smart shelves), 44px tall, `aria-pressed`.
 - Breadcrumb, stat figure card, settings card with danger zone, collection mosaic, metadata `dl` grid.

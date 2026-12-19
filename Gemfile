@@ -92,3 +92,5 @@ group :test do
   gem "selenium-webdriver"
   gem "webmock"
 end
+
+gem "wicked", "~> 2.0"

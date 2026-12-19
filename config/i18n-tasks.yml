@@ -165,6 +165,12 @@ search:
 
 ## Consider these keys used:
 ignore_unused:
+  - "setup.step_names.*"
+  - "onboarding.step_names.*"
+  - "sr.status_pill.*"
+  - "onboarding.steps.preferences.reading_*"
+  - "onboarding.steps.welcome.{library,reader,sync}"
+  - "sr.wizard.*"
   - "users.roles.*"
   - "uploads.results.*"
   - "activerecord.*"

@@ -1,0 +1,20 @@
+<%# locals: (library:) %>
+<div class="mt-6" data-controller="upload" data-upload-url-value="<%= library_uploads_path(library, format: :json) %>"
+     data-upload-max-size-value="<%= BookUpload.max_size %>" data-upload-too-large-value="<%= t("uploads.results.too_large", max: number_to_human_size(BookUpload.max_size)) %>"
+     data-upload-network-error-value="<%= t("uploads.new.network_error") %>">
+  <%= form_with url: library_uploads_path(library), multipart: true, data: { upload_target: "form" } do %>
+    <label class="sr-dropzone" data-upload-target="zone" data-action="dragenter->upload#enter dragover->upload#over dragleave->upload#leave drop->upload#drop">
+      <%= sr_icon "arrow-up-tray", class: "sr-icon text-accent" %>
+      <span class="font-display text-display-sm"><%= t("uploads.new.prompt") %></span>
+      <span class="sr-help"><%= t("uploads.new.help", max: number_to_human_size(BookUpload.max_size), library: library.name) %></span>
+      <span class="sr-btn sr-btn--secondary"><%= sr_icon "document-plus" %><%= t("uploads.new.choose") %></span>
+      <%= file_field_tag "files[]", multiple: true, accept: ".epub,.pdf,.cbz,.cbr,.mobi,.azw3", class: "sr-sr-only", data: { upload_target: "input", action: "upload#pick" } %>
+    </label>
+    <div class="mt-4" data-upload-target="submit">
+      <%= render(Sr::ButtonComponent.new(type: :submit, icon: "arrow-up-tray")) { t("uploads.new.submit") } %>
+    </div>
+  <% end %>
+
+  <ul id="uploads" class="mt-6 grid gap-2" aria-label="<%= t("uploads.new.list") %>" aria-live="polite" data-upload-target="list"></ul>
+  <template data-upload-target="template"><%= render Sr::UploadItemComponent.new(all_icons: true) %></template>
+</div>

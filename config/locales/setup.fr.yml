@@ -1,0 +1,102 @@
+---
+fr:
+  onboarding:
+    step_names:
+      done: Terminé
+      preferences: Préférences
+      welcome: Bienvenue
+    steps:
+      done:
+        intro: Vous pouvez modifier ces choix à tout moment depuis la page de votre compte.
+        submit: Commencer à lire
+        title: Tout est prêt
+      preferences:
+        intro: Choisissez la langue de SnugRead et l'aspect par défaut des livres. Le lecteur pourra les modifier plus tard.
+        language: Langue
+        reading_font: Police de lecture
+        reading_fonts:
+          dyslexic: Adaptée à la dyslexie
+          sans: Sans empattement
+          serif: Avec empattement
+        reading_theme: Thème de lecture
+        reading_themes:
+          dark: Sombre
+          light: Clair
+          sepia: Sépia
+        title: Personnalisez
+      welcome:
+        intro: Votre bibliothèque vit sur ce serveur et vous suit sur tous vos appareils.
+        library: Parcourez toute la bibliothèque et retrouvez un livre en quelques touches.
+        reader: Lisez dans le navigateur avec des thèmes et des polices adaptés à vos yeux.
+        sync: Votre progression est enregistrée et reprise là où vous vous étiez arrêté.
+        title: Bienvenue sur SnugRead
+  setup:
+    admin_created: Votre compte administrateur est prêt
+    rate_limited: Trop de tentatives. Réessayez plus tard.
+    step_names:
+      admin_account: Compte admin
+      done: Terminé
+      import: Import
+      library: Bibliothèque
+      welcome: Bienvenue
+    steps:
+      admin_account:
+        intro: Ce compte gère l'instance et les bibliothèques. Vous seul pourrez ajouter d'autres personnes.
+        submit: Créer le compte
+        title: Créez votre compte administrateur
+      done:
+        account: Compte administrateur
+        book_count:
+          one: "%{count} livre"
+          other: "%{count} livres"
+          zero: Aucun livre pour l'instant
+        books: Livres
+        intro: Votre instance est prête. Les nouveaux livres apparaissent d'eux-mêmes dans la bibliothèque.
+        library: Bibliothèque
+        submit: Ouvrir ma bibliothèque
+        title: Prêt à lire
+      import:
+        analyzed: Tous les livres sont analysés
+        analyzing: Analyse des livres
+        empty: Aucun livre pour l'instant
+        empty_external: Aucun fichier de livre trouvé dans ce dossier. Les livres que vous y ajouterez seront détectés automatiquement.
+        empty_managed: Déposez des livres ci-dessus, ou continuez et ajoutez-les plus tard.
+        failed:
+          one: "%{count} livre illisible"
+          other: "%{count} livres illisibles"
+        intro_external: SnugRead lit %{library}. Les livres apparaissent ci-dessous au fur et à mesure.
+        intro_managed: Ajoutez vos premiers livres à %{library}. Ils sont analysés dès leur arrivée.
+        keeps_running: 'Vous pouvez continuer à tout moment : le scan et l''analyse se poursuivent en arrière-plan.'
+        progress: "%{settled} livres sur %{total}"
+        progress_label: Progression de l'analyse
+        scanning: Scan du dossier
+        scanning_help: Cela prend généralement quelques secondes.
+        status: État de l'import
+        submit: Continuer
+        title: Importez vos livres
+        unreadable: "%{path} est introuvable ou illisible. Vérifiez que le dossier est monté, puis relancez le scan depuis la page de la bibliothèque."
+        unreadable_title: Le dossier est illisible
+      library:
+        intro: Une bibliothèque est un dossier de livres. Commencez par une ; vous en ajouterez d'autres plus tard.
+        kind: Où sont les livres ?
+        read_only: Lecture seule
+        submit: Créer la bibliothèque
+        title: Donnez un foyer à vos livres
+      welcome:
+        detail: Quelques étapes et votre bibliothèque est prête. Comptez environ deux minutes.
+        intro: SnugRead est votre propre bibliothèque de livres numériques, avec un lecteur web et votre progression synchronisée partout.
+        language: Langue
+        title: Bienvenue sur SnugRead
+  sr:
+    status_pill:
+      analyzing: Analyse en cours
+      failed: Échec
+      finished: Terminé
+      not_started: Pas commencé
+    wizard:
+      back: Retour
+      done: terminé
+      next: Continuer
+      progress: Progression
+      skip: Passer
+      step_of: Étape %{current} sur %{total}
