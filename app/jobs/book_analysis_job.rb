@@ -15,6 +15,7 @@ class BookAnalysisJob < ApplicationJob
     book.analyzing = true
     result = Extractors.for(book.format)&.call(book.absolute_path)
     book.assign_metadata(result, source: "file") if result
+    book.assign_metadata(path_inference(book), source: "path")
     book.update!(status: :ready, error_message: nil, analyzed_at: Time.current)
     BookOrganizeJob.perform_later(book) if book.library.managed?
   rescue *TRANSIENT_ERRORS
@@ -27,5 +28,15 @@ class BookAnalysisJob < ApplicationJob
   ensure
     result&.cover&.fetch(:io)&.close
     book.analyzing = false
+  end
+
+  private
+
+  # A path position without a path series would mix two sources: keep it only if the series is not file/user.
+  def path_inference(book)
+    inferred = Books::PathInference.call(book.relative_path)
+    return inferred if %w[file user].exclude?(book.metadata_sources["series"]) && book.locked_fields.exclude?("series")
+
+    inferred.with(series: nil, series_position: nil)
   end
 end
