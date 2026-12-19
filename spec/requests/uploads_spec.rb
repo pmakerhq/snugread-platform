@@ -30,9 +30,7 @@ RSpec.describe "Uploads", :library_roots do
     it "answers 409 for a duplicate and 422 for unsupported content" do
       file = epub("a.epub", "A")
       post library_uploads_path(library, format: :json), params: { files: [ file ] }
-      # A byte-for-byte copy: regenerating the EPUB embeds the current time (2s resolution) in the zip, so it may differ.
-      FileUtils.cp(dir.join("a.epub"), dir.join("again.epub"))
-      post library_uploads_path(library, format: :json), params: { files: [ Rack::Test::UploadedFile.new(dir.join("again.epub"), "application/epub+zip") ] }
+      post library_uploads_path(library, format: :json), params: { files: [ epub("again.epub", "A") ] }
       expect(response).to have_http_status(:conflict)
       expect(response.parsed_body["status"]).to eq("duplicate")
 
