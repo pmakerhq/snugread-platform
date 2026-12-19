@@ -71,6 +71,13 @@
       </div>
     <% end %>
 
+    <% if @bookmarks.present? %>
+      <section aria-labelledby="bookmarks-heading" class="flex max-w-prose flex-col gap-2">
+        <h2 class="sr-h3" id="bookmarks-heading"><%= t("bookmarks.page_section") %></h2>
+        <%= render Bookmarks::ListComponent.new(book: @book, bookmarks: @bookmarks) %>
+      </section>
+    <% end %>
+
     <% if @book.description.present? %>
       <section aria-labelledby="description-heading" class="flex flex-col gap-2">
         <h2 class="sr-h3" id="description-heading"><%= t("browse.description") %><%= metadata_source_hint(@book, :description) %></h2>

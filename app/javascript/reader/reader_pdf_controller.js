@@ -77,10 +77,19 @@ export default class extends Controller {
 
   // Page to reopen: the saved page, else the book-wide fraction (locator from another reader), else the stored percentage.
   resumePage() {
+    return this.pageFor(this.resumeValue, this.resumePercentageValue)
+  }
+
+  // Opens a bookmark of the panel.
+  goToLocator({ detail: { locator } }) {
+    this.viewer.currentPageNumber = this.pageFor(locator, 0)
+  }
+
+  pageFor(locator, percentage) {
     const count = this.viewer.pagesCount
-    const { position, totalProgression } = this.resumeValue.locations ?? {}
+    const { position, totalProgression } = locator.locations ?? {}
     if (Number.isInteger(position)) return Math.min(Math.max(position, 1), count)
-    const fraction = typeof totalProgression === "number" ? totalProgression : this.resumePercentageValue
+    const fraction = typeof totalProgression === "number" ? totalProgression : percentage
     return Math.min(count, Math.max(1, Math.round(fraction * (count - 1)) + 1))
   }
 
@@ -171,6 +180,7 @@ export default class extends Controller {
       PageUp: () => this.previous(),
       ArrowRight: () => this.next(),
       PageDown: () => this.next(),
+      b: () => this.dispatch("toggle-bookmark", { prefix: "reader" }),
       Home: () => this.first(),
       End: () => this.last(),
       "+": () => this.zoomIn(),

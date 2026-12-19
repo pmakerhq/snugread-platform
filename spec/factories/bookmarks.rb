@@ -1,0 +1,29 @@
+# == Schema Information
+#
+# Table name: bookmarks
+#
+#  id         :integer          not null, primary key
+#  label      :string(200)
+#  locator    :json             not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  book_id    :integer          not null
+#  user_id    :integer          not null
+#
+# Indexes
+#
+#  index_bookmarks_on_book_id                             (book_id)
+#  index_bookmarks_on_user_id_and_book_id_and_created_at  (user_id,book_id,created_at)
+#
+# Foreign Keys
+#
+#  book_id  (book_id => books.id) ON DELETE => cascade
+#  user_id  (user_id => users.id)
+#
+FactoryBot.define do
+  factory :bookmark do
+    user
+    book
+    locator { { "href" => "OEBPS/ch1.xhtml", "title" => "Chapter 1", "locations" => { "totalProgression" => 0.2, "cfi" => "epubcfi(/6/4!/4/2)" } } }
+  end
+end

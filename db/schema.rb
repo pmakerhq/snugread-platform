@@ -10,7 +10,8 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110073) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110074) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110051) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -82,6 +83,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110073) do
     t.index ["book_id", "tag_id"], name: "index_book_tags_on_book_id_and_tag_id", unique: true
     t.index ["book_id"], name: "index_book_tags_on_book_id"
     t.index ["tag_id"], name: "index_book_tags_on_tag_id"
+  end
+
+  create_table "bookmarks", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.json "locator", null: false
+    t.string "label", limit: 200
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_bookmarks_on_book_id"
+    t.index ["user_id", "book_id", "created_at"], name: "index_bookmarks_on_user_id_and_book_id_and_created_at"
   end
 
   create_table "books", force: :cascade do |t|
@@ -349,6 +361,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110073) do
   add_foreign_key "book_authors", "books"
   add_foreign_key "book_tags", "books"
   add_foreign_key "book_tags", "tags"
+  add_foreign_key "bookmarks", "books", on_delete: :cascade
+  add_foreign_key "bookmarks", "users"
   add_foreign_key "books", "libraries"
   add_foreign_key "books", "series"
   add_foreign_key "bulk_operations", "users", on_delete: :cascade

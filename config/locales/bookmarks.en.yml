@@ -1,0 +1,33 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        bookmark:
+          attributes:
+            locator:
+              missing_position: must have an href or locations
+              not_an_object: must be an object
+              too_large: is too large (10 KB maximum)
+  bookmarks:
+    button:
+      add: Bookmark this page
+      open_list: Bookmarks
+    default_label:
+      fallback: Bookmark
+      page: Page %{number}
+      percent: "%{percent}%"
+    delete:
+      action: Delete bookmark %{label}
+      confirm: Delete the bookmark "%{label}"?
+    drawer:
+      close: Close bookmarks
+      title: Bookmarks
+    empty: No bookmarks yet. Press B or the bookmark button to add one.
+    list_label: Bookmarks
+    page_section: Bookmarks
+    rename:
+      action: Rename bookmark %{label}
+      cancel: Cancel
+      label: Bookmark name
+      save: Save

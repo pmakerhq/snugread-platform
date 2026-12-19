@@ -26,7 +26,7 @@ RSpec.describe "Reader", :library_roots, type: :request do
         get book_reader_path(add_book("emma.#{format}", format: format))
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("data-controller=\"reader reader-toc dialog reading-progress\"").and include("/books/")
+        expect(response.body).to include("data-controller=\"reader reader-toc dialog bookmarks-dialog reader-bookmark reading-progress\"").and include("/books/")
         expect(response.body).to include("reader-").and include("turbo-cache-control")
         expect(response.headers["Content-Security-Policy"]).to include("script-src 'self'").and include("frame-src blob:").and include("connect-src 'self' blob:")
       end
@@ -70,7 +70,7 @@ RSpec.describe "Reader", :library_roots, type: :request do
       get book_reader_path(book)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("data-controller=\"reader-pdf reader-toc dialog reading-progress\"").and include("/assets/pdf_reader-").and include("/assets/pdf.worker.min-")
+      expect(response.body).to include("data-controller=\"reader-pdf reader-toc dialog bookmarks-dialog reader-bookmark reading-progress\"").and include("/assets/pdf_reader-").and include("/assets/pdf.worker.min-")
       expect(response.body).not_to include("/assets/reader-")
       expect(response.headers["Content-Security-Policy"]).to include("worker-src 'self' blob:").and include("script-src 'self'")
     end

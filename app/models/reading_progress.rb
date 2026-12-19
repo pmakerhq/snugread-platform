@@ -26,15 +26,13 @@
 #  user_id  (user_id => users.id)
 #
 class ReadingProgress < ApplicationRecord
-  MAX_LOCATOR_BYTES = 10.kilobytes
-
   belongs_to :user
   belongs_to :book
 
   validates :percentage, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1 }
   validates :device_name, length: { maximum: 100 }
   validates :book_id, uniqueness: { scope: :user_id }
-  validate :locator_shape
+  validates :locator, locator: true
 
   after_save_commit { ReadStatus.record_progress(user:, book:, percentage:) }
 
@@ -71,14 +69,4 @@ class ReadingProgress < ApplicationRecord
     end
     [ browser, system ].compact.join(" on ").presence if browser || system
   end
-
-  private
-    def locator_shape
-      unless locator.is_a?(Hash)
-        errors.add(:locator, :not_an_object)
-        return
-      end
-      errors.add(:locator, :missing_position) if locator["href"].blank? && locator["locations"].blank?
-      errors.add(:locator, :too_large) if locator.to_json.bytesize > MAX_LOCATOR_BYTES
-    end
 end

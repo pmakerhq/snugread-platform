@@ -4,15 +4,16 @@
   <%= javascript_include_tag "pdf_reader", type: "module" %>
 <% end %>
 
-<div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog reading-progress"
-     data-action="reader:toc->reader-toc#load reader:relocate->reading-progress#relocated reader-toc:goto->reader-pdf#goTo"
-     data-reader-pdf-resume-value="<%= (@progress&.locator || {}).to_json %>"
-     data-reader-pdf-resume-percentage-value="<%= @progress ? @progress.percentage.to_f : 0 %>"
+<div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog bookmarks-dialog reader-bookmark reading-progress"
+     data-action="reader:toc->reader-toc#load reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader-pdf#goTo reader-bookmark:goto->reader-pdf#goToLocator"
+     data-reader-pdf-resume-value="<%= @resume_locator.to_json %>"
+     data-reader-pdf-resume-percentage-value="<%= @resume_percentage %>"
+     data-reader-bookmark-url-value="<%= book_bookmarks_path(@book) %>"
      data-reading-progress-url-value="<%= book_progress_path(@book) %>"
      data-reader-pdf-file-url-value="<%= book_file_path(@book) %>"
      data-reader-pdf-worker-url-value="<%= asset_path("pdf.worker.min.js") %>"
      data-reader-pdf-announce-value="<%= t("reader.pdf.announce", page: "{page}", count: "{count}") %>">
-  <%= render(Reader::ToolbarComponent.new(book: @book)) { render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys, reflowable: false) } %>
+  <%= render(Reader::ToolbarComponent.new(book: @book)) { render(Reader::BookmarkButtonComponent.new) + render(Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys, reflowable: false)) } %>
 
   <div class="flex flex-none flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-surface px-2 py-1 sm:px-4" role="toolbar" aria-label="<%= t("reader.pdf.controls") %>">
     <div class="flex items-center gap-1">
@@ -72,4 +73,5 @@
 
   <div class="sr-sr-only" aria-live="polite" data-reader-pdf-target="announcer"></div>
   <%= render Reader::TocComponent.new %>
+  <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
 </div>
