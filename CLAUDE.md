@@ -137,6 +137,9 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 
 ## Product scope
 The V1 product specification is `docs/v1.md`. Build only what it describes.
+Implementation order: pinned issue #51 (V1 roadmap), wave by wave. Every feature has a
+detailed GitHub issue in the `v1` milestone: read it before implementing, one branch
+and one pull request per issue.
 
 ## Out of scope (for now)
 - Everything listed as out of scope in `docs/v1.md` (OPDS, device sync, mobile apps,
