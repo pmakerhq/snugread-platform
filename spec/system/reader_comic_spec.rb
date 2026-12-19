@@ -3,6 +3,7 @@ require "rails_helper"
 RSpec.describe "Comic reader", :library_roots, type: :system do
   let(:library) { create(:library, name: "Comics") }
   let(:root) { Pathname(library.path) }
+  let(:user) { create(:user) }
   let(:cache) { Pathname(Dir.mktmpdir("comics-cache")) }
 
   def comic(format, entries: nil, **options)
@@ -12,7 +13,7 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
   end
 
   def sign_in
-    user = create(:user)
+    user
     visit new_session_path
     fill_in "Email address", with: user.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
@@ -131,5 +132,55 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
   it "explains an encrypted archive" do
     visit book_reader_path(comic("cbr", encrypted: true))
     expect(page).to have_css("[role='alert']", text: "This archive is encrypted")
+  end
+
+  it "saves the page, resumes on it after a reload and continues from the book page" do # rubocop:disable RSpec/ExampleLength
+    book = comic("cbz", entries: entries(5))
+    open_reader(book)
+    find(".sr-comic__stage").send_keys(:right, :right, :right)
+    expect(page).to have_css(".sr-comic__counter", text: "4 / 5")
+    page.document.synchronize(10) do
+      progress = user.reading_progresses.find_by(book:)
+      raise Capybara::ExpectationNotMet, "progress not saved" unless progress&.locator&.dig("locations", "position") == 4
+    end
+
+    visit book_reader_path(book)
+    expect(page).to have_css(".sr-comic__counter", text: "4 / 5")
+    expect(page).to have_css("img[alt='Page 4 of 5']")
+
+    visit book_path(book)
+    expect(page).to have_css("a", text: /Continue reading \(\d+%\)/)
+  end
+
+  it "bookmarks a page with the b key, comes back to it from the panel and from the deep link" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    book = comic("cbz", entries: entries(5))
+    open_reader(book)
+    find(".sr-comic__stage").send_keys(:right, :right)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
+    find(".sr-comic__stage").send_keys("b")
+    expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='true']")
+    page.document.synchronize(10) { raise Capybara::ExpectationNotMet, "no bookmark" unless user.bookmarks.count == 1 }
+    bookmark = user.bookmarks.sole
+    expect(bookmark.label).to eq("Page 3")
+
+    find(".sr-comic__stage").send_keys(:home)
+    expect(page).to have_css(".sr-comic__counter", text: "1 / 5")
+    expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='false']")
+
+    click_button "Bookmarks"
+    within("dialog[open]") { find("a[href*='reader?bookmark']", text: "Page 3").click }
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
+
+    visit book_reader_path(book, bookmark: bookmark.id)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
+  end
+
+  it "offers the theme only in the display settings" do
+    open_reader(comic("cbz"))
+    click_button "Display settings"
+    within("dialog[open]") do
+      expect(page).to have_text("Theme")
+      expect(page).to have_no_text("Margins")
+    end
   end
 end

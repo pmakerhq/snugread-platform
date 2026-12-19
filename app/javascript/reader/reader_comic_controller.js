@@ -12,7 +12,7 @@ const TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "
 export default class extends Controller {
   static targets = [ "stage", "loading", "error", "errorText", "counter", "slider", "announcer", "chrome", "broken",
                      "first", "previous", "next", "last", "modeButton", "fitButton" ]
-  static values = { manifestUrl: String, announce: String, alt: String, slider: String }
+  static values = { manifestUrl: String, announce: String, alt: String, slider: String, resume: Object, resumePercentage: Number }
 
   async connect() {
     this.pages = []
@@ -46,7 +46,22 @@ export default class extends Controller {
     this.sliderTarget.max = this.pages.length
     for (const target of [ this.sliderTarget, this.modeButtonTarget, this.fitButtonTarget ]) target.disabled = false
     this.loadingTarget.hidden = true
+    this.current = this.pageFor(this.resumeValue, this.resumePercentageValue)
     this.render()
+  }
+
+  // Page to reopen: the saved page, else the book-wide fraction (locator from another reader), else the stored percentage.
+  pageFor(locator, percentage) {
+    const count = this.pages.length
+    const { position, totalProgression } = locator.locations ?? {}
+    if (Number.isInteger(position)) return Math.min(Math.max(position, 1), count)
+    const fraction = typeof totalProgression === "number" ? totalProgression : percentage
+    return Math.min(count, Math.max(1, Math.round(fraction * (count - 1)) + 1))
+  }
+
+  // Opens a bookmark of the panel.
+  goToLocator({ detail: { locator } }) {
+    this.goTo(this.pageFor(locator, 0))
   }
 
   fail(message) {
@@ -275,7 +290,8 @@ export default class extends Controller {
 
   keydown(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
-    if (!this.pages.length || event.target.closest?.("input, select, textarea")) return
+    if (!this.pages.length || this.element.querySelector("dialog[open]")) return
+    if (event.target.closest?.("input, select, textarea")) return
 
     const down = event.key === "PageDown" || (event.key === " " && !event.shiftKey)
     const up = event.key === "PageUp" || (event.key === " " && event.shiftKey)
@@ -284,6 +300,7 @@ export default class extends Controller {
     const actions = {
       ArrowLeft: () => this.previous(),
       ArrowRight: () => this.next(),
+      b: () => this.dispatch("toggle-bookmark", { prefix: "reader" }),
       Home: () => this.first(),
       End: () => this.last()
     }

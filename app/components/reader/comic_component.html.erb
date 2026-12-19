@@ -1,10 +1,17 @@
-<div class="sr-comic" data-controller="reader-comic" data-mode="single" data-fit="height"
+<div class="sr-comic" data-controller="reader-comic bookmarks-dialog reader-bookmark reading-progress" data-mode="single" data-fit="height"
+     data-action="reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-bookmark:goto->reader-comic#goToLocator"
+     data-reader-comic-resume-value="<%= @resume_locator.to_json %>"
+     data-reader-comic-resume-percentage-value="<%= @resume_percentage %>"
+     data-reader-bookmark-url-value="<%= book_bookmarks_path(@book) %>"
+     data-reading-progress-url-value="<%= book_progress_path(@book) %>"
      data-reader-comic-manifest-url-value="<%= book_pages_path(@book) %>"
      data-reader-comic-announce-value="<%= t("reader.comic.announce", page: "{page}", count: "{count}") %>"
      data-reader-comic-alt-value="<%= t("reader.comic.page_alt", page: "{page}", count: "{count}") %>"
      data-reader-comic-slider-value="<%= t("reader.comic.slider", page: "{page}", count: "{count}") %>">
   <div class="sr-comic__chrome" data-reader-comic-target="chrome">
     <%= render Reader::ToolbarComponent.new(book: @book) do %>
+      <%= render Reader::BookmarkButtonComponent.new %>
+      <%= render Reader::SettingsComponent.new(settings: @user.reader_settings_with_defaults.symbolize_keys, reflowable: false) %>
       <%= render Sr::IconButtonComponent.new(icon: "queue-list", label: t("reader.comic.mode_continuous"), pressed: false, disabled: true, data: { reader_comic_target: "modeButton", action: "reader-comic#toggleMode" }) %>
       <%= render Sr::IconButtonComponent.new(icon: "arrows-right-left", label: t("reader.comic.fit_width"), pressed: false, disabled: true, data: { reader_comic_target: "fitButton", action: "reader-comic#toggleFit" }) %>
     <% end %>
@@ -38,6 +45,7 @@
     <span class="sr-comic__counter" aria-hidden="true" data-reader-comic-target="counter"></span>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-right", label: t("reader.next_page"), disabled: true, data: { reader_comic_target: "next", action: "reader-comic#next" }) %>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.comic.last"), disabled: true, data: { reader_comic_target: "last", action: "reader-comic#last" }) %>
+    <span class="sr-pill sr-pill--warning" role="status" data-reading-progress-target="error" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reading_progress.not_saved") %></span>
   </div>
 
   <template data-reader-comic-target="broken">
@@ -49,4 +57,13 @@
   </template>
 
   <div class="sr-sr-only" aria-live="polite" data-reader-comic-target="announcer"></div>
+
+  <% if continued_from_other_device? %>
+    <div class="sr-toasts" id="toasts">
+      <%= render Sr::ToastComponent.new(tone: :info, title: t("reading_progress.continued_from", device: @progress.device_name),
+            body: t("reading_progress.continued_from_body", time: time_ago_in_words(@progress.updated_at)), timeout: 8000) %>
+    </div>
+  <% end %>
+
+  <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
 </div>

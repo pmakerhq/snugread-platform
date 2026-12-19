@@ -22,8 +22,6 @@ class ReadersController < ApplicationController
   before_action :set_book
 
   def show
-    return render :unsupported, status: :unprocessable_content unless @book.reflowable? || @book.format_pdf? || @book.comic?
-
     @progress = Current.user.reading_progresses.find_by(book: @book)
     @bookmarks = Current.user.bookmarks.where(book: @book).in_reading_order.to_a
     # A bookmark deep link opens there instead of at the saved position (404 for another user's bookmark).

@@ -81,7 +81,7 @@ RSpec.describe "Reader", :library_roots, type: :request do
         get book_reader_path(book)
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("data-controller=\"reader-comic\"").and include(book_pages_path(book)).and include("/assets/comic_reader-")
+        expect(response.body).to include("data-controller=\"reader-comic bookmarks-dialog reader-bookmark reading-progress\"").and include(book_pages_path(book)).and include("/assets/comic_reader-")
       end
     end
 
