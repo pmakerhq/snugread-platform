@@ -1,0 +1,14 @@
+---
+en:
+  duplicated_pages:
+    hint: Detection only, the file is never modified.
+    page: Page %{number}
+    recurring:
+      one: Appears in %{count} volume of this series
+      other: Appears in %{count} volumes of this series
+    repeated: Repeated in this book
+    series_line:
+      one: "%{count} duplicated page"
+      other: "%{count} duplicated pages"
+    series_title: Duplicated pages by volume
+    title: Duplicated pages

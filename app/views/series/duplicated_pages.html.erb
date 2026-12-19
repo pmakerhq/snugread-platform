@@ -1,0 +1,16 @@
+<%= turbo_frame_tag "duplicated_pages" do %>
+  <% if @flags.any? %>
+    <section aria-labelledby="duplicated-pages-heading" class="flex flex-col gap-2">
+      <h2 class="sr-h3" id="duplicated-pages-heading"><%= t("duplicated_pages.series_title") %></h2>
+      <ul class="flex flex-col gap-1">
+        <% @books.each do |book| %>
+          <% next unless @flags[book.id] %>
+          <li class="py-2.5">
+            <%= link_to(book.title.presence || File.basename(book.relative_path, ".*"), book_path(book), class: "sr-link") %>
+            · <%= t("duplicated_pages.series_line", count: @flags[book.id].size) %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+<% end %>

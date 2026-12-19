@@ -18,9 +18,9 @@ module Extractors
 
     # Image entry names in reading order (natural sort of the full path), junk ignored.
     # Picks the archive class by content, like BookFormat.
-    def self.pages(path)
-      (BookFormat.detect(path) == "cbr" ? Cbr : Cbz).new(path).pages
-    end
+    def self.pages(path) = self.for(path).pages
+
+    def self.for(path) = (BookFormat.detect(path) == "cbr" ? Cbr : Cbz).new(path)
 
     def self.call(path) = new(path).call
 
@@ -36,6 +36,9 @@ module Extractors
         names.select { image?(_1) }.sort_by { natural_key(_1) }
       end
     end
+
+    # Bytes of one page entry (as listed by `pages`), capped like every other read.
+    def read_page(name) = guard { read(name, MAX_ENTRY_BYTES) }
 
     def call
       guard do
