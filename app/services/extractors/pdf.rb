@@ -92,7 +92,7 @@ module Extractors
     def run_pdftoppm(prefix)
       Open3.popen3("pdftoppm", "-f", "1", "-l", "1", "-singlefile", "-png", "-scale-to", COVER_WIDTH.to_s, @path, prefix) do |stdin, stdout, stderr, wait|
         stdin.close
-        err = Thread.new { stderr.read(10_000) }
+        err = Thread.new { stderr.read.byteslice(0, 10_000) } # drain fully: a full pipe would stall pdftoppm until the timeout
         begin
           Timeout.timeout(COVER_TIMEOUT) { wait.value }
         rescue Timeout::Error
