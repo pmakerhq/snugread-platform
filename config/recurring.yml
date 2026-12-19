@@ -22,6 +22,9 @@ production:
   purge_bulk_operations:
     command: "BulkOperation.expired.delete_all"
     schedule: every day at 4am
+  comic_cache_cleanup:
+    class: ComicCacheCleanupJob
+    schedule: every day at 4am
 
 development:
   rescan_libraries:

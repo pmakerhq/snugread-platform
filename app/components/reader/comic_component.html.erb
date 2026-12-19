@@ -1,0 +1,52 @@
+<div class="sr-comic" data-controller="reader-comic" data-mode="single" data-fit="height"
+     data-reader-comic-manifest-url-value="<%= book_pages_path(@book) %>"
+     data-reader-comic-announce-value="<%= t("reader.comic.announce", page: "{page}", count: "{count}") %>"
+     data-reader-comic-alt-value="<%= t("reader.comic.page_alt", page: "{page}", count: "{count}") %>"
+     data-reader-comic-slider-value="<%= t("reader.comic.slider", page: "{page}", count: "{count}") %>">
+  <div class="sr-comic__chrome" data-reader-comic-target="chrome">
+    <%= render Reader::ToolbarComponent.new(book: @book) do %>
+      <%= render Sr::IconButtonComponent.new(icon: "queue-list", label: t("reader.comic.mode_continuous"), pressed: false, disabled: true, data: { reader_comic_target: "modeButton", action: "reader-comic#toggleMode" }) %>
+      <%= render Sr::IconButtonComponent.new(icon: "arrows-right-left", label: t("reader.comic.fit_width"), pressed: false, disabled: true, data: { reader_comic_target: "fitButton", action: "reader-comic#toggleFit" }) %>
+    <% end %>
+  </div>
+
+  <div class="sr-comic__body">
+    <div class="sr-comic__stage" tabindex="-1" data-reader-comic-target="stage"
+         data-action="click->reader-comic#tap touchstart->reader-comic#swipeStart touchend->reader-comic#swipeEnd"></div>
+
+    <div class="sr-comic__overlay" role="status" data-reader-comic-target="loading">
+      <%= sr_icon "arrow-path", class: "sr-spin" %>
+      <p class="m-0 text-ink-muted"><%= t("reader.comic.loading") %></p>
+    </div>
+
+    <div class="sr-empty sr-comic__overlay" role="alert" data-reader-comic-target="error" hidden>
+      <h1 class="sr-empty__title"><%= t("reader.comic.errors.title") %></h1>
+      <p class="sr-empty__text" data-reader-comic-target="errorText"></p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <%= render(Sr::ButtonComponent.new(href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("reader.error.download") } %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: book_path(@book), icon: "arrow-left", data: { turbo: false })) { t("reader.back_to_book") } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-comic__chrome sr-comic__controls" role="toolbar" aria-label="<%= t("reader.comic.controls") %>" data-reader-comic-target="chrome">
+    <%= render Sr::IconButtonComponent.new(icon: "chevron-double-left", label: t("reader.comic.first"), disabled: true, data: { reader_comic_target: "first", action: "reader-comic#first" }) %>
+    <%= render Sr::IconButtonComponent.new(icon: "chevron-left", label: t("reader.previous_page"), disabled: true, data: { reader_comic_target: "previous", action: "reader-comic#previous" }) %>
+    <label for="comic-page" class="sr-sr-only"><%= t("reader.comic.page") %></label>
+    <input id="comic-page" type="range" class="sr-comic__slider" min="1" max="1" value="1" disabled
+           data-reader-comic-target="slider" data-action="input->reader-comic#preview change->reader-comic#jump">
+    <span class="sr-comic__counter" aria-hidden="true" data-reader-comic-target="counter"></span>
+    <%= render Sr::IconButtonComponent.new(icon: "chevron-right", label: t("reader.next_page"), disabled: true, data: { reader_comic_target: "next", action: "reader-comic#next" }) %>
+    <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.comic.last"), disabled: true, data: { reader_comic_target: "last", action: "reader-comic#last" }) %>
+  </div>
+
+  <template data-reader-comic-target="broken">
+    <div class="sr-comic__broken" role="alert">
+      <%= sr_icon "exclamation-triangle" %>
+      <p class="m-0" data-broken-text><%= t("reader.comic.broken", page: "{page}") %></p>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "arrow-path", data: { action: "reader-comic#retry" })) { t("reader.comic.retry") } %>
+    </div>
+  </template>
+
+  <div class="sr-sr-only" aria-live="polite" data-reader-comic-target="announcer"></div>
+</div>

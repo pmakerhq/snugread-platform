@@ -1,0 +1,6 @@
+<% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
+<% content_for :head do %>
+  <%= javascript_include_tag "comic_reader", type: "module" %>
+<% end %>
+
+<%= render Reader::ComicComponent.new(book: @book) %>

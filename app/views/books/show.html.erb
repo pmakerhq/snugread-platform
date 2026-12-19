@@ -47,7 +47,7 @@
     <%= render Sr::ReadStatusControlComponent.new(book: @book, read_status: read_status) %>
 
     <div class="flex flex-wrap items-center gap-3">
-      <% if @book.reflowable? || @book.format_pdf? %>
+      <% if @book.reflowable? || @book.format_pdf? || @book.comic? %>
         <%= render(Sr::ButtonComponent.new(href: book_reader_path(@book), icon: "book-open", data: { turbo: false })) { @progress ? t("reading_progress.continue", percent: @progress_percent) : t("browse.read") } %>
       <% end %>
       <%= yield :book_actions %>

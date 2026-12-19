@@ -106,6 +106,7 @@ Rails.application.routes.draw do
     resource :epub_diagnosis, only: :show, module: :books
     resources :epub_repairs, only: :create, module: :books
     get :duplicated_pages, on: :member
+    resources :pages, only: %i[ index show ], param: :number, module: :books
   end
 
   root "home#show"

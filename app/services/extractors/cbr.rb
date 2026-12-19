@@ -11,7 +11,8 @@ module Extractors
     RAR4_HEADERS_ENCRYPTED = 0x0080
     RAR4_FILE_ENCRYPTED = 0x0004
 
-    def call
+    # Also checked before serving pages: encrypted data would otherwise be extracted as garbage.
+    def pages
       inspect_rar4_header
       super
     end
