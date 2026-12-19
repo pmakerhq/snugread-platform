@@ -18,6 +18,13 @@ RSpec.describe "Reading progress", :library_roots, type: :system do
     page.has_content?("Novels")
   end
 
+  # The save is throttled (trailing, 5 seconds): wait for the final position, not just the first save.
+  def wait_for_saved_percentage(minimum)
+    page.document.synchronize(20) do
+      raise Capybara::ExpectationNotMet, "progress not saved" unless user.reading_progresses.first&.percentage.to_f >= minimum
+    end
+  end
+
   def open_reader
     visit book_reader_path(book)
     expect(page).to have_css("[data-reader-target='stage'] foliate-view")
@@ -34,7 +41,7 @@ RSpec.describe "Reading progress", :library_roots, type: :system do
     sign_in
     open_reader
     jump_to_chapter_3
-    page.document.synchronize(10) { raise Capybara::ExpectationNotMet, "progress not saved" unless user.reading_progresses.exists? }
+    wait_for_saved_percentage(0.6)
 
     open_reader
     expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
@@ -60,7 +67,7 @@ RSpec.describe "Reading progress", :library_roots, type: :system do
 
     find("[data-reader-pdf-target='container']").send_keys(:right, :right, :right)
     expect(page).to have_field("Page", with: "4")
-    page.document.synchronize(10) { raise Capybara::ExpectationNotMet, "progress not saved" unless user.reading_progresses.exists? }
+    wait_for_saved_percentage(0.6)
 
     visit book_reader_path(pdf)
     expect(page).to have_css(".pdfViewer .page[data-loaded]")
