@@ -124,8 +124,11 @@ module Comics
       FileUtils.rm_rf(tmp) if tmp
     end
 
+    # rlimit_fsize: no extracted file may grow past MAX_ENTRY_BYTES (bsdtar dies with SIGXFSZ), so a
+    # RAR bomb cannot fill the disk one entry at a time.
     def run_bsdtar(dir)
-      Open3.popen3("bsdtar", "-xf", @path, "-C", dir.to_s, "--no-same-owner", "--no-same-permissions") do |stdin, out, err, wait|
+      Open3.popen3("bsdtar", "-xf", @path, "-C", dir.to_s, "--no-same-owner", "--no-same-permissions",
+                   rlimit_fsize: Extractors::ComicArchive::MAX_ENTRY_BYTES + 1) do |stdin, out, err, wait|
         stdin.close
         out.close
         errors = Thread.new { err.read.to_s }
