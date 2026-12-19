@@ -1,0 +1,11 @@
+<%# locals: (filter:, saved_filter:) %>
+<%= form_with model: saved_filter, url: saved_filters_path, class: "grid gap-3 p-2", data: { turbo_frame: "_top" } do |form| %>
+  <% filter.to_params.each do |key, value| %>
+    <% Array(value).each do |item| %>
+      <%= hidden_field_tag (value.is_a?(Array) ? "filter[#{key}][]" : "filter[#{key}]"), item, id: nil %>
+    <% end %>
+  <% end %>
+  <%= render "shared/error_summary", record: saved_filter %>
+  <%= render Sr::TextFieldComponent.new(form: form, attribute: :name, required: true, autocomplete: "off") %>
+  <%= render(Sr::ButtonComponent.new(type: :submit, icon: "bookmark")) { t("saved_filters.save.submit") } %>
+<% end %>

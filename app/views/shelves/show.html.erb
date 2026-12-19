@@ -1,0 +1,16 @@
+<% content_for :title, "#{@shelf.name} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<%= render layout: "shelves/frame" do %>
+  <h1 class="font-display text-display-lg"><%= @shelf.name %></h1>
+  <p class="mt-1 text-ink-muted"><%= @shelf.description %> <span aria-live="polite"><%= t("browse.book_count", count: @pagy.count) %></span></p>
+
+  <% if @pagy.count.zero? %>
+    <div class="sr-empty mt-8">
+      <h2 class="sr-empty__title"><%= @shelf.empty_title %></h2>
+    </div>
+  <% else %>
+    <div class="mt-8"><%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %><%= render Sr::BookGridComponent.new(books: @books, selectable: true) %><% end %></div>
+    <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+  <% end %>
+<% end %>

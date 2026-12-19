@@ -31,6 +31,7 @@ class User < ApplicationRecord
   has_many :sessions, dependent: :destroy
   has_many :api_tokens, dependent: :destroy
   has_many :collections, dependent: :destroy
+  has_many :saved_filters, dependent: :destroy
   has_many :reading_progresses, dependent: :destroy
   has_many :reading_lists, dependent: :destroy
   has_many :bulk_operations, dependent: :destroy

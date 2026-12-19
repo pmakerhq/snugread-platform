@@ -30,7 +30,7 @@ module Sr
     end
 
     def control_id
-      [ @form.object_name, @attribute ].compact.join("_")
+      [ @form.options[:namespace], @form.object_name, @attribute ].compact.join("_")
     end
 
     def described_by

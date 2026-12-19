@@ -2,8 +2,14 @@ class BooksController < ApplicationController
   RELATED_LIMIT = 6
 
   before_action :require_admin_action, only: %i[ edit update ]
-  before_action :set_book, except: %i[ edit update ]
+  before_action :set_book, except: %i[ index edit update ]
   before_action :set_editable_book, only: %i[ edit update ]
+
+  # The URL is the filter: plain GET params, the same results for every signed-in user.
+  def index
+    @filter = BookFilter.new(params)
+    @pagy, @books = pagy(:offset, @filter.to_relation.with_card_data, limit: 48)
+  end
 
   def show
     @progress = Current.user.reading_progresses.find_by(book: @book)

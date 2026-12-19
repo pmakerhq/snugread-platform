@@ -1,0 +1,31 @@
+<% content_for :title, "#{t("saved_filters.index.title")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<%= render layout: "shelves/frame" do %>
+  <h1 class="font-display text-display-lg"><%= t("saved_filters.index.title") %></h1>
+
+  <% if @saved_filters.empty? %>
+    <div class="sr-empty mt-8">
+      <h2 class="sr-empty__title"><%= t("saved_filters.index.empty_title") %></h2>
+      <p class="sr-empty__text"><%= t("saved_filters.index.empty_text") %></p>
+      <%= render(Sr::ButtonComponent.new(href: books_path, icon: "book-open")) { t("shelves.nav.all_books") } %>
+    </div>
+  <% else %>
+    <ul class="mt-8 grid gap-3">
+      <% @saved_filters.each do |saved| %>
+        <li class="rounded-xl bg-surface p-4 shadow-sm">
+          <%= form_with model: saved, namespace: dom_id(saved), class: "flex flex-wrap items-end gap-3" do |form| %>
+            <div class="min-w-48 flex-1">
+              <%= render Sr::TextFieldComponent.new(form: form, attribute: :name, required: true, autocomplete: "off") %>
+            </div>
+            <%= render(Sr::ButtonComponent.new(type: :submit, variant: :secondary, icon: "pencil-square")) { t("saved_filters.index.rename") } %>
+            <%= render(Sr::ButtonComponent.new(variant: :ghost, href: saved_filter_path(saved), icon: "funnel")) { t("saved_filters.index.open") } %>
+          <% end %>
+          <%= button_to saved_filter_path(saved), method: :delete, class: "sr-btn sr-btn--danger mt-3", data: { turbo_confirm: t("saved_filters.index.delete_confirm", name: saved.name) } do %>
+            <%= sr_icon "trash" %><%= t("saved_filters.index.delete") %><span class="sr-sr-only">: <%= saved.name %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

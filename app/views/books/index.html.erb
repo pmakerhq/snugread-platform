@@ -1,0 +1,44 @@
+<% content_for :title, "#{t("books.index.title")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<%= render layout: "shelves/frame", locals: { filter: @filter } do %>
+  <h1 class="font-display text-display-lg"><%= t("books.index.title") %></h1>
+
+  <details class="sr-filter-panel mt-6 rounded-xl bg-surface p-4 shadow-sm" <%= "open" if @filter.filtered? %>>
+    <summary class="sr-btn sr-btn--secondary list-none [&::-webkit-details-marker]:hidden"><%= sr_icon "funnel" %><%= t("books.index.filters") %></summary>
+    <%= render "books/filter_form", filter: @filter %>
+  </details>
+
+  <%= turbo_frame_tag "books", data: { turbo_action: "advance" }, class: "mt-6 block", "aria-live": "polite" do %>
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="text-ink-muted"><%= t("browse.book_count", count: @pagy.count) %></p>
+      <% filter_chips(@filter).each do |chip| %>
+        <%= link_to books_path(chip.remove_params), class: "sr-pill", data: { turbo_frame: "_top" }, "aria-label": t("books.index.remove_filter", filter: chip.label) do %>
+          <%= chip.label %><%= sr_icon "x-mark", small: true %>
+        <% end %>
+      <% end %>
+      <% if @filter.filtered? %>
+        <%= link_to t("books.index.clear"), books_path(@filter.to_params.slice("sort", "direction")), class: "sr-link", data: { turbo_frame: "_top" } %>
+        <%= render "saved_filters/save", filter: @filter %>
+      <% end %>
+    </div>
+    <% if @filter.stale? %>
+      <p class="mt-3 flex items-center gap-2 text-body-sm text-ink-muted"><%= sr_icon "information-circle", small: true %><%= t("books.index.stale") %></p>
+    <% end %>
+
+    <div class="mt-6" aria-live="off">
+      <% if @pagy.count.zero? %>
+        <div class="sr-empty">
+          <h2 class="sr-empty__title"><%= t("books.index.empty_title") %></h2>
+          <p class="sr-empty__text"><%= t("books.index.empty_text") %></p>
+          <% if @filter.filtered? %>
+            <%= render(Sr::ButtonComponent.new(variant: :secondary, href: books_path, "data-turbo-frame": "_top")) { t("books.index.clear") } %>
+          <% end %>
+        </div>
+      <% else %>
+        <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %><%= render Sr::BookGridComponent.new(books: @books, selectable: true) %><% end %>
+        <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>
