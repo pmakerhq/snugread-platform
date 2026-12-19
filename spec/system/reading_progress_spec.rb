@@ -80,6 +80,9 @@ RSpec.describe "Reading progress", :library_roots, type: :system do
   it "shows a discreet notice after three failed saves and keeps reading" do # rubocop:disable RSpec/ExampleLength
     sign_in
     open_reader
+    # The first relocate is the controller's baseline and never saved: wait until the reader has announced it,
+    # otherwise the first synthetic event below can be swallowed as the baseline (only 2 failures, no notice).
+    expect(page).to have_css("[data-reader-target='chapter']", text: /\S/)
     page.execute_script(<<~JS)
       window.fetch = () => Promise.reject(new Error("offline"))
       Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true })
