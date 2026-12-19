@@ -126,7 +126,7 @@ Community project: ship a Docker image anyone can deploy on their own instance.
   file checksum (SHA-256) to detect duplicates.
 - Pagination: `pagy`.
 - Jobs: `mission_control-jobs` to monitor Solid Queue.
-- Front: `view_component`.
+- Front: `view_component`; `wicked` for multi-step wizards (onboarding).
 - Self-hosted: `litestream` (continuous SQLite backups).
 - Quality: `i18n-tasks`.
 
