@@ -21,3 +21,12 @@ application.register("upload", UploadController)
 
 import AutoSubmitController from "./auto_submit_controller"
 application.register("auto-submit", AutoSubmitController)
+
+import NestedForm from "@stimulus-components/rails-nested-form"
+application.register("nested-form", NestedForm)
+
+import Sortable from "@stimulus-components/sortable"
+application.register("sortable", Sortable)
+
+import ReorderController from "./reorder_controller"
+application.register("reorder", ReorderController)

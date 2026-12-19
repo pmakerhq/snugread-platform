@@ -1,0 +1,7 @@
+<%# locals: (field:, locked:) %>
+<% if locked %>
+  <div class="flex flex-wrap items-center gap-x-4 text-body-sm text-ink-muted">
+    <span class="inline-flex items-center gap-1.5"><%= sr_icon "lock-closed", small: true %><%= t("book_form.locked") %></span>
+    <label class="sr-check"><%= check_box_tag "book[unlock][]", field, false, id: "book_unlock_#{field}" %><%= t("book_form.unlock") %></label>
+  </div>
+<% end %>

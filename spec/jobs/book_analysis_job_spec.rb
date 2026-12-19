@@ -19,6 +19,21 @@ RSpec.describe BookAnalysisJob, :library_roots do
     expect(book.authors.map(&:name)).to eq([ "Ann Writer" ])
   end
 
+  it "keeps a field edited by the user, and updates it again once unlocked", :aggregate_failures do
+    stub_const("Extractors::Epub", Class.new { def self.call(_path) = Extractors::Result.new(title: "Extracted", publisher: "File Press") })
+    form = Books::MetadataForm.new(book)
+    form.assign_attributes(title: "Mine")
+    form.save
+
+    described_class.perform_now(book)
+    expect(book.reload).to have_attributes(title: "Mine", publisher: "File Press")
+
+    book.unlock_metadata("title")
+    book.save!
+    described_class.perform_now(book)
+    expect(book.reload.title).to eq("Extracted")
+  end
+
   it "marks the book failed with the message when the extractor raises" do
     stub_const("Extractors::Epub", Class.new { def self.call(_path) = raise("bad zip") })
 

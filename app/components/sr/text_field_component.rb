@@ -1,9 +1,9 @@
 module Sr
   class TextFieldComponent < ApplicationComponent
-    TYPES = %i[ text email password url number search ].freeze
+    TYPES = %i[ text email password url number search date ].freeze
 
     def initialize(form:, attribute:, label: nil, type: :text, multiline: false, rows: 4, help: nil, placeholder: nil,
-                   required: false, disabled: false, autocomplete: nil, autofocus: false, mono: false)
+                   required: false, disabled: false, autocomplete: nil, autofocus: false, mono: false, list: nil)
       @form = form
       @attribute = attribute
       @label = label
@@ -17,6 +17,7 @@ module Sr
       @autocomplete = autocomplete
       @autofocus = autofocus
       @mono = mono
+      @list = list
       raise ArgumentError, "unknown type #{type}" unless TYPES.include?(@type)
     end
 
@@ -42,7 +43,7 @@ module Sr
     def control_options
       { id: control_id, class: class_names(@multiline ? "sr-textarea" : "sr-input", "font-mono": @mono),
         placeholder: @placeholder, required: @required, disabled: @disabled, autocomplete: @autocomplete,
-        autofocus: @autofocus, "aria-invalid": (true if error), "aria-describedby": described_by }
+        autofocus: @autofocus, list: @list, "aria-invalid": (true if error), "aria-describedby": described_by }
     end
 
     def control

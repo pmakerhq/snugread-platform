@@ -1,0 +1,83 @@
+---
+en:
+  activemodel:
+    attributes:
+      book:
+        description: Description
+        isbn: ISBN
+        language: Language
+        published_on: Publication date
+        publisher: Publisher
+        series_name: Series
+        series_position: Number in series
+        sort_title: Sort title
+        tag_list: Tags
+        title: Title
+    errors:
+      models:
+        book:
+          attributes:
+            published_on:
+              invalid: is not a valid date
+            series_position:
+              not_a_number: must be a number
+  activerecord:
+    errors:
+      models:
+        book:
+          attributes:
+            isbn:
+              invalid: is not a valid ISBN-10 or ISBN-13
+            published_on:
+              in_future: cannot be in the future
+            series_position:
+              requires_series: needs a series
+  book_form:
+    authors:
+      add: Add an author
+      down: Move down
+      drag: Drag to reorder
+      heading: Authors
+      hint: Drag with a pointer, or use the Move up and Move down buttons. The order is the display order.
+      moved: Moved to position %{position} of %{total}
+      name: Author name
+      remove: Remove author
+      role: Role
+      up: Move up
+    cover:
+      from_file: Use cover from file
+      heading: Cover
+      remove: Remove cover
+      remove_confirm: Remove the cover of this book?
+      upload: Upload cover
+      upload_help: JPEG, PNG or WebP, at least 100 x 100 pixels, up to 10 MB.
+      upload_label: New cover
+    edit: Edit
+    isbn_help: ISBN-10 or ISBN-13. It is stored as an ISBN-13.
+    locked: Edited manually, protected from automatic updates
+    roles:
+      ann: Annotator
+      aui: Introduction
+      author: Author
+      edt: Editor
+      ill: Illustrator
+      pfr: Proofreader
+      trl: Translator
+      wpr: Preface
+    save: Save changes
+    series_position_help: A number such as 2 or 1.5. Leave empty when the book has no number.
+    sort_title_help: Used for alphabetical order. Derived from the title unless you edit it.
+    tag_list_help: Separate tags with commas.
+    unlock: Unlock
+  books:
+    covers:
+      destroy:
+        removed: Cover removed.
+      update:
+        from_file: Looking for the cover in the book file.
+        missing: Choose an image first.
+        replaced: Cover replaced.
+    edit:
+      title: Edit book
+    update:
+      saved: Book saved.

@@ -1,0 +1,10 @@
+<% title = @book.title.presence || File.basename(@book.relative_path, ".*") %>
+<% content_for :title, "#{t(".title")} · #{title} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<nav aria-label="<%= t("browse.breadcrumb") %>" class="text-ink-muted">
+  <%= link_to title, book_path(@book), class: "sr-link" %>
+</nav>
+<h1 class="mt-2 font-display text-display-lg"><%= t(".title") %></h1>
+
+<%= render BookFormComponent.new(book: @book, form: @form, cover_errors: @cover_errors || []) %>

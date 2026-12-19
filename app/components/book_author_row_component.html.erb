@@ -1,0 +1,14 @@
+<li class="sr-drag grid-cols-[44px_minmax(0,1fr)] sm:grid-cols-[44px_minmax(0,1fr)_auto]" data-new-record="true">
+  <button class="sr-drag__handle" type="button" aria-label="<%= t("book_form.authors.drag") %>" aria-describedby="authors_hint"><%= sr_icon "bars-3" %></button>
+  <div class="grid gap-2 py-1 sm:grid-cols-[minmax(0,1fr)_12rem]">
+    <input class="sr-input" type="text" name="<%= field(:name) %>" value="<%= @name %>" autocomplete="off" aria-label="<%= t("book_form.authors.name") %>">
+    <select class="sr-select" name="<%= field(:role) %>" aria-label="<%= t("book_form.authors.role") %>">
+      <%= helpers.options_for_select(role_choices, @role) %>
+    </select>
+  </div>
+  <div class="col-span-2 flex justify-end sm:col-span-1">
+    <button class="sr-icon-btn" type="button" data-action="reorder#up" aria-label="<%= t("book_form.authors.up") %>"><%= sr_icon "arrow-up" %></button>
+    <button class="sr-icon-btn" type="button" data-action="reorder#down" aria-label="<%= t("book_form.authors.down") %>"><%= sr_icon "arrow-down" %></button>
+    <button class="sr-icon-btn" type="button" data-action="nested-form#remove" aria-label="<%= t("book_form.authors.remove") %>"><%= sr_icon "trash" %></button>
+  </div>
+</li>

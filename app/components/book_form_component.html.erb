@@ -1,0 +1,110 @@
+<div class="mt-8 grid gap-8 md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] md:gap-12">
+  <section aria-labelledby="cover-heading" class="flex flex-col gap-4 md:sticky md:top-6 md:self-start">
+    <h2 class="sr-h3" id="cover-heading"><%= t("book_form.cover.heading") %></h2>
+    <div class="mx-auto w-full max-w-[12rem] md:max-w-none">
+      <%= render Sr::CoverComponent.new(book: @book, alt: title, variants: %i[ medium large ], sizes: "256px", lazy: false) %>
+    </div>
+    <% if @book.locked_fields.include?("cover") %>
+      <p class="flex items-start gap-2 text-body-sm text-ink-muted"><%= sr_icon "lock-closed", small: true %><span><%= t("book_form.locked") %></span></p>
+    <% end %>
+
+    <%= form_with url: helpers.book_cover_path(@book), method: :patch, multipart: true, class: "grid gap-3" do |cover_form| %>
+      <div class="sr-field">
+        <label class="sr-label" for="book_cover"><%= t("book_form.cover.upload_label") %></label>
+        <%= file_field_tag "book[cover]", id: "book_cover", accept: Book::COVER_TYPES.join(","), required: true, class: "sr-input",
+              "aria-invalid": (true if @cover_errors.any?), "aria-describedby": ["book_cover_help", ("book_cover_error" if @cover_errors.any?)].compact.join(" ") %>
+        <p class="sr-help" id="book_cover_help"><%= t("book_form.cover.upload_help") %></p>
+        <% if @cover_errors.any? %>
+          <p class="sr-field-error" id="book_cover_error" role="alert"><%= sr_icon "exclamation-circle", small: true %><%= @cover_errors.to_sentence %></p>
+        <% end %>
+      </div>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit, icon: "arrow-up-tray", block: true)) { t("book_form.cover.upload") } %>
+    <% end %>
+
+    <%= helpers.button_to helpers.book_cover_path(@book, source: "file"), method: :patch, class: "sr-btn sr-btn--ghost sr-btn--block", form_class: "contents" do %>
+      <%= sr_icon "arrow-path" %><%= t("book_form.cover.from_file") %>
+    <% end %>
+    <% if @book.cover.attached? %>
+      <%= helpers.button_to helpers.book_cover_path(@book), method: :delete, class: "sr-btn sr-btn--danger sr-btn--block", form: { data: { turbo_confirm: t("book_form.cover.remove_confirm") } } do %>
+        <%= sr_icon "trash" %><%= t("book_form.cover.remove") %>
+      <% end %>
+    <% end %>
+  </section>
+
+  <%= form_with model: @form, scope: :book, url: helpers.book_path(@book), method: :patch, class: "grid max-w-2xl gap-6 rounded-xl bg-surface p-6 shadow-sm" do |f| %>
+    <%= render "shared/error_summary", record: @form %>
+
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :title, required: true, autocomplete: "off") %>
+      <%= render "books/lock_note", field: "title", locked: locked?(:title) %>
+    </div>
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :sort_title, autocomplete: "off", help: t("book_form.sort_title_help")) %>
+      <%= render "books/lock_note", field: "sort_title", locked: locked?(:sort_title) %>
+    </div>
+
+    <fieldset class="grid gap-3" data-controller="nested-form reorder" data-reorder-message="<%= t("book_form.authors.moved") %>" data-nested-form-wrapper-selector-value=".sr-drag" aria-describedby="authors_hint">
+      <legend class="sr-label"><%= t("book_form.authors.heading") %></legend>
+      <template data-nested-form-target="template"><%= render BookAuthorRowComponent.new(id: "NEW_RECORD") %></template>
+      <ol class="grid gap-2" data-controller="sortable" data-sortable-handle-value=".sr-drag__handle" data-sortable-animation-value="150" data-reorder-target="list">
+        <% authors.each_with_index do |author, index| %>
+          <%= render BookAuthorRowComponent.new(id: index, name: author[:name], role: author[:role]) %>
+        <% end %>
+        <li hidden data-nested-form-target="target"></li>
+      </ol>
+      <p class="sr-help" id="authors_hint"><%= t("book_form.authors.hint") %></p>
+      <p class="sr-sr-only" aria-live="polite" data-reorder-target="status"></p>
+      <div><%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "plus", data: { action: "nested-form#add" })) { t("book_form.authors.add") } %></div>
+      <%= render "books/lock_note", field: "authors", locked: locked?(:authors) %>
+    </fieldset>
+
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :series_name, autocomplete: "off", list: "series_options") %>
+      <datalist id="series_options"><%= safe_join(Series.order(:name).pluck(:name).map { tag.option(value: _1) }) %></datalist>
+      <%= render "books/lock_note", field: "series", locked: locked?(:series_name) %>
+    </div>
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :series_position, autocomplete: "off", help: t("book_form.series_position_help")) %>
+      <%= render "books/lock_note", field: "series_position", locked: locked?(:series_position) %>
+    </div>
+
+    <div class="grid gap-2">
+      <div class="sr-field">
+        <%= f.label :language, class: "sr-label" %>
+        <%= f.select :language, language_options, { include_blank: true }, class: "sr-select", "aria-invalid": (true if error(:language)), "aria-describedby": describedby(:language) %>
+        <% if error(:language) %>
+          <p class="sr-field-error" id="book_language_error"><%= sr_icon "exclamation-circle", small: true %><%= error(:language) %></p>
+        <% end %>
+      </div>
+      <%= render "books/lock_note", field: "language", locked: locked?(:language) %>
+    </div>
+<div class="grid gap-6 sm:grid-cols-2">
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :publisher, autocomplete: "off") %>
+      <%= render "books/lock_note", field: "publisher", locked: locked?(:publisher) %>
+    </div>
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :published_on, type: :date) %>
+      <%= render "books/lock_note", field: "published_on", locked: locked?(:published_on) %>
+    </div>
+</div>
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :isbn, autocomplete: "off", mono: true, help: t("book_form.isbn_help")) %>
+      <%= render "books/lock_note", field: "isbn", locked: locked?(:isbn) %>
+    </div>
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :tag_list, autocomplete: "off", list: "tag_options", help: t("book_form.tag_list_help")) %>
+      <datalist id="tag_options"><%= safe_join(Tag.order(:name).pluck(:name).map { tag.option(value: _1) }) %></datalist>
+      <%= render "books/lock_note", field: "tags", locked: locked?(:tag_list) %>
+    </div>
+    <div class="grid gap-2">
+      <%= render Sr::TextFieldComponent.new(form: f, attribute: :description, multiline: true, rows: 8) %>
+      <%= render "books/lock_note", field: "description", locked: locked?(:description) %>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <%= render(Sr::ButtonComponent.new(type: :submit)) { t("book_form.save") } %>
+      <%= render(Sr::ButtonComponent.new(variant: :ghost, href: helpers.book_path(@book))) { t("shared.cancel") } %>
+    </div>
+  <% end %>
+</div>

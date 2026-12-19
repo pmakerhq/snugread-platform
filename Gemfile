@@ -94,3 +94,4 @@ group :test do
 end
 
 gem "wicked", "~> 2.0"
+gem "i18n_data", ">= 1.1"
