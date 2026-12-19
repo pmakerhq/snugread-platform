@@ -1,0 +1,23 @@
+<% content_for :title, "#{t("my_books.title")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<h1 class="font-display text-display-lg"><%= t("my_books.title") %></h1>
+
+<nav aria-label="<%= t("my_books.tabs") %>" class="mt-6">
+  <div class="sr-tabs">
+    <% MyBooksController::TABS.each do |tab| %>
+      <%= link_to t("read_status.#{tab}"), my_books_path(status: tab), class: "sr-tab", "aria-current": ("page" if tab == @status) %>
+    <% end %>
+  </div>
+</nav>
+
+<% if @pagy.count.zero? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t("my_books.empty.#{@status}.title") %></h2>
+    <p class="sr-empty__text"><%= t("my_books.empty.#{@status}.text") %></p>
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: libraries_path, icon: "book-open")) { t("my_books.empty.browse") } %>
+  </div>
+<% else %>
+  <div class="mt-8"><%= render Sr::BookGridComponent.new(books: @books) %></div>
+  <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+<% end %>

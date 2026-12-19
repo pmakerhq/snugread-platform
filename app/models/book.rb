@@ -71,6 +71,7 @@ class Book < ApplicationRecord
   has_many :file_backups, dependent: :nullify
   has_many :epub_repairs, dependent: :destroy
   has_many :reading_list_items, dependent: :delete_all
+  has_many :read_statuses, dependent: :delete_all
 
   # Covers live on the disposable `images` service, regenerable from the book file.
   has_one_attached :cover do |attachable|
@@ -113,6 +114,11 @@ class Book < ApplicationRecord
   scope :with_card_data, -> { includes(:library, :series, :authors).with_attached_cover }
   # Whitelisted keys only: the values are static SQL.
   scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }
+  # Books by the user's read status: to_read, reading, read, or none (no row).
+  scope :with_read_status, lambda { |user, status|
+    joined = joins(sanitize_sql_array([ "LEFT JOIN read_statuses ON read_statuses.book_id = books.id AND read_statuses.user_id = ?", user.id ]))
+    status.to_s == "none" ? joined.where(read_statuses: { id: nil }) : joined.where(read_statuses: { status: ReadStatus.statuses.fetch(status.to_s) })
+  }
   # Volume order: unnumbered last, fractional positions included.
   scope :in_series_order, -> { reorder(Arel.sql("books.series_position IS NULL, books.series_position, books.sort_title COLLATE NOCASE, books.id")) }
   # Reading time buckets in minutes: short < 120, medium 120-360, long > 360.

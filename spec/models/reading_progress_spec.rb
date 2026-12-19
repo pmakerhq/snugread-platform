@@ -92,4 +92,15 @@ RSpec.describe ReadingProgress do
     progress.save!
     expect { progress.book.destroy }.to change(described_class, :count).by(-1)
   end
+
+  describe "read status" do
+    it "moves the status to reading, then read, as progress is saved" do
+      progress.percentage = 0.3
+      progress.save!
+      expect(progress.user.read_statuses.find_by(book: progress.book)).to have_attributes(status: "reading", source: "automatic")
+
+      progress.update!(percentage: 0.99)
+      expect(progress.user.read_statuses.find_by(book: progress.book)).to have_attributes(status: "read", source: "automatic")
+    end
+  end
 end

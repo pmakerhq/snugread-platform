@@ -36,6 +36,8 @@ class ReadingProgress < ApplicationRecord
   validates :book_id, uniqueness: { scope: :user_id }
   validate :locator_shape
 
+  after_save_commit { ReadStatus.record_progress(user:, book:, percentage:) }
+
   # Creates or updates the single row of this user and book. Two simultaneous first writes race on the
   # unique index: the loser retries once and updates the winner's row.
   def self.save_for!(user:, book:, **attributes)

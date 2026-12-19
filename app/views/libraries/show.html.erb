@@ -20,7 +20,7 @@
   </div>
 </div>
 
-<% if @pagy.count.zero? %>
+<% if @pagy.count.zero? && @status.nil? %>
   <div class="sr-empty mt-8">
     <h2 class="sr-empty__title"><%= t("browse.library.empty_title") %></h2>
     <p class="sr-empty__text"><%= t("browse.library.empty_text") %></p>
@@ -33,9 +33,13 @@
     <%= form_with url: library_path(@library.slug), method: :get, class: "mb-6 flex flex-wrap items-center gap-3", data: { controller: "auto-submit" } do %>
       <%= label_tag :sort, t("browse.sort.label"), class: "font-semibold" %>
       <%= select_tag :sort, options_for_select(Book::SORTS.keys.map { |key| [ t("browse.sort.#{key}"), key ] }, @sort), class: "sr-select w-auto", data: { action: "auto-submit#submit" } %>
+      <%= render "shared/status_filter" %>
       <%= button_tag t("browse.sort.apply"), type: :submit, name: nil, class: "sr-btn sr-btn--secondary", data: { auto_submit_target: "button" } %>
     <% end %>
 
+    <% if @pagy.count.zero? %>
+      <p class="text-ink-muted"><%= t("read_status.filter.no_match") %></p>
+    <% end %>
     <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
       <%= render Sr::BookGridComponent.new(books: @books, selectable: true) %>
     <% end %>

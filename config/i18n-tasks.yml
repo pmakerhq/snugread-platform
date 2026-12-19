@@ -197,6 +197,9 @@ ignore_unused:
   - "epub_repairs.errors.*"
   - "epub_repairs.issues.*"
   - "epub_repairs.report.codes.*"
+  - "my_books.empty.*"
+  - "read_status.{to_read,reading,read}"
+  - "read_status.filter.*"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'

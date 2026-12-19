@@ -1,0 +1,35 @@
+---
+en:
+  browse:
+    nav:
+      my_books: My books
+  my_books:
+    empty:
+      browse: Browse libraries
+      read:
+        text: Books you finish, or mark as read, appear here.
+        title: Nothing read yet
+      reading:
+        text: Books you start, or mark as reading, appear here.
+        title: Nothing in progress
+      to_read:
+        text: Mark a book as “To read” from its page or its card.
+        title: Your to-read list is empty
+    tabs: Reading status
+    title: My books
+  read_status:
+    clear: Clear
+    filter:
+      all: All books
+      apply: Filter
+      label: Status
+      no_match: No books match this status.
+      none: No status
+      read: Read
+      reading: Reading
+      to_read: To read
+    label: Reading status
+    menu_label: Reading status for %{title}
+    read: Read
+    reading: Reading
+    to_read: To read

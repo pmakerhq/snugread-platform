@@ -1,0 +1,14 @@
+<div id="<%= helpers.dom_id(@book, :read_status) %>" class="flex flex-wrap items-center gap-3">
+  <div class="sr-segmented" role="group" aria-label="<%= t("read_status.label") %>">
+    <% ReadStatus.statuses.each_key do |status| %>
+      <%= helpers.button_to helpers.book_read_status_path(@book, status: status), method: :put, class: "sr-segmented__item", form: { class: "contents" }, "aria-pressed": (@status == status).to_s do %>
+        <%= t("read_status.#{status}") %>
+      <% end %>
+    <% end %>
+  </div>
+  <% if @status %>
+    <%= helpers.button_to helpers.book_read_status_path(@book), method: :delete, class: "sr-btn sr-btn--quiet", form: { class: "contents" } do %>
+      <%= sr_icon "x-mark" %><%= t("read_status.clear") %>
+    <% end %>
+  <% end %>
+</div>

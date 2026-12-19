@@ -5,6 +5,9 @@
 <h1 class="mt-2 font-display text-display-lg"><%= @series.name %></h1>
 <p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @books.size) %></p>
 
+<%= render "shared/status_filter_form", url: series_path(@series) %>
+<% if @books.empty? %><p class="mt-8 text-ink-muted"><%= t("read_status.filter.no_match") %></p><% end %>
+
 <div class="mt-8">
   <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
     <%= render Sr::BookGridComponent.new(books: @books, show_library: @books.map(&:library_id).uniq.size > 1, selectable: true) %>

@@ -1,0 +1,5 @@
+<%# Stand-alone filter form for pages without other browse controls (series, author). %>
+<%= form_with url: url, method: :get, class: "mt-6 flex flex-wrap items-center gap-3", data: { controller: "auto-submit" } do %>
+  <%= render "shared/status_filter" %>
+  <%= button_tag t("read_status.filter.apply"), type: :submit, name: nil, class: "sr-btn sr-btn--secondary", data: { auto_submit_target: "button" } %>
+<% end %>

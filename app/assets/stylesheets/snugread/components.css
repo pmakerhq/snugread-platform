@@ -103,6 +103,12 @@
   .sr-tab[aria-selected="true"], .sr-tab[aria-current="page"] { background: var(--raised); color: var(--ink); box-shadow: var(--elevation-sm); }
   .sr-tab__count { font: 400 14px/1 var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
+  /* ---------- Segmented control ---------- */
+  .sr-segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: var(--radius-full); background: var(--sunk); max-width: 100%; }
+  .sr-segmented__item { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--ink-muted); font: 600 16px/1 var(--font-sans); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+  .sr-segmented__item:hover { color: var(--ink); }
+  .sr-segmented__item[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: var(--elevation-sm); }
+
   /* ---------- Dropdown menu ---------- */
   .sr-menu { min-width: 220px; padding: 6px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--elevation-md); border: 1px solid var(--line); z-index: var(--z-dropdown); }
   .sr-menu[popover] { margin: 8px 0 0; inset: auto; position-area: block-end span-inline-end; }

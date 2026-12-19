@@ -1,0 +1,35 @@
+---
+fr:
+  browse:
+    nav:
+      my_books: Mes livres
+  my_books:
+    empty:
+      browse: Parcourir les bibliothèques
+      read:
+        text: Les livres que vous terminez, ou marquez comme lus, apparaissent ici.
+        title: Rien de lu pour l’instant
+      reading:
+        text: Les livres que vous commencez, ou marquez comme en cours, apparaissent ici.
+        title: Rien en cours
+      to_read:
+        text: Marquez un livre « À lire » depuis sa page ou sa carte.
+        title: Votre liste à lire est vide
+    tabs: Statut de lecture
+    title: Mes livres
+  read_status:
+    clear: Effacer
+    filter:
+      all: Tous les livres
+      apply: Filtrer
+      label: Statut
+      no_match: Aucun livre ne correspond à ce statut.
+      none: Sans statut
+      read: Lu
+      reading: En cours
+      to_read: À lire
+    label: Statut de lecture
+    menu_label: Statut de lecture de %{title}
+    read: Lu
+    reading: En cours
+    to_read: À lire
