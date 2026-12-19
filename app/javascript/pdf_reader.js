@@ -3,11 +3,15 @@
 import "./reader/pdfjs_global"
 import { Application } from "@hotwired/stimulus"
 import Dialog from "@stimulus-components/dialog"
+import Notification from "@stimulus-components/notification"
+import ReadingProgressController from "./reader/reading_progress_controller"
 import ReaderPdfController from "./reader/reader_pdf_controller"
 import ReaderTocController from "./reader/reader_toc_controller"
 import "pdfjs-dist/web/pdf_viewer.css"
 
 const application = Application.start()
 application.register("dialog", Dialog)
+application.register("notification", Notification)
+application.register("reading-progress", ReadingProgressController)
 application.register("reader-pdf", ReaderPdfController)
 application.register("reader-toc", ReaderTocController)

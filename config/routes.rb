@@ -38,7 +38,9 @@ Rails.application.routes.draw do
           get :download
           get :cover
         end
+        resource :progress, only: %i[ show update ]
       end
+      resources :progresses, only: :index
       match "*path", to: "errors#not_found", via: :all
     end
   end
@@ -82,6 +84,7 @@ Rails.application.routes.draw do
     get :download, on: :member
     get :related, on: :member
     resource :reader, only: :show
+    resource :progress, only: :update
     resource :file, only: :show, module: :books
     resource :cover, only: %i[ update destroy ], module: :books
   end

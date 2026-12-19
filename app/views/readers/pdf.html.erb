@@ -4,8 +4,11 @@
   <%= javascript_include_tag "pdf_reader", type: "module" %>
 <% end %>
 
-<div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog"
-     data-action="reader:toc->reader-toc#load reader-toc:goto->reader-pdf#goTo"
+<div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog reading-progress"
+     data-action="reader:toc->reader-toc#load reader:relocate->reading-progress#relocated reader-toc:goto->reader-pdf#goTo"
+     data-reader-pdf-resume-value="<%= (@progress&.locator || {}).to_json %>"
+     data-reader-pdf-resume-percentage-value="<%= @progress ? @progress.percentage.to_f : 0 %>"
+     data-reading-progress-url-value="<%= book_progress_path(@book) %>"
      data-reader-pdf-file-url-value="<%= book_file_path(@book) %>"
      data-reader-pdf-worker-url-value="<%= asset_path("pdf.worker.min.js") %>"
      data-reader-pdf-announce-value="<%= t("reader.pdf.announce", page: "{page}", count: "{count}") %>">
@@ -23,6 +26,7 @@
       <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.pdf.last"), disabled: true, data: { reader_pdf_target: "last", action: "reader-pdf#last" }) %>
     </div>
     <div class="flex items-center gap-1">
+      <span class="sr-pill sr-pill--warning" role="status" data-reading-progress-target="error" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reading_progress.not_saved") %></span>
       <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass-minus", label: t("reader.pdf.zoom_out"), disabled: true, data: { reader_pdf_target: "zoomOut", action: "reader-pdf#zoomOut" }) %>
       <label for="pdf-zoom" class="sr-sr-only"><%= t("reader.pdf.zoom") %></label>
       <select id="pdf-zoom" class="sr-select w-32" disabled data-reader-pdf-target="zoom" data-action="change->reader-pdf#setZoom">
@@ -58,6 +62,13 @@
       </div>
     </div>
   </div>
+
+  <% if @progress&.device_name.present? && @progress.device_name != ReadingProgress.device_name_from(request.user_agent) %>
+    <div class="sr-toasts" id="toasts">
+      <%= render Sr::ToastComponent.new(tone: :info, title: t("reading_progress.continued_from", device: @progress.device_name),
+            body: t("reading_progress.continued_from_body", time: time_ago_in_words(@progress.updated_at)), timeout: 8000) %>
+    </div>
+  <% end %>
 
   <div class="sr-sr-only" aria-live="polite" data-reader-pdf-target="announcer"></div>
   <%= render Reader::TocComponent.new %>

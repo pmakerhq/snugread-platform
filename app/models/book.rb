@@ -64,6 +64,7 @@ class Book < ApplicationRecord
   has_many :book_authors, -> { order(:position) }, dependent: :destroy
   has_many :authors, through: :book_authors
   has_many :book_tags, dependent: :destroy
+  has_many :reading_progresses, dependent: :destroy
   has_many :tags, through: :book_tags
   has_many :collection_books, dependent: :delete_all
 

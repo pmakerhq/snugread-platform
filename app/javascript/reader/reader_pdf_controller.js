@@ -8,7 +8,7 @@ import { EventBus, LinkTarget, PDFLinkService, PDFViewer, ScrollMode } from "pdf
 export default class extends Controller {
   static targets = [ "container", "viewer", "loading", "loadingPercent", "error", "errorTitle", "errorText", "announcer",
                      "first", "previous", "next", "last", "pageInput", "count", "zoom", "zoomIn", "zoomOut", "single" ]
-  static values = { fileUrl: String, workerUrl: String, announce: String }
+  static values = { fileUrl: String, workerUrl: String, announce: String, resume: Object, resumePercentage: Number }
 
   async connect() {
     this.keydown = this.keydown.bind(this)
@@ -66,12 +66,22 @@ export default class extends Controller {
     for (const target of [ this.zoomTarget, this.zoomInTarget, this.zoomOutTarget, this.singleTarget ]) target.disabled = false
     this.loadingTarget.hidden = true
     this.containerTarget.focus()
+    this.viewer.currentPageNumber = this.resumePage()
     this.relocated(this.viewer.currentPageNumber)
     // Preset zoom modes follow the container (resize, orientation change) and stay on the current page.
     this.resizeObserver = new ResizeObserver(() => {
       if (this.preset) this.viewer.currentScaleValue = this.preset
     })
     this.resizeObserver.observe(this.containerTarget)
+  }
+
+  // Page to reopen: the saved page, else the book-wide fraction (locator from another reader), else the stored percentage.
+  resumePage() {
+    const count = this.viewer.pagesCount
+    const { position, totalProgression } = this.resumeValue.locations ?? {}
+    if (Number.isInteger(position)) return Math.min(Math.max(position, 1), count)
+    const fraction = typeof totalProgression === "number" ? totalProgression : this.resumePercentageValue
+    return Math.min(count, Math.max(1, Math.round(fraction * (count - 1)) + 1))
   }
 
   // --- navigation

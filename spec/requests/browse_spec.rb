@@ -192,6 +192,17 @@ RSpec.describe "Browse", :library_roots, type: :request do
     end
 
     describe "book page" do
+      it "offers to continue reading with the saved percentage, only for the current user" do
+        book = add_book("Emma", relative_path: "emma.epub")
+        create(:reading_progress, book: book, percentage: 0.9)
+        get book_path(book)
+        expect(response.body).not_to include("Continue reading")
+
+        create(:reading_progress, user: user, book: book, percentage: 0.424)
+        get book_path(book)
+        expect(response.body).to include("Continue reading (42%)").and include('aria-valuenow="42"')
+      end
+
       it "shows the metadata, hides empty fields and links authors and series" do
         series = Series.create!(name: "Rougon")
         book = add_book("La Faute", author: Author.for_name("Emile Zola"), series: series, position: 5,
