@@ -209,7 +209,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
     end
 
     it "takes series, position and title from the file name when the file has none" do
-      book = named_book("Tiny Heroes/Tiny Heroes #003 - First Flight.cbz") { |path| path.binwrite("not a zip") }
+      book = named_book("Tiny Heroes/Tiny Heroes #003 - First Flight.cbz") { |path| build_cbz(path) }
 
       described_class.perform_now(book)
       expect(book.reload).to have_attributes(series_position: 3, title: "First Flight")
