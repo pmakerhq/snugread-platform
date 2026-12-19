@@ -55,6 +55,8 @@
       <% end %>
     </div>
 
+    <%= render "collections/book_menu", book: @book %>
+
     <% if @book.description.present? %>
       <section aria-labelledby="description-heading" class="flex flex-col gap-2">
         <h2 class="sr-h3" id="description-heading"><%= t("browse.description") %><%= metadata_source_hint(@book, :description) %></h2>

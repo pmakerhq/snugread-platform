@@ -1,0 +1,7 @@
+<% if params[:from] == "book" %>
+  <%= turbo_stream.replace dom_id(@book, :collections), method: :morph,
+        partial: "collections/book_menu", locals: { book: @book, open: true } %>
+<% else %>
+  <%= turbo_stream.remove dom_id(@book, :grid_item) %>
+  <%= turbo_stream.update dom_id(@collection, :count), t("browse.book_count", count: @collection.browsable_books.count) %>
+<% end %>

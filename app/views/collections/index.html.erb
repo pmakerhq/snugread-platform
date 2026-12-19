@@ -1,0 +1,22 @@
+<% content_for :title, "#{t("collections.nav")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="font-display text-display-lg"><%= t("collections.nav") %></h1>
+  <%= render(Sr::ButtonComponent.new(href: new_collection_path, icon: "plus")) { t(".new") } %>
+</div>
+
+<% if @collections.empty? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
+    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+    <%= render(Sr::ButtonComponent.new(href: new_collection_path, icon: "plus")) { t(".create_first") } %>
+  </div>
+<% else %>
+  <div class="sr-grid mt-8">
+    <% @collections.each do |collection| %>
+      <%= render Sr::CollectionCardComponent.new(collection: collection, books: @covers.fetch(collection)) %>
+    <% end %>
+  </div>
+  <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+<% end %>

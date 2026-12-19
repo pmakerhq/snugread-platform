@@ -30,3 +30,6 @@ application.register("sortable", Sortable)
 
 import ReorderController from "./reorder_controller"
 application.register("reorder", ReorderController)
+
+import DetailsMenuController from "./details_menu_controller"
+application.register("details-menu", DetailsMenuController)

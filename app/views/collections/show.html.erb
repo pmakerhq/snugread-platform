@@ -1,0 +1,43 @@
+<% content_for :title, "#{@collection.name} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<p><%= link_to t("browse.back_to", name: t("collections.nav")), collections_path, class: "sr-link" %></p>
+
+<div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+  <div class="min-w-0">
+    <h1 class="font-display text-display-lg break-words"><%= @collection.name %></h1>
+    <p class="mt-1 text-ink-muted" id="<%= dom_id(@collection, :count) %>"><%= t("browse.book_count", count: @pagy.count) %></p>
+  </div>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: edit_collection_path(@collection), icon: "pencil-square")) { t(".edit") } %>
+    <%= button_to collection_path(@collection), method: :delete, class: "sr-btn sr-btn--danger", data: { turbo_confirm: t(".delete_confirm", name: @collection.name) } do %>
+      <%= sr_icon "trash" %><%= t(".delete") %>
+    <% end %>
+  </div>
+</div>
+
+<% if @collection.description.present? %>
+  <p class="mt-4 max-w-prose whitespace-pre-line"><%= @collection.description %></p>
+<% end %>
+
+<% if @pagy.count.zero? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
+    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+  </div>
+<% else %>
+  <%= turbo_frame_tag "collection_books", data: { turbo_action: "advance" }, class: "mt-8 block" do %>
+    <%= form_with url: collection_path(@collection), method: :get, class: "mb-6 flex flex-wrap items-center gap-3", data: { controller: "auto-submit" } do %>
+      <%= label_tag :sort, t("browse.sort.label"), class: "font-semibold" %>
+      <%= select_tag :sort, options_for_select(Collection::SORTS.keys.map { |key| [ t("collections.sort.#{key}"), key ] }, @sort), class: "sr-select w-auto", data: { action: "auto-submit#submit" } %>
+      <%= button_tag t("browse.sort.apply"), type: :submit, name: nil, class: "sr-btn sr-btn--secondary", data: { auto_submit_target: "button" } %>
+    <% end %>
+
+    <%= render Sr::BookGridComponent.new(books: @books, footer: ->(book) {
+      button_to collection_book_path(@collection, book), method: :delete, class: "sr-btn sr-btn--ghost w-full justify-start px-0 text-body-sm", form: { data: { turbo_frame: "_top" } } do
+        safe_join([ sr_icon("x-mark", small: true), t("collections.show.remove"), tag.span(": #{book.title}", class: "sr-sr-only") ])
+      end
+    }) %>
+    <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+  <% end %>
+<% end %>
