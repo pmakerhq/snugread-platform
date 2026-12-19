@@ -1,5 +1,22 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: users
+#
+#  id              :integer          not null, primary key
+#  disabled_at     :datetime
+#  email_address   :string           not null
+#  locale          :string
+#  password_digest :string           not null
+#  role            :string           default("member"), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_email_address  (email_address) UNIQUE
+#
 RSpec.describe User do
   subject(:user) { build(:user) }
 

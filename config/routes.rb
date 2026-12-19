@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   resource :session, only: %i[ new create destroy ]
+  resource :account, only: %i[ edit update ]
   resources :passwords, param: :token, only: %i[ new create edit update ]
   mount Rswag::Ui::Engine => "/api-docs"
   mount Rswag::Api::Engine => "/api-docs"

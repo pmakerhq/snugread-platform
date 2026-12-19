@@ -18,15 +18,16 @@ data:
   # and the files matching a pattern in the order `Dir.glob` returns them.
   read:
     - config/locales/%{locale}.yml
-    - config/locales/*.%{locale}.yml
+    - config/locales/**/*.%{locale}.yml
+    ## More files:
+    # - config/locales/**/*.%{locale}.yml
 
   # Locale files to write new keys to, based on a list of key pattern => file rules. Matched from top to bottom:
   # `i18n-tasks normalize -p` will force move the keys according to these rules
   write:
-    ## For example, write devise and simple form keys to their respective files:
-    # - ['{devise, simple_form}.*', 'config/locales/\1.%{locale}.yml']
-    ## Catch-all default:
-    # - config/locales/%{locale}.yml
+    - ['{accounts,passwords_mailer}.*', 'config/locales/account.%{locale}.yml']
+    - ['shared.account', 'config/locales/account.%{locale}.yml']
+    - config/locales/%{locale}.yml
 
   # External locale data (e.g. gems).
   # This data is not considered unused and is never written to.
@@ -164,6 +165,7 @@ ignore_unused:
   - "users.roles.*"
   - "activerecord.*"
   - "user_status.*"
+  - "accounts.edit.locales.*"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'

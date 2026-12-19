@@ -1,0 +1,22 @@
+---
+en:
+  accounts:
+    edit:
+      automatic: Automatic (browser)
+      language: Language
+      language_help: Automatic follows your browser language.
+      locales:
+        en: English
+        fr: Français
+      submit: Save
+      title: Account
+    update:
+      updated: Account updated
+  passwords_mailer:
+    reset:
+      expires: This link will expire in %{duration}.
+      link_text: this password reset page
+      subject: Reset your password
+      text_intro: You can reset your password on
+  shared:
+    account: Account
