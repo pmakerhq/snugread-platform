@@ -24,15 +24,17 @@ module Epub
     def initialize(zip)
       @zip = zip
       @replacements = {}
+      @additions = {}
       zip.each { |entry| raise Error, "unsafe entry name: #{entry.name.truncate(80)}" if unsafe?(entry.name) }
     end
 
     def names = @zip.entries.select(&:file?).map(&:name)
-    def include?(name) = @zip.find_entry(name)&.file? || false
+    def include?(name) = @additions.key?(name) || @zip.find_entry(name)&.file? || false
 
     # Bytes of an entry (binary), as replaced if it was.
     def read(name, max: MAX_TEXT_BYTES)
       return @replacements[name] if @replacements.key?(name)
+      return @additions[name] if @additions.key?(name)
 
       entry = @zip.find_entry(name)
       raise Error, "no such entry: #{name}" unless entry&.file?
@@ -49,7 +51,15 @@ module Epub
       @replacements[name] = bytes.to_s.b
     end
 
-    def changed? = @replacements.any?
+    # A new entry, appended after the existing ones.
+    def add(name, bytes)
+      raise Error, "unsafe entry name: #{name.truncate(80)}" if unsafe?(name)
+      raise Error, "entry exists: #{name}" if include?(name)
+
+      @additions[name] = bytes.to_s.b
+    end
+
+    def changed? = @replacements.any? || @additions.any?
 
     # Writes the archive to `path` (never the archive being read).
     def write(path)
@@ -57,6 +67,10 @@ module Epub
 
       Zip::OutputStream.open(path.to_s) do |out|
         ordered_entries.each { |entry| copy(entry, out) }
+        @additions.each do |name, bytes|
+          out.put_next_entry(name)
+          out.write(bytes)
+        end
       end
     end
 

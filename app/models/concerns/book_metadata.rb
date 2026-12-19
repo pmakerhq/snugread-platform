@@ -54,6 +54,7 @@ module BookMetadata
       assign_cover(result.cover) if writable.("cover", result.cover, user && !result.try(:keeps_cover?) && (result.cover.present? || cover.attached?))
 
       self.metadata_sources = sources
+      self.write_back_requested = true if user && metadata_changes.any?
       save!(context: (:user_edit if user))
     end
     # An analysis reindexes once it finishes; any other source (user edit, enrichment) reindexes now.
@@ -74,6 +75,7 @@ module BookMetadata
   def replace_cover(upload)
     self.cover = upload
     lock_cover
+    self.write_back_requested = true
   end
 
   def remove_cover
