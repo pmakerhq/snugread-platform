@@ -68,6 +68,13 @@ class Book < ApplicationRecord
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
   validates :relative_path, uniqueness: { scope: :library_id }
 
+  LAYOUT_COLUMNS = %w[ title series_position published_on ].freeze
+
+  # Set while metadata extraction fills the book: an analysis alone never reorganizes an external library.
+  attr_accessor :analyzing
+
+  after_update_commit :organize_later, if: -> { !analyzing && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
+
   # Absolute file path, guaranteed to stay inside the library folder.
   def absolute_path
     root = Pathname(library.path)
@@ -76,4 +83,15 @@ class Book < ApplicationRecord
 
     root.join(path).to_s
   end
+
+  # Arguments for BookLayout.relative_path.
+  def layout_attributes
+    { format: format, title: title.presence || File.basename(relative_path, ".*"), author: authors.first&.name, series: series&.name,
+      series_position: series_position, year: published_on&.year }
+  end
+
+  private
+    def organize_later
+      BookOrganizeJob.perform_later(self) if library.writable?
+    end
 end

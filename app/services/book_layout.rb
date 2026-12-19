@@ -1,0 +1,67 @@
+# Pure path builder for files in writable libraries:
+#   series:      Author/Series/Series 01 - Title.epub
+#   comic:       Series/Series #001.cbz
+#   standalone:  Author/Title (Year)/Title - Author.epub
+# No gem: zaru only strips characters, it does not cover reserved names, NFC or byte truncation.
+module BookLayout
+  COMIC_FORMATS = %w[ cbz cbr ].freeze
+  RESERVED_NAMES = (%w[ CON PRN AUX NUL ] + (1..9).flat_map { |n| [ "COM#{n}", "LPT#{n}" ] }).freeze
+  MAX_BYTES = 200
+  UNKNOWN_AUTHOR = "Unknown Author".freeze
+  EXTENSION = /\.[A-Za-z0-9]{1,5}\z/
+
+  module_function
+
+  def relative_path(format:, title:, author: nil, series: nil, series_position: nil, year: nil)
+    ext = format.to_s.downcase
+    title = title.presence || "Unknown"
+    author = author.presence || UNKNOWN_AUTHOR
+    series = series.presence
+
+    if series && COMIC_FORMATS.include?(ext)
+      comic_path(series, series_position, title, ext)
+    elsif series
+      File.join(sanitize(author), sanitize(series), sanitize("#{series_label(series, series_position, title, pad: 2)}.#{ext}"))
+    else
+      folder = year ? "#{title} (#{year})" : title
+      File.join(sanitize(author), sanitize(folder), sanitize("#{title} - #{author}.#{ext}"))
+    end
+  end
+
+  def sanitize(component)
+    name = component.to_s.unicode_normalize(:nfc)
+    name = name.gsub(":", " -").gsub(%r{[/\\*?"<>|[:cntrl:]]}, "_")
+    name = name.sub(/\A\.+/, "").sub(/[. ]+\z/, "")
+    name = truncate(name)
+    name = name.sub(/[. ]+\z/, "")
+    name = "Unknown" if name.empty?
+    name = name.sub(/\A[^.]*/) { |stem| "#{stem}_" } if RESERVED_NAMES.include?(name[/\A[^.]*/].strip.upcase)
+    name
+  end
+
+  def comic_path(series, position, title, ext)
+    file = position ? "#{series} ##{format_position(position, 3)}" : "#{series} - #{title}"
+    File.join(sanitize(series), sanitize("#{file}.#{ext}"))
+  end
+
+  def series_label(series, position, title, pad:)
+    position ? "#{series} #{format_position(position, pad)} - #{title}" : "#{series} - #{title}"
+  end
+
+  # 1 -> "01", 1.5 -> "01.5"
+  def format_position(position, width)
+    whole, fraction = position.to_d.to_s("F").split(".")
+    fraction = nil if fraction.to_i.zero?
+    [ whole.rjust(width, "0"), fraction ].compact.join(".")
+  end
+
+  # Keeps a short trailing extension intact.
+  def truncate(name)
+    return name if name.bytesize <= MAX_BYTES
+
+    ext = name[EXTENSION].to_s
+    stem = name.delete_suffix(ext)
+    stem = stem.byteslice(0, MAX_BYTES - ext.bytesize).scrub("")
+    stem + ext
+  end
+end
