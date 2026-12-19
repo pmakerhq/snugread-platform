@@ -95,6 +95,33 @@ RSpec.describe Book, :library_roots do
     end
   end
 
+  describe "#readable_path", :library_roots do
+    let(:library) { create(:library) }
+    let(:root) { Pathname(library.path) }
+    let(:book) { build(:book, library: library, relative_path: "a/emma.epub") }
+
+    it "returns the real path of an existing file" do
+      root.join("a").mkpath
+      root.join("a/emma.epub").write("x")
+      expect(book.readable_path).to eq(root.join("a/emma.epub").realpath.to_s)
+    end
+
+    it "is nil for a missing file, a removed book and a path leaving the library" do
+      expect(book.readable_path).to be_nil
+      book.relative_path = "../x.epub"
+      expect(book.readable_path).to be_nil
+      book.relative_path = "/etc/passwd"
+      expect(book.readable_path).to be_nil
+    end
+
+    it "is nil for a symlink resolving outside the library" do
+      outside = Pathname(Dir.mktmpdir).join("secret.epub").tap { |file| file.write("x") }
+      File.symlink(outside, root.join("link.epub"))
+      book.relative_path = "link.epub"
+      expect(book.readable_path).to be_nil
+    end
+  end
+
   describe ".problem_files" do
     it "lists failed books that are not removed" do
       failed = create(:book, library: library, status: "failed")

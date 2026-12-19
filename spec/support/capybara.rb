@@ -7,6 +7,8 @@ Capybara.register_driver(:playwright) do |app|
 end
 
 Capybara.default_max_wait_time = 5
+# Icon-only controls are found by their aria-label, as assistive technology does.
+Capybara.enable_aria_label = true
 
 RSpec.configure do |config|
   config.before(:each, type: :system) { driven_by :playwright }

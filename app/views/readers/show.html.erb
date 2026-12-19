@@ -1,0 +1,50 @@
+<% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
+
+<div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog"
+     data-action="reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader-toc:goto->reader#goTo"
+     data-reader-file-url-value="<%= book_file_path(@book) %>"
+     data-reader-no-toc-value="<%= t("reader.toc.none") %>"
+     data-reader-announce-value="<%= t("reader.announce", chapter: "{chapter}", percent: "{percent}") %>">
+  <%= render Reader::ToolbarComponent.new(book: @book) %>
+
+  <div class="relative flex min-h-0 flex-1">
+    <button type="button" class="group flex w-11 flex-none cursor-pointer items-center justify-center border-0 bg-transparent text-ink hover:bg-hover disabled:cursor-not-allowed disabled:text-ink-subtle disabled:hover:bg-transparent sm:w-16"
+            aria-label="<%= t("reader.previous_page") %>" data-reader-target="left" data-action="reader#goLeft">
+      <%= sr_icon "chevron-left" %>
+    </button>
+
+    <main id="main" class="relative min-w-0 flex-1 outline-none" role="document" tabindex="-1" lang="<%= @book.language.presence %>" data-reader-target="stage"></main>
+
+    <button type="button" class="group flex w-11 flex-none cursor-pointer items-center justify-center border-0 bg-transparent text-ink hover:bg-hover disabled:cursor-not-allowed disabled:text-ink-subtle disabled:hover:bg-transparent sm:w-16"
+            aria-label="<%= t("reader.next_page") %>" data-reader-target="right" data-action="reader#goRight">
+      <%= sr_icon "chevron-right" %>
+    </button>
+
+    <div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-paper" data-reader-target="loading" role="status">
+      <%= sr_icon "arrow-path", class: "sr-spin" %>
+      <p class="m-0 text-ink-muted"><%= t("reader.loading") %> <span class="tabular-nums" data-reader-target="loadingPercent"></span></p>
+    </div>
+
+    <div class="sr-empty absolute inset-0 z-10 m-0 max-w-none justify-center bg-paper" role="alert" data-reader-target="error" hidden>
+      <h1 class="sr-empty__title"><%= t("reader.error.title") %></h1>
+      <p class="sr-empty__text" data-reader-target="errorText" data-default="<%= t("reader.error.unreadable") %>" data-not-found="<%= t("reader.error.not_found") %>"><%= t("reader.error.unreadable") %></p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <%= render(Sr::ButtonComponent.new(href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("reader.error.download") } %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: book_path(@book), icon: "arrow-left", data: { turbo: false })) { t("reader.back_to_book") } %>
+      </div>
+    </div>
+  </div>
+
+  <footer data-reader-target="footer" class="flex flex-none flex-col gap-2 px-4 pb-4 pt-3 sm:px-[92px] sm:pb-5">
+    <div class="sr-progress sr-progress--thin" role="progressbar" aria-label="<%= t("reader.position") %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-reader-target="bar">
+      <div class="sr-progress__track"><div class="sr-progress__fill" style="width: 0%" data-reader-target="fill"></div></div>
+    </div>
+    <p class="m-0 flex justify-between gap-4 text-body-sm tabular-nums text-ink-muted">
+      <span class="truncate" data-reader-target="footChapter"></span>
+      <span class="flex-none"><%= t("reader.percent_html", percent: tag.span("0", data: { reader_target: "percent" })) %></span>
+    </p>
+  </footer>
+
+  <div class="sr-sr-only" aria-live="polite" data-reader-target="announcer"></div>
+  <%= render Reader::TocComponent.new %>
+</div>

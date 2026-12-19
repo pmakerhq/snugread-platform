@@ -6,15 +6,17 @@
     "playwright": "^1.66.1"
   },
   "scripts": {
-    "build": "esbuild app/javascript/*.* --bundle --sourcemap --format=esm --outdir=app/assets/builds --public-path=/assets",
+    "build": "esbuild app/javascript/*.* --bundle --sourcemap --format=esm --external:./pdf.js --outdir=app/assets/builds --public-path=/assets",
     "build:css": "tailwindcss -i ./app/assets/stylesheets/application.tailwind.css -o ./app/assets/builds/application.css --minify"
   },
   "dependencies": {
     "@hotwired/stimulus": "^3.2.2",
     "@hotwired/turbo-rails": "^8.0.23",
     "@stimulus-components/clipboard": "^5.0.0",
+    "@stimulus-components/dialog": "^1.0.1",
     "@stimulus-components/notification": "^3.0.0",
     "@tailwindcss/cli": "^4.3.5",
+    "foliate-js": "github:johnfactotum/foliate-js#78914aef4466eb960965702401634c2cb348e9b1",
     "tailwindcss": "^4.3.5"
   }
 }

@@ -121,6 +121,19 @@
   .sr-modal__body { padding: 16px 28px 8px; }
   .sr-modal__foot { display: flex; justify-content: flex-end; gap: 12px; padding: 20px 28px 28px; flex-wrap: wrap; }
 
+  /* ---------- Drawer (native <dialog>, side panel) ---------- */
+  .sr-drawer { position: fixed; inset: 0 auto 0 0; width: min(24rem, 100vw); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); display: none; flex-direction: column; }
+  .sr-drawer[open] { display: flex; animation: sr-slide-in var(--duration-slow) var(--ease-out-soft); }
+  .sr-drawer[closing] { animation: sr-slide-out var(--duration-base) var(--ease-out-soft) forwards; }
+  .sr-drawer::backdrop { background: var(--scrim); }
+  .sr-drawer__head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 24px; border-bottom: 1px solid var(--line); }
+  .sr-drawer__body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+  .sr-drawer__list { margin: 0; padding: 0; list-style: none; }
+  .sr-drawer__list .sr-drawer__list { padding-left: 16px; }
+  .sr-drawer__item { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: 400 16px/24px var(--font-sans); text-align: left; cursor: pointer; }
+  .sr-drawer__item:hover { background: var(--hover); }
+  .sr-drawer__item[aria-current="location"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+
   /* ---------- Toast ---------- */
   .sr-toasts { position: fixed; right: 24px; bottom: 24px; z-index: var(--z-toast); display: flex; flex-direction: column; gap: 12px; }
   .sr-toast { display: flex; align-items: flex-start; gap: 12px; width: min(400px, calc(100vw - 32px)); box-sizing: border-box; padding: 14px 8px 14px 16px; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--elevation-md); border: 1px solid var(--line); animation: sr-rise var(--duration-base) var(--ease-out-soft); }
@@ -342,6 +355,8 @@
 }
 
 @keyframes sr-spin { to { transform: rotate(360deg); } }
+@keyframes sr-slide-in { from { transform: translateX(-100%); } }
+@keyframes sr-slide-out { to { transform: translateX(-100%); } }
 @keyframes sr-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes sr-breathe { 50% { opacity: 0.55; } }
 
@@ -352,7 +367,7 @@
   .sr-series:is(:hover, :focus-visible) .sr-series__stack > :nth-child(2) { transform: rotate(2deg); }
   .sr-series:is(:hover, :focus-visible) .sr-series__stack > :nth-child(3) { transform: rotate(7deg); }
   .sr-spin { animation-duration: 2.4s; }
-  .sr-modal[open], .sr-toast { animation: none; }
+  .sr-modal[open], .sr-toast, .sr-drawer[open], .sr-drawer[closing] { animation: none; }
   .sr-skel { animation: none; }
   .sr-btn[aria-busy="true"]::before { animation-duration: 2.4s; }
 }

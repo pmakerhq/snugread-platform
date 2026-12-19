@@ -1,0 +1,23 @@
+---
+fr:
+  reader:
+    announce: "{chapter}, {percent} % du livre"
+    back_to_book: Retour au livre
+    error:
+      download: Télécharger le fichier
+      not_found: Fichier introuvable. Demandez à un administrateur de relancer l'analyse de la bibliothèque.
+      title: Ce livre ne peut pas être ouvert
+      unreadable: Le fichier est endommagé ou protégé, il ne peut donc pas être affiché ici. Vous pouvez quand même le télécharger.
+    loading: Ouverture du livre
+    next_page: Page suivante
+    percent_html: "%{percent} % du livre"
+    position: Position dans le livre
+    previous_page: Page précédente
+    toc:
+      close: Fermer la table des matières
+      none: Pas de table des matières
+      open: Table des matières
+      title: Sommaire
+    unsupported:
+      text: SnugRead ne sait pas encore lire les fichiers %{kind} dans le navigateur. Vous pouvez télécharger le fichier à la place.
+      title: Pas encore de lecteur pour ce format

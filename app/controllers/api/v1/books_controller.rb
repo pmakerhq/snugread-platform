@@ -10,6 +10,8 @@ module Api
       api_rate_limit to: 600, name: "read", except: :download
       api_rate_limit to: 60, name: "download", only: :download
 
+      include RangeFileSending
+
       class InvalidUpdatedSince < StandardError; end
 
       rescue_from InvalidUpdatedSince do
@@ -33,12 +35,12 @@ module Api
       end
 
       def download
-        path = file_path
+        path = @book.readable_path
         return render_error :not_found, "not_found", "File not available" unless path
 
         return unless stale?(etag: @book.checksum)
 
-        send_range_file path
+        send_range_file path, type: MIME_TYPES.fetch(@book.format), disposition: "attachment", filename: download_name
       end
 
       def cover
@@ -75,24 +77,6 @@ module Api
           time
         rescue ArgumentError
           raise InvalidUpdatedSince
-        end
-
-        # Real path of the file, nil when removed, missing, or resolving outside the library root (e.g. a retargeted symlink).
-        def file_path
-          return if @book.removed_at?
-
-          path = Library.resolve(@book.absolute_path)
-          path.to_s if path.file? && Library.inside?(path, Library.resolve(@book.library.path))
-        end
-
-        # Rails' send_file ignores Range; Rack::Files implements it. A whole file keeps its to_path body, so Rack::Sendfile (Thruster) can still serve it.
-        def send_range_file(path)
-          status, headers, body = Rack::Files.new(File.dirname(path)).call(request.env.merge("PATH_INFO" => "/#{Rack::Utils.escape_path(File.basename(path))}"))
-          headers.each { |name, value| response.headers[name] = value }
-          response.headers["Content-Type"] = MIME_TYPES.fetch(@book.format)
-          response.headers["Content-Disposition"] = ActionDispatch::Http::ContentDisposition.format(disposition: "attachment", filename: download_name)
-          self.status = status
-          self.response_body = body
         end
 
         def download_name

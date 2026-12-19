@@ -67,6 +67,8 @@ Rails.application.routes.draw do
   resources :books, only: :show do
     get :download, on: :member
     get :related, on: :member
+    resource :reader, only: :show
+    resource :file, only: :show, module: :books
   end
 
   root "home#show"
