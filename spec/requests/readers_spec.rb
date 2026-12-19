@@ -70,7 +70,7 @@ RSpec.describe "Reader", :library_roots, type: :request do
       get book_reader_path(book)
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("data-controller=\"reader-pdf reader-toc dialog\"").and include("/assets/pdf_reader-").and include("/assets/pdf.worker.min-")
+      expect(response.body).to include("data-controller=\"reader-pdf reader-toc dialog reading-progress\"").and include("/assets/pdf_reader-").and include("/assets/pdf.worker.min-")
       expect(response.body).not_to include("/assets/reader-")
       expect(response.headers["Content-Security-Policy"]).to include("worker-src 'self' blob:").and include("script-src 'self'")
     end
