@@ -94,6 +94,11 @@
       </section>
     <% end %>
 
+    <% if Current.user.admin? %>
+      <%= turbo_stream_from @book, :file_status %>
+      <%= render "books/file_status", book: @book %>
+    <% end %>
+
     <% if Current.user.admin? && @book.format_epub? %>
       <%= turbo_stream_from @book, :epub_repair %>
       <%= render "epub_repairs/panel", book: @book %>

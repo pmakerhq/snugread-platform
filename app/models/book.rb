@@ -146,11 +146,17 @@ class Book < ApplicationRecord
   # Set by bulk operations: they enqueue the organize jobs of the whole batch at once.
   attr_accessor :defer_organize
 
+  # Set by BookMetadata when a user edit must reach the file; reset once enqueued.
+  attr_accessor :write_back_requested
+
   # Changes that alter what search shows; authors and tags are reindexed by BookMetadata#assign_metadata.
   SEARCH_COLUMNS = %w[ title description series_id status removed_at analyzed_at ].freeze
 
   after_update_commit :index_later, if: -> { saved_changes.keys.intersect?(SEARCH_COLUMNS) }
   after_destroy_commit { BookSearchEntry.delete_for(id) }
+  # A user edit (metadata form, cover upload; the bulk job goes through assign_metadata too) is saved into the EPUB.
+  after_update_commit :write_back_later, if: :write_back_requested
+
   after_update_commit :organize_later, if: -> { !analyzing && !defer_organize && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
 
   # Formats the foliate-js reader opens (EPUB, MOBI, AZW3).
@@ -237,6 +243,14 @@ class Book < ApplicationRecord
     def index_later = SearchIndexJob.perform_later(id)
     def compute_reading_time
       self.estimated_reading_minutes = Books::ReadingTime.minutes_for(self)
+    end
+
+    def write_back_later
+      self.write_back_requested = false
+      return unless format_epub? && organizable?
+
+      MetadataWriteBackJob.mark(self, "pending")
+      MetadataWriteBackJob.perform_later(self)
     end
 
     def organize_later

@@ -1,0 +1,9 @@
+---
+fr:
+  books:
+    file_status:
+      protected: Ce fichier est protégé, SnugRead ne le modifie jamais. Les changements restent dans SnugRead uniquement.
+      read_only: Cette bibliothèque est en lecture seule. Les changements restent dans SnugRead uniquement.
+      saved: Métadonnées enregistrées dans le fichier le %{date}
+      saving: Enregistrement dans le fichier…
+      unsupported_format: Pour ce format, les changements restent dans SnugRead uniquement.

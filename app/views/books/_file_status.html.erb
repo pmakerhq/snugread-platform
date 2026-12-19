@@ -1,0 +1,16 @@
+<%# locals: (book:) %>
+<% backup = book.file_backups.where(reason: "write_back").order(:created_at).last %>
+<% state = MetadataWriteBackJob.state(book) %>
+<div id="<%= dom_id(book, :file_status) %>" class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+  <% if !book.format_epub? %>
+    <%= sr_icon "information-circle", small: true %><span><%= t("books.file_status.unsupported_format") %></span>
+  <% elsif !book.library.writable? %>
+    <%= sr_icon "lock-closed", small: true %><span><%= t("books.file_status.read_only") %></span>
+  <% elsif state == "drm" %>
+    <%= sr_icon "lock-closed", small: true %><span><%= t("books.file_status.protected") %></span>
+  <% elsif state == "pending" %>
+    <span class="sr-pill sr-pill--info" role="status"><%= sr_icon "arrow-path", class: "sr-icon motion-safe:animate-spin" %><%= t("books.file_status.saving") %></span>
+  <% elsif backup %>
+    <%= sr_icon "check-circle", small: true %><span><%= t("books.file_status.saved", date: l(backup.created_at.to_date, format: :long)) %></span>
+  <% end %>
+</div>

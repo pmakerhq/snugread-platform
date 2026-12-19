@@ -53,6 +53,43 @@ RSpec.describe "Book editing", :library_roots, type: :request do
       expect { patch book_path(external), params: { book: { title: "B" } } }.not_to have_enqueued_job(BookOrganizeJob)
     end
 
+    it "enqueues MetadataWriteBackJob for an EPUB in a writable library only", :aggregate_failures do
+      expect { update(title: "Other") }.to have_enqueued_job(MetadataWriteBackJob).with(book)
+
+      external = create(:book, library: create(:library, kind: :external, path: external_root.to_s), title: "A", sort_title: "A")
+      expect { patch book_path(external), params: { book: { title: "B" } } }.not_to have_enqueued_job(MetadataWriteBackJob)
+
+      pdf = create(:book, library: library, format: "pdf", relative_path: "a.pdf", title: "A", sort_title: "A")
+      expect { patch book_path(pdf), params: { book: { title: "B" } } }.not_to have_enqueued_job(MetadataWriteBackJob)
+    end
+
+    it "does not enqueue a write-back when nothing was edited" do
+      expect { update(title: "Old") }.not_to have_enqueued_job(MetadataWriteBackJob)
+    end
+
+    it "shows the file status line on the book page" do
+      get book_path(book)
+      expect(response.body).to include(%(id="file_status_book_#{book.id}"))
+
+      get book_path(create(:book, library: library, format: "pdf", relative_path: "a.pdf", title: "P", sort_title: "P", status: "ready"))
+      expect(response.body).to include("Changes are kept in SnugRead only for this format.")
+    end
+
+    it "says when changes stay in SnugRead, or are being saved into the file", :aggregate_failures do
+      external = create(:book, library: create(:library, kind: :external, path: external_root.to_s), title: "A", sort_title: "A", status: "ready")
+      get book_path(external)
+      expect(response.body).to include("This library is read-only. Changes are kept in SnugRead only.")
+
+      allow(MetadataWriteBackJob).to receive(:state).and_return("pending")
+      get book_path(book)
+      expect(response.body).to include("Saving to file")
+
+      allow(MetadataWriteBackJob).to receive(:state).and_return(nil)
+      FileBackup.create!(book: book, reason: "write_back", original_path: "/x/a.epub", backup_path: FileBackups.root.join("b.epub").to_s, checksum: "0" * 64, file_size: 1)
+      get book_path(book)
+      expect(response.body).to include("Metadata saved in the file on")
+    end
+
     it "shows the lock and the unlock checkbox of a locked field" do
       book.update!(locked_fields: [ "title" ])
       get edit_book_path(book)
