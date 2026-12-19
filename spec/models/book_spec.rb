@@ -8,6 +8,8 @@ require "rails_helper"
 #  analyzed_at               :datetime
 #  checksum                  :string(64)       not null
 #  description               :text
+#  duplicate_key             :string
+#  enriched_at               :datetime
 #  error_message             :text
 #  estimated_reading_minutes :integer
 #  file_mtime                :datetime         not null
@@ -36,6 +38,7 @@ require "rails_helper"
 # Indexes
 #
 #  index_books_on_checksum                                  (checksum)
+#  index_books_on_duplicate_key                             (duplicate_key)
 #  index_books_on_estimated_reading_minutes                 (estimated_reading_minutes)
 #  index_books_on_isbn                                      (isbn)
 #  index_books_on_library_id                                (library_id)

@@ -51,6 +51,14 @@ Rails.application.routes.draw do
     post :retry_all, on: :collection
   end
 
+  resources :duplicates, only: %i[ index show ], controller: "duplicate_groups", as: :duplicate_groups do
+    member do
+      patch :keep
+      patch :ignore
+      patch :reopen
+    end
+  end
+
   namespace :admin do
     resources :libraries do
       resource :rescan, only: :create, module: :libraries

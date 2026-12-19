@@ -19,6 +19,10 @@
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: problem_files_path, icon: "exclamation-triangle")) do %>
           <%= t("problem_files.nav") %><% if problem_count.positive? %> <span class="sr-pill sr-pill--count sr-pill--danger"><%= problem_count %><span class="sr-sr-only"> <%= t("problem_files.nav_count", count: problem_count) %></span></span><% end %>
         <% end %>
+        <% duplicate_count = DuplicateGroup.resolution_open.count %>
+        <%= render(Sr::ButtonComponent.new(variant: :ghost, href: duplicate_groups_path, icon: "document-duplicate")) do %>
+          <%= t("duplicate_groups.nav") %><% if duplicate_count.positive? %> <span class="sr-pill sr-pill--count sr-pill--warning"><%= duplicate_count %><span class="sr-sr-only"> <%= t("duplicate_groups.nav_count", count: duplicate_count) %></span></span><% end %>
+        <% end %>
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_users_path, icon: "users")) { t("shared.admin") } %>
       <% end %>
       <%= render(Sr::ButtonComponent.new(variant: :ghost, href: edit_account_path, icon: "user-circle")) { t("shared.account") } %>

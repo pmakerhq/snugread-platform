@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110014) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110016) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -113,7 +113,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110014) do
     t.datetime "search_indexed_at"
     t.integer "estimated_reading_minutes"
     t.datetime "enriched_at"
+    t.string "duplicate_key"
     t.index ["checksum"], name: "index_books_on_checksum"
+    t.index ["duplicate_key"], name: "index_books_on_duplicate_key"
     t.index ["estimated_reading_minutes"], name: "index_books_on_estimated_reading_minutes"
     t.index ["isbn"], name: "index_books_on_isbn"
     t.index ["library_id", "created_at"], name: "index_books_on_library_id_and_created_at"
@@ -125,6 +127,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110014) do
     t.index ["status", "library_id"], name: "index_books_on_status_and_library_id"
     t.index ["status"], name: "index_books_on_status"
     t.index ["updated_at", "id"], name: "index_books_on_updated_at_and_id"
+  end
+
+  create_table "duplicate_groups", force: :cascade do |t|
+    t.integer "kind", null: false
+    t.string "match_key", null: false
+    t.integer "resolution", default: 0, null: false
+    t.integer "kept_book_id"
+    t.integer "resolved_by_id"
+    t.datetime "resolved_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["kept_book_id"], name: "index_duplicate_groups_on_kept_book_id"
+    t.index ["kind", "match_key"], name: "index_duplicate_groups_on_kind_and_match_key", unique: true
+    t.index ["resolution"], name: "index_duplicate_groups_on_resolution"
+    t.index ["resolved_by_id"], name: "index_duplicate_groups_on_resolved_by_id"
   end
 
   create_table "file_backups", force: :cascade do |t|
@@ -203,6 +220,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110014) do
   add_foreign_key "book_tags", "tags"
   add_foreign_key "books", "libraries"
   add_foreign_key "books", "series"
+  add_foreign_key "duplicate_groups", "books", column: "kept_book_id", on_delete: :nullify
+  add_foreign_key "duplicate_groups", "users", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "sessions", "users"
 
   # Virtual tables defined in this database.

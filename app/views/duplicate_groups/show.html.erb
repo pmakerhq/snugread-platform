@@ -1,0 +1,8 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<div class="mb-6">
+  <%= render(Sr::ButtonComponent.new(variant: :ghost, href: duplicate_groups_path, icon: "arrow-left")) { t(".back") } %>
+  <h1 class="font-display text-display-lg mt-2"><%= t(".title") %></h1>
+</div>
+
+<%= render DuplicateGroupComponent.new(group: @group, turbo: false) %>

@@ -1,0 +1,9 @@
+<nav id="duplicate_tabs" aria-label="<%= t(".tabs") %>" class="mt-6">
+  <div class="sr-tabs">
+    <% %w[ open resolved ].each do |name| %>
+      <%= link_to duplicate_groups_path(tab: name), class: "sr-tab", "aria-current": (tab == name ? "page" : nil) do %>
+        <%= t(".#{name}") %><span class="sr-tab__count"><%= counts[name] %></span>
+      <% end %>
+    <% end %>
+  </div>
+</nav>

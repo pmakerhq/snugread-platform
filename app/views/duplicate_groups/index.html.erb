@@ -1,0 +1,23 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<div>
+  <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+  <p class="sr-muted mt-1"><%= t(".intro") %></p>
+</div>
+
+<%= render "tabs", tab: @tab, counts: @counts %>
+
+<div id="duplicate_list">
+<% if @pagy.count.zero? %>
+  <%= render "empty", tab: @tab, last_run_at: @last_run_at %>
+<% else %>
+  <div class="mt-6 grid gap-6">
+    <% @groups.each do |group| %>
+      <%= render DuplicateGroupComponent.new(group: group) %>
+    <% end %>
+  </div>
+  <% if @pagy.last > 1 %>
+    <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
+  <% end %>
+<% end %>
+</div>

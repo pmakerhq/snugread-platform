@@ -1,0 +1,53 @@
+---
+fr:
+  duplicate_badge_component:
+    label: Doublon
+    of: Doublon de %{title}
+  duplicate_group_component:
+    choose: Choisissez le livre à garder
+    details: Détails
+    format: Format et taille
+    ignore: Pas des doublons
+    ignored: Pas des doublons
+    keep: Garder
+    keep_this: Garder celui-ci
+    kept: Résolu
+    kinds:
+      same_book: Même livre
+      same_file: Même fichier
+    library: Bibliothèque
+    no_author: Auteur inconnu
+    path: Chemin
+    reasons:
+      isbn: Même ISBN (%{isbn})
+      same_file: Contenu de fichier identique
+      title: Même titre, même auteur et même position dans la série
+    reopen: Rouvrir
+  duplicate_groups:
+    empty:
+      last_run: Dernière détection le %{date}.
+      open_text: Les livres présents en double apparaîtront ici.
+      open_title: Aucun doublon trouvé
+      resolved_text: Les groupes que vous gardez ou ignorez apparaîtront ici.
+      resolved_title: Rien de résolu pour l'instant
+    ignore:
+      ignored: Marqué comme n'étant pas des doublons
+    index:
+      intro: Choisissez le livre à garder dans chaque groupe. Rien n'est jamais supprimé.
+      pages: Pages
+      title: Doublons
+    keep:
+      kept: "%{title} conservé"
+    nav: Doublons
+    nav_count:
+      one: "%{count} groupe de doublons ouvert"
+      other: "%{count} groupes de doublons ouverts"
+    reopen:
+      reopened: Groupe rouvert
+    show:
+      back: Tous les doublons
+      title: Groupe de doublons
+    tabs:
+      open: Ouverts
+      resolved: Résolus
+      tabs: Groupes de doublons
