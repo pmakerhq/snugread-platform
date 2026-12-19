@@ -4,7 +4,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
   let(:book) { create(:book, library: create(:library)) }
 
   it "marks a book ready when no extractor exists" do
-    book.update!(format: "mobi")
+    book.update!(format: "cbz")
     described_class.perform_now(book)
     expect(book.reload).to be_ready
   end
@@ -45,10 +45,10 @@ RSpec.describe BookAnalysisJob, :library_roots do
   describe "with real EPUB files" do
     let(:library) { create(:library) }
 
-    def epub_book(name, &build)
+    def epub_book(name, format: "epub", &build)
       path = Pathname(library.path).join(name)
       build.call(path)
-      create(:book, library:, relative_path: name)
+      create(:book, library:, relative_path: name, format:)
     end
 
     it "extracts metadata and cover from a generated EPUB, twice without duplicates" do
@@ -79,6 +79,32 @@ RSpec.describe BookAnalysisJob, :library_roots do
 
       described_class.perform_now(book)
       expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.drm_protected"))
+    end
+
+    %w[mobi azw3].each do |extension|
+      it "extracts metadata and cover from a generated #{extension.upcase}" do
+        book = epub_book("vale.#{extension}", format: extension) { |path| Snugread::SampleBooks.mobi(path, title: "The Gate of Vale", authors: [ "Bastien Roy" ]) }
+
+        described_class.perform_now(book)
+        expect(book.reload).to be_ready
+        expect(book).to have_attributes(title: "The Gate of Vale", format: extension)
+        expect(book.authors.map(&:sort_name)).to eq([ "Roy, Bastien" ])
+        expect(book.cover).to be_attached
+      end
+    end
+
+    it "fails a DRM protected MOBI" do
+      book = epub_book("drm.mobi", format: "mobi") { |path| Snugread::SampleBooks.mobi(path, encryption: 2) }
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.drm_protected"))
+    end
+
+    it "fails a truncated MOBI with a translated message" do
+      book = epub_book("cut.mobi", format: "mobi") { |path| Snugread::SampleBooks.mobi(path).tap { File.truncate(_1, 100) } }
+
+      expect { described_class.perform_now(book) }.not_to raise_error
+      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.mobi_malformed"))
     end
   end
 
