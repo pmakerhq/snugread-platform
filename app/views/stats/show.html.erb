@@ -1,0 +1,60 @@
+<% content_for :title, "#{t("stats.nav")} · #{t("app_name")}" %>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="font-display text-display-lg"><%= t("stats.nav") %></h1>
+  <%= render(Sr::ButtonComponent.new(variant: :secondary, href: stats_path(format: :csv), icon: "arrow-down-tray", data: { turbo: false })) { t(".export") } %>
+</div>
+
+<% if @stats.empty? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
+    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+    <%= render(Sr::ButtonComponent.new(href: root_path, icon: "book-open")) { t(".open_library") } %>
+  </div>
+<% else %>
+  <turbo-frame id="stats" data-turbo-action="advance" class="mt-6 block">
+    <nav aria-label="<%= t(".period_label") %>">
+      <div class="sr-tabs">
+        <% ReadingStats::PERIODS.each do |period| %>
+          <%= link_to t(".periods.#{period}"), stats_path(period: period), class: "sr-tab", "aria-current": ("page" if @stats.period == period) %>
+        <% end %>
+      </div>
+    </nav>
+
+    <dl class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <%= render Stats::TileComponent.new(label: t(".tiles.finished"), value: number_with_delimiter(@stats.books_finished), icon: "check-circle") %>
+      <%= render Stats::TileComponent.new(label: t(".tiles.time"), value: stats_duration(@stats.seconds), icon: "clock") %>
+      <%= render Stats::TileComponent.new(label: t(".tiles.pages"), value: number_with_delimiter(@stats.pages), icon: "document-text") %>
+      <%= render Stats::TileComponent.new(label: t(".tiles.streak"), value: t(".streak_days", count: @stats.streak), icon: "fire") %>
+    </dl>
+
+    <section class="mt-8" aria-labelledby="stats-chart-title">
+      <h2 id="stats-chart-title" class="sr-h2"><%= t(".chart_title.#{@stats.granularity}") %></h2>
+      <div class="mt-4"><%= render Stats::BarChartComponent.new(buckets: @stats.buckets, granularity: @stats.granularity, label: t(".chart_title.#{@stats.granularity}")) %></div>
+      <p class="sr-help mt-3"><%= t(".overlap_note") %></p>
+    </section>
+
+    <section class="mt-10" aria-labelledby="stats-books-title">
+      <h2 id="stats-books-title" class="sr-h2"><%= t(".books_title") %></h2>
+      <% if @books.empty? %>
+        <p class="sr-muted mt-3"><%= t(".no_books") %></p>
+      <% else %>
+        <ul class="mt-3">
+          <% @books.each do |book| %>
+            <li>
+              <%= link_to book_path(book), class: "sr-row", data: { turbo_frame: "_top" } do %>
+                <span class="sr-row__thumb"><%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: "40px") %></span>
+                <span class="sr-row__main">
+                  <span class="sr-row__title"><%= book.title.presence || File.basename(book.relative_path, ".*") %></span>
+                  <span class="sr-row__meta"><%= book.authors.map(&:name).to_sentence %></span>
+                </span>
+                <span class="sr-row__end font-semibold tabular-nums"><%= stats_duration(book.seconds.to_i) %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <div class="mt-6"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+      <% end %>
+    </section>
+  </turbo-frame>
+<% end %>

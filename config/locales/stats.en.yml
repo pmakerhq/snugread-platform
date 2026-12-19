@@ -1,0 +1,49 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        reading_session:
+          attributes:
+            ended_at:
+              before_start: must not be before the start
+  stats:
+    chart:
+      date: Date
+      day_format: "%b %-d"
+      month_format: "%b %Y"
+      peak: 'Peak: %{time}'
+      time: Time read
+      year_format: "%Y"
+    duration:
+      hours_minutes: "%{hours} h %{minutes} min"
+      minutes:
+        one: "%{count} min"
+        other: "%{count} min"
+    nav: Statistics
+    show:
+      books_title: Books read
+      chart_title:
+        day: Time read per day
+        month: Time read per month
+        year: Time read per year
+      empty_text: Your reading time, pages and streaks show up here once you read a book.
+      empty_title: No reading recorded yet
+      export: Export CSV
+      no_books: No reading in this period.
+      open_library: Open a book to start
+      overlap_note: Time read on several devices at once is added up.
+      period_label: Period
+      periods:
+        all: All time
+        month: Month
+        week: Week
+        year: Year
+      streak_days:
+        one: "%{count} day"
+        other: "%{count} days"
+      tiles:
+        finished: Books finished
+        pages: Pages read
+        streak: Current streak
+        time: Time read

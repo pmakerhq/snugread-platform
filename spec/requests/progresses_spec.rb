@@ -33,6 +33,18 @@ RSpec.describe "Reading progress (web)" do
       expect(user.reading_progresses.pluck(:percentage)).to eq([ 0.5 ])
     end
 
+    it "records a reading session and extends it on the next save" do
+      save({ locator: locator, percentage: 0.05 })
+      save({ locator: locator, percentage: 0.08 })
+
+      expect(user.reading_sessions.sole).to have_attributes(book: book, progress_delta: 0.08, device_name: "Firefox on Linux")
+    end
+
+    it "records nothing when the save is rejected" do
+      save({ locator: {}, percentage: 0.1 })
+      expect(user.reading_sessions).to be_none
+    end
+
     it "never touches another user's progress" do
       other = create(:reading_progress, book: book, percentage: 0.9)
       save({ locator: locator, percentage: 0.25 })

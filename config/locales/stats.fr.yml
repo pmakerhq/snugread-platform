@@ -1,0 +1,49 @@
+---
+fr:
+  activerecord:
+    errors:
+      models:
+        reading_session:
+          attributes:
+            ended_at:
+              before_start: ne peut pas précéder le début
+  stats:
+    chart:
+      date: Date
+      day_format: "%-d %b"
+      month_format: "%b %Y"
+      peak: 'Pic : %{time}'
+      time: Temps de lecture
+      year_format: "%Y"
+    duration:
+      hours_minutes: "%{hours} h %{minutes} min"
+      minutes:
+        one: "%{count} min"
+        other: "%{count} min"
+    nav: Statistiques
+    show:
+      books_title: Livres lus
+      chart_title:
+        day: Temps de lecture par jour
+        month: Temps de lecture par mois
+        year: Temps de lecture par an
+      empty_text: Votre temps de lecture, vos pages et vos séries apparaissent ici dès que vous lisez un livre.
+      empty_title: Aucune lecture enregistrée
+      export: Exporter en CSV
+      no_books: Aucune lecture sur cette période.
+      open_library: Ouvrir un livre pour commencer
+      overlap_note: Le temps lu sur plusieurs appareils en même temps est additionné.
+      period_label: Période
+      periods:
+        all: Tout
+        month: Mois
+        week: Semaine
+        year: Année
+      streak_days:
+        one: "%{count} jour"
+        other: "%{count} jours"
+      tiles:
+        finished: Livres terminés
+        pages: Pages lues
+        streak: Série en cours
+        time: Temps de lecture

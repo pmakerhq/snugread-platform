@@ -425,6 +425,20 @@
     .sr-sheet[open] { animation-name: sr-rise; }
     .sr-sheet[closing] { animation-name: sr-fade-out; }
   }
+
+  /* ---------- Stat figure and bar chart ---------- */
+  .sr-stat { display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+  .sr-stat__label { display: flex; align-items: center; gap: 8px; margin: 0; font: 600 14px/20px var(--font-sans); color: var(--ink-muted); }
+  .sr-stat__value { margin: 0; font: 600 22px/32px var(--font-sans); color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (min-width: 640px) { .sr-stat { padding: 16px 20px; } .sr-stat__value { font-size: 28px; line-height: 36px; } }
+  .sr-row__thumb .sr-book__generated { display: none; }
+  .sr-chart { margin: 0; padding: 20px; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+  .sr-chart__plot { display: block; width: 100%; height: 180px; overflow: visible; }
+  .sr-chart__bar { fill: var(--line-strong); }
+  .sr-chart__bar--current { fill: var(--accent); }
+  .sr-chart__bar:hover { fill: var(--accent-hover); }
+  .sr-chart__base { stroke: var(--line-strong); stroke-width: 1; }
+  .sr-chart__axis { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 }
 
 @keyframes sr-spin { to { transform: rotate(360deg); } }

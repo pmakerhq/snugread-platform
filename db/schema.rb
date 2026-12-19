@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110074) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110080) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -302,6 +302,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110074) do
     t.index ["user_id"], name: "index_reading_progresses_on_user_id"
   end
 
+  create_table "reading_sessions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.datetime "started_at", null: false
+    t.datetime "ended_at", null: false
+    t.decimal "progress_delta", precision: 5, scale: 4, default: "0.0", null: false
+    t.integer "pages_read", default: 0, null: false
+    t.string "device_name"
+    t.boolean "finished", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_reading_sessions_on_book_id"
+    t.index ["user_id", "book_id", "ended_at"], name: "index_reading_sessions_on_user_id_and_book_id_and_ended_at"
+    t.index ["user_id", "started_at"], name: "index_reading_sessions_on_user_id_and_started_at"
+    t.index ["user_id"], name: "index_reading_sessions_on_user_id"
+  end
+
   create_table "saved_filters", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "name", limit: 100, null: false
@@ -382,6 +399,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110074) do
   add_foreign_key "reading_lists", "users", on_delete: :cascade
   add_foreign_key "reading_progresses", "books", on_delete: :cascade
   add_foreign_key "reading_progresses", "users"
+  add_foreign_key "reading_sessions", "books", on_delete: :cascade
+  add_foreign_key "reading_sessions", "users"
   add_foreign_key "saved_filters", "users", on_delete: :cascade
   add_foreign_key "sessions", "users"
 
