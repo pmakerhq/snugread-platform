@@ -2,6 +2,7 @@ module Onboarding
   # Short welcome shown once to every signed-in user until it is completed or skipped.
   class StepsController < ApplicationController
     include Wicked::Wizard
+    rescue_from Wicked::Wizard::InvalidStepError, with: :render_not_found
 
     skip_before_action :require_onboarding
     before_action :ensure_pending
@@ -13,6 +14,8 @@ module Onboarding
     end
 
     def update
+      return render_not_found unless wizard_steps.include?(step)
+
       send(:"update_#{step}")
     end
 

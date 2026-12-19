@@ -29,6 +29,11 @@ RSpec.describe "Setup wizard", :library_roots do
       expect(User.last.locale).to eq("fr")
     end
 
+    it "returns 404 for an unknown step" do
+      get setup_path("nope")
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "ignores an unknown language" do
       put setup_path(:welcome), params: { locale: "xx" }
       get setup_path(:admin_account)

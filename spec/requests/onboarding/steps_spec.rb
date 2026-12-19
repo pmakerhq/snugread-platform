@@ -40,6 +40,13 @@ RSpec.describe "User onboarding" do
     expect(response).to have_http_status(:unprocessable_content)
   end
 
+  it "returns 404 for unknown or internal steps" do
+    put onboarding_path("nope")
+    expect(response).to have_http_status(:not_found)
+    put onboarding_path("wicked_finish")
+    expect(response).to have_http_status(:not_found)
+  end
+
   it "can be skipped" do
     post skip_onboarding_path
     expect(response).to redirect_to(root_path)

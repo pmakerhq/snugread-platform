@@ -3,6 +3,7 @@ module Setup
   # open at all, the first library decides which steps are left, so a reload or a restart resumes.
   class StepsController < ApplicationController
     include Wicked::Wizard
+    rescue_from Wicked::Wizard::InvalidStepError, with: :render_not_found
 
     allow_unauthenticated_access
     skip_before_action :require_setup, :require_onboarding
