@@ -77,6 +77,7 @@ Rails.application.routes.draw do
   end
 
   get "my_books", to: "my_books#index"
+  resource :stats, only: :show
   resources :libraries, only: %i[ index show ], param: :slug
   resources :series, only: %i[ index show ] do
     get :duplicated_pages, on: :member

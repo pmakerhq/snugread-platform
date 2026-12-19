@@ -74,6 +74,7 @@ RSpec.describe "API v1 reading progress" do
         run_test! do |response|
           expect(response.parsed_body).to include("book_id" => book.id, "percentage" => 0.42, "device_name" => "Pixel 8")
           expect(user.reading_progresses.sole.locator).to eq(locator)
+          expect(user.reading_sessions.sole).to have_attributes(book: book, device_name: "Pixel 8")
         end
       end
 

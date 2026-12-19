@@ -1,0 +1,22 @@
+<figure class="sr-chart">
+  <svg class="sr-chart__plot" viewBox="<%= view_box %>" preserveAspectRatio="none" role="img" aria-label="<%= @label %>" focusable="false">
+    <line class="sr-chart__base" x1="0" x2="<%= @buckets.size * STEP %>" y1="<%= HEIGHT %>" y2="<%= HEIGHT %>" vector-effect="non-scaling-stroke" />
+    <% @buckets.each_with_index do |bucket, index| %>
+      <%= tag.rect(**bar_attributes(bucket, index)) { tag.title("#{date_label(bucket.date)}: #{duration(bucket)}") } %>
+    <% end %>
+  </svg>
+  <figcaption class="sr-chart__axis" aria-hidden="true">
+    <span><%= date_label(@buckets.first.date) %></span>
+    <span class="sr-chart__peak"><%= t("stats.chart.peak", time: helpers.stats_duration(peak)) %></span>
+    <span><%= date_label(@buckets.last.date) %></span>
+  </figcaption>
+  <table class="sr-sr-only">
+    <caption><%= @label %></caption>
+    <thead><tr><th scope="col"><%= t("stats.chart.date") %></th><th scope="col"><%= t("stats.chart.time") %></th></tr></thead>
+    <tbody>
+      <% @buckets.each do |bucket| %>
+        <tr><th scope="row"><%= date_label(bucket.date) %></th><td><%= duration(bucket) %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</figure>

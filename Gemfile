@@ -97,3 +97,4 @@ gem "wicked", "~> 2.0"
 gem "i18n_data", ">= 1.1"
 
 gem "positioning", ">= 0.5.1"
+gem "csv", ">= 3.3"

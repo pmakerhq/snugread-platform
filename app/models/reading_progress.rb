@@ -1,5 +1,5 @@
 # One reading position per user and book, stored as a Readium Locator (docs/decisions/0001-web-reader.md).
-# Conflicts between devices: the last write wins.
+# Conflicts between devices: the last write wins. Every write also feeds ReadingSessions::Recorder.
 # == Schema Information
 #
 # Table name: reading_progresses
@@ -41,7 +41,14 @@ class ReadingProgress < ApplicationRecord
   def self.save_for!(user:, book:, **attributes)
     attempts = 0
     begin
-      find_or_initialize_by(user: user, book: book).tap { |progress| progress.update!(attributes) }
+      find_or_initialize_by(user: user, book: book).tap do |progress|
+        previous = progress.persisted? ? progress.slice(:percentage, :locator) : {}
+        transaction do
+          progress.update!(attributes)
+          ReadingSessions::Recorder.record(user: user, book: book, percentage: progress.percentage, locator: progress.locator,
+            previous_percentage: previous[:percentage], previous_locator: previous[:locator], device_name: progress.device_name)
+        end
+      end
     rescue ActiveRecord::RecordNotUnique
       attempts += 1
       retry if attempts < 2

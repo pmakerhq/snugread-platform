@@ -182,6 +182,7 @@ ignore_unused:
   - "bulk_operations.summary.{pending,running}"
   - "bulk_operations.bar.selected*"
   - "bulk_operations.remove.summary*"
+  - "stats.show.{chart_title,periods}.*"
   - "accounts.edit.locales.*"
   - "libraries.form.*_description"
   - "reader.settings_component.{theme,font,margins}.{light,dark,sepia,system,publisher,serif,sans_serif,dyslexic,narrow,normal,wide}"
