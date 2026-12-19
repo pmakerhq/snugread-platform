@@ -268,6 +268,12 @@ RSpec.describe "API v1 books", :library_roots do
           expect(response.parsed_body.dig("error", "code")).to eq("not_found")
           expect(ActiveJob::Base.queue_adapter.enqueued_jobs.pluck("job_class")).not_to include("BookAnalysisJob")
         end
+
+        context "when the file is a symlink resolving outside the library" do # rubocop:disable RSpec/EmptyExampleGroup -- run_test! defines the example
+          before { File.symlink(Pathname(Dir.mktmpdir).join("secret.epub").tap { |file| file.write("secret") }, book.absolute_path) }
+
+          run_test!
+        end
       end
 
       response "429", "rate limited (60 per minute)" do
