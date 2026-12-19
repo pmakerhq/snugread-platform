@@ -161,13 +161,13 @@ User, Book (attached file, metadata, format), ReadingProgress (user, book,
 locator JSON, device, updated_at), Device / ApiToken.
 
 ## Public repository rules
-- Never commit master.key, .env or any secret; use Rails credentials or environment
-  variables.
+- Never commit master.key, .env, Rails credentials or any secret; configuration comes
+  from environment variables only.
 - No books in the repository; test fixtures use public-domain EPUBs only.
 - `app/assets/builds/` in .gitignore.
 - GitHub Actions CI: RSpec, Brakeman, RuboCop.
 - README with a `docker compose up` that works on the first try.
-- License to choose: AGPL (hosted forks stay open) or MIT.
+- License: AGPL-3.0 (hosted forks stay open).
 
 ## Priorities
 1. Import + metadata extraction

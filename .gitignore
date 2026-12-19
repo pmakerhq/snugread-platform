@@ -30,6 +30,10 @@
 
 /public/assets
 
+# Configuration comes from environment variables only: never commit Rails credentials.
+/config/credentials.yml.enc
+/config/credentials/*.yml.enc
+
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 

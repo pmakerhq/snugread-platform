@@ -3,7 +3,7 @@
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
 # docker build -t snugread .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name snugread snugread
+# docker run -d -p 80:80 -e SECRET_KEY_BASE=<output of bin/rails secret> --name snugread snugread
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
