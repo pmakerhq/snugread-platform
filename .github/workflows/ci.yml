@@ -81,13 +81,28 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
+          cache: yarn
 
-      - name: Install JavaScript dependencies, build assets and the Playwright browser
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+
+      - name: Install JavaScript dependencies and build assets
         run: |
           yarn install --frozen-lockfile
           yarn build
           yarn build:css
-          npx playwright install --with-deps chromium
+
+      - name: Install the Playwright browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+
+      - name: Install the Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       - name: Run tests
         env:
