@@ -33,7 +33,7 @@ class ComicPageHashJob < ApplicationJob
       hash = Books::Dhash.call(bytes)
       rows << { position: index + 1, entry_name: name.scrub, sha256: Digest::SHA256.hexdigest(bytes),
                 dhash: hash.hash, uniform: hash.uniform, repeated_in_book: false }
-    rescue Extractors::ComicArchive::TooLarge, Vips::Error => e
+    rescue Extractors::UnreadableFile, Vips::Error => e # read_page wraps TooLarge and zip/rar errors
       Rails.logger.warn("Page #{name.scrub.inspect} of book #{book.id} skipped: #{e.class}: #{e.message.truncate(200)}")
     end
     rows

@@ -49,6 +49,19 @@ RSpec.describe ComicPageHashJob, :library_roots do
     expect(book.comic_pages.pluck(:position)).to eq([ 1, 3 ])
   end
 
+  it "skips an entry the archive cannot read (oversized, corrupt) and keeps the others" do
+    book = comic("f.cbz", pages(1, 2, 3))
+    archive = Extractors::ComicArchive.for(book.absolute_path)
+    allow(Extractors::ComicArchive).to receive(:for).and_return(archive)
+    allow(archive).to receive(:read_page).and_wrap_original do |original, name|
+      name == "p02.png" ? raise(Extractors::UnreadableFile.new(:entry_too_large, name:)) : original.call(name)
+    end
+
+    described_class.perform_now(book.id)
+
+    expect(book.comic_pages.pluck(:position)).to eq([ 1, 3 ])
+  end
+
   it "is idempotent and replaces rows" do
     book = comic("e.cbz", pages(1, 2))
 
