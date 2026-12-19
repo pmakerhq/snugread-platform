@@ -9,6 +9,7 @@
   <% end %>
   <span class="sr-book__title" title="<%= title %>"><%= title %></span>
   <% if author_line.present? %><span class="sr-book__author"><%= author_line %></span><% end %>
+  <%= render BookLengthComponent.new(book: @book) %>
   <% if @book.pending? %>
     <span class="sr-pill sr-pill--info self-start"><%= helpers.sr_icon "arrow-path", small: true %><%= t("browse.processing") %></span>
   <% end %>

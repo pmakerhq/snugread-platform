@@ -3,8 +3,8 @@ require "zip"
 module Books
   # Plain body text of a book, yielded chunk by chunk (EPUB spine document, PDF page) so callers can stop
   # early. Pure: never touches the database or writes next to the book. A missing, unreadable, encrypted
-  # or image-only file yields nothing, so search falls back to metadata. Comics and MOBI/AZW3 (no reader
-  # on main yet) yield nothing. Shared with the page count / reading time feature.
+  # or image-only file yields nothing, so search falls back to metadata. Comics and MOBI/AZW3 (text records
+  # are not readable yet) yield nothing. Non-content EPUB spine items (nav, linear="no") are skipped. Shared with the page count / reading time feature.
   module TextExtractor
     MAX_ENTRY_BYTES = 20.megabytes
     XML_OPTIONS = Nokogiri::XML::ParseOptions::RECOVER | Nokogiri::XML::ParseOptions::NONET
@@ -32,13 +32,17 @@ module Books
 
         opf_path = xml(zip, "META-INF/container.xml")&.at_xpath("//*[local-name()='rootfile']/@full-path")&.value or next
         opf = xml(zip, opf_path) or next
-        manifest = opf.xpath("//*[local-name()='manifest']/*[local-name()='item']").to_h { [ _1["id"], _1["href"] ] }
+        items = opf.xpath("//*[local-name()='manifest']/*[local-name()='item']").index_by { _1["id"] }
         base = File.dirname(opf_path)
-        opf.xpath("//*[local-name()='spine']/*[local-name()='itemref']/@idref").each do |idref|
-          href = manifest[idref.value] or next
+        opf.xpath("//*[local-name()='spine']/*[local-name()='itemref']").each do |ref|
+          item = items[ref["idref"]] or next
+          next if ref["linear"] == "no" || item["properties"].to_s.split.include?("nav")
+
+          href = item["href"]
           name = Pathname.new(File.join(base, URI.decode_www_form_component(href.split("#").first.to_s.gsub("+", "%2B")))).cleanpath.to_s
           bytes = read(zip, name) or next
-          text = Extractors.plain_text(bytes.force_encoding(Encoding::UTF_8)) and yield text
+          # An image-only document yields "" so callers can still count spine items.
+          yield Extractors.plain_text(bytes.force_encoding(Encoding::UTF_8)).to_s
         end
       end
     end

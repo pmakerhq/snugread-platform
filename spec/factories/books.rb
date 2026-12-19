@@ -2,37 +2,39 @@
 #
 # Table name: books
 #
-#  id                :integer          not null, primary key
-#  analyzed_at       :datetime
-#  checksum          :string(64)       not null
-#  description       :text
-#  error_message     :text
-#  file_mtime        :datetime         not null
-#  file_size         :bigint           not null
-#  format            :string           not null
-#  isbn              :string
-#  language          :string
-#  locked_fields     :json             not null
-#  metadata_sources  :json             not null
-#  page_count        :integer
-#  published_on      :date
-#  publisher         :string
-#  relative_path     :string           not null
-#  removed_at        :datetime
-#  search_indexed_at :datetime
-#  series_position   :decimal(8, 2)
-#  sort_title        :string
-#  status            :string           default("pending"), not null
-#  title             :string
-#  word_count        :integer
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  library_id        :integer          not null
-#  series_id         :integer
+#  id                        :integer          not null, primary key
+#  analyzed_at               :datetime
+#  checksum                  :string(64)       not null
+#  description               :text
+#  error_message             :text
+#  estimated_reading_minutes :integer
+#  file_mtime                :datetime         not null
+#  file_size                 :bigint           not null
+#  format                    :string           not null
+#  isbn                      :string
+#  language                  :string
+#  locked_fields             :json             not null
+#  metadata_sources          :json             not null
+#  page_count                :integer
+#  published_on              :date
+#  publisher                 :string
+#  relative_path             :string           not null
+#  removed_at                :datetime
+#  search_indexed_at         :datetime
+#  series_position           :decimal(8, 2)
+#  sort_title                :string
+#  status                    :string           default("pending"), not null
+#  title                     :string
+#  word_count                :integer
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  library_id                :integer          not null
+#  series_id                 :integer
 #
 # Indexes
 #
 #  index_books_on_checksum                                  (checksum)
+#  index_books_on_estimated_reading_minutes                 (estimated_reading_minutes)
 #  index_books_on_isbn                                      (isbn)
 #  index_books_on_library_id                                (library_id)
 #  index_books_on_library_id_and_created_at                 (library_id,created_at)

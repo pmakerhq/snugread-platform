@@ -1,0 +1,20 @@
+---
+fr:
+  book_length:
+    hours: "%{count} h"
+    hours_minutes: "%{hours} h %{minutes} min"
+    minutes: "%{count} min"
+    pages:
+      one: "%{count} page"
+      other: "%{count} pages"
+    pages_estimated:
+      one: environ %{count} page
+      other: environ %{count} pages
+    reading_time_label: 'Temps de lecture estimé : %{duration}'
+    spoken_hours:
+      one: "%{count} heure"
+      other: "%{count} heures"
+    spoken_hours_minutes: "%{hours} %{minutes}"
+    spoken_minutes:
+      one: "%{count} minute"
+      other: "%{count} minutes"
