@@ -6,6 +6,7 @@
       <% if Current.user.admin? %>
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_users_path, icon: "users")) { t("shared.admin") } %>
       <% end %>
+      <%= render(Sr::ButtonComponent.new(variant: :ghost, href: edit_account_path, icon: "user-circle")) { t("shared.account") } %>
       <%= button_to session_path, method: :delete, class: "sr-btn sr-btn--secondary" do %>
         <%= sr_icon "arrow-right-start-on-rectangle" %><%= t("shared.sign_out") %>
       <% end %>

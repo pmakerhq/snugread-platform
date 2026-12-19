@@ -1,0 +1,22 @@
+---
+fr:
+  accounts:
+    edit:
+      automatic: Automatique (navigateur)
+      language: Langue
+      language_help: Automatique suit la langue de votre navigateur.
+      locales:
+        en: English
+        fr: Français
+      submit: Enregistrer
+      title: Compte
+    update:
+      updated: Compte mis à jour
+  passwords_mailer:
+    reset:
+      expires: Ce lien expirera dans %{duration}.
+      link_text: cette page de réinitialisation du mot de passe
+      subject: Réinitialisez votre mot de passe
+      text_intro: Vous pouvez réinitialiser votre mot de passe sur
+  shared:
+    account: Compte

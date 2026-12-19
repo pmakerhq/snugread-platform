@@ -1,0 +1,16 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+<div class="mt-8">
+  <%= form_with model: @user, url: account_path, method: :patch, class: "grid max-w-lg gap-4 rounded-xl bg-surface p-6 shadow-sm" do |form| %>
+    <%= render "shared/error_summary", record: @user %>
+    <div class="sr-field">
+      <%= form.label :locale, t(".language"), class: "sr-label" %>
+      <%= form.select :locale, [ [ t(".automatic"), "" ], *I18n.available_locales.map { |locale| [ t(".locales.#{locale}"), locale ] } ], {}, class: "sr-select", "aria-describedby": "user_locale_help" %>
+      <p class="sr-help" id="user_locale_help"><%= t(".language_help") %></p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <%= render(Sr::ButtonComponent.new(type: :submit)) { t(".submit") } %>
+    </div>
+  <% end %>
+</div>

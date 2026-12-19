@@ -5,6 +5,7 @@
 #  id              :integer          not null, primary key
 #  disabled_at     :datetime
 #  email_address   :string           not null
+#  locale          :string
 #  password_digest :string           not null
 #  role            :string           default("member"), not null
 #  created_at      :datetime         not null
@@ -33,6 +34,7 @@ class User < ApplicationRecord
 
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: PASSWORD_MINIMUM_LENGTH }, allow_nil: true
+  validates :locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }, allow_nil: true
   validate :keep_one_active_admin, on: :update
 
   scope :active, -> { where(disabled_at: nil) }
