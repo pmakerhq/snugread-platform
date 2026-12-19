@@ -1,0 +1,19 @@
+<div id="<%= helpers.dom_id(@book, :card_menu) %>" class="pointer-events-none absolute inset-x-0 top-0 z-10 aspect-[2/3]">
+  <button type="button" class="sr-icon-btn pointer-events-auto absolute bottom-2 right-2 bg-surface shadow-sm <%= "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 group-focus-within:opacity-100" unless @status %>"
+          popovertarget="<%= helpers.dom_id(@book, :status_menu) %>" aria-haspopup="menu" aria-label="<%= t("read_status.menu_label", title: title) %>">
+    <%= sr_icon "bookmark" %>
+  </button>
+  <div class="sr-menu pointer-events-auto" id="<%= helpers.dom_id(@book, :status_menu) %>" popover role="menu" aria-label="<%= t("read_status.label") %>">
+    <% ReadStatus.statuses.each_key do |status| %>
+      <%= helpers.button_to helpers.book_read_status_path(@book, status: status), method: :put, class: "sr-menu__item", form: { class: "contents" }, role: "menuitemradio", "aria-checked": (@status == status).to_s do %>
+        <%= t("read_status.#{status}") %>
+      <% end %>
+    <% end %>
+    <% if @status %>
+      <hr class="sr-menu__sep">
+      <%= helpers.button_to helpers.book_read_status_path(@book), method: :delete, class: "sr-menu__item", form: { class: "contents" }, role: "menuitem" do %>
+        <%= sr_icon "x-mark" %><%= t("read_status.clear") %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

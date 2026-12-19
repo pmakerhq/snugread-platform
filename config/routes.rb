@@ -75,6 +75,7 @@ Rails.application.routes.draw do
     end
   end
 
+  get "my_books", to: "my_books#index"
   resources :libraries, only: %i[ index show ], param: :slug
   resources :series, only: %i[ index show ] do
     get :duplicated_pages, on: :member
@@ -93,6 +94,7 @@ Rails.application.routes.draw do
     get :related, on: :member
     resource :reader, only: :show
     resource :progress, only: :update
+    resource :read_status, only: %i[ update destroy ]
     resource :file, only: :show, module: :books
     resource :cover, only: %i[ update destroy ], module: :books
     resource :epub_diagnosis, only: :show, module: :books

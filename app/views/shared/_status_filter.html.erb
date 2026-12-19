@@ -1,0 +1,3 @@
+<%# Select for the `status` browse filter, inside a GET form that auto-submits. %>
+<%= label_tag :status, t("read_status.filter.label"), class: "font-semibold" %>
+<%= select_tag :status, options_for_select([ [ t("read_status.filter.all"), "" ], *ReadStatusFilter::FILTERS.map { |key| [ t("read_status.filter.#{key}"), key ] } ], @status), class: "sr-select w-auto", data: { action: "auto-submit#submit" } %>

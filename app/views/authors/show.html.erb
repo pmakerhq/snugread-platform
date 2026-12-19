@@ -5,6 +5,9 @@
 <h1 class="mt-2 font-display text-display-lg"><%= @author.name %></h1>
 <p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @series_groups.sum { |_, books| books.size } + @standalone.size) %></p>
 
+<%= render "shared/status_filter_form", url: author_path(@author) %>
+<% if @series_groups.empty? && @standalone.empty? %><p class="mt-8 text-ink-muted"><%= t("read_status.filter.no_match") %></p><% end %>
+
 <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @series_groups.sum { |_, books| books.size } + @standalone.size) do %>
   <% @series_groups.each do |series, books| %>
     <section class="mt-10" aria-labelledby="<%= dom_id(series, :heading) %>">

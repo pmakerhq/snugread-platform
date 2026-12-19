@@ -1,0 +1,73 @@
+# What a user thinks of a book: to read, reading or read. No row means no status.
+# Set by hand, or moved forward by reading progress (see .record_progress).
+# == Schema Information
+#
+# Table name: read_statuses
+#
+#  id          :integer          not null, primary key
+#  finished_at :datetime
+#  source      :integer          default("manual"), not null
+#  status      :integer          not null
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  book_id     :integer          not null
+#  user_id     :integer          not null
+#
+# Indexes
+#
+#  index_read_statuses_on_book_id                            (book_id)
+#  index_read_statuses_on_user_id                            (user_id)
+#  index_read_statuses_on_user_id_and_book_id                (user_id,book_id) UNIQUE
+#  index_read_statuses_on_user_id_and_status_and_updated_at  (user_id,status,updated_at)
+#
+# Foreign Keys
+#
+#  book_id  (book_id => books.id) ON DELETE => cascade
+#  user_id  (user_id => users.id) ON DELETE => cascade
+#
+class ReadStatus < ApplicationRecord
+  # Progress at or above this fraction (0.0-1.0) counts as finished.
+  FINISHED_AT = 0.98
+
+  belongs_to :user
+  belongs_to :book
+
+  enum :status, { to_read: 0, reading: 1, read: 2 }, validate: true
+  enum :source, { manual: 0, automatic: 1 }, validate: true
+
+  before_save :track_finished_at, if: :will_save_change_to_status?
+
+  scope :recent_first, -> { order(updated_at: :desc, id: :desc) }
+
+  # Concurrent writers (two devices) meet on the unique index; the last write wins.
+  def self.set(user:, book:, status:, source: :manual)
+    record = user.read_statuses.create_or_find_by!(book: book) { |new_record| new_record.assign_attributes(status:, source:) }
+    record.update!(status:, source:) unless record.previously_new_record?
+    record
+  end
+
+  # Automatic rules, called with the progress fraction (0.0-1.0) of the user's reading.
+  # They only move forward and never touch a status that is already read.
+  def self.record_progress(user:, book:, percentage:)
+    current = user.read_statuses.find_by(book: book)
+    return if current&.read?
+
+    if percentage >= FINISHED_AT
+      set(user:, book:, status: :read, source: :automatic)
+    elsif percentage.positive? && (current.nil? || current.to_read?)
+      set(user:, book:, status: :reading, source: :automatic)
+    end
+  end
+
+  # Statuses of these books for the user, by book id.
+  def self.for_books(user, books)
+    return {} unless user
+
+    user.read_statuses.where(book_id: books.map(&:id)).index_by(&:book_id)
+  end
+
+  private
+    def track_finished_at
+      self.finished_at = read? ? (finished_at || Time.current) : nil
+    end
+end

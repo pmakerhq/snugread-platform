@@ -7,6 +7,7 @@
       <%= link_to t("browse.nav.authors"), authors_path, class: "sr-tab", "aria-current": ("page" if controller_name == "authors") %>
       <%= link_to t("collections.nav"), collections_path, class: "sr-tab", "aria-current": ("page" if controller_name == "collections") %>
       <%= link_to t("reading_lists.nav"), reading_lists_path, class: "sr-tab", "aria-current": ("page" if controller_name.start_with?("reading_list")) %>
+      <%= link_to t("browse.nav.my_books"), my_books_path, class: "sr-tab", "aria-current": ("page" if controller_name == "my_books") %>
     </nav>
     <div class="order-last w-full sm:order-none sm:w-auto sm:min-w-72 sm:flex-1 sm:max-w-md"><%= render Sr::SearchFieldComponent.new(url: search_path, value: params[:q] && params[:q].to_s.squish) %></div>
     <nav class="flex flex-wrap items-center gap-2 lg:ml-auto" aria-label="<%= t("shared.account_nav") %>">

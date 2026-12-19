@@ -3,6 +3,7 @@
 <% content_for :wide, true %>
 <% book_authors = @book.book_authors.includes(:author) %>
 <% @progress_percent = (@progress.percentage * 100).round if @progress %>
+<% read_status = Current.user.read_statuses.find_by(book: @book) %>
 <% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
 <%= turbo_stream_from @book, :metadata %>
 
@@ -37,10 +38,13 @@
       <% if (kept = @book.kept_duplicate) %>
         <p><%= render DuplicateBadgeComponent.new(kept_book: kept, href: book_path(kept)) %></p>
       <% end %>
+      <%= render Sr::ReadStatusBadgeComponent.new(book: @book, read_status: read_status) %>
       <% if @book.pending? %>
         <p><span class="sr-pill sr-pill--info"><%= sr_icon "arrow-path", small: true %><%= t("browse.processing") %></span></p>
       <% end %>
     </div>
+
+    <%= render Sr::ReadStatusControlComponent.new(book: @book, read_status: read_status) %>
 
     <div class="flex flex-wrap items-center gap-3">
       <% if @book.reflowable? || @book.format_pdf? %>

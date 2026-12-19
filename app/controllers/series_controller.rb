@@ -1,4 +1,6 @@
 class SeriesController < ApplicationController
+  include ReadStatusFilter
+
   def index
     @pagy, @series = pagy(:offset, Series.browsable.order(Arel.sql("sort_name COLLATE NOCASE, id")), limit: 48)
     @counts = Series.book_counts(@series.map(&:id))
@@ -14,7 +16,9 @@ class SeriesController < ApplicationController
 
   def show
     @series = Series.find(params[:id])
-    @books = @series.books.browsable.with_card_data.in_series_order.to_a
-    raise ActiveRecord::RecordNotFound if @books.empty?
+    books = @series.books.browsable.with_card_data.in_series_order
+    raise ActiveRecord::RecordNotFound unless books.exists?
+
+    @books = filter_by_read_status(books).to_a
   end
 end
