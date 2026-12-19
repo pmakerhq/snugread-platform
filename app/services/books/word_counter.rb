@@ -3,7 +3,7 @@ module Books
   # saving; the caller persists. A language written without spaces counts characters, stored as
   # chars / 2 so the 250 words per minute rate matches 500 characters per minute.
   module WordCounter
-    # Below this a book has no real text: an illustrated or fixed-layout EPUB.
+    # Below this a book has no real text: an illustrated or fixed-layout EPUB, or a scanned PDF.
     IMAGE_ONLY_WORDS = 50
 
     module_function
@@ -19,10 +19,11 @@ module Books
       return book if chunks.zero?
 
       words = unspaced ? units / 2 : units
-      if words < IMAGE_ONLY_WORDS && book.format_epub?
-        book.page_count ||= chunks
+      if words < IMAGE_ONLY_WORDS
+        # Image-only EPUB: spine size as pages (comic rate). Scanned PDF: PDF rate on page_count.
+        book.page_count ||= chunks if book.format_epub?
         book.word_count = nil
-      elsif words.positive?
+      else
         book.word_count = words
       end
       book

@@ -108,7 +108,8 @@ class Book < ApplicationRecord
   scope :medium, -> { where(estimated_reading_minutes: SHORT_MINUTES..LONG_MINUTES) }
   scope :long, -> { where(estimated_reading_minutes: (LONG_MINUTES + 1)..) }
 
-  before_save :compute_reading_time, if: -> { will_save_change_to_page_count? || will_save_change_to_word_count? || will_save_change_to_format? }
+  # Also when still unknown, so the backfill fills books whose counts predate this column.
+  before_save :compute_reading_time, if: -> { estimated_reading_minutes.nil? || will_save_change_to_page_count? || will_save_change_to_word_count? || will_save_change_to_format? }
 
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
   validates :relative_path, uniqueness: { scope: :library_id }

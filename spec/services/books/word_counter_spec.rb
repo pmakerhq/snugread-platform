@@ -47,12 +47,21 @@ RSpec.describe Books::WordCounter, :library_roots do
   end
 
   it "counts the text layer of a PDF" do
-    Snugread::SampleBooks.pdf(external_root.join("a.pdf"), title: "Hello World", pages: 3)
+    Snugread::SampleBooks.pdf(external_root.join("a.pdf"), title: "Hello World", pages: 15)
     book = book_for("pdf", "a.pdf")
 
     described_class.call(book)
 
-    expect(book.word_count).to eq(3 * 4) # "Hello World - page N"
+    expect(book.word_count).to eq(15 * 4) # "Hello World - page N"
+  end
+
+  it "leaves word_count nil for a PDF with almost no text layer" do
+    Snugread::SampleBooks.pdf(external_root.join("scan.pdf"), title: "Scan", pages: 2)
+    book = book_for("pdf", "scan.pdf", page_count: 2)
+
+    described_class.call(book)
+
+    expect(book).to have_attributes(word_count: nil, page_count: 2)
   end
 
   it "leaves comics untouched" do

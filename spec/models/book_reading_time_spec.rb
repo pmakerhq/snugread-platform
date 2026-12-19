@@ -13,6 +13,14 @@ RSpec.describe Book do
     expect(book.estimated_reading_minutes).to eq(100)
   end
 
+  it "fills a missing value on save even when counts did not change" do
+    book = create(:book, format: "pdf", page_count: 10)
+    book.update_column(:estimated_reading_minutes, nil)
+
+    book.update!(status: :ready)
+    expect(book.estimated_reading_minutes).to eq(20)
+  end
+
   describe "scopes" do
     let!(:short) { create(:book, word_count: 250 * 60) }
     let!(:edge) { create(:book, word_count: 250 * 120) }
