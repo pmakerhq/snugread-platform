@@ -6,7 +6,7 @@ RSpec.describe "Reading statistics", type: :system do
   let(:persuasion) { create(:book, title: "Persuasion", status: "ready") }
 
   before do
-    create(:reading_session, user: user, book: emma, started_at: 2.days.ago, ended_at: 2.days.ago + 90.minutes, pages_read: 120, progress_delta: 1)
+    create(:reading_session, user: user, book: emma, started_at: 2.days.ago, ended_at: 2.days.ago + 90.minutes, pages_read: 120, progress_delta: 0.3, finished: true)
     create(:reading_session, user: user, book: persuasion, started_at: 20.days.ago, ended_at: 20.days.ago + 30.minutes, pages_read: 40, progress_delta: 0.2)
     visit new_session_path
     fill_in "Email address", with: user.email_address
