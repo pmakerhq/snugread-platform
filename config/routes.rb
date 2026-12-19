@@ -41,6 +41,10 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :libraries, only: [] do
+    resources :uploads, only: %i[ new create ]
+  end
+
   resources :problem_files, only: :index do
     post :retry, on: :member
     post :retry_all, on: :collection

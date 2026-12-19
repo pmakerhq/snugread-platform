@@ -1,0 +1,33 @@
+require "rails_helper"
+
+RSpec.describe "Uploads", :library_roots, type: :system do
+  let(:library) { create(:library, name: "Novels") }
+  let(:dir) { Pathname(Dir.mktmpdir("snugread-upload")) }
+
+  before do
+    sample_books.epub(dir.join("first.epub"), title: "First", author: "Jane Doe")
+    sample_books.epub(dir.join("second.epub"), title: "Second", author: "Jane Doe")
+    user = create(:user)
+    visit new_session_path
+    fill_in "Email address", with: user.email_address
+    fill_in "Password", with: AuthenticationHelpers::PASSWORD
+    click_button "Sign in"
+    page.has_content?("Signed in as")
+  end
+
+  after { FileUtils.rm_rf(dir) }
+
+  it "uploads two books and reports a duplicate on the second attempt" do
+    visit new_library_upload_path(library)
+    attach_file "files[]", [ dir.join("first.epub").to_s, dir.join("second.epub").to_s ], make_visible: true
+
+    within("#uploads") do
+      expect(page).to have_css(".sr-upload--done", count: 2)
+      expect(page).to have_content("first.epub").and have_content("second.epub")
+    end
+
+    attach_file "files[]", dir.join("first.epub").to_s, make_visible: true
+    expect(page).to have_css(".sr-upload--duplicate", text: "Already in Novels: first")
+    expect(library.books.count).to eq(2)
+  end
+end

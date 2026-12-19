@@ -1,0 +1,32 @@
+---
+en:
+  uploads:
+    create:
+      more: Upload more books
+      summary:
+        one: "%{count} book added to %{library}."
+        other: "%{count} books added to %{library}."
+        zero: No book was added to %{library}.
+    item:
+      progress_label: "%{name} upload"
+      uploading: Uploading
+    nav: Upload books
+    new:
+      choose: Choose files
+      help: EPUB, PDF, CBZ, CBR, MOBI or AZW3, up to %{max} each. They go to %{library}.
+      libraries: Managed libraries
+      list: Uploads
+      network_error: The upload was interrupted. Check your connection and try again.
+      prompt: Drop books here
+      submit: Upload
+      subtitle: Add books to %{library}.
+      title: Upload books
+    results:
+      created: Added
+      disk_full: The disk is full. Free some space and try again.
+      duplicate: 'Already in %{library}: %{title}'
+      empty: The file is empty.
+      no_file: Choose at least one file to upload.
+      not_writable: The library folder is not writable. Check its permissions.
+      too_large: This file is larger than %{max}. Split it or raise SNUGREAD_MAX_UPLOAD_SIZE.
+      unsupported: Not a supported book file

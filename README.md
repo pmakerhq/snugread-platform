@@ -43,6 +43,7 @@ Everything is configured through environment variables.
 | `SNUGREAD_DB_BACKUP_KEEP` | No | Number of daily database snapshots to keep (default `14`). |
 | `SNUGREAD_LIBRARY_ROOT` | No | Folder holding managed libraries (default `/rails/storage/library`). |
 | `SNUGREAD_EXTERNAL_ROOTS` | No | Colon-separated folders external libraries may live in (default `/books`). |
+| `SNUGREAD_MAX_UPLOAD_SIZE` | No | Largest book file accepted by the web upload, in bytes (default `524288000`, 500 MB). If you set Thruster's `MAX_REQUEST_BODY`, keep it at least as large. |
 | `SNUGREAD_WATCH` | No | Set to `false` to disable the folder watcher (default: enabled). |
 | `SNUGREAD_WATCH_POLLING` | No | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
 | `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |

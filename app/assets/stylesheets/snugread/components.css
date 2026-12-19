@@ -250,6 +250,7 @@
   .sr-dropzone { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 24px; border: 2px dashed var(--line-strong); border-radius: var(--radius-xl); background: var(--surface); text-align: center; color: var(--ink); transition: background-color var(--duration-fast) var(--ease-out-soft), border-color var(--duration-fast) var(--ease-out-soft); }
   .sr-dropzone[data-dragover="true"] { border-color: var(--accent); background: var(--accent-soft); }
   .sr-dropzone[aria-disabled="true"] { background: var(--sunk); color: var(--ink-subtle); }
+  .sr-dropzone:focus-within { border-color: var(--focus); outline: 3px solid var(--focus); outline-offset: 3px; }
   .sr-upload { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 8px 12px 16px; border-radius: var(--radius-md); background: var(--surface); border: 1px solid var(--line); }
   .sr-upload__name { font: 600 14px/20px var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sr-upload__meta { font: 400 14px/20px var(--font-sans); color: var(--ink-muted); }
