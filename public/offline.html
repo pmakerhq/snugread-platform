@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SnugRead - Offline / Hors ligne</title>
+  <style>
+    :root { color-scheme: light dark; --paper: #F5F2ED; --ink: #1F1B16; --muted: #5C554C; --accent: #C2331A; --on-accent: #FFFFFF; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #0E1C18; --ink: #F2EEE6; --muted: #B8C2BC; --accent: #FF7A5C; --on-accent: #0E1C18; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 28rem; }
+    .brand { font: 400 28px/1 Georgia, serif; margin: 0 0 32px; }
+    .brand span { color: var(--accent); }
+    h1 { font: 400 24px/1.25 Georgia, serif; margin: 0 0 8px; }
+    p { margin: 0 0 8px; color: var(--muted); }
+    section + section { margin-top: 24px; }
+    a.button { display: inline-flex; align-items: center; min-height: 44px; margin-top: 32px; padding: 0 24px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
+    a.button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">Snug<span>Read</span></p>
+    <section lang="en">
+      <h1>You're offline</h1>
+      <p>SnugRead can't reach your library right now. Check your connection and try again.</p>
+    </section>
+    <section lang="fr">
+      <h1>Vous êtes hors ligne</h1>
+      <p>SnugRead ne parvient pas à joindre votre bibliothèque. Vérifiez votre connexion et réessayez.</p>
+    </section>
+    <a class="button" id="retry" href="/">Try again / Réessayer</a>
+  </main>
+  <script>
+    document.getElementById("retry").addEventListener("click", function (e) { e.preventDefault(); location.reload() })
+  </script>
+</body>
+</html>
