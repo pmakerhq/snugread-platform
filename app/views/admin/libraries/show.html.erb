@@ -18,5 +18,14 @@
   <dd><%= @library.writable? ? t("libraries.writable") : t("libraries.read_only") %></dd>
   <dt class="text-ink-muted"><%= Library.human_attribute_name(:last_scanned_at) %></dt>
   <dd><%= @library.last_scanned_at ? l(@library.last_scanned_at, format: :short) : t("admin.libraries.index.never") %></dd>
+  <dt class="text-ink-muted"><%= t(".books") %></dt>
+  <dd>
+    <% counts = @library.books.group(:status).count %>
+    <ul class="flex flex-wrap gap-x-4 gap-y-1">
+      <% Book.statuses.each_key do |status| %>
+        <li><%= t(".status.#{status}") %>: <%= counts.fetch(status, 0) %></li>
+      <% end %>
+    </ul>
+  </dd>
 </dl>
 <p class="mt-4 max-w-2xl text-ink-muted"><%= t(".files_kept") %></p>

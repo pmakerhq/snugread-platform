@@ -11,6 +11,16 @@ RSpec.describe "Admin libraries", :library_roots do
       expect(response.body).to include("No library yet")
     end
 
+    it "shows book counts by status on the library page" do
+      library = create(:library)
+      create_list(:book, 2, library: library, status: "ready")
+      create(:book, library: library, status: "failed")
+
+      get admin_library_path(library)
+
+      expect(response.body).to include('Ready: 2').and include('Failed: 1').and include('Missing: 0')
+    end
+
     it "creates a managed library and its folder" do
       post admin_libraries_path, params: { library: { name: "Novels", kind: "managed" } }
       library = Library.last

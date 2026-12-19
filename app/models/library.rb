@@ -25,12 +25,15 @@ require "fileutils"
 class Library < ApplicationRecord
   enum :kind, { managed: "managed", external: "external" }, validate: true
 
+  has_many :books, dependent: :destroy
+
   attr_readonly :slug, :kind, :path
 
   before_validation :set_slug, on: :create
   before_validation :set_managed_attributes, if: :managed?
   before_validation :resolve_external_path, if: -> { external? && new_record? }
   before_create :create_managed_directory, if: :managed?
+  after_create_commit { LibraryScanJob.perform_later(self) }
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :slug, :path, presence: true, uniqueness: true

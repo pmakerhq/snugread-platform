@@ -23,6 +23,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
   end
 
+  create_table "books", force: :cascade do |t|
+    t.integer "library_id", null: false
+    t.string "relative_path", null: false
+    t.string "format", null: false
+    t.bigint "file_size", null: false
+    t.datetime "file_mtime", null: false
+    t.string "checksum", limit: 64, null: false
+    t.string "status", default: "pending", null: false
+    t.text "error_message"
+    t.datetime "removed_at"
+    t.string "title"
+    t.string "sort_title"
+    t.string "language"
+    t.string "publisher"
+    t.date "published_on"
+    t.string "isbn"
+    t.text "description"
+    t.integer "page_count"
+    t.integer "word_count"
+    t.decimal "series_position", precision: 8, scale: 2
+    t.json "locked_fields", default: [], null: false
+    t.json "metadata_sources", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["checksum"], name: "index_books_on_checksum"
+    t.index ["isbn"], name: "index_books_on_isbn"
+    t.index ["library_id", "relative_path"], name: "index_books_on_library_id_and_relative_path", unique: true
+    t.index ["library_id"], name: "index_books_on_library_id"
+    t.index ["status"], name: "index_books_on_status"
+  end
+
   create_table "file_backups", force: :cascade do |t|
     t.string "original_path", null: false
     t.string "backup_path", null: false
@@ -73,5 +104,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110000) do
   end
 
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "books", "libraries"
   add_foreign_key "sessions", "users"
 end
