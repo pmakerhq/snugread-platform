@@ -74,6 +74,40 @@ Under `prefers-reduced-motion: reduce` every duration token is 0ms, covers stop 
 
 Lucide icons, inline SVG, 2px stroke, round caps, `currentColor`. 20px in controls and nav, 16px inside pills and dense rows. Icons take the color of their text role. Icon-only buttons get an `aria-label` and a tooltip. No emoji, ever, in the interface.
 
+## Logo
+
+Concept "Hearth bookmark": a bookmark ribbon whose rounded top is the arch of a hearth, with the notch of the ribbon as the fire opening. One solid shape, no gradients, no outline, so it survives 16px and one-color use.
+
+**Sources.** `design/brand/*.svg` is the single source; nothing else is drawn by hand. The wordmark in `lockup*.svg` is Young Serif 400 converted to outlines, so the files render without the font. `bin/rails design:icons` regenerates every raster (`favicon.ico` 16/32/48, `apple-touch-icon.png`, `icon*.png`, `icon-maskable-512.png`, `social.png` 1200x630, `logo-mail.png`) and copies `icon.svg` to `public/` and `site/`. It needs `rsvg-convert` and `magick`. The opaque 1024px master for the app stores is `design/brand/app-icon-1024.png`.
+
+| File | Use |
+|---|---|
+| `mark.svg`, `mark-dark.svg` | Symbol alone, light and dark themes |
+| `lockup.svg`, `lockup-dark.svg` | Symbol + "SnugRead", 96 units high |
+| `favicon.svg` | Adapts through `prefers-color-scheme`; served as `/icon.svg` |
+| `app-icon.svg`, `app-icon-light.svg` | 1024 opaque tile, mark inside the 66/108 safe circle |
+| `maskable.svg` | PWA maskable tile, mark inside the central 80% |
+| `social.svg` | 1200x630 preview image |
+
+**Construction.** The mark is drawn on a 64 unit grid: `M14 57 V27 a18 18 0 0 1 36 0 v30 L32 45 z`. Body 36 wide (x 14 to 50), arch radius 18 centered at (32, 27), notch apex at (32, 45), 12 units from the foot. In the lockup the mark sits at (16, 16) in a 96 unit high frame, the wordmark is set in 40 unit type with its baseline at y 62, and the gap between mark and wordmark is 30 units.
+
+**Colors.** Roles from `design/tokens.json`, never raw values in views: mark in `accent` (`#C2331A` light, `#FF7A5C` dark), wordmark in `ink` (`#241C17` light, `#EEF3EA` dark), tile background `paper` in light, night green `#0E1C18` in dark and for app icons. In the app use `Sr::LogoComponent`, which paints the mark with `accent` and the wordmark with `ink` and follows the theme.
+
+**Clear space.** Keep free around the logo a margin equal to the notch depth: 12 units on the 64 grid, a quarter of the mark height (48 units). No text, edge or other graphic enters it.
+
+**Minimum size.** Mark alone: 16px high (favicon). Lockup: 24px high (the wordmark is not legible below). Below 16px use nothing.
+
+**Do**
+- Use the supplied files or `Sr::LogoComponent`; keep the proportions.
+- Use the mark in `accent` on `paper`, `surface` or the night tile; the lockup in `accent` + `ink`.
+- Use `mark-dark.svg` / `lockup-dark.svg` only on dark surfaces.
+
+**Don't**
+- Recolor outside the roles above, outline, rotate, skew or add shadows, glows or gradients.
+- Redraw the wordmark in another typeface or set it as live text.
+- Put the mark on a busy image, or on a background with less than 3:1 contrast against `accent`.
+- Add an emoji or a book icon beside it.
+
 ## Imagery
 
 The only pictures are book covers and author photos from the library. A book without a cover gets a generated one: `cover-N` chosen from a hash of the book id, title in Young Serif in `cover-ink`, the stitched spine on the left. Empty states use small line drawings in `ink-muted` (a book stack, an open book, a lamp), never stock illustrations or mascots.

@@ -8,6 +8,7 @@
   </head>
 
   <body>
+    <p><%= link_to image_tag(root_url.chomp("/") + "/logo-mail.png", alt: t("app_name"), width: 160, height: 48, style: "display: block; border: 0;"), root_url %></p>
     <%= yield %>
   </body>
 </html>

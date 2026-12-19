@@ -1,1 +1,1 @@
-<%= link_to root_path, class: "sr-sidebar__brand", style: "margin: 0" do %>Snug<span>Read</span><% end %>
+<%= link_to root_path, class: "inline-flex rounded-md", aria: { label: t("app_name") } do %><%= render Sr::LogoComponent.new(variant: :lockup, decorative: true, class: local_assigns.fetch(:size, "h-9") + " w-auto") %><% end %>
