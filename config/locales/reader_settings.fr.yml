@@ -5,6 +5,7 @@ fr:
       close: Fermer les réglages d'affichage
       fixed_layout: Ce livre a une mise en page fixe, la police, la taille et les marges ne peuvent pas changer.
       font:
+        dyslexic: Adaptée à la dyslexie
         label: Police
         publisher: Éditeur
         publisher_suffix: par défaut
@@ -27,5 +28,6 @@ fr:
         dark: Sombre
         label: Thème
         light: Clair
+        sepia: Sépia
         system: Système
       title: Réglages d'affichage

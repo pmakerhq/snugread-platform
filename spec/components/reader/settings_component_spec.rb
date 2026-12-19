@@ -16,6 +16,8 @@ RSpec.describe Reader::SettingsComponent, type: :component do
     expect(page).to have_checked_field("Dark", visible: :all)
     expect(page).to have_checked_field("Serif", visible: :all)
     expect(page).to have_checked_field("Wide", visible: :all)
+    expect(page).to have_field("Dyslexia friendly", type: "radio", visible: :all)
+    expect(page).to have_field("Sepia", type: "radio", visible: :all)
     expect(page).to have_css("output", text: "140%")
     expect(page).to have_css("input[name='reader_settings[font_size]'][value='140']", visible: :all)
     expect(page).to have_css("button[aria-label='Smaller text']")

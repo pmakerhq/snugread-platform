@@ -10,8 +10,6 @@
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
 #  reader_settings        :json             not null
-#  reading_font           :string
-#  reading_theme          :string
 #  role                   :string           default("member"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -23,11 +21,9 @@
 class User < ApplicationRecord
   PASSWORD_MINIMUM_LENGTH = 8
   MAGIC_LINK_EXPIRY = 15.minutes
-  READING_THEMES = %w[ light dark sepia ].freeze
-  READING_FONTS = %w[ serif sans dyslexic ].freeze
-  READER_FONTS = %w[ publisher serif sans_serif ].freeze
+  READER_FONTS = %w[ publisher serif sans_serif dyslexic ].freeze
   READER_FONT_SIZES = 80..200
-  READER_THEMES = %w[ light dark system ].freeze
+  READER_THEMES = %w[ light dark sepia system ].freeze
   READER_MARGINS = %w[ narrow normal wide ].freeze
   READER_DEFAULTS = { "font" => "publisher", "font_size" => 100, "theme" => "system", "margins" => "normal" }.freeze
 
@@ -62,8 +58,6 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: PASSWORD_MINIMUM_LENGTH }, allow_nil: true
   validates :locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }, allow_nil: true
-  validates :reading_theme, inclusion: { in: READING_THEMES }, allow_nil: true
-  validates :reading_font, inclusion: { in: READING_FONTS }, allow_nil: true
   validates :font, inclusion: { in: READER_FONTS }
   validates :font_size, numericality: { only_integer: true, in: READER_FONT_SIZES }
   validates :theme, inclusion: { in: READER_THEMES }

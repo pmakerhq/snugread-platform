@@ -10,8 +10,6 @@
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
 #  reader_settings        :json             not null
-#  reading_font           :string
-#  reading_theme          :string
 #  role                   :string           default("member"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null

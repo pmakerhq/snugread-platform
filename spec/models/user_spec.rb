@@ -12,8 +12,6 @@ require "rails_helper"
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
 #  reader_settings        :json             not null
-#  reading_font           :string
-#  reading_theme          :string
 #  role                   :string           default("member"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -36,7 +34,7 @@ RSpec.describe User do
     end
 
     it "validates each setting" do
-      { font: "comic", font_size: 79, theme: "sepia", margins: "huge" }.each do |key, value|
+      { font: "comic", font_size: 79, theme: "neon", margins: "huge" }.each do |key, value|
         user.public_send("#{key}=", value)
         expect(user).not_to be_valid
         expect(user.errors).to include(key)

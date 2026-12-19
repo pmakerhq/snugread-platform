@@ -2,6 +2,7 @@
 
 <div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog reading-progress"
      data-action="reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader-toc:goto->reader#goTo"
+     data-reader-dyslexic-url-value="<%= asset_path("opendyslexic-400.woff2") %>"
      data-reader-settings-value="<%= Current.user.reader_settings_with_defaults.to_json %>"
      data-reader-resume-value="<%= (@progress&.locator || {}).to_json %>"
      data-reader-resume-percentage-value="<%= @progress ? @progress.percentage.to_f : 0 %>"

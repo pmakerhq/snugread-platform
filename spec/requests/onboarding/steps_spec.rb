@@ -25,9 +25,10 @@ RSpec.describe "User onboarding" do
     expect(response.body).to include("Step 1 of 3")
     put onboarding_path(:welcome)
     expect(response).to redirect_to(onboarding_path(:preferences))
-    put onboarding_path(:preferences), params: { user: { locale: "fr", reading_theme: "sepia", reading_font: "dyslexic" } }
+    put onboarding_path(:preferences), params: { user: { locale: "fr", theme: "sepia", font: "dyslexic" } }
     expect(response).to redirect_to(onboarding_path(:done))
-    expect(user.reload).to have_attributes(locale: "fr", reading_theme: "sepia", reading_font: "dyslexic", onboarded_at: nil)
+    expect(user.reload).to have_attributes(locale: "fr", theme: "sepia", font: "dyslexic", onboarded_at: nil)
+    expect(user.reader_settings).to eq("theme" => "sepia", "font" => "dyslexic")
     put onboarding_path(:done)
     expect(response).to redirect_to(root_path)
     expect(user.reload).to be_onboarded
@@ -36,7 +37,7 @@ RSpec.describe "User onboarding" do
   end
 
   it "re-renders invalid preferences" do
-    put onboarding_path(:preferences), params: { user: { reading_theme: "neon" } }
+    put onboarding_path(:preferences), params: { user: { theme: "neon" } }
     expect(response).to have_http_status(:unprocessable_content)
   end
 

@@ -5,7 +5,8 @@ const MARGINS = { narrow: { gap: "3%", inlineSize: "960px" }, normal: { gap: "6%
 // Whitelisted stacks: nothing user-supplied reaches the book's CSS.
 const FONTS = {
   serif: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
-  sans_serif: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif'
+  sans_serif: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif',
+  dyslexic: '"OpenDyslexic", "Atkinson Hyperlegible Next", sans-serif'
 }
 const BASE_FONT_SIZE = 20
 
@@ -13,7 +14,7 @@ const BASE_FONT_SIZE = 20
 // position with a `reader:relocate` event carrying a Readium locator (docs/decisions/0001-web-reader.md).
 export default class extends Controller {
   static targets = [ "stage", "left", "right", "loading", "loadingPercent", "error", "errorText", "chapter", "footer", "footChapter", "percent", "bar", "fill", "announcer" ]
-  static values = { fileUrl: String, announce: String, noToc: String, resume: Object, resumePercentage: Number, settings: Object }
+  static values = { fileUrl: String, announce: String, noToc: String, resume: Object, resumePercentage: Number, settings: Object, dyslexicUrl: String }
 
   async connect() {
     this.keydown = this.keydown.bind(this)
@@ -123,7 +124,9 @@ export default class extends Controller {
     const accent = css.getPropertyValue("--accent").trim() || "LinkText"
     const { font, font_size: size } = this.settingsValue
     const family = FONTS[font]
-    return `html { background: ${paper} !important; color: ${ink} !important; font-size: ${BASE_FONT_SIZE * (size || 100) / 100}px !important; line-height: 1.6; font-family: ${FONTS.serif}; }
+    // The book lives in its own (blob:) document: the self-hosted OpenDyslexic file is declared there too, by absolute URL.
+    const fontFace = font === "dyslexic" ? `@font-face { font-family: "OpenDyslexic"; src: url("${new URL(this.dyslexicUrlValue, location.href).href}") format("woff2"); }\n      ` : ""
+    return `${fontFace}html { background: ${paper} !important; color: ${ink} !important; font-size: ${BASE_FONT_SIZE * (size || 100) / 100}px !important; line-height: 1.6; font-family: ${FONTS.serif}; }
       body, p, li, dd, dt, blockquote, td, th, div { font-size: inherit !important; }
       body *:not(a):not(img):not(svg) { color: inherit !important; background-color: transparent !important; }
       ${family ? `body, body *:not(pre):not(code):not(kbd):not(samp):not(tt) { font-family: ${family} !important; }` : ""}

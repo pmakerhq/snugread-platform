@@ -52,4 +52,17 @@ RSpec.describe "Reader display settings", :library_roots, type: :system do
       expect(page).to have_css("html[data-theme='dark']")
     end
   end
+
+  it "offers the OpenDyslexic font and sepia theme" do # rubocop:disable RSpec/MultipleExpectations
+    sign_in(user)
+    open_reader
+
+    click_button "Display settings"
+    within "dialog.sr-sheet" do
+      choose "Dyslexia friendly", allow_label_click: true
+      choose "Sepia", allow_label_click: true
+    end
+    expect(page).to have_css("html[data-theme='sepia']")
+    Timeout.timeout(5) { sleep 0.1 until user.reload.reader_settings.values_at("theme", "font") == [ "sepia", "dyslexic" ] }
+  end
 end

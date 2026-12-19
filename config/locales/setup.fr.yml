@@ -11,15 +11,15 @@ fr:
         submit: Commencer à lire
         title: Tout est prêt
       preferences:
+        font: Police de lecture
+        fonts:
+          dyslexic: Adaptée à la dyslexie
+          sans_serif: Sans empattement
+          serif: Avec empattement
         intro: Choisissez la langue de SnugRead et l'aspect par défaut des livres. Le lecteur pourra les modifier plus tard.
         language: Langue
-        reading_font: Police de lecture
-        reading_fonts:
-          dyslexic: Adaptée à la dyslexie
-          sans: Sans empattement
-          serif: Avec empattement
-        reading_theme: Thème de lecture
-        reading_themes:
+        theme: Thème de lecture
+        themes:
           dark: Sombre
           light: Clair
           sepia: Sépia

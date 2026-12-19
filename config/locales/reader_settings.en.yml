@@ -5,6 +5,7 @@ en:
       close: Close display settings
       fixed_layout: This book has a fixed layout, so font, size and margins cannot change.
       font:
+        dyslexic: Dyslexia friendly
         label: Font
         publisher: Publisher
         publisher_suffix: default
@@ -27,5 +28,6 @@ en:
         dark: Dark
         label: Theme
         light: Light
+        sepia: Sepia
         system: Match system
       title: Display settings
