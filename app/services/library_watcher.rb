@@ -15,7 +15,7 @@ class LibraryWatcher
   # hourly recurring rescan keeps libraries in sync.
   def run
     loop do
-      refresh
+      Rails.application.executor.wrap { refresh }
       sleep REFRESH_INTERVAL
     end
   rescue StandardError => e
@@ -33,7 +33,9 @@ class LibraryWatcher
     @watched = paths
     return if paths.empty?
 
-    @listener = Listen.to(*paths, wait_for_delay: DEBOUNCE, force_polling: @polling) { |*changes| changed(changes.flatten) }
+    @listener = Listen.to(*paths, wait_for_delay: DEBOUNCE, force_polling: @polling) do |*changes|
+      Rails.application.executor.wrap { changed(changes.flatten) }
+    end
     @listener.start
     @logger.info("LibraryWatcher watching #{paths.size} #{'library'.pluralize(paths.size)}#{' (polling)' if @polling}")
   end
