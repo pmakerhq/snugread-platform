@@ -57,7 +57,7 @@ module Snugread
       uid = "urn:uuid:#{Digest::SHA1.hexdigest("#{author}/#{title}").unpack("a8a4a4a4a12").join("-")}"
       chapter_files = (1..chapters).map { |i| [ "chapter#{i}.xhtml", "Chapter #{i}", chapter_body(title, i, i == chapters ? text : nil) + (i == 1 ? extra_body : "") ] }
       Zip::OutputStream.open(path.to_s) do |zip|
-        zip.put_next_entry("mimetype", nil, nil, Zip::Entry::STORED)
+        zip.put_next_entry(entry("mimetype", Zip::Entry::STORED))
         zip.write "application/epub+zip"
         put(zip, "META-INF/container.xml", <<~XML)
           <?xml version="1.0"?>
@@ -70,7 +70,7 @@ module Snugread
         put(zip, "OEBPS/toc.ncx", ncx(uid, title, chapter_files))
         chapter_files.each { |file, heading, body| put(zip, "OEBPS/#{file}", xhtml(heading, body)) }
         if cover
-          zip.put_next_entry("OEBPS/cover.jpg")
+          zip.put_next_entry(entry("OEBPS/cover.jpg"))
           zip.write cover_image(title, author, format: ".jpg")
         end
       end
@@ -122,7 +122,7 @@ module Snugread
       path = prepare(path)
       Zip::OutputStream.open(path.to_s) do |zip|
         comic_entries(title, number, pages).each do |name, bytes|
-          zip.put_next_entry(name, nil, nil, Zip::Entry::STORED)
+          zip.put_next_entry(entry(name, Zip::Entry::STORED))
           zip.write bytes
         end
       end
@@ -247,8 +247,14 @@ module Snugread
       Pathname(path).tap { |p| p.dirname.mkpath }
     end
 
+    # Fixed timestamp: zip entries otherwise embed the current time (2s resolution), so the same book
+    # generated twice may differ byte for byte and break checksum-based duplicate detection.
+    def entry(name, method = Zip::Entry::DEFLATED)
+      Zip::Entry.new("", name, compression_method: method, time: Zip::DOSTime.new(2020, 1, 1))
+    end
+
     def put(zip, name, content)
-      zip.put_next_entry(name)
+      zip.put_next_entry(entry(name))
       zip.write content
     end
 
