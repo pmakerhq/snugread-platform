@@ -9,7 +9,7 @@ A native `<dialog>` docked to the left edge, full height, for a list the reader 
 When not to use:
 
 - Confirmations and short forms: use Modal.
-- Settings on mobile: the bottom sheet pattern (not built yet).
+- Settings on mobile: BottomSheet.
 
 ## Markup
 

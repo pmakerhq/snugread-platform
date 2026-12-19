@@ -25,7 +25,7 @@ module Onboarding
       end
 
       def update_preferences
-        if Current.user.update(params.expect(user: %i[ locale reading_theme reading_font ]))
+        if Current.user.update(params.expect(user: %i[ locale theme font ]))
           redirect_to onboarding_path(:done)
         else
           render :preferences, status: :unprocessable_entity

@@ -23,7 +23,7 @@ RSpec.describe "User onboarding", type: :system do
     expect(page).to have_content("You are all set")
     click_button "Start reading"
     expect(page).to have_content("Signed in as #{user.email_address}")
-    expect(user.reload).to have_attributes(reading_theme: "sepia", reading_font: "sans")
+    expect(user.reload).to have_attributes(theme: "sepia", font: "sans_serif")
     visit onboarding_path(:welcome)
     expect(page).to have_content("The page you were looking for doesn't exist")
   end

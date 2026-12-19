@@ -11,15 +11,15 @@ en:
         submit: Start reading
         title: You are all set
       preferences:
+        font: Reading font
+        fonts:
+          dyslexic: Dyslexia friendly
+          sans_serif: Sans serif
+          serif: Serif
         intro: Pick how SnugRead speaks to you and how books look by default. The reader can change them later.
         language: Language
-        reading_font: Reading font
-        reading_fonts:
-          dyslexic: Dyslexia friendly
-          sans: Sans serif
-          serif: Serif
-        reading_theme: Reading theme
-        reading_themes:
+        theme: Reading theme
+        themes:
           dark: Dark
           light: Light
           sepia: Sepia

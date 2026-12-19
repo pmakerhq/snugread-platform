@@ -1,0 +1,59 @@
+<% smaller_short = t("reader.settings_component.size.smaller_short"); larger_short = t("reader.settings_component.size.larger_short") %>
+<div data-controller="dialog reader-settings" data-action="reader:layout@window->reader-settings#layout"
+     data-reader-settings-url-value="<%= reader_settings_path %>"
+     data-reader-settings-steps-value="<%= FONT_SIZE_STEPS.to_json %>">
+  <%= render Sr::IconButtonComponent.new(icon: "adjustments-horizontal", label: t("reader.settings_component.open"), data: { action: "dialog#open" }, aria: { haspopup: "dialog" }) %>
+
+  <dialog class="sr-sheet" aria-labelledby="reader-settings-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="reader-settings-title"><%= t("reader.settings_component.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.settings_component.close"), data: { action: "dialog#close" }) %>
+    </div>
+
+    <%= form_with url: reader_settings_path, scope: :reader_settings, method: :patch, class: "sr-sheet__body",
+                  data: { reader_settings_target: "form", action: "change->reader-settings#change submit->reader-settings#submit" } do |form| %>
+      <fieldset class="sr-sheet__group">
+        <legend class="sr-label"><%= t("reader.settings_component.theme.label") %></legend>
+        <div class="sr-segmented sr-segmented--radio">
+          <% options(:theme, User::READER_THEMES).each do |value, label| %>
+            <label class="sr-segmented__item"><%= form.radio_button :theme, value, checked: checked?(:theme, value) %><%= label %></label>
+          <% end %>
+        </div>
+      </fieldset>
+
+      <% if reflowable? %>
+        <fieldset class="sr-sheet__group" data-reader-settings-target="reflowable">
+          <legend class="sr-label"><%= t("reader.settings_component.font.label") %></legend>
+          <div class="sr-segmented sr-segmented--radio">
+            <% options(:font, User::READER_FONTS).each do |value, label| %>
+              <label class="sr-segmented__item"><%= form.radio_button :font, value, checked: checked?(:font, value) %><%= label %><% if value == "publisher" %><span class="sr-sr-only"> <%= t("reader.settings_component.font.publisher_suffix") %></span><% end %></label>
+            <% end %>
+          </div>
+        </fieldset>
+
+        <fieldset class="sr-sheet__group" data-reader-settings-target="reflowable">
+          <legend class="sr-label"><%= t("reader.settings_component.size.label") %></legend>
+          <div class="flex items-center gap-3">
+            <%= render(Sr::ButtonComponent.new(variant: :secondary, aria: { label: t("reader.settings_component.size.smaller") }, data: { reader_settings_target: "smaller", action: "reader-settings#smaller" })) { smaller_short } %>
+            <output aria-label="<%= t("reader.settings_component.size.label") %>" class="flex-1 text-center text-body-strong tabular-nums" data-reader-settings-target="size"><%= settings[:font_size] %>%</output>
+            <%= render(Sr::ButtonComponent.new(variant: :secondary, aria: { label: t("reader.settings_component.size.larger") }, data: { reader_settings_target: "larger", action: "reader-settings#larger" })) { larger_short } %>
+          </div>
+          <%= form.hidden_field :font_size, value: settings[:font_size], data: { reader_settings_target: "fontSize" } %>
+        </fieldset>
+
+        <fieldset class="sr-sheet__group" data-reader-settings-target="reflowable">
+          <legend class="sr-label"><%= t("reader.settings_component.margins.label") %></legend>
+          <div class="sr-segmented sr-segmented--radio">
+            <% options(:margins, User::READER_MARGINS).each do |value, label| %>
+              <label class="sr-segmented__item"><%= form.radio_button :margins, value, checked: checked?(:margins, value) %><%= label %></label>
+            <% end %>
+          </div>
+        </fieldset>
+
+        <p class="m-0 text-body-sm text-ink-muted" data-reader-settings-target="fixedNote" hidden><%= t("reader.settings_component.fixed_layout") %></p>
+      <% end %>
+
+      <span class="sr-pill sr-pill--warning self-start" role="status" data-reader-settings-target="error" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reader.settings_component.not_saved") %></span>
+    <% end %>
+  </dialog>
+</div>

@@ -402,6 +402,29 @@
   .sr-radio-card:has(input:disabled) { border-color: var(--line); background: var(--sunk); color: var(--ink-subtle); cursor: not-allowed; }
   .sr-radio-card__title { display: flex; align-items: center; gap: 8px; font-weight: 600; }
   .sr-radio-card__body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font: 400 14px/22px var(--font-sans); color: var(--ink-muted); }
+
+  /* Segmented control, radio variant: a fieldset of native radios, labels as items (reader settings) */
+  .sr-segmented--radio { display: flex; margin: 0; border: 0; }
+  .sr-segmented--radio .sr-segmented__item { position: relative; flex: 1 1 auto; justify-content: center; padding: 0 12px; gap: 6px; }
+  .sr-segmented--radio .sr-segmented__item input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .sr-segmented--radio .sr-segmented__item:has(input:checked) { background: var(--raised); color: var(--ink); box-shadow: var(--elevation-sm); }
+  .sr-segmented--radio .sr-segmented__item:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .sr-segmented--radio .sr-segmented__item:has(input:disabled) { color: var(--ink-subtle); cursor: not-allowed; box-shadow: none; }
+  .sr-segmented--radio .sr-segmented__item:has(input:disabled) input { cursor: not-allowed; }
+
+  /* ---------- Bottom sheet (native <dialog>; a panel under the toolbar from 640px) ---------- */
+  .sr-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: min(85dvh, 40rem); margin: 0; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); display: none; flex-direction: column; overflow: hidden; }
+  .sr-sheet[open] { display: flex; animation: sr-sheet-up var(--duration-slow) var(--ease-out-soft); }
+  .sr-sheet[closing] { animation: sr-sheet-down var(--duration-base) var(--ease-out-soft) forwards; }
+  .sr-sheet::backdrop { background: var(--scrim); }
+  .sr-sheet__head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 24px; border-bottom: 1px solid var(--line); }
+  .sr-sheet__body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 20px 24px 24px; }
+  .sr-sheet__group { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  @media (min-width: 640px) {
+    .sr-sheet { inset: 4rem 1rem auto auto; width: 24rem; border-radius: var(--radius-xl); }
+    .sr-sheet[open] { animation-name: sr-rise; }
+    .sr-sheet[closing] { animation-name: sr-fade-out; }
+  }
 }
 
 @keyframes sr-spin { to { transform: rotate(360deg); } }
@@ -420,4 +443,11 @@
   .sr-modal[open], .sr-toast, .sr-drawer[open], .sr-drawer[closing] { animation: none; }
   .sr-skel { animation: none; }
   .sr-btn[aria-busy="true"]::before { animation-duration: 2.4s; }
+}
+@keyframes sr-sheet-up { from { transform: translateY(100%); } }
+@keyframes sr-sheet-down { to { transform: translateY(100%); } }
+@keyframes sr-fade-out { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-sheet[open], .sr-sheet[closing] { animation: none; }
 }

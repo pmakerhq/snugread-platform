@@ -12,7 +12,7 @@
      data-reader-pdf-file-url-value="<%= book_file_path(@book) %>"
      data-reader-pdf-worker-url-value="<%= asset_path("pdf.worker.min.js") %>"
      data-reader-pdf-announce-value="<%= t("reader.pdf.announce", page: "{page}", count: "{count}") %>">
-  <%= render Reader::ToolbarComponent.new(book: @book) %>
+  <%= render(Reader::ToolbarComponent.new(book: @book)) { render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys, reflowable: false) } %>
 
   <div class="flex flex-none flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-surface px-2 py-1 sm:px-4" role="toolbar" aria-label="<%= t("reader.pdf.controls") %>">
     <div class="flex items-center gap-1">

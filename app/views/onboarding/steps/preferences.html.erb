@@ -14,13 +14,13 @@
       <%= form.select :locale, I18n.available_locales.map { |locale| [ t("accounts.edit.locales.#{locale}"), locale ] }, { selected: I18n.locale }, class: "sr-select" %>
     </div>
 
-    <% { reading_theme: User::READING_THEMES, reading_font: User::READING_FONTS }.each do |attribute, values| %>
+    <% { theme: User::READER_THEMES - %w[ system ], font: User::READER_FONTS - %w[ publisher ] }.each do |attribute, values| %>
       <fieldset>
         <legend class="sr-label mb-3"><%= t(".#{attribute}") %></legend>
         <div class="grid gap-4 sm:grid-cols-3">
           <% values.each_with_index do |value, index| %>
             <label class="sr-radio-card">
-              <%= form.radio_button attribute, value, checked: Current.user.public_send(attribute) == value || (Current.user.public_send(attribute).nil? && index.zero?) %>
+              <%= form.radio_button attribute, value, checked: Current.user.public_send(attribute) == value || (!values.include?(Current.user.public_send(attribute)) && index.zero?) %>
               <span class="sr-radio-card__title"><%= t(".#{attribute}s.#{value}") %></span>
             </label>
           <% end %>

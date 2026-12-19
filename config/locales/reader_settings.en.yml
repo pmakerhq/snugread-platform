@@ -1,0 +1,33 @@
+---
+en:
+  reader:
+    settings_component:
+      close: Close display settings
+      fixed_layout: This book has a fixed layout, so font, size and margins cannot change.
+      font:
+        dyslexic: Dyslexia friendly
+        label: Font
+        publisher: Publisher
+        publisher_suffix: default
+        sans_serif: Sans-serif
+        serif: Serif
+      margins:
+        label: Margins
+        narrow: Narrow
+        normal: Normal
+        wide: Wide
+      not_saved: Settings not saved
+      open: Display settings
+      size:
+        label: Text size
+        larger: Larger text
+        larger_short: A+
+        smaller: Smaller text
+        smaller_short: A-
+      theme:
+        dark: Dark
+        label: Theme
+        light: Light
+        sepia: Sepia
+        system: Match system
+      title: Display settings

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110070) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110073) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -338,8 +338,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110070) do
     t.string "locale"
     t.datetime "magic_link_consumed_at"
     t.datetime "onboarded_at"
-    t.string "reading_theme"
-    t.string "reading_font"
+    t.json "reader_settings", default: {}, null: false
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
