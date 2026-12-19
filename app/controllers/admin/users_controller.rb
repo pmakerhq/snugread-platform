@@ -13,7 +13,7 @@ module Admin
     def create
       @user = User.invite(**invite_params)
       if @user.persisted?
-        flash[:invitation] = { "email" => @user.email_address, "url" => invitation_url(@user.generate_token_for(:invitation)) }
+        flash[:invitation] = { "id" => @user.id, "email" => @user.email_address, "url" => invitation_url(@user.generate_token_for(:invitation)) }
         redirect_to admin_users_path
       else
         render :new, status: :unprocessable_entity

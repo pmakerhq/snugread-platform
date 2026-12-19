@@ -9,5 +9,10 @@
     <%= render(Sr::ButtonComponent.new(type: :submit, block: true, data: { turbo_submits_with: t(".submitting") })) { t(".submit") } %>
   <% end %>
 
-  <%= link_to t(".forgot"), new_password_path, class: "sr-link" %>
+  <% if Snugread.mail_configured? %>
+    <div class="grid gap-2">
+      <%= link_to t(".magic_link"), new_magic_link_path, class: "sr-link" %>
+      <%= link_to t(".forgot"), new_password_path, class: "sr-link" %>
+    </div>
+  <% end %>
 </section>

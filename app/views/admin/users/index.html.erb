@@ -15,8 +15,11 @@
       <input class="sr-input font-mono" id="invitation_url" type="text" readonly value="<%= invitation["url"] %>" data-clipboard-target="source" aria-describedby="invitation_url_help">
       <p class="sr-help" id="invitation_url_help"><%= t(".invitation_help") %></p>
     </div>
-    <div>
+    <div class="flex flex-wrap gap-3">
       <button type="button" class="sr-btn" data-action="clipboard#copy" data-clipboard-target="button"><%= sr_icon "clipboard-document" %><%= t(".copy") %></button>
+      <% if Snugread.mail_configured? && invitation["id"] %>
+        <%= button_to admin_user_invitation_path(invitation["id"]), class: "sr-btn sr-btn--secondary" do %><%= sr_icon "envelope" %><%= t(".send_invitation") %><% end %>
+      <% end %>
     </div>
   </section>
 <% end %>

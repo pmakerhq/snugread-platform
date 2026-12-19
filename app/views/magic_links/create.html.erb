@@ -1,0 +1,7 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<section class="grid gap-6 rounded-xl bg-surface p-6 shadow-md sm:p-8">
+  <h1 class="font-display text-display-md"><%= t(".title") %></h1>
+  <p role="status"><%= t(".sent") %></p>
+  <%= link_to t(".back"), new_session_path, class: "sr-link" %>
+</section>

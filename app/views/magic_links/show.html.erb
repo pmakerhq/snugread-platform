@@ -1,0 +1,15 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<section class="grid gap-6 rounded-xl bg-surface p-6 shadow-md sm:p-8">
+  <h1 class="font-display text-display-md"><%= t(".title") %></h1>
+
+  <% if @user %>
+    <p class="text-ink-muted"><%= t(".intro", email: @user.email_address) %></p>
+    <%= form_with url: magic_link_token_path(params[:token]), class: "grid gap-4" do %>
+      <%= render(Sr::ButtonComponent.new(type: :submit, block: true, data: { turbo_submits_with: t(".submitting") })) { t(".submit", email: @user.email_address) } %>
+    <% end %>
+  <% else %>
+    <p role="alert"><%= t(".invalid") %></p>
+    <%= render(Sr::ButtonComponent.new(href: new_magic_link_path)) { t(".request_new") } %>
+  <% end %>
+</section>

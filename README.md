@@ -45,6 +45,32 @@ Everything is configured through environment variables.
 | `SNUGREAD_EXTERNAL_ROOTS` | No | Colon-separated folders external libraries may live in (default `/books`). |
 | `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |
 
+### Email
+
+Email is optional. Without `SMTP_ADDRESS`, the sign-in link, "Forgot your password?" and
+"Email the invitation" are hidden (invitation links stay copy-only).
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `SMTP_ADDRESS` | To enable email | SMTP server host. |
+| `SMTP_PORT` | No | Default `587`. |
+| `SMTP_USERNAME` / `SMTP_PASSWORD` | Usually | SMTP credentials. |
+| `SMTP_AUTHENTICATION` | No | `plain` (default), `login` or `cram_md5`. |
+| `SMTP_ENABLE_STARTTLS` | No | Default `true`. |
+| `MAILER_FROM` | Recommended | Sender, e.g. `SnugRead <noreply@books.example.com>`. |
+| `SNUGREAD_HOST` | With SMTP | Public host used in email links, e.g. `books.example.com`. The app refuses to boot without it when `SMTP_ADDRESS` is set. |
+| `SNUGREAD_PROTOCOL` | No | Default `https`. |
+
+Sample for a transactional relay:
+
+```yaml
+SMTP_ADDRESS: smtp.example.com
+SMTP_USERNAME: apikey
+SMTP_PASSWORD: change-me
+MAILER_FROM: SnugRead <noreply@books.example.com>
+SNUGREAD_HOST: books.example.com
+```
+
 SnugRead is an installable PWA. Browsers only register the service worker and offer
 "Install" over HTTPS (or on `localhost`), so put the container behind a TLS reverse proxy.
 
