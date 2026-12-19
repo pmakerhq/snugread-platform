@@ -4,4 +4,7 @@
 <% else %>
   <%= turbo_stream.remove dom_id(@book, :grid_item) %>
   <%= turbo_stream.update dom_id(@collection, :count), t("browse.book_count", count: @collection.browsable_books.count) %>
+  <% if @collection.browsable_books.none? %>
+    <%= turbo_stream.update dom_id(@collection, :content), partial: "collections/empty" %>
+  <% end %>
 <% end %>

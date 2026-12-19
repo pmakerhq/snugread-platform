@@ -4,6 +4,7 @@ class CollectionsController < ApplicationController
 
   def index
     @pagy, @collections = pagy(:offset, Current.user.collections.order(Arel.sql("name COLLATE NOCASE, id")), limit: 24)
+    @counts = CollectionBook.where(collection: @collections).joins(:book).merge(Book.browsable).group(:collection_id).count
     @covers = @collections.index_with { |collection| collection.browsable_books.with_attached_cover.limit(4).to_a }
   end
 

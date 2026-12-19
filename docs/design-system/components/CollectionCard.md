@@ -17,7 +17,8 @@ When not to use:
 
 | Param | Values | Default |
 | --- | --- | --- |
-| `collection:` | The `Collection` (name, `collection_books_count`) (required) | |
+| `collection:` | The `Collection` (name) (required) | |
+| `count:` | Books still listed in the collection (excludes removed books) (required) | |
 | `books:` | The books whose covers fill the mosaic; the first 4 are used (required) | |
 
 ## Markup

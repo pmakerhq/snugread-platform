@@ -20,11 +20,9 @@
   <p class="mt-4 max-w-prose whitespace-pre-line"><%= @collection.description %></p>
 <% end %>
 
+<div id="<%= dom_id(@collection, :content) %>">
 <% if @pagy.count.zero? %>
-  <div class="sr-empty mt-8">
-    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
-    <p class="sr-empty__text"><%= t(".empty_text") %></p>
-  </div>
+  <%= render "collections/empty" %>
 <% else %>
   <%= turbo_frame_tag "collection_books", data: { turbo_action: "advance" }, class: "mt-8 block" do %>
     <%= form_with url: collection_path(@collection), method: :get, class: "mb-6 flex flex-wrap items-center gap-3", data: { controller: "auto-submit" } do %>
@@ -41,3 +39,4 @@
     <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
   <% end %>
 <% end %>
+</div>

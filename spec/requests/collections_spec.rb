@@ -25,6 +25,13 @@ RSpec.describe "Collections", :library_roots, type: :request do
       expect(response.body).to include("Summer 2026").and include("1 book")
     end
 
+    it "excludes removed books from the card count" do
+      collection.add(book)
+      book.update!(removed_at: Time.current)
+      get collections_path
+      expect(response.body).to include("No books")
+    end
+
     it "creates, renames and deletes a collection without deleting its books" do # rubocop:disable RSpec/ExampleLength
       post collections_path, params: { collection: { name: " Favorites ", description: "Best ones" } }
       created = user.collections.last
@@ -90,6 +97,12 @@ RSpec.describe "Collections", :library_roots, type: :request do
         delete collection_book_path(collection, book), as: :turbo_stream
         expect(collection.collection_books.count).to eq(0)
         expect(response.body).to include('action="remove"').and include(ActionView::RecordIdentifier.dom_id(book, :grid_item))
+      end
+
+      it "swaps in the empty state when the last book is removed" do
+        collection.add(book)
+        delete collection_book_path(collection, book), as: :turbo_stream
+        expect(response.body).to include(ActionView::RecordIdentifier.dom_id(collection, :content)).and include("sr-empty")
       end
 
       it "removes a book from the book page menu" do

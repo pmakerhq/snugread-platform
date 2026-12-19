@@ -3,8 +3,9 @@ module Sr
   class CollectionCardComponent < ApplicationComponent
     SIZES = "(min-width: 640px) 100px, 22vw".freeze
 
-    def initialize(collection:, books:)
+    def initialize(collection:, books:, count:)
       @collection = collection
+      @count = count
       @books = books.first(4)
     end
 
@@ -22,6 +23,6 @@ module Sr
 
       def name = tag.span(@collection.name, class: "sr-book__title", title: @collection.name)
 
-      def count = tag.span(t("browse.book_count", count: @collection.collection_books_count), class: "sr-book__author")
+      def count = tag.span(t("browse.book_count", count: @count), class: "sr-book__author")
   end
 end
