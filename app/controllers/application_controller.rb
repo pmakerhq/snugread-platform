@@ -3,13 +3,19 @@ class ApplicationController < ActionController::Base
   include Pagy::Method
   before_action :require_setup
   include Authentication
+  before_action :require_onboarding
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
   private
     # A fresh instance has no user: everything leads to the first-run setup.
     def require_setup
-      redirect_to setup_path if User.none?
+      redirect_to setup_resume_path if User.none?
+    end
+
+    # Every user sees the welcome once; it can be skipped.
+    def require_onboarding
+      redirect_to onboarding_path(:welcome) if request.get? && Current.user && !Current.user.onboarded?
     end
 
     def render_not_found

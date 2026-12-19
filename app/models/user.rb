@@ -7,7 +7,10 @@
 #  email_address          :string           not null
 #  locale                 :string
 #  magic_link_consumed_at :datetime
+#  onboarded_at           :datetime
 #  password_digest        :string           not null
+#  reading_font           :string
+#  reading_theme          :string
 #  role                   :string           default("member"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -19,6 +22,8 @@
 class User < ApplicationRecord
   PASSWORD_MINIMUM_LENGTH = 8
   MAGIC_LINK_EXPIRY = 15.minutes
+  READING_THEMES = %w[ light dark sepia ].freeze
+  READING_FONTS = %w[ serif sans dyslexic ].freeze
 
   class AlreadySetUp < StandardError; end
 
@@ -43,6 +48,8 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: PASSWORD_MINIMUM_LENGTH }, allow_nil: true
   validates :locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }, allow_nil: true
+  validates :reading_theme, inclusion: { in: READING_THEMES }, allow_nil: true
+  validates :reading_font, inclusion: { in: READING_FONTS }, allow_nil: true
   validate :keep_one_active_admin, on: :update
 
   scope :active, -> { where(disabled_at: nil) }
@@ -53,7 +60,7 @@ class User < ApplicationRecord
   def self.create_first_admin!(attributes)
     transaction do
       raise AlreadySetUp if exists?
-      create!(attributes.merge(role: :admin))
+      create!(attributes.merge(role: :admin, onboarded_at: Time.current))
     end
   end
 
@@ -75,6 +82,10 @@ class User < ApplicationRecord
   # Atomic compare-and-set so two simultaneous clicks cannot both succeed.
   def consume_magic_link
     self.class.where(id: id, magic_link_consumed_at: magic_link_consumed_at).update_all(magic_link_consumed_at: Time.current) == 1
+  end
+
+  def onboarded?
+    onboarded_at.present?
   end
 
   def active?

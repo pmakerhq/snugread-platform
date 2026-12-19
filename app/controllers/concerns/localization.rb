@@ -1,4 +1,5 @@
-# Locale resolution: signed-in user's preference, then Accept-Language, then the default.
+# Locale resolution: signed-in user's preference, then the language picked in the setup wizard,
+# then Accept-Language, then the default.
 # Only locales from I18n.available_locales are ever set.
 module Localization
   extend ActiveSupport::Concern
@@ -13,12 +14,17 @@ module Localization
     end
 
     def preferred_locale
-      user_locale || browser_locale || I18n.default_locale
+      user_locale || session_locale || browser_locale || I18n.default_locale
     end
 
     def user_locale
       locale = resume_session&.user&.locale
       locale.to_sym if locale.present? && I18n.available_locales.map(&:to_s).include?(locale)
+    end
+
+    def session_locale
+      locale = session[:locale].to_s
+      locale.to_sym if I18n.available_locales.map(&:to_s).include?(locale)
     end
 
     # Highest-quality language whose primary subtag we support ("fr-CA" matches fr).

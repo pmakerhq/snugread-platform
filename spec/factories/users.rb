@@ -7,7 +7,10 @@
 #  email_address          :string           not null
 #  locale                 :string
 #  magic_link_consumed_at :datetime
+#  onboarded_at           :datetime
 #  password_digest        :string           not null
+#  reading_font           :string
+#  reading_theme          :string
 #  role                   :string           default("member"), not null
 #  created_at             :datetime         not null
 #  updated_at             :datetime         not null
@@ -21,9 +24,14 @@ FactoryBot.define do
     sequence(:email_address) { |n| "user#{n}@example.com" }
     password { "correct horse battery" }
     role { :member }
+    onboarded_at { Time.current }
 
     trait :admin do
       role { :admin }
+    end
+
+    trait :not_onboarded do
+      onboarded_at { nil }
     end
 
     trait :disabled do

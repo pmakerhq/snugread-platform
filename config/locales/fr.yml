@@ -82,15 +82,6 @@ fr:
       submitting: Connexion en cours
       title: Connexion
     rate_limited: Trop de tentatives. Réessayez plus tard.
-  setups:
-    create:
-      created: Votre compte administrateur est prêt
-    new:
-      intro: Créez le compte administrateur de cette instance SnugRead. Vous seul pourrez ajouter d'autres personnes.
-      submit: Créer le compte administrateur
-      submitting: Création du compte
-      title: Bienvenue sur SnugRead
-    rate_limited: Trop de tentatives. Réessayez plus tard.
   shared:
     account_nav: Compte
     admin: Administration

@@ -1,0 +1,31 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<% content_for :main_class, "mx-auto w-full max-w-3xl px-4 py-8 sm:px-8" %>
+
+<%= render Sr::WizardComponent.new(steps: wizard_steps, current: step, scope: "onboarding", form: "onboarding-form", back_path: previous_wizard_path, skip_path: skip_onboarding_path) do %>
+  <div class="grid gap-3">
+    <h1 class="sr-h1"><%= t(".title") %></h1>
+    <p class="max-w-prose text-lg text-ink-muted"><%= t(".intro") %></p>
+  </div>
+
+  <%= form_with model: Current.user, scope: :user, url: wizard_path, method: :put, id: "onboarding-form", class: "grid gap-8" do |form| %>
+    <%= render "shared/error_summary", record: Current.user %>
+    <div class="sr-field max-w-sm">
+      <%= form.label :locale, t(".language"), class: "sr-label" %>
+      <%= form.select :locale, I18n.available_locales.map { |locale| [ t("accounts.edit.locales.#{locale}"), locale ] }, { selected: I18n.locale }, class: "sr-select" %>
+    </div>
+
+    <% { reading_theme: User::READING_THEMES, reading_font: User::READING_FONTS }.each do |attribute, values| %>
+      <fieldset>
+        <legend class="sr-label mb-3"><%= t(".#{attribute}") %></legend>
+        <div class="grid gap-4 sm:grid-cols-3">
+          <% values.each_with_index do |value, index| %>
+            <label class="sr-radio-card">
+              <%= form.radio_button attribute, value, checked: Current.user.public_send(attribute) == value || (Current.user.public_send(attribute).nil? && index.zero?) %>
+              <span class="sr-radio-card__title"><%= t(".#{attribute}s.#{value}") %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+  <% end %>
+<% end %>

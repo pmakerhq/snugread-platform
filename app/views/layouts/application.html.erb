@@ -36,12 +36,13 @@
   <body class="sr-app min-h-dvh">
     <a href="#main" class="sr-sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"><%= t("shared.skip_to_content") %></a>
 
-    <% if authenticated? %>
+    <% wizard = content_for?(:main_class) %>
+    <% if authenticated? && !wizard %>
       <%= render "shared/header" %>
     <% end %>
 
-    <main id="main" class="<%= authenticated? ? "mx-auto w-full #{content_for?(:wide) ? "max-w-7xl" : "max-w-5xl"} px-4 py-8 sm:px-8" : "mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-4 py-12" %>">
-      <% unless authenticated? %>
+    <main id="main" class="<%= content_for(:main_class) || (authenticated? ? "mx-auto w-full #{content_for?(:wide) ? "max-w-7xl" : "max-w-5xl"} px-4 py-8 sm:px-8" : "mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-4 py-12") %>">
+      <% if wizard || !authenticated? %>
         <%= render "shared/brand", size: "h-14" %>
       <% end %>
       <%= yield %>

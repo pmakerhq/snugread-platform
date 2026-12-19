@@ -19,8 +19,10 @@ Rails.application.routes.draw do
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  get "setup", to: "setups#new", as: :setup
-  post "setup", to: "setups#create"
+  get "setup", to: "setup/steps#index", as: :setup_resume
+  resources :setup, only: %i[ show update ], controller: "setup/steps"
+  post "onboarding/skip", to: "onboarding/skips#create", as: :skip_onboarding
+  resources :onboarding, only: %i[ show update ], controller: "onboarding/steps"
   get "invitations/:token", to: "invitations#edit", as: :invitation
   patch "invitations/:token", to: "invitations#update"
 

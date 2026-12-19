@@ -1,0 +1,34 @@
+<div class="grid gap-8">
+  <div>
+    <p class="sr-steps__count"><%= t("sr.wizard.step_of", current: position + 1, total: @steps.size) %></p>
+    <nav aria-label="<%= t("sr.wizard.progress") %>">
+      <ol class="sr-steps">
+        <% @steps.each_with_index do |step, index| %>
+          <% state = state(index) %>
+          <% if index.positive? %>
+            <li class="sr-steps__rule <%= "sr-steps__rule--done" if index <= position %>" aria-hidden="true"></li>
+          <% end %>
+          <%= tag.li class: class_names("sr-step", "sr-step--done": state == :done), "aria-current": (:step if state == :current) do %>
+            <span class="sr-step__mark"><%= sr_icon("check", small: true) if state == :done %></span>
+            <span class="sr-step__label"><%= name(step) %></span>
+            <% if state == :done %><span class="sr-sr-only">, <%= t("sr.wizard.done") %></span><% end %>
+          <% end %>
+        <% end %>
+      </ol>
+    </nav>
+  </div>
+
+  <%= content %>
+
+  <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <% if @back_path %>
+        <%= render(Sr::ButtonComponent.new(variant: :ghost, href: @back_path, icon: "arrow-left")) { t("sr.wizard.back") } %>
+      <% end %>
+      <% if @skip_path %>
+        <%= button_to @skip_path, class: "sr-btn sr-btn--ghost" do %><%= t("sr.wizard.skip") %><% end %>
+      <% end %>
+    </div>
+    <%= render(Sr::ButtonComponent.new(type: :submit, form: @form)) { next_label } %>
+  </div>
+</div>

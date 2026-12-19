@@ -1,0 +1,45 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<% content_for :main_class, "mx-auto w-full max-w-3xl px-4 py-8 sm:px-8" %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from setup_library %>
+<% total = @counts.values.sum %>
+<% settled = @counts.fetch("ready", 0) + @counts.fetch("failed", 0) %>
+<% unreadable = !File.directory?(setup_library.path) || !File.readable?(setup_library.path) %>
+
+<%= render Sr::WizardComponent.new(steps: wizard_steps, current: step, scope: "setup", form: "setup-form", next_label: t(".submit")) do %>
+  <div class="grid gap-3">
+    <h1 class="sr-h1"><%= t(".title") %></h1>
+    <p class="max-w-prose text-lg text-ink-muted"><%= setup_library.managed? ? t(".intro_managed", library: setup_library.name) : t(".intro_external", library: setup_library.name) %></p>
+  </div>
+
+  <% if setup_library.managed? %>
+    <div id="setup-upload" data-turbo-permanent>
+      <%= render "uploads/dropzone", library: setup_library %>
+    </div>
+  <% end %>
+
+  <section class="grid gap-4 rounded-xl bg-sunk p-6" aria-labelledby="import-status-title">
+    <h2 class="sr-h3" id="import-status-title"><%= t(".status") %></h2>
+    <% if unreadable %>
+      <div class="sr-banner sr-banner--danger" role="alert">
+        <%= sr_icon "exclamation-circle" %>
+        <div class="sr-banner__body"><span class="sr-banner__title"><%= t(".unreadable_title") %></span><%= t(".unreadable", path: setup_library.path) %></div>
+      </div>
+    <% elsif setup_library.last_scanned_at.nil? %>
+      <p class="flex flex-wrap items-center gap-3"><%= render Sr::StatusPillComponent.new(status: :analyzing, label: t(".scanning")) %><span class="text-ink-muted"><%= t(".scanning_help") %></span></p>
+    <% elsif total.zero? %>
+      <p class="flex flex-wrap items-center gap-3"><%= render Sr::StatusPillComponent.new(status: :not_started, label: t(".empty")) %><span class="text-ink-muted"><%= setup_library.managed? ? t(".empty_managed") : t(".empty_external") %></span></p>
+    <% else %>
+      <div class="flex flex-wrap items-center gap-3">
+        <%= render Sr::StatusPillComponent.new(status: settled == total ? :finished : :analyzing, label: settled == total ? t(".analyzed") : t(".analyzing")) %>
+        <% if @counts.fetch("failed", 0).positive? %>
+          <%= render Sr::StatusPillComponent.new(status: :failed, label: t(".failed", count: @counts["failed"])) %>
+        <% end %>
+      </div>
+      <%= render Sr::ProgressComponent.new(value: settled, max: total, label: t(".progress_label"), value_text: t(".progress", settled: settled, total: total)) %>
+    <% end %>
+    <p class="text-body-sm text-ink-muted"><%= t(".keeps_running") %></p>
+  </section>
+
+  <%= form_with url: wizard_path, method: :put, id: "setup-form" do %><% end %>
+<% end %>
