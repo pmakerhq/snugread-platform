@@ -1,5 +1,5 @@
 require "rails_helper"
-require Rails.root.join("db/migrate/20261220110010_add_onboarding_to_users")
+require Rails.root.join("db/migrate/20261220110020_add_onboarding_to_users")
 
 RSpec.describe AddOnboardingToUsers do
   it "backfills onboarded_at for every existing user" do
