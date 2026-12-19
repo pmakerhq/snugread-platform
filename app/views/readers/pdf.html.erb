@@ -16,7 +16,7 @@
       <%= render Sr::IconButtonComponent.new(icon: "chevron-double-left", label: t("reader.pdf.first"), disabled: true, data: { reader_pdf_target: "first", action: "reader-pdf#first" }) %>
       <%= render Sr::IconButtonComponent.new(icon: "chevron-left", label: t("reader.previous_page"), disabled: true, data: { reader_pdf_target: "previous", action: "reader-pdf#previous" }) %>
       <label for="pdf-page" class="sr-sr-only"><%= t("reader.pdf.page") %></label>
-      <input id="pdf-page" class="sr-input w-16 text-center tabular-nums" style="min-height: 44px; padding: 0 8px" inputmode="numeric" autocomplete="off"
+      <input id="pdf-page" class="sr-input w-16 px-2 text-center tabular-nums" inputmode="numeric" autocomplete="off"
              data-reader-pdf-target="pageInput" data-action="change->reader-pdf#jump focus->reader-pdf#selectInput">
       <span class="whitespace-nowrap px-1 text-ink-muted tabular-nums" aria-hidden="true">/ <span data-reader-pdf-target="count">…</span></span>
       <%= render Sr::IconButtonComponent.new(icon: "chevron-right", label: t("reader.next_page"), disabled: true, data: { reader_pdf_target: "next", action: "reader-pdf#next" }) %>
@@ -25,7 +25,7 @@
     <div class="flex items-center gap-1">
       <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass-minus", label: t("reader.pdf.zoom_out"), disabled: true, data: { reader_pdf_target: "zoomOut", action: "reader-pdf#zoomOut" }) %>
       <label for="pdf-zoom" class="sr-sr-only"><%= t("reader.pdf.zoom") %></label>
-      <select id="pdf-zoom" class="sr-select w-32" style="min-height: 44px" disabled data-reader-pdf-target="zoom" data-action="change->reader-pdf#setZoom">
+      <select id="pdf-zoom" class="sr-select w-32" disabled data-reader-pdf-target="zoom" data-action="change->reader-pdf#setZoom">
         <option value="page-fit"><%= t("reader.pdf.fit_page") %></option>
         <option value="page-width"><%= t("reader.pdf.fit_width") %></option>
         <% [ 50, 75, 100, 125, 150, 200, 300, 400 ].each do |percent| %>
