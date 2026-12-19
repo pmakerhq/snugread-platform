@@ -1,0 +1,31 @@
+---
+fr:
+  reader:
+    settings_component:
+      close: Fermer les réglages d'affichage
+      fixed_layout: Ce livre a une mise en page fixe, la police, la taille et les marges ne peuvent pas changer.
+      font:
+        label: Police
+        publisher: Éditeur
+        publisher_suffix: par défaut
+        sans_serif: Sans empattement
+        serif: Avec empattement
+      margins:
+        label: Marges
+        narrow: Étroites
+        normal: Normales
+        wide: Larges
+      not_saved: Réglages non enregistrés
+      open: Réglages d'affichage
+      size:
+        label: Taille du texte
+        larger: Texte plus grand
+        larger_short: A+
+        smaller: Texte plus petit
+        smaller_short: A-
+      theme:
+        dark: Sombre
+        label: Thème
+        light: Clair
+        system: Système
+      title: Réglages d'affichage

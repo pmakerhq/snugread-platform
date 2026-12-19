@@ -9,6 +9,7 @@
 #  magic_link_consumed_at :datetime
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
+#  reader_settings        :json             not null
 #  reading_font           :string
 #  reading_theme          :string
 #  role                   :string           default("member"), not null

@@ -9,6 +9,7 @@
 #  magic_link_consumed_at :datetime
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
+#  reader_settings        :json             not null
 #  reading_font           :string
 #  reading_theme          :string
 #  role                   :string           default("member"), not null
@@ -24,6 +25,11 @@ class User < ApplicationRecord
   MAGIC_LINK_EXPIRY = 15.minutes
   READING_THEMES = %w[ light dark sepia ].freeze
   READING_FONTS = %w[ serif sans dyslexic ].freeze
+  READER_FONTS = %w[ publisher serif sans_serif ].freeze
+  READER_FONT_SIZES = 80..200
+  READER_THEMES = %w[ light dark system ].freeze
+  READER_MARGINS = %w[ narrow normal wide ].freeze
+  READER_DEFAULTS = { "font" => "publisher", "font_size" => 100, "theme" => "system", "margins" => "normal" }.freeze
 
   class AlreadySetUp < StandardError; end
 
@@ -36,6 +42,8 @@ class User < ApplicationRecord
   has_many :reading_lists, dependent: :destroy
   has_many :bulk_operations, dependent: :destroy
   has_many :read_statuses, dependent: :delete_all
+
+  store_accessor :reader_settings, *READER_DEFAULTS.keys
 
   enum :role, { admin: "admin", member: "member" }, validate: true
 
@@ -56,7 +64,12 @@ class User < ApplicationRecord
   validates :locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }, allow_nil: true
   validates :reading_theme, inclusion: { in: READING_THEMES }, allow_nil: true
   validates :reading_font, inclusion: { in: READING_FONTS }, allow_nil: true
+  validates :font, inclusion: { in: READER_FONTS }
+  validates :font_size, inclusion: { in: READER_FONT_SIZES }
+  validates :theme, inclusion: { in: READER_THEMES }
+  validates :margins, inclusion: { in: READER_MARGINS }
   validate :keep_one_active_admin, on: :update
+  before_validation :drop_unknown_reader_settings
 
   scope :active, -> { where(disabled_at: nil) }
   scope :admins, -> { where(role: :admin) }
@@ -90,6 +103,19 @@ class User < ApplicationRecord
     self.class.where(id: id, magic_link_consumed_at: magic_link_consumed_at).update_all(magic_link_consumed_at: Time.current) == 1
   end
 
+  # Readers see the stored value, else the default; form params arrive as strings.
+  READER_DEFAULTS.each do |key, default|
+    define_method(key) { super() || default }
+  end
+
+  def font_size=(value)
+    super(value.to_s.match?(/\A\d+\z/) ? value.to_i : value)
+  end
+
+  def reader_settings_with_defaults
+    READER_DEFAULTS.keys.index_with { |key| public_send(key) }
+  end
+
   def onboarded?
     onboarded_at.present?
   end
@@ -114,6 +140,10 @@ class User < ApplicationRecord
   end
 
   private
+    def drop_unknown_reader_settings
+      self.reader_settings = reader_settings.slice(*READER_DEFAULTS.keys)
+    end
+
     def keep_one_active_admin
       return unless was_active_admin? && !(admin? && active?)
       return if User.active.admins.where.not(id: id).exists?

@@ -11,6 +11,7 @@ require "rails_helper"
 #  magic_link_consumed_at :datetime
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
+#  reader_settings        :json             not null
 #  reading_font           :string
 #  reading_theme          :string
 #  role                   :string           default("member"), not null
@@ -23,6 +24,41 @@ require "rails_helper"
 #
 RSpec.describe User do
   subject(:user) { build(:user) }
+
+  describe "reader settings" do
+    it "defaults to publisher font, 100%, system theme and normal margins" do
+      expect(user.reader_settings_with_defaults).to eq("font" => "publisher", "font_size" => 100, "theme" => "system", "margins" => "normal")
+    end
+
+    it "merges stored values over the defaults" do
+      user.assign_attributes(theme: "dark", font_size: "140")
+      expect(user.reader_settings_with_defaults).to include("theme" => "dark", "font_size" => 140, "font" => "publisher")
+    end
+
+    it "validates each setting" do
+      { font: "comic", font_size: 79, theme: "sepia", margins: "huge" }.each do |key, value|
+        user.public_send("#{key}=", value)
+        expect(user).not_to be_valid
+        expect(user.errors).to include(key)
+        user.public_send("#{key}=", nil)
+      end
+    end
+
+    it "rejects a non-numeric or out-of-range size" do
+      [ "999", "abc", "12.5" ].each do |value|
+        user.font_size = value
+        expect(user).not_to be_valid
+      end
+      user.font_size = "200"
+      expect(user).to be_valid
+    end
+
+    it "drops unknown keys" do
+      user.reader_settings = { "theme" => "dark", "line_height" => 2 }
+      user.valid?
+      expect(user.reader_settings).to eq("theme" => "dark")
+    end
+  end
 
   describe "validations" do
     it { is_expected.to be_valid }

@@ -183,6 +183,7 @@ ignore_unused:
   - "bulk_operations.remove.summary*"
   - "accounts.edit.locales.*"
   - "libraries.form.*_description"
+  - "reader.settings_component.{theme,font,margins}.{light,dark,system,publisher,serif,sans_serif,narrow,normal,wide}"
   - "extractors.errors.*"
   - "admin.libraries.show.status.*"
   - "extractors.errors.*"

@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   get "magic_link/:token", to: "magic_links#show", as: :magic_link_token
   post "magic_link/:token", to: "magic_links#update"
   resource :account, only: %i[ edit update ]
+  resource :reader_settings, only: :update
   resources :passwords, param: :token, only: %i[ new create edit update ]
   mount Rswag::Ui::Engine => "/api-docs"
   mount Rswag::Api::Engine => "/api-docs"

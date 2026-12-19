@@ -1,14 +1,15 @@
 <% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
 
 <div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog reading-progress"
-     data-action="reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader-toc:goto->reader#goTo"
+     data-action="reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader-toc:goto->reader#goTo"
+     data-reader-settings-value="<%= Current.user.reader_settings_with_defaults.to_json %>"
      data-reader-resume-value="<%= (@progress&.locator || {}).to_json %>"
      data-reader-resume-percentage-value="<%= @progress ? @progress.percentage.to_f : 0 %>"
      data-reading-progress-url-value="<%= book_progress_path(@book) %>"
      data-reader-file-url-value="<%= book_file_path(@book) %>"
      data-reader-no-toc-value="<%= t("reader.toc.none") %>"
      data-reader-announce-value="<%= t("reader.announce", chapter: "{chapter}", percent: "{percent}") %>">
-  <%= render Reader::ToolbarComponent.new(book: @book) %>
+  <%= render(Reader::ToolbarComponent.new(book: @book)) { render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys) } %>
 
   <div class="relative flex min-h-0 flex-1">
     <button type="button" class="group flex w-11 flex-none cursor-pointer items-center justify-center border-0 bg-transparent text-ink hover:bg-hover disabled:cursor-not-allowed disabled:text-ink-subtle disabled:hover:bg-transparent sm:w-16"

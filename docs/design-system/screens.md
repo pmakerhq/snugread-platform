@@ -47,10 +47,10 @@ These patterns appear in the mockups but are not yet `.sr-*` components. Add eac
 (artifact, then `components.css` and a card here) before building the first screen that needs it:
 
 - ~~Radio card~~ done: see components/RadioCard.md (library type, setup, language).
-- ~~Segmented control~~ done: see components/SegmentedControl.md (read status; reader settings and grid or list toggle later).
+- ~~Segmented control~~ done: see components/SegmentedControl.md (read status, reader settings as the radio variant; grid or list toggle later).
 - ~~Data table~~ done: see components/DataTable.md (problem files, duplicate comparison): header row, aligned columns, row states.
 - ~~Step indicator~~ done: see components/StepIndicator.md (setup, onboarding), `aria-current="step"`.
-- Bottom sheet (mobile reader settings).
+- ~~Bottom sheet~~ done: see components/BottomSheet.md (reader settings), a panel under the toolbar from 640px.
 - Filter chip (library smart shelves), 44px tall, `aria-pressed`.
 - Breadcrumb, stat figure card, settings card with danger zone, collection mosaic, metadata `dl` grid.
 - Spinner (`.sr-spin` exists; the analyzing upload row uses it).

@@ -1,15 +1,27 @@
 import { Controller } from "@hotwired/stimulus"
 import "foliate-js/view.js"
 
+const MARGINS = { narrow: { gap: "3%", inlineSize: "960px" }, normal: { gap: "6%", inlineSize: "720px" }, wide: { gap: "12%", inlineSize: "560px" } }
+// Whitelisted stacks: nothing user-supplied reaches the book's CSS.
+const FONTS = {
+  serif: 'Georgia, "Iowan Old Style", "Times New Roman", serif',
+  sans_serif: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif'
+}
+const BASE_FONT_SIZE = 20
+
 // Mounts foliate-js on the book file, wires keyboard, touch and edge buttons, and announces each
 // position with a `reader:relocate` event carrying a Readium locator (docs/decisions/0001-web-reader.md).
 export default class extends Controller {
   static targets = [ "stage", "left", "right", "loading", "loadingPercent", "error", "errorText", "chapter", "footer", "footChapter", "percent", "bar", "fill", "announcer" ]
-  static values = { fileUrl: String, announce: String, noToc: String, resume: Object, resumePercentage: Number }
+  static values = { fileUrl: String, announce: String, noToc: String, resume: Object, resumePercentage: Number, settings: Object }
 
   async connect() {
     this.keydown = this.keydown.bind(this)
     document.addEventListener("keydown", this.keydown)
+    // Theme "system" follows the OS live: the page colors flip with the media query, the book restyles here.
+    this.systemTheme = matchMedia("(prefers-color-scheme: dark)")
+    this.restyle = () => this.view && this.applySettings()
+    this.systemTheme.addEventListener("change", this.restyle)
     this.stageTarget.focus()
     try {
       const file = await this.download()
@@ -22,6 +34,7 @@ export default class extends Controller {
 
   disconnect() {
     document.removeEventListener("keydown", this.keydown)
+    this.systemTheme.removeEventListener("change", this.restyle)
     this.view?.close()
   }
 
@@ -61,9 +74,7 @@ export default class extends Controller {
     const { renderer } = view
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) renderer.setAttribute("animated", "")
     renderer.setAttribute("max-column-count", "1")
-    renderer.setAttribute("gap", "6%")
-    renderer.setAttribute("max-inline-size", "720px")
-    renderer.setStyles?.(this.bookStyles())
+    this.applySettings()
 
     view.addEventListener("load", ({ detail: { doc } }) => doc.addEventListener("keydown", this.keydown))
     view.addEventListener("external-link", event => {
@@ -78,6 +89,18 @@ export default class extends Controller {
     await view.init({ lastLocation: this.resumeTarget(view), showTextStart: true })
     this.loadingTarget.hidden = true
     this.stageTarget.focus()
+    this.dispatch("layout", { detail: { fixed: view.isFixedLayout } })
+  }
+
+  // Applies the display settings to the open book: margins re-paginate and styles restyle it, and the
+  // engine keeps the reading position (it anchors on the current range while the layout changes).
+  applySettings(event) {
+    if (event) this.settingsValue = event.detail.settings
+    const { renderer } = this.view
+    const { gap, inlineSize } = MARGINS[this.settingsValue.margins] ?? MARGINS.normal
+    renderer.setAttribute("gap", gap)
+    renderer.setAttribute("max-inline-size", inlineSize)
+    renderer.setStyles?.(this.bookStyles())
   }
 
   // Where to reopen the book: the exact CFI, else the book-wide fraction (the file may have changed, or
@@ -90,15 +113,21 @@ export default class extends Controller {
     return fraction > 0 ? { fraction: Math.min(1, fraction) } : null
   }
 
-  // Book text follows the app colors; settings (font, size, theme) come with the display settings feature.
+  // Colors come from the app theme (the reader chrome and the book always match). Size and font override
+  // the book's own CSS with !important, including fixed px sizes: ponytail: block-level text elements
+  // inherit the base size, so a book's small print (footnotes in a div, say) is scaled with the body.
   bookStyles() {
     const css = getComputedStyle(this.element)
     const paper = css.getPropertyValue("--paper").trim() || "Canvas"
     const ink = css.getPropertyValue("--ink").trim() || "CanvasText"
     const accent = css.getPropertyValue("--accent").trim() || "LinkText"
-    const font = css.getPropertyValue("--font-reading").trim() || "serif"
-    return `html { background: ${paper}; color: ${ink}; font-family: ${font}; font-size: 20px; line-height: 1.6; }
-      a:any-link { color: ${accent}; }
+    const { font, font_size: size } = this.settingsValue
+    const family = FONTS[font]
+    return `html { background: ${paper} !important; color: ${ink} !important; font-size: ${BASE_FONT_SIZE * (size || 100) / 100}px !important; line-height: 1.6; font-family: ${FONTS.serif}; }
+      body, p, li, dd, dt, blockquote, td, th, div { font-size: inherit !important; }
+      body *:not(a):not(img):not(svg) { color: inherit !important; background-color: transparent !important; }
+      ${family ? `body, body *:not(pre):not(code):not(kbd):not(samp):not(tt) { font-family: ${family} !important; }` : ""}
+      a:any-link { color: ${accent} !important; }
       img, svg { max-width: 100%; height: auto; }`
   }
 
