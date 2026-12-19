@@ -203,6 +203,10 @@ GEM
       zeitwerk (>= 2.6.18, < 3.0)
     language_server-protocol (3.17.0.6)
     lint_roller (1.1.0)
+    listen (3.10.1)
+      logger
+      rb-fsevent (~> 0.10, >= 0.10.3)
+      rb-inotify (~> 0.9, >= 0.9.10)
     litestream (0.17.0)
       actionpack (>= 7.0)
       actionview (>= 7.0)
@@ -374,6 +378,9 @@ GEM
       zeitwerk (~> 2.6)
     rainbow (3.1.1)
     rake (13.4.2)
+    rb-fsevent (0.11.2)
+    rb-inotify (0.11.1)
+      ffi (~> 1.0)
     rbs (4.3.0)
       logger
       prism (>= 1.6.0)
@@ -567,6 +574,7 @@ DEPENDENCIES
   jbuilder
   jsbundling-rails
   kamal
+  listen (>= 3.10)
   litestream
   mission_control-jobs
   pagy
@@ -666,6 +674,7 @@ CHECKSUMS
   kamal (2.13.0) sha256=8ba4c3833bfc6e19dd17d4a2fe7c02f2badfaeb32250e5fc4f4460d51821f257
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
+  listen (3.10.1) sha256=4c3f32855657f348747da4dd2372ff3790d90a6b1d3e4f21a3706adb2d04783c
   litestream (0.17.0) sha256=12b242deaf0b43d8cb2b007f919b32a7c3c357468108a9ef4f2977205148d988
   litestream (0.17.0-aarch64-linux) sha256=f8d9e82dc949cb36084c704197e30c9a3c5f3509f4e148899a0eb3235e4282e3
   litestream (0.17.0-arm64-darwin) sha256=fba9852a31ef236ab2862f06ac1dcde2d8704d972523c9f251f24fd77c5b74dc
@@ -730,6 +739,8 @@ CHECKSUMS
   railties (8.1.4.1) sha256=ff2ef4b5a62cbc89811f88be11c776e2ed71b14dd012eae6a494d37994aa9782
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
+  rb-fsevent (0.11.2) sha256=43900b972e7301d6570f64b850a5aa67833ee7d87b458ee92805d56b7318aefe
+  rb-inotify (0.11.1) sha256=a0a700441239b0ff18eb65e3866236cd78613d6b9f78fea1f9ac47a85e47be6e
   rbs (4.3.0) sha256=b8d2b93b10b13599251ffc47545773b10856ca42be83b1339c743e28ed4c9ee0
   rdoc (8.1.0) sha256=befc37880a5cfd36dcb176c748b5fd5ee39dd3536a75e81824e4972ce230f60a
   regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b

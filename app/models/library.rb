@@ -26,6 +26,7 @@ class Library < ApplicationRecord
   enum :kind, { managed: "managed", external: "external" }, validate: true
 
   has_many :books, dependent: :destroy
+  broadcasts_refreshes
 
   attr_readonly :slug, :kind, :path
 

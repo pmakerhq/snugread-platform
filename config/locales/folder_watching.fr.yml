@@ -1,0 +1,12 @@
+---
+fr:
+  admin:
+    libraries:
+      rescan:
+        label: Rescanner
+        library: Rescanner %{name}
+        submitting: Mise en file…
+      rescans:
+        create:
+          queued: Analyse mise en file
+          rate_limited: Trop de rescans. Réessayez dans une minute.

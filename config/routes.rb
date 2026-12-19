@@ -36,7 +36,9 @@ Rails.application.routes.draw do
   end
 
   namespace :admin do
-    resources :libraries
+    resources :libraries do
+      resource :rescan, only: :create, module: :libraries
+    end
     resources :users, except: %i[ show destroy ] do
       resource :disablement, only: %i[ create destroy ], module: :users
       resource :invitation, only: :create, module: :users

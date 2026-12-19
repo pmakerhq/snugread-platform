@@ -43,6 +43,8 @@ Everything is configured through environment variables.
 | `SNUGREAD_DB_BACKUP_KEEP` | No | Number of daily database snapshots to keep (default `14`). |
 | `SNUGREAD_LIBRARY_ROOT` | No | Folder holding managed libraries (default `/rails/storage/library`). |
 | `SNUGREAD_EXTERNAL_ROOTS` | No | Colon-separated folders external libraries may live in (default `/books`). |
+| `SNUGREAD_WATCH` | No | Set to `false` to disable the folder watcher (default: enabled). |
+| `SNUGREAD_WATCH_POLLING` | No | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
 | `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |
 
 ### Email
@@ -98,6 +100,20 @@ folder), then enable writing on the library. Originals are backed up before any 
 
 A library folder cannot be inside the backup root, `storage/images` or `storage/cache`, and two
 libraries cannot overlap. Removing a library never deletes files.
+
+### Folder watching
+
+SnugRead watches library folders: files added, changed, moved or deleted are picked up within seconds
+(after a 5 second debounce) with no manual import. The watcher runs inside the web process, one per
+container. As a safety net, every library is also rescanned every hour, and admins can click
+**Rescan** on a library at any time. The library page refreshes by itself when a scan finishes.
+
+- Filesystem events do not cross network mounts (NFS, SMB) or Docker Desktop bind mounts. Set
+  `SNUGREAD_WATCH_POLLING=true` to poll instead, or rely on the hourly rescan.
+- On Linux, a large library can exceed the inotify limit. The watcher then logs an error and stops,
+  and the hourly rescan takes over. Raise the limit on the host, for example
+  `sudo sysctl fs.inotify.max_user_watches=524288`.
+- `SNUGREAD_WATCH=false` turns the watcher off; the hourly rescan and the Rescan button still work.
 
 ## Development
 

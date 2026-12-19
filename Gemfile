@@ -47,6 +47,8 @@ gem "rubyzip", "~> 3.0"
 gem "active_storage_validations"
 gem "litestream"
 gem "mission_control-jobs"
+# File watching for libraries (LibraryWatcher)
+gem "listen", ">= 3.10"
 gem "heroicon"
 gem "rails-i18n"
 gem "pagy"
