@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= I18n.locale %>">
   <head>
     <title><%= content_for(:title) || t("app_name") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,7 +23,20 @@
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="sr-app min-h-dvh">
+    <a href="#main" class="sr-sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2"><%= t("shared.skip_to_content") %></a>
+
+    <% if authenticated? %>
+      <%= render "shared/header" %>
+    <% end %>
+
+    <main id="main" class="<%= authenticated? ? "mx-auto w-full max-w-5xl px-4 py-8 sm:px-8" : "mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-4 py-12" %>">
+      <% unless authenticated? %>
+        <%= render "shared/brand" %>
+      <% end %>
+      <%= yield %>
+    </main>
+
+    <%= render Sr::ToastRegionComponent.new(flash: flash) %>
   </body>
 </html>

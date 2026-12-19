@@ -1,0 +1,10 @@
+<div class="sr-field">
+  <%= @form.label @attribute, label, class: "sr-label" %>
+  <%= control %>
+  <% if @help %>
+    <p class="sr-help" id="<%= control_id %>_help"><%= @help %></p>
+  <% end %>
+  <% if error %>
+    <p class="sr-field-error" id="<%= control_id %>_error"><%= sr_icon "exclamation-circle", small: true %><%= error %></p>
+  <% end %>
+</div>

@@ -1,0 +1,13 @@
+require "capybara/rspec"
+require "capybara/playwright"
+
+# System specs run in headless Chromium through Playwright (npx playwright install chromium).
+Capybara.register_driver(:playwright) do |app|
+  Capybara::Playwright::Driver.new(app, playwright_cli_executable_path: Rails.root.join("node_modules/.bin/playwright").to_s, browser_type: :chromium, headless: ENV["HEADED"].blank?)
+end
+
+Capybara.default_max_wait_time = 5
+
+RSpec.configure do |config|
+  config.before(:each, type: :system) { driven_by :playwright }
+end

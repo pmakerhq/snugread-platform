@@ -1,0 +1,90 @@
+# == Schema Information
+#
+# Table name: users
+#
+#  id              :integer          not null, primary key
+#  disabled_at     :datetime
+#  email_address   :string           not null
+#  password_digest :string           not null
+#  role            :string           default("member"), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#
+# Indexes
+#
+#  index_users_on_email_address  (email_address) UNIQUE
+#
+class User < ApplicationRecord
+  PASSWORD_MINIMUM_LENGTH = 8
+
+  class AlreadySetUp < StandardError; end
+
+  has_secure_password
+  has_many :sessions, dependent: :destroy
+
+  enum :role, { admin: "admin", member: "member" }, validate: true
+
+  normalizes :email_address, with: ->(e) { e.strip.downcase }
+
+  # Single use: the token embeds password_digest, which changes once the invitee picks a password.
+  generates_token_for :invitation, expires_in: 7.days do
+    password_digest
+  end
+
+  validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
+  validates :password, length: { minimum: PASSWORD_MINIMUM_LENGTH }, allow_nil: true
+  validate :keep_one_active_admin, on: :update
+
+  scope :active, -> { where(disabled_at: nil) }
+  scope :admins, -> { where(role: :admin) }
+
+  # First account of a fresh instance. The transaction re-checks the table so that two
+  # simultaneous setups cannot both succeed.
+  def self.create_first_admin!(attributes)
+    transaction do
+      raise AlreadySetUp if exists?
+      create!(attributes.merge(role: :admin))
+    end
+  end
+
+  # Invited users get a random password nobody sees; they choose theirs through the invitation link.
+  def self.invite(email_address:, role:)
+    create(email_address: email_address, role: role, password: SecureRandom.base58(32))
+  end
+
+  def self.find_by_invitation_token(token)
+    user = find_by_token_for(:invitation, token)
+    user if user&.active?
+  end
+
+  def active?
+    disabled_at.nil?
+  end
+
+  def disabled?
+    !active?
+  end
+
+  def disable!
+    transaction do
+      update!(disabled_at: Time.current)
+      sessions.destroy_all
+    end
+  end
+
+  def enable!
+    update!(disabled_at: nil)
+  end
+
+  private
+    def keep_one_active_admin
+      return unless was_active_admin? && !(admin? && active?)
+      return if User.active.admins.where.not(id: id).exists?
+
+      errors.add(:base, :last_admin)
+    end
+
+    def was_active_admin?
+      role_was == "admin" && disabled_at_was.nil?
+    end
+end

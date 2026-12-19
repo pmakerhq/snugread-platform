@@ -1,0 +1,13 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<section class="grid gap-6 rounded-xl bg-surface p-6 shadow-md sm:p-8">
+  <h1 class="font-display text-display-md"><%= t(".title") %></h1>
+
+  <%= form_with url: session_path, class: "grid gap-4" do |form| %>
+    <%= render Sr::TextFieldComponent.new(form: form, attribute: :email_address, label: t(".email"), type: :email, required: true, autofocus: true, autocomplete: "email") %>
+    <%= render Sr::TextFieldComponent.new(form: form, attribute: :password, label: t(".password"), type: :password, required: true, autocomplete: "current-password") %>
+    <%= render(Sr::ButtonComponent.new(type: :submit, block: true, data: { turbo_submits_with: t(".submitting") })) { t(".submit") } %>
+  <% end %>
+
+  <%= link_to t(".forgot"), new_password_path, class: "sr-link" %>
+</section>

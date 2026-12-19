@@ -1,2 +1,4 @@
 @import "tailwindcss";
 @import "./snugread/tokens.css";
+@import "./snugread/fonts.css";
+@import "./snugread/components.css";

@@ -1,0 +1,61 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+  <%= render(Sr::ButtonComponent.new(href: new_admin_user_path, icon: "user-plus")) { t(".new") } %>
+</div>
+
+<% if (invitation = flash[:invitation]) %>
+  <section class="mt-8 grid gap-4 rounded-xl bg-surface p-6 shadow-sm" aria-labelledby="invitation_title"
+           data-controller="clipboard" data-clipboard-success-content-value="<%= t(".copied") %>">
+    <h2 class="font-display text-display-xs" id="invitation_title"><%= t(".invitation_title") %></h2>
+    <p><%= t(".invitation_intro", email: invitation["email"]) %></p>
+    <div class="sr-field">
+      <label class="sr-label" for="invitation_url"><%= t(".invitation_link") %></label>
+      <input class="sr-input font-mono" id="invitation_url" type="text" readonly value="<%= invitation["url"] %>" data-clipboard-target="source" aria-describedby="invitation_url_help">
+      <p class="sr-help" id="invitation_url_help"><%= t(".invitation_help") %></p>
+    </div>
+    <div>
+      <button type="button" class="sr-btn" data-action="clipboard#copy" data-clipboard-target="button"><%= sr_icon "clipboard-document" %><%= t(".copy") %></button>
+    </div>
+  </section>
+<% end %>
+
+<div class="mt-8 overflow-x-auto rounded-xl bg-surface shadow-sm">
+  <table class="w-full min-w-[40rem] text-left">
+    <caption class="sr-sr-only"><%= t(".title") %></caption>
+    <thead class="border-b border-line text-label text-ink-muted">
+      <tr>
+        <th scope="col" class="px-4 py-3"><%= User.human_attribute_name(:email_address) %></th>
+        <th scope="col" class="px-4 py-3"><%= User.human_attribute_name(:role) %></th>
+        <th scope="col" class="px-4 py-3"><%= t(".status") %></th>
+        <th scope="col" class="px-4 py-3"><%= User.human_attribute_name(:created_at) %></th>
+        <th scope="col" class="relative px-4 py-3"><span class="sr-sr-only"><%= t(".actions") %></span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @users.each do |user| %>
+        <tr class="border-b border-line last:border-0">
+          <th scope="row" class="px-4 py-2 font-normal"><%= user.email_address %></th>
+          <td class="px-4 py-2"><%= t("users.roles.#{user.role}") %></td>
+          <td class="px-4 py-2"><%= render UserStatusBadgeComponent.new(user: user) %></td>
+          <td class="px-4 py-2 tabular-nums"><%= l(user.created_at.to_date, format: :long) %></td>
+          <td class="px-4 py-2">
+            <div class="flex flex-wrap justify-end gap-2">
+              <%= render(Sr::ButtonComponent.new(variant: :quiet, href: edit_admin_user_path(user), icon: "pencil-square", "aria-label": t(".edit_user", email: user.email_address))) { t(".edit") } %>
+              <% if user.active? %>
+                <% unless user == Current.user %>
+                  <%= button_to admin_user_disablement_path(user), method: :post, class: "sr-btn sr-btn--secondary", "aria-label": t(".disable_user", email: user.email_address),
+                        data: { turbo_confirm: t(".confirm_disable", email: user.email_address) } do %><%= sr_icon "no-symbol" %><%= t(".disable") %><% end %>
+                <% end %>
+              <% else %>
+                <%= button_to admin_user_disablement_path(user), method: :delete, class: "sr-btn sr-btn--secondary", "aria-label": t(".enable_user", email: user.email_address),
+                      data: { turbo_confirm: t(".confirm_enable", email: user.email_address) } do %><%= sr_icon "arrow-uturn-left" %><%= t(".enable") %><% end %>
+              <% end %>
+            </div>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
