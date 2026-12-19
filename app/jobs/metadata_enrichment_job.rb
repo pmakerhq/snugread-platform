@@ -8,6 +8,11 @@ class MetadataEnrichmentJob < ApplicationJob
 
   retry_on Enrichment::RateLimited, Enrichment::TemporaryError, wait: :polynomially_longer, attempts: ATTEMPTS do |job, error|
     Rails.logger.warn("Metadata enrichment gave up for book #{job.arguments.first}: #{error.message}")
+    # Still done: the automatic pass must not loop and the page must leave "Looking up…".
+    if (book = Book.find_by(id: job.arguments.first))
+      book.update!(enriched_at: Time.current)
+      job.broadcast(book, 0)
+    end
   end
   discard_on ActiveRecord::RecordNotFound
 
@@ -23,10 +28,9 @@ class MetadataEnrichmentJob < ApplicationJob
     retry_job(wait: e.retry_after.clamp(1, 1.hour), error: e)
   end
 
-  private
-    def broadcast(book, completed)
-      Turbo::StreamsChannel.broadcast_replace_to [ book, :metadata ], target: ActionView::RecordIdentifier.dom_id(book, :enrichment),
-        partial: "books/enrichment", locals: { book: book, completed: completed }
-      Turbo::StreamsChannel.broadcast_refresh_to [ book, :metadata ]
-    end
+  def broadcast(book, completed)
+    Turbo::StreamsChannel.broadcast_replace_to [ book, :metadata ], target: ActionView::RecordIdentifier.dom_id(book, :enrichment),
+      partial: "books/enrichment", locals: { book: book, completed: completed }
+    Turbo::StreamsChannel.broadcast_refresh_to [ book, :metadata ]
+  end
 end

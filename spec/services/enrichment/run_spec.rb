@@ -5,7 +5,7 @@ RSpec.describe Enrichment::Run, :library_roots do
 
   before do
     stub_open_library_isbn
-    stub_open_library_cover("https://covers.openlibrary.org/b/isbn/#{EnrichmentStubs::ISBN}-L.jpg?default=false")
+    stub_open_library_cover("https://covers\.openlibrary\.org/b/isbn/#{EnrichmentStubs::ISBN}-L.jpg?default=false")
     stub_google_books
     stub_request(:get, "https://books.google.com/books/content").with(query: hash_including("zoom" => "1")).to_return(body: png)
   end
@@ -18,7 +18,7 @@ RSpec.describe Enrichment::Run, :library_roots do
     expect(book.authors.map(&:name)).to eq([ "Jane Austen" ])
     expect(book.cover).to be_attached
     expect(book.metadata_sources).to include("title" => "open_library", "publisher" => "open_library", "language" => "google_books", "cover" => "open_library")
-    expect(a_request(:get, %r{books.google.com})).not_to have_been_made
+    expect(a_request(:get, %r{books\.google\.com})).not_to have_been_made
   end
 
   it "replaces path values but never file or user values" do
@@ -35,11 +35,11 @@ RSpec.describe Enrichment::Run, :library_roots do
     attach_cover(book)
     book.update!(metadata_sources: { "cover" => "file" })
     described_class.call(book)
-    expect(a_request(:get, /covers.openlibrary.org/)).not_to have_been_made
+    expect(a_request(:get, /covers\.openlibrary\.org/)).not_to have_been_made
 
     book.update!(metadata_sources: { "cover" => "google_books" })
     described_class.call(book)
-    expect(a_request(:get, /covers.openlibrary.org/)).to have_been_made
+    expect(a_request(:get, /covers\.openlibrary\.org/)).to have_been_made
   end
 
   it "leaves a book without ISBN untouched unless title and author match exactly" do
@@ -47,7 +47,7 @@ RSpec.describe Enrichment::Run, :library_roots do
     book.assign_metadata(Extractors::Result.new(authors: [ { name: "Jane Austen", sort_name: nil, role: "author" } ]), source: "file")
     stub_request(:get, "https://openlibrary.org/search.json").with(query: hash_including("limit" => "5")).to_return(body: enrichment_fixture("open_library_search"))
     stub_google_books("google_books_search")
-    stub_open_library_cover("https://covers.openlibrary.org/b/id/8231856-L.jpg?default=false")
+    stub_open_library_cover("https://covers\.openlibrary\.org/b/id/8231856-L.jpg?default=false")
 
     expect(described_class.call(book)).to be_positive
     expect(book.reload.isbn).to eq(EnrichmentStubs::ISBN)

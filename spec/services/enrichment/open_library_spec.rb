@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Enrichment::OpenLibrary do
   subject(:client) { described_class.new }
 
-  let(:cover_url) { "https://covers.openlibrary.org/b/isbn/#{EnrichmentStubs::ISBN}-L.jpg?default=false" }
+  let(:cover_url) { "https://covers\.openlibrary\.org/b/isbn/#{EnrichmentStubs::ISBN}-L.jpg?default=false" }
 
   describe "#lookup" do
     before { stub_open_library_isbn }
@@ -51,7 +51,7 @@ RSpec.describe Enrichment::OpenLibrary do
     end
 
     it "returns nil for an unknown or invalid ISBN" do
-      stub_request(:get, %r{openlibrary.org/api/books}).to_return(body: "{}")
+      stub_request(:get, %r{openlibrary\.org/api/books}).to_return(body: "{}")
       expect(client.lookup(isbn: "9781234567897")).to be_nil
       expect(client.lookup(isbn: "nope")).to be_nil
     end
@@ -74,21 +74,21 @@ RSpec.describe Enrichment::OpenLibrary do
 
   describe "errors" do
     it "maps 429 to RateLimited with Retry-After" do
-      stub_request(:get, %r{openlibrary.org/api/books}).to_return(status: 429, headers: { "Retry-After" => "30" })
+      stub_request(:get, %r{openlibrary\.org/api/books}).to_return(status: 429, headers: { "Retry-After" => "30" })
       expect { client.lookup(isbn: EnrichmentStubs::ISBN) }.to raise_error(Enrichment::RateLimited) { expect(_1.retry_after).to eq(30) }
     end
 
     it "maps 5xx and timeouts to TemporaryError" do
-      stub_request(:get, %r{openlibrary.org/api/books}).to_return(status: 503)
+      stub_request(:get, %r{openlibrary\.org/api/books}).to_return(status: 503)
       expect { client.lookup(isbn: EnrichmentStubs::ISBN) }.to raise_error(Enrichment::TemporaryError)
 
-      stub_request(:get, %r{openlibrary.org/api/books}).to_timeout
+      stub_request(:get, %r{openlibrary\.org/api/books}).to_timeout
       expect { client.lookup(isbn: EnrichmentStubs::ISBN) }.to raise_error(Enrichment::TemporaryError)
     end
 
     it "refuses hosts outside the allowlist and plain http, including redirects" do
       stub_open_library_isbn
-      stub_request(:get, /covers.openlibrary.org/).to_return(status: 302, headers: { "Location" => "https://evil.example.com/x.png" })
+      stub_request(:get, /covers\.openlibrary\.org/).to_return(status: 302, headers: { "Location" => "https://evil.example.com/x.png" })
 
       expect(client.lookup(isbn: EnrichmentStubs::ISBN).cover).to be_nil
       expect(a_request(:get, /evil/)).not_to have_been_made

@@ -41,7 +41,7 @@ RSpec.describe MetadataEnrichmentJob, :library_roots do
 
     expect { job.perform_now }.not_to raise_error
     expect(Rails.logger).to have_received(:warn).with(/gave up/)
-    expect(book.reload.status).to eq("pending")
+    expect(book.reload).to have_attributes(status: "pending", enriched_at: be_present)
   end
 
   describe "automatic pass" do
