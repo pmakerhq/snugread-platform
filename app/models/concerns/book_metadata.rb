@@ -33,6 +33,8 @@ module BookMetadata
       self.metadata_sources = sources
       save!
     end
+    # An analysis reindexes once it finishes; any other source (user edit, enrichment) reindexes now.
+    SearchIndexJob.perform_later(id) unless analyzing
     self
   end
 

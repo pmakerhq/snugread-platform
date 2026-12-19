@@ -52,10 +52,10 @@ module Snugread
       paths
     end
 
-    def epub(path, title:, author:, series: nil, position: nil, language: "en", cover: true, chapters: 3, **)
+    def epub(path, title:, author:, series: nil, position: nil, language: "en", cover: true, chapters: 3, text: nil, **)
       path = prepare(path)
       uid = "urn:uuid:#{Digest::SHA1.hexdigest("#{author}/#{title}").unpack("a8a4a4a4a12").join("-")}"
-      chapter_files = (1..chapters).map { |i| [ "chapter#{i}.xhtml", "Chapter #{i}", chapter_body(title, i) ] }
+      chapter_files = (1..chapters).map { |i| [ "chapter#{i}.xhtml", "Chapter #{i}", chapter_body(title, i, i == chapters ? text : nil) ] }
       Zip::OutputStream.open(path.to_s) do |zip|
         zip.put_next_entry("mimetype", nil, nil, Zip::Entry::STORED)
         zip.write "application/epub+zip"
@@ -224,8 +224,11 @@ module Snugread
 
     def pdf_escape(text) = text.to_s.gsub(/[\\()]/) { |c| "\\#{c}" }
 
-    def chapter_body(title, index)
-      Array.new(4) { |n| "<p>#{h(title)}, chapter #{index}, paragraph #{n + 1}. " + ("The quick brown fox jumps over the lazy dog. " * 6) + "</p>" }.join("\n")
+    # text: extra paragraph, used to give a generated book a findable passage.
+    def chapter_body(title, index, text = nil)
+      paragraphs = Array.new(4) { |n| "<p>#{h(title)}, chapter #{index}, paragraph #{n + 1}. " + ("The quick brown fox jumps over the lazy dog. " * 6) + "</p>" }
+      paragraphs << "<p>#{h(text)}</p>" if text
+      paragraphs.join("\n")
     end
 
     def xhtml(heading, body)

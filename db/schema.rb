@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110010) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110012) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -110,6 +110,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110010) do
     t.datetime "updated_at", null: false
     t.integer "series_id"
     t.datetime "analyzed_at"
+    t.datetime "search_indexed_at"
     t.index ["checksum"], name: "index_books_on_checksum"
     t.index ["isbn"], name: "index_books_on_isbn"
     t.index ["library_id", "created_at"], name: "index_books_on_library_id_and_created_at"
@@ -200,4 +201,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110010) do
   add_foreign_key "books", "libraries"
   add_foreign_key "books", "series"
   add_foreign_key "sessions", "users"
+
+  # Virtual tables defined in this database.
+  # Note that virtual tables may not work with other database engines. Be careful if changing database.
+  create_virtual_table "book_search_entries", "fts5", ["title", "authors", "series", "description", "subjects", "body", "book_id UNINDEXED", "tokenize='unicode61 remove_diacritics 2'"]
 end

@@ -1,0 +1,27 @@
+<% content_for :title, "#{@query.presence || t(".title")} · #{t("app_name")}" %>
+
+<h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+
+<turbo-frame id="search_results" data-turbo-action="advance" class="mt-6 block">
+  <% if @books.nil? %>
+    <div class="sr-empty" role="status">
+      <h2 class="sr-empty__title"><%= t(".prompt_title") %></h2>
+      <p class="sr-empty__text"><%= t(".prompt_text") %></p>
+    </div>
+  <% elsif @books.blank? %>
+    <div class="sr-empty" role="status">
+      <h2 class="sr-empty__title"><%= t(".no_results_title", query: @query) %></h2>
+      <p class="sr-empty__text"><%= t(".no_results_text") %></p>
+    </div>
+  <% else %>
+    <p class="sr-muted" role="status" aria-live="polite"><%= t(".count", count: @pagy.count) %></p>
+    <ul class="mt-2" aria-label="<%= t(".results") %>">
+      <% @books.each do |book| %>
+        <%= render SearchResultComponent.new(book: book) %>
+      <% end %>
+    </ul>
+    <% if @pagy.last > 1 %>
+      <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
+    <% end %>
+  <% end %>
+</turbo-frame>

@@ -40,6 +40,8 @@ Slots: `actions` (optional) replaces the default "More actions" DropdownMenu; `e
 
 The thumb is an `<img>` from an Active Storage variant when the book has a cover.
 
+Search results add an optional `.sr-row__snippet` line under the meta line: up to two lines of muted text where `<mark>` matches are bold, underlined in `accent` on an `accent-soft` background (never color alone). The snippet is HTML-escaped on the server before the `<mark>` tags are added.
+
 ## States
 
 | State | What changes | Driven by |

@@ -4,32 +4,33 @@ require "rails_helper"
 #
 # Table name: books
 #
-#  id               :integer          not null, primary key
-#  analyzed_at      :datetime
-#  checksum         :string(64)       not null
-#  description      :text
-#  error_message    :text
-#  file_mtime       :datetime         not null
-#  file_size        :bigint           not null
-#  format           :string           not null
-#  isbn             :string
-#  language         :string
-#  locked_fields    :json             not null
-#  metadata_sources :json             not null
-#  page_count       :integer
-#  published_on     :date
-#  publisher        :string
-#  relative_path    :string           not null
-#  removed_at       :datetime
-#  series_position  :decimal(8, 2)
-#  sort_title       :string
-#  status           :string           default("pending"), not null
-#  title            :string
-#  word_count       :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  library_id       :integer          not null
-#  series_id        :integer
+#  id                :integer          not null, primary key
+#  analyzed_at       :datetime
+#  checksum          :string(64)       not null
+#  description       :text
+#  error_message     :text
+#  file_mtime        :datetime         not null
+#  file_size         :bigint           not null
+#  format            :string           not null
+#  isbn              :string
+#  language          :string
+#  locked_fields     :json             not null
+#  metadata_sources  :json             not null
+#  page_count        :integer
+#  published_on      :date
+#  publisher         :string
+#  relative_path     :string           not null
+#  removed_at        :datetime
+#  search_indexed_at :datetime
+#  series_position   :decimal(8, 2)
+#  sort_title        :string
+#  status            :string           default("pending"), not null
+#  title             :string
+#  word_count        :integer
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  library_id        :integer          not null
+#  series_id         :integer
 #
 # Indexes
 #

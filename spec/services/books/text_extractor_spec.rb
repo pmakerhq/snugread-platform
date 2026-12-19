@@ -1,0 +1,33 @@
+require "rails_helper"
+
+RSpec.describe Books::TextExtractor, :library_roots do
+  let(:library) { create(:library) }
+
+  def book_for(path, format)
+    create(:book, library: library, format: format, relative_path: Pathname(path).relative_path_from(Pathname(library.path)).to_s)
+  end
+
+  it "yields the text of each EPUB spine document" do
+    path = sample_books.epub(Pathname(library.path).join("a.epub"), title: "Tale", author: "Ann", text: "The lighthouse keeper whistled.")
+    text = described_class.each_chunk(book_for(path, "epub")).to_a.join("\n")
+
+    expect(text).to include("The lighthouse keeper whistled.").and include("Tale, chapter 1")
+    expect(text).not_to include("<p>")
+  end
+
+  it "yields the text layer of a PDF" do
+    path = sample_books.pdf(Pathname(library.path).join("a.pdf"), title: "Zephyr")
+    expect(described_class.each_chunk(book_for(path, "pdf")).to_a.join).to include("Zephyr - page 2")
+  end
+
+  it "yields nothing for DRM protected EPUBs, comics, missing and corrupt files" do
+    drm = build_epub(Pathname(library.path).join("drm.epub"), metadata: "<dc:title>X</dc:title>",
+                     entries: { "META-INF/encryption.xml" => '<encryption><EncryptedData><CipherData><CipherReference URI="OEBPS/c.xhtml"/></CipherData></EncryptedData></encryption>' })
+    sample_books.corrupt(Pathname(library.path).join("bad.epub"))
+    comic = sample_books.cbz(Pathname(library.path).join("c.cbz"))
+
+    [ [ drm, "epub" ], [ Pathname(library.path).join("bad.epub"), "epub" ], [ comic, "cbz" ], [ Pathname(library.path).join("gone.pdf"), "pdf" ] ].each do |path, format|
+      expect(described_class.each_chunk(book_for(path, format)).to_a).to eq([])
+    end
+  end
+end

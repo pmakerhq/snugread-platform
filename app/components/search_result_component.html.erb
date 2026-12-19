@@ -1,0 +1,10 @@
+<li class="sr-row" id="<%= helpers.dom_id(book, :result) %>">
+  <span class="sr-row__thumb" aria-hidden="true">
+    <% if book.cover.attached? %><%= helpers.image_tag book.cover.variant(:thumb), alt: "", loading: "lazy", class: "h-full w-full object-cover" %><% end %>
+  </span>
+  <span class="sr-row__main">
+    <%= link_to title, book_path(book), class: "sr-row__title", data: { turbo_frame: "_top" } %>
+    <span class="sr-row__meta"><%= meta %></span>
+    <% if snippet.present? %><span class="sr-row__snippet"><%= snippet %></span><% end %>
+  </span>
+</li>

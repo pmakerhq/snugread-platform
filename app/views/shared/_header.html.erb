@@ -6,6 +6,7 @@
       <%= link_to t("browse.nav.series"), series_index_path, class: "sr-tab", "aria-current": ("page" if controller_name == "series") %>
       <%= link_to t("browse.nav.authors"), authors_path, class: "sr-tab", "aria-current": ("page" if controller_name == "authors") %>
     </nav>
+    <div class="order-last w-full sm:order-none sm:w-auto sm:min-w-72 sm:flex-1 sm:max-w-md"><%= render Sr::SearchFieldComponent.new(url: search_path, value: params[:q] && params[:q].to_s.squish) %></div>
     <nav class="flex flex-wrap items-center gap-2 lg:ml-auto" aria-label="<%= t("shared.account_nav") %>">
       <span class="text-body-sm text-ink-muted px-2"><%= t("shared.signed_in_as", email: Current.user.email_address) %></span>
       <%= render(Sr::ButtonComponent.new(variant: :ghost, href: account_api_tokens_path, icon: "key")) { t("shared.api_tokens") } %>

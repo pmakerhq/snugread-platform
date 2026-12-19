@@ -4,32 +4,33 @@
 #
 # Table name: books
 #
-#  id               :integer          not null, primary key
-#  analyzed_at      :datetime
-#  checksum         :string(64)       not null
-#  description      :text
-#  error_message    :text
-#  file_mtime       :datetime         not null
-#  file_size        :bigint           not null
-#  format           :string           not null
-#  isbn             :string
-#  language         :string
-#  locked_fields    :json             not null
-#  metadata_sources :json             not null
-#  page_count       :integer
-#  published_on     :date
-#  publisher        :string
-#  relative_path    :string           not null
-#  removed_at       :datetime
-#  series_position  :decimal(8, 2)
-#  sort_title       :string
-#  status           :string           default("pending"), not null
-#  title            :string
-#  word_count       :integer
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  library_id       :integer          not null
-#  series_id        :integer
+#  id                :integer          not null, primary key
+#  analyzed_at       :datetime
+#  checksum          :string(64)       not null
+#  description       :text
+#  error_message     :text
+#  file_mtime        :datetime         not null
+#  file_size         :bigint           not null
+#  format            :string           not null
+#  isbn              :string
+#  language          :string
+#  locked_fields     :json             not null
+#  metadata_sources  :json             not null
+#  page_count        :integer
+#  published_on      :date
+#  publisher         :string
+#  relative_path     :string           not null
+#  removed_at        :datetime
+#  search_indexed_at :datetime
+#  series_position   :decimal(8, 2)
+#  sort_title        :string
+#  status            :string           default("pending"), not null
+#  title             :string
+#  word_count        :integer
+#  created_at        :datetime         not null
+#  updated_at        :datetime         not null
+#  library_id        :integer          not null
+#  series_id         :integer
 #
 # Indexes
 #
@@ -84,6 +85,7 @@ class Book < ApplicationRecord
   }.freeze
 
   scope :present, -> { where.not(status: "missing") }
+  scope :browsable, -> { ready.where(removed_at: nil) }
   scope :problem_files, -> { failed.where(removed_at: nil) }
 
   after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }
@@ -104,12 +106,19 @@ class Book < ApplicationRecord
   # Set while metadata extraction fills the book: an analysis alone never reorganizes an external library.
   attr_accessor :analyzing
 
+  # Changes that alter what search shows; authors and tags are reindexed by BookMetadata#assign_metadata.
+  SEARCH_COLUMNS = %w[ title description series_id status removed_at analyzed_at ].freeze
+
+  after_update_commit :index_later, if: -> { saved_changes.keys.intersect?(SEARCH_COLUMNS) }
+  after_destroy_commit { BookSearchEntry.delete_for(id) }
   after_update_commit :organize_later, if: -> { !analyzing && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
 
   def content_type = CONTENT_TYPES.fetch(format)
 
   # Position without a useless ".0": 2 or 1.5.
   def series_position_label = series_position&.to_s("F")&.delete_suffix(".0")
+
+  def browsable? = ready? && removed_at.nil?
 
   # Absolute file path, guaranteed to stay inside the library folder.
   def absolute_path
@@ -140,6 +149,8 @@ class Book < ApplicationRecord
   end
 
   private
+    def index_later = SearchIndexJob.perform_later(id)
+
     def organize_later
       BookOrganizeJob.perform_later(self) if library.writable?
     end

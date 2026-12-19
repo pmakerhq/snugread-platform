@@ -1,0 +1,18 @@
+---
+en:
+  search_field_component:
+    label: Search library
+    placeholder: Search titles, authors, text
+    submit: Search
+  searches:
+    show:
+      count:
+        one: "%{count} book found"
+        other: "%{count} books found"
+      no_results_text: Check the spelling or try fewer words.
+      no_results_title: No books match “%{query}”
+      pages: Pages
+      prompt_text: Type a title, an author, a series or a phrase from inside a book.
+      prompt_title: Search your library
+      results: Search results
+      title: Search
