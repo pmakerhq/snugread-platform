@@ -1,0 +1,11 @@
+---
+en:
+  extractors:
+    errors:
+      archive_encrypted: The archive is password protected and cannot be read.
+      archive_multivolume: Multi-volume archives are not supported. Merge the volumes into a single file.
+      archive_no_images: The archive contains no image.
+      archive_timeout: Reading the archive took too long.
+      archive_too_many_entries: The archive contains too many entries (more than %{max}).
+      archive_tool_missing: The bsdtar tool (libarchive-tools) is not installed, CBR files cannot be read.
+      archive_unreadable: The archive cannot be read (it may be corrupt or truncated).

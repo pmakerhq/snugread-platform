@@ -1,12 +1,12 @@
 require "zip"
+require "zlib"
 require "vips"
 require "digest"
 require "fileutils"
 require "securerandom"
 
 module Snugread
-  # Builds small, valid, deterministic book files on the fly (EPUB, PDF, CBZ, MOBI/AZW3, plus a
-  # signature-only CBR stub) for specs and the dev library. Nothing here is committed or downloaded.
+  # Builds small, valid, deterministic book files on the fly (EPUB, PDF, CBZ, CBR, MOBI/AZW3) for specs and the dev library. Nothing here is committed or downloaded.
   module SampleBooks
     module_function
 
@@ -109,21 +109,28 @@ module Snugread
     def cbz(path, title: "Sample Comic", number: 1, pages: 3, **)
       path = prepare(path)
       Zip::OutputStream.open(path.to_s) do |zip|
-        put(zip, "ComicInfo.xml", <<~XML)
-          <?xml version="1.0"?>
-          <ComicInfo><Title>#{h(title)} ##{number}</Title><Series>#{h(title)}</Series><Number>#{number}</Number><PageCount>#{pages}</PageCount></ComicInfo>
-        XML
-        pages.times do |i|
-          zip.put_next_entry(format("page-%03d.png", i + 1), nil, nil, Zip::Entry::STORED)
-          zip.write cover_image("#{title} ##{number}", "page #{i + 1}", format: ".png", width: 400, height: 600)
+        comic_entries(title, number, pages).each do |name, bytes|
+          zip.put_next_entry(name, nil, nil, Zip::Entry::STORED)
+          zip.write bytes
         end
       end
       path
     end
 
-    # No RAR writer is available: the stub only carries the RAR signature, enough for detection.
-    def cbr(path)
-      prepare(path).tap { |p| p.binwrite("Rar!\x1A\x07\x00".b + ("\0" * 64)) }
+    # RAR4 with stored (uncompressed) entries: there is no RAR writer, but the format is simple.
+    # entries: [[name, bytes]]; encrypted only sets the flag (the data stays readable bytes).
+    def rar(path, entries, encrypted: false, volume: false)
+      path = prepare(path)
+      out = "Rar!\x1A\x07\x00".b + rar_block([ 0x73, volume ? 1 : 0, 13, 0, 0 ].pack("CvvvV"))
+      entries.each do |name, bytes|
+        name = name.b
+        flags = 0x8000 | (encrypted ? 0x404 : 0)
+        salt = encrypted ? "\0".b * 8 : "".b
+        head = [ 0x74, flags, 32 + name.bytesize + salt.bytesize, bytes.bytesize, bytes.bytesize, 3, Zlib.crc32(bytes), 0, 20, 0x30, name.bytesize, 0x20 ].pack("CvvVVCVVCCvV")
+        out << rar_block(head + name + salt) << bytes.b
+      end
+      path.binwrite(out << "\xC4\x3D\x7B\x00\x40\x07\x00".b)
+      path
     end
 
     # Real, readable MOBI (also used for AZW3, the extension decides): PalmDB header, record 0 with
@@ -166,6 +173,21 @@ module Snugread
       path.binwrite(head.b + table.join + "\0\0" + bodies.join)
       path
     end
+
+    def cbr(path, title: "Moonbase Zero", number: 1, pages: 3, **)
+      rar(path, comic_entries(title, number, pages))
+    end
+
+    def comic_entries(title, number, pages)
+      info = <<~XML
+        <?xml version="1.0"?>
+        <ComicInfo><Title>#{h(title)} ##{number}</Title><Series>#{h(title)}</Series><Number>#{number}</Number><PageCount>#{pages}</PageCount></ComicInfo>
+      XML
+      [ [ "ComicInfo.xml", info ] ] +
+        Array.new(pages) { |i| [ format("page-%03d.png", i + 1), cover_image("#{title} ##{number}", "page #{i + 1}", format: ".png", width: 400, height: 600) ] }
+    end
+
+    def rar_block(body) = [ Zlib.crc32(body) & 0xFFFF ].pack("v") + body
 
     def corrupt(path)
       prepare(path).tap { |p| p.binwrite(Random.new(42).bytes(256)) }
