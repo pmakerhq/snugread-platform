@@ -40,6 +40,7 @@ require "rails_helper"
 #  index_books_on_series_id                     (series_id)
 #  index_books_on_status                        (status)
 #  index_books_on_status_and_library_id         (status,library_id)
+#  index_books_on_updated_at_and_id             (updated_at,id)
 #
 # Foreign Keys
 #
@@ -119,6 +120,28 @@ RSpec.describe Book, :library_roots do
 
     it "is nil without an error" do
       expect(book.error_reason).to be_nil
+    end
+  end
+
+  describe "API sync touches" do
+    let(:book) { create(:book, updated_at: 1.day.ago) }
+
+    it "bumps updated_at when an author is renamed" do
+      author = Author.create!(name: "Ada Lovelace")
+      book.book_authors.create!(author: author, role: "author")
+      book.update_columns(updated_at: 1.day.ago)
+      author.update!(name: "Ada King")
+      expect(book.reload.updated_at).to be > 1.hour.ago
+    end
+
+    it "bumps updated_at when a tag is linked" do
+      book.tags << Tag.create!(name: "Poetry")
+      expect(book.reload.updated_at).to be > 1.hour.ago
+    end
+
+    it "bumps updated_at when a cover is attached" do
+      book.cover.attach(io: StringIO.new(EpubBuilder::PNG), filename: "cover.png", content_type: "image/png")
+      expect(book.reload.updated_at).to be > 1.hour.ago
     end
   end
 end

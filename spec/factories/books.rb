@@ -3,6 +3,7 @@
 # Table name: books
 #
 #  id               :integer          not null, primary key
+#  analyzed_at      :datetime
 #  checksum         :string(64)       not null
 #  description      :text
 #  error_message    :text
@@ -36,6 +37,8 @@
 #  index_books_on_library_id_and_relative_path  (library_id,relative_path) UNIQUE
 #  index_books_on_series_id                     (series_id)
 #  index_books_on_status                        (status)
+#  index_books_on_status_and_library_id         (status,library_id)
+#  index_books_on_updated_at_and_id             (updated_at,id)
 #
 # Foreign Keys
 #

@@ -40,6 +40,7 @@
 #  index_books_on_series_id                     (series_id)
 #  index_books_on_status                        (status)
 #  index_books_on_status_and_library_id         (status,library_id)
+#  index_books_on_updated_at_and_id             (updated_at,id)
 #
 # Foreign Keys
 #

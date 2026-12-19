@@ -31,6 +31,12 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       get "me", to: "me#show"
+      resources :books, only: %i[ index show ] do
+        member do
+          get :download
+          get :cover
+        end
+      end
       match "*path", to: "errors#not_found", via: :all
     end
   end
