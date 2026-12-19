@@ -1,0 +1,11 @@
+---
+en:
+  extractors:
+    errors:
+      drm_protected: The book is protected by DRM and cannot be read.
+      entry_too_large: The file contains an entry that is too large to read (%{name}).
+      invalid_package: The EPUB package document is missing or invalid.
+      missing_container: The EPUB has no container.xml and no package document.
+      missing_package: The EPUB container does not point to a package document.
+      not_an_epub: The file is not a valid EPUB archive (it may be truncated).
+      unsafe_entry: The archive contains an unsafe path (%{name}).

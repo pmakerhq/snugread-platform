@@ -4,28 +4,30 @@ RSpec.describe BookAnalysisJob, :library_roots do
   let(:book) { create(:book, library: create(:library)) }
 
   it "marks a book ready when no extractor exists" do
+    book.update!(format: "mobi")
     described_class.perform_now(book)
     expect(book.reload).to be_ready
   end
 
-  it "runs the extractor of the format when there is one" do
-    extractor = Struct.new(:book) { def call = book.title = "Extracted" }
+  it "runs the extractor of the format and stores its metadata" do
+    extractor = Class.new { def self.call(_path) = Extractors::Result.new(title: "Extracted", authors: [ { name: "Ann Writer", sort_name: nil, role: "author" } ]) }
     stub_const("Extractors::Epub", extractor)
 
     described_class.perform_now(book)
 
     expect(book.reload).to have_attributes(title: "Extracted", status: "ready")
+    expect(book.authors.map(&:name)).to eq([ "Ann Writer" ])
   end
 
   it "marks the book failed with the message when the extractor raises" do
-    stub_const("Extractors::Epub", Class.new { def initialize(_book); end; def call = raise("bad zip") })
+    stub_const("Extractors::Epub", Class.new { def self.call(_path) = raise("bad zip") })
 
     expect { described_class.perform_now(book) }.not_to raise_error
     expect(book.reload).to have_attributes(status: "failed", error_message: "RuntimeError: bad zip")
   end
 
   it "retries transient busy errors" do
-    stub_const("Extractors::Epub", Class.new { def initialize(_book); end; def call = raise(Errno::EBUSY) })
+    stub_const("Extractors::Epub", Class.new { def self.call(_path) = raise(Errno::EBUSY) })
 
     described_class.perform_later(book)
     expect { perform_enqueued_jobs }.not_to raise_error
@@ -33,11 +35,51 @@ RSpec.describe BookAnalysisJob, :library_roots do
   end
 
   it "retries a locked database instead of failing the book" do
-    stub_const("Extractors::Epub", Class.new { def initialize(_book); end; def call = raise(ActiveRecord::StatementTimeout, "database is locked") })
+    stub_const("Extractors::Epub", Class.new { def self.call(_path) = raise(ActiveRecord::StatementTimeout, "database is locked") })
 
     described_class.perform_later(book)
     expect { perform_enqueued_jobs }.not_to raise_error
     expect(book.reload).not_to be_failed
+  end
+
+  describe "with real EPUB files" do
+    let(:library) { create(:library) }
+
+    def epub_book(name, &build)
+      path = Pathname(library.path).join(name)
+      build.call(path)
+      create(:book, library:, relative_path: name)
+    end
+
+    it "extracts metadata and cover from a generated EPUB, twice without duplicates" do
+      book = epub_book("vale.epub") { |path| Snugread::SampleBooks.epub(path, title: "The Gate of Vale", author: "Bastien Roy", series: "Chronicles of Vale", position: 1) }
+
+      described_class.perform_now(book)
+      expect(book.reload).to be_ready
+      expect(book).to have_attributes(title: "The Gate of Vale", sort_title: "Gate of Vale", series_position: 1)
+      expect(book.authors.map(&:sort_name)).to eq([ "Roy, Bastien" ])
+      expect(book.series.name).to eq("Chronicles of Vale")
+      expect(book.cover).to be_attached
+
+      expect { described_class.perform_now(book) }.not_to change { [ Author.count, Series.count, ActiveStorage::Blob.count ] }
+    end
+
+    it "fails a truncated EPUB with a translated message" do
+      book = epub_book("cut.epub") { |path| path.binwrite("PK\x03\x04".b + "x" * 40) }
+
+      expect { described_class.perform_now(book) }.not_to raise_error
+      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.not_an_epub"))
+    end
+
+    it "fails a DRM protected EPUB" do
+      book = epub_book("drm.epub") do |path|
+        encryption = '<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:EncryptedData><enc:EncryptionMethod Algorithm="aes"/><enc:CipherData><enc:CipherReference URI="OEBPS/c.xhtml"/></enc:CipherData></enc:EncryptedData></encryption>'
+        build_epub(path, metadata: "<dc:title>T</dc:title>", entries: { "META-INF/encryption.xml" => encryption })
+      end
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.drm_protected"))
+    end
   end
 
   it "ignores missing books" do

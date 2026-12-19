@@ -170,6 +170,7 @@ ignore_unused:
   - "accounts.edit.locales.*"
   - "libraries.form.*_description"
   - "admin.libraries.show.status.*"
+  - "extractors.errors.*"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'
