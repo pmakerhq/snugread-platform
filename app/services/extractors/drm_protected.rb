@@ -1,5 +1,5 @@
 module Extractors
   class DrmProtected < UnreadableFile
-    def initialize(**interpolations) = super(:drm_protected, **interpolations)
+    def initialize(key = :drm_protected, **interpolations) = super
   end
 end
