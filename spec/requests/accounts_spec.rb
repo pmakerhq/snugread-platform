@@ -36,7 +36,7 @@ RSpec.describe "Accounts" do
 
     it "rejects an unsupported language" do
       patch account_path, params: { user: { locale: "de" } }
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(user.reload.locale).to be_nil
     end
 
