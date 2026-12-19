@@ -193,6 +193,15 @@ RSpec.describe BulkOperationJob, :backup_root, :library_roots do
       expect(FileBackup.count).to eq(1)
     end
 
+    it "refuses a read-only book whose file is unreachable but not yet marked missing" do
+      external = create(:library, kind: :external, path: external_root.join("ro").tap(&:mkpath).to_s)
+      outside = add_book(title: "Walden", library: external, path: "walden.epub")
+      File.delete(outside.absolute_path)
+
+      expect(run("remove_from_library", outside).failed_count).to eq(1)
+      expect(Book.exists?(outside.id)).to be true
+    end
+
     it "only destroys the record of a missing book" do
       missing = add_book(title: "Gone")
       File.delete(missing.absolute_path)

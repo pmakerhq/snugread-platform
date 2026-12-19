@@ -49,7 +49,7 @@ class BulkOperationJob < ApplicationJob
       Book.transaction { apply(book, index) }
       @organize << book if organize?(book)
       record_success
-    rescue Refused, ActiveRecord::RecordInvalid, FileBackups::Error, SystemCallError => e
+    rescue Refused, ActiveRecord::RecordInvalid, FileBackups::Error, SystemCallError, ArgumentError => e
       record_failure(id, book&.title.presence || book&.relative_path, e.message)
     end
 
@@ -85,15 +85,13 @@ class BulkOperationJob < ApplicationJob
     # The file is moved to the backup area, never deleted. A read-only library keeps its file: the
     # next scan would import it again.
     def remove(book)
-      path = book.absolute_path
-      if book.missing? || !File.file?(path)
-        book.destroy!
-      else
+      unless book.missing?
         raise Refused, I18n.t("bulk_operations.errors.read_only") unless book.library.writable?
 
-        FileBackups.stash!(path, reason: "removed", details: { book_id: book.id, title: book.title })
-        book.destroy!
+        path = book.absolute_path
+        FileBackups.stash!(path, reason: "removed", details: { book_id: book.id, title: book.title }) if File.file?(path)
       end
+      book.destroy!
     end
 
     def organize?(book)
