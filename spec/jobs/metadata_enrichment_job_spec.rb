@@ -46,7 +46,7 @@ RSpec.describe MetadataEnrichmentJob, :library_roots do
 
   describe "automatic pass" do
     it "is only enqueued by the analysis when SNUGREAD_AUTO_ENRICH=true and the book was never enriched" do
-      book.update!(format: "cbz")
+      allow(Extractors).to receive(:for).and_return(nil)
       expect { BookAnalysisJob.perform_now(book) }.not_to have_enqueued_job(described_class)
 
       stub_const("ENV", ENV.to_hash.merge("SNUGREAD_AUTO_ENRICH" => "true"))
