@@ -4,7 +4,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
   let(:book) { create(:book, library: create(:library)) }
 
   it "marks a book ready when no extractor exists" do
-    book.update!(format: "cbz")
+    allow(Extractors).to receive(:for).with("epub").and_return(nil)
     described_class.perform_now(book)
     expect(book.reload).to be_ready
   end
@@ -28,7 +28,8 @@ RSpec.describe BookAnalysisJob, :library_roots do
   end
 
   it "clears the previous error and records the attempt time on success" do
-    book.update!(format: "cbz", status: :failed, error_message: "boom", analyzed_at: 1.day.ago)
+    allow(Extractors).to receive(:for).with("epub").and_return(nil)
+    book.update!(status: :failed, error_message: "boom", analyzed_at: 1.day.ago)
 
     described_class.perform_now(book)
 
@@ -150,6 +151,50 @@ RSpec.describe BookAnalysisJob, :library_roots do
 
       expect { described_class.perform_now(book) }.not_to raise_error
       expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.mobi_malformed")
+    end
+  end
+
+  describe "with comic archives" do
+    let(:library) { create(:library) }
+    let(:info) { comic_info("<Series>Tiny Heroes</Series><Number>2</Number><Writer>Ada Marlowe</Writer><Penciller>Bastien Roy</Penciller>") }
+
+    def comic_book(name)
+      path = Pathname(library.path).join(name)
+      yield path
+      create(:book, library:, relative_path: name, format: File.extname(name).delete("."))
+    end
+
+    {
+      "cbz" => ->(spec, path, **opts) { spec.build_cbz(path, **opts) },
+      "cbr" => ->(spec, path, **opts) { spec.build_cbr(path, **opts) }
+    }.each do |format, build|
+      it "analyzes a #{format.upcase}: ready, page count, cover and creators with roles" do
+        skip "bsdtar is not installed" if format == "cbr" && !system("bsdtar --version", out: File::NULL, err: File::NULL)
+        book = comic_book("tiny.#{format}") { |path| build.call(self, path, info:) }
+
+        described_class.perform_now(book)
+        expect(book.reload).to be_ready
+        expect(book).to have_attributes(title: "Tiny Heroes #2", page_count: 3, series_position: 2)
+        expect(book.series.name).to eq("Tiny Heroes")
+        expect(book.cover).to be_attached
+        expect(book.book_authors.order(:id).map { [ _1.author.name, _1.role ] }).to eq([ [ "Ada Marlowe", "writer" ], [ "Bastien Roy", "penciller" ] ])
+      end
+    end
+
+    it "fails an image-less archive with a translatable message, without raising" do
+      book = comic_book("empty.cbz") { |path| build_cbz(path, entries: { "readme.txt" => "hi" }) }
+
+      expect { described_class.perform_now(book) }.not_to raise_error
+      expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.archive_no_images")
+    end
+
+    it "fails an oversized entry" do
+      stub_const("Extractors::ComicArchive::MAX_ENTRY_BYTES", 10)
+      book = comic_book("big.cbz") { |path| build_cbz(path) }
+
+      described_class.perform_now(book)
+      expect(book.reload).to be_failed
+      expect(book.error_message).to eq("extractors.errors.entry_too_large")
     end
   end
 

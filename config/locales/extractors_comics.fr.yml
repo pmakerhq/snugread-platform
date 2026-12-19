@@ -1,0 +1,11 @@
+---
+fr:
+  extractors:
+    errors:
+      archive_encrypted: L'archive est protégée par un mot de passe et ne peut pas être lue.
+      archive_multivolume: Les archives multi-volumes ne sont pas prises en charge. Fusionnez les volumes en un seul fichier.
+      archive_no_images: L'archive ne contient aucune image.
+      archive_timeout: La lecture de l'archive a pris trop de temps.
+      archive_too_many_entries: L'archive contient trop d'entrées (plus de %{max}).
+      archive_tool_missing: L'outil bsdtar (libarchive-tools) n'est pas installé, les fichiers CBR ne peuvent pas être lus.
+      archive_unreadable: L'archive ne peut pas être lue (elle est peut-être corrompue ou tronquée).

@@ -5,7 +5,8 @@ RSpec.describe Extractors do
     expect(described_class.for("epub")).to eq(Extractors::Epub)
     expect(described_class.for("mobi")).to eq(Extractors::Mobi)
     expect(described_class.for("azw3")).to eq(Extractors::Mobi)
-    expect(described_class.for("cbz")).to be_nil
+    expect(described_class.for("cbz")).to eq(Extractors::Cbz)
+    expect(described_class.for("cbr")).to eq(Extractors::Cbr)
   end
 
   it "builds results with empty defaults" do
