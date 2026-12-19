@@ -66,106 +66,109 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 ---
 
-# SnugRead — plateforme de lecture d'e-books self-hosted
+# SnugRead — self-hosted e-book reading platform
 
-## Contexte
-Bibliothèque d'e-books personnelle, auto-hébergée, avec lecteur web et apps mobiles.
-Objectif : une plateforme très simple et propre. La simplicité prime : d'abord une
-plateforme qui fonctionne correctement. Toute la bibliothèque doit être
-disponible et synchronisée d'un coup sur chaque appareil, progression de lecture comprise.
+## Context
+Personal, self-hosted e-book library with a web reader and mobile apps.
+Goal: a very simple and clean platform. Simplicity comes first: start with a platform
+that works correctly. The whole library must be available and synced at once on every
+device, reading progress included.
 
-Développeur : ingénieur senior Rails / Swift / Kotlin / DevOps. Pas besoin d'expliquer
-les bases ; privilégier les conventions Rails et la simplicité.
+Maintainer: senior Rails / Swift / Kotlin / DevOps engineer. No need to explain the
+basics; favor Rails conventions and simplicity.
 
-## Stack (décisions prises)
+## Language
+- Everything in the repository is in English: code, comments, documentation,
+  CLAUDE.md, commit messages, PR descriptions, issues, UI copy defaults.
+- The maintainer may talk to Claude in French; that never changes the language of
+  anything written to the repository.
+
+## Stack (decided)
 - Ruby on Rails 8, Tailwind CSS, esbuild (jsbundling-rails), Hotwire (Turbo + Stimulus)
-- SQLite en production + Solid Queue / Solid Cache / Solid Cable (pas de Postgres, pas de Redis)
-- Authentification : générateur Rails 8 intégré + jetons d'API
-- Fichiers : Active Storage, disque local
+- SQLite in production + Solid Queue / Solid Cache / Solid Cable (no Postgres, no Redis)
+- Authentication: built-in Rails 8 generator + API tokens
+- Files: Active Storage, local disk
 
-## Distribution self-hosted
-Projet communautaire : livrer une image Docker que chacun peut déployer sur sa
-propre instance.
-- Image Docker multi-stage, assets compilés pendant le `docker build`, jamais commités.
-- Au démarrage du conteneur, la base est préparée et les migrations sont lancées
-  automatiquement (`bin/docker-entrypoint` → `bin/rails db:prepare`).
-- Toute la configuration passe par variables d'environnement.
-- Démarrage sans étape manuelle : `docker compose up` doit suffire.
-- Image multi-arch (amd64 + arm64), construite et publiée sur GHCR par GitHub Actions.
-- `HEALTHCHECK` Docker sur `/up` (endpoint natif Rails).
-- Un seul volume persistant : `/rails/storage` (bases SQLite + fichiers Active Storage).
+## Self-hosted distribution
+Community project: ship a Docker image anyone can deploy on their own instance.
+- Multi-stage Docker image, assets compiled during `docker build`, never committed.
+- On container start, the database is prepared and migrations run automatically
+  (`bin/docker-entrypoint` → `bin/rails db:prepare`).
+- All configuration goes through environment variables.
+- No manual step to start: `docker compose up` must be enough.
+- Multi-arch image (amd64 + arm64), built and published to GHCR by GitHub Actions.
+- Docker `HEALTHCHECK` on `/up` (native Rails endpoint).
+- A single persistent volume: `/rails/storage` (SQLite databases + Active Storage files).
 
 ## Conventions
-- Toujours suivre les guidelines et conventions Ruby on Rails (Rails Way).
-- Avant d'implémenter quoi que ce soit, chercher une gem ou un plugin existant et
-  maintenu sur GitHub. Ne pas réécrire ce qui existe déjà. Exemples de gems qui
-  apportent structure et simplicité : `view_component`, `strong_migrations`.
-- Front-end : Turbo (Drive, Frames, Streams) + Stimulus au maximum, pas de framework
-  JS. Réutiliser les contrôleurs Stimulus existants (ex. `tailwindcss-stimulus-components`,
-  `stimulus-components`) avant d'en écrire un.
-- Tests : RSpec (`rspec-rails`), pas Minitest. Commencer par des tests simples
-  (modèles, requêtes) et les étoffer au fil du projet.
-- Ajouter une gem : vérifier qu'elle est maintenue et compatible Rails 8, puis le
-  signaler.
+- Always follow Ruby on Rails guidelines and conventions (the Rails Way).
+- Before implementing anything, look for an existing, maintained gem or plugin on
+  GitHub. Do not rewrite what already exists. Examples of gems that bring structure
+  and simplicity: `view_component`, `strong_migrations`.
+- Front-end: Turbo (Drive, Frames, Streams) + Stimulus as much as possible, no JS
+  framework. Reuse existing Stimulus controllers (e.g. `tailwindcss-stimulus-components`,
+  `stimulus-components`) before writing one.
+- Tests: RSpec (`rspec-rails`), not Minitest. Start with simple tests (models,
+  requests) and grow them along with the project.
+- Adding a gem: check it is maintained and compatible with Rails 8, then mention it.
+- Naming: identifiers, paths, images and services use `snugread`; only the
+  user-facing app name is `SnugRead`. Never `snug_read`.
 
-## Gems et outils retenus
-- Tests : `rspec-rails`, `factory_bot_rails`, `shoulda-matchers`, `rubocop-rspec`,
-  `rswag` (specs d'API → doc OpenAPI).
-- Base de données : `strong_migrations`, `annotaterb`. Recherche plein texte via
-  SQLite FTS5 natif.
-- Upload : Active Storage + `active_storage_validations` (type et taille validés),
-  `image_processing` pour les variantes de couverture, checksum natif des blobs pour
-  détecter les doublons.
-- Pagination : `pagy`.
-- Jobs : `mission_control-jobs` pour superviser Solid Queue.
-- Front : `view_component`.
-- Self-hosted : `litestream` (sauvegarde continue SQLite).
-- Qualité : `i18n-tasks`.
+## Selected gems and tools
+- Tests: `rspec-rails`, `factory_bot_rails`, `shoulda-matchers`, `rubocop-rspec`,
+  `rswag` (API specs → OpenAPI docs).
+- Database: `strong_migrations`, `annotaterb`. Full-text search via native SQLite FTS5.
+- Uploads: Active Storage + `active_storage_validations` (type and size validated),
+  `image_processing` for cover variants, native blob checksum to detect duplicates.
+- Pagination: `pagy`.
+- Jobs: `mission_control-jobs` to monitor Solid Queue.
+- Front: `view_component`.
+- Self-hosted: `litestream` (continuous SQLite backups).
+- Quality: `i18n-tasks`.
 
-## Import et métadonnées
-- Job Solid Queue à l'import : extraction titre / auteur / couverture
-- EPUB : gem epub-parser ; PDF : gem pdf-reader ; aperçus via Poppler
-- Synchro incrémentale : les clients ne récupèrent que les nouveautés (identifiants
-  stables + updated_at)
+## Import and metadata
+- Solid Queue job on import: extract title / author / cover
+- EPUB: epub-parser gem; PDF: pdf-reader gem; previews via Poppler
+- Incremental sync: clients only fetch what changed (stable identifiers + updated_at)
 
-## Hors périmètre (pour l'instant)
-- Lecteur web et flux OPDS : non décidés. Ne rien développer ni proposer à ce sujet.
-- Apps mobiles : prévues, mais implémentation non décidée. Ne rien développer ni
-  proposer à ce sujet.
-- Pas de propositions pour les phases futures : rester sur les priorités ci-dessous.
+## Out of scope (for now)
+- Web reader and OPDS feed: undecided. Do not build or propose anything about them.
+- Mobile apps: planned, but implementation undecided. Do not build or propose
+  anything about them.
+- No proposals for future phases: stick to the priorities below.
 
 ## API
-- REST JSON : liste des livres (pagination, filtre par date de mise à jour),
-  téléchargement, couverture, progression.
-- Progression stockée au format Readium Locator.
-- Bonnes pratiques :
-  - Namespace versionné : `Api::V1`, routes `/api/v1/...`, contrôleurs dédiés héritant
-    d'un `Api::V1::BaseController` (`ActionController::API` sans session ni CSRF).
-  - Authentification par jeton : en-tête `Authorization: Bearer <token>`
-    (`authenticate_with_http_token`), jetons stockés hachés, révocables.
-  - Sérialisation : `jbuilder`.
-  - Pagination `pagy`, métadonnées dans les en-têtes ou le corps, toujours cohérentes.
-  - Synchro incrémentale : paramètre `updated_since`, tri stable, cache HTTP natif
+- REST JSON: book list (pagination, filter by update date), download, cover, progress.
+- Progress stored in Readium Locator format.
+- Best practices:
+  - Versioned namespace: `Api::V1`, routes `/api/v1/...`, dedicated controllers
+    inheriting from an `Api::V1::BaseController` (`ActionController::API`, no session
+    or CSRF).
+  - Token authentication: `Authorization: Bearer <token>` header
+    (`authenticate_with_http_token`), tokens stored hashed, revocable.
+  - Serialization: `jbuilder`.
+  - `pagy` pagination, metadata in headers or body, always consistent.
+  - Incremental sync: `updated_since` parameter, stable ordering, native HTTP caching
     (`fresh_when` / `stale?`, ETag).
-  - Erreurs JSON au format unique, codes HTTP corrects (401, 403, 404, 422, 429).
-  - Rate limiting natif Rails 8 (`rate_limit`).
-  - CORS via `rack-cors`, uniquement si un client d'une autre origine en a besoin.
-  - Chaque endpoint couvert par une spec `rswag` ; la doc OpenAPI est générée, jamais
-    écrite à la main.
+  - Single JSON error format, correct HTTP status codes (401, 403, 404, 422, 429).
+  - Native Rails 8 rate limiting (`rate_limit`).
+  - CORS via `rack-cors`, only if a client from another origin needs it.
+  - Every endpoint covered by an `rswag` spec; the OpenAPI docs are generated, never
+    written by hand.
 
-## Modèles de départ
-User, Book (fichier attaché, métadonnées, format), ReadingProgress (user, book,
-locator JSON, appareil, updated_at), Device / ApiToken.
+## Initial models
+User, Book (attached file, metadata, format), ReadingProgress (user, book,
+locator JSON, device, updated_at), Device / ApiToken.
 
-## Repo public — règles
-- Jamais de master.key, de .env ni de secrets commités ; credentials Rails ou variables
-  d'environnement.
-- Aucun livre dans le repo ; fixtures de test avec des EPUB du domaine public uniquement.
-- `app/assets/builds/` dans .gitignore.
-- CI GitHub Actions : RSpec, Brakeman, Rubocop.
-- README avec un `docker compose up` fonctionnel du premier coup.
-- Licence à choisir : AGPL (forks hébergés restent ouverts) ou MIT.
+## Public repository rules
+- Never commit master.key, .env or any secret; use Rails credentials or environment
+  variables.
+- No books in the repository; test fixtures use public-domain EPUBs only.
+- `app/assets/builds/` in .gitignore.
+- GitHub Actions CI: RSpec, Brakeman, RuboCop.
+- README with a `docker compose up` that works on the first try.
+- License to choose: AGPL (hosted forks stay open) or MIT.
 
-## Priorités
-1. Import + extraction des métadonnées
-2. API bibliothèque + synchro de progression
+## Priorities
+1. Import + metadata extraction
+2. Library API + progress sync
