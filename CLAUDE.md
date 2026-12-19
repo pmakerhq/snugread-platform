@@ -112,15 +112,22 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 
 ## Conventions
 - Always follow Ruby on Rails guidelines and conventions (the Rails Way).
-- Before implementing anything, look for an existing, maintained gem or plugin on
-  GitHub. Do not rewrite what already exists. Examples of gems that bring structure
-  and simplicity: `view_component`, `strong_migrations`.
+- For every feature, first search for an existing library that does the job (Ruby gem,
+  npm package, Stimulus component, system tool) and use it. Do not rewrite what
+  already exists. Examples of gems that bring structure and simplicity:
+  `view_component`, `strong_migrations`.
+- Only well-maintained libraries: a release or commit in the last 12 months, not
+  archived, issues answered, compatible with Ruby 4 / Rails 8 (or current Node for
+  npm), license compatible with AGPL-3.0, reasonable adoption. When two libraries fit,
+  pick the better maintained one. If none qualifies, write the minimum code ourselves
+  and say why in the pull request.
 - Front-end: Turbo (Drive, Frames, Streams) + Stimulus as much as possible, no JS
   framework. Reuse existing Stimulus controllers (e.g. `tailwindcss-stimulus-components`,
   `stimulus-components`) before writing one.
 - Tests: RSpec (`rspec-rails`), not Minitest. Start with simple tests (models,
   requests) and grow them along with the project.
-- Adding a gem: check it is maintained and compatible with Rails 8, then mention it.
+- Adding a dependency: state in the pull request which library was chosen, the
+  alternatives considered and the maintenance evidence (last release, activity).
 - Naming: identifiers, paths, images and services use `snugread`; only the
   user-facing app name is `SnugRead`. Never `snug_read`.
 
