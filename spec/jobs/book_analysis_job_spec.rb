@@ -28,7 +28,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
   end
 
   it "clears the previous error and records the attempt time on success" do
-    book.update!(format: "mobi", status: :failed, error_message: "boom", analyzed_at: 1.day.ago)
+    book.update!(format: "cbz", status: :failed, error_message: "boom", analyzed_at: 1.day.ago)
 
     described_class.perform_now(book)
 
@@ -108,14 +108,14 @@ RSpec.describe BookAnalysisJob, :library_roots do
       book = epub_book("drm.mobi", format: "mobi") { |path| Snugread::SampleBooks.mobi(path, encryption: 2) }
 
       described_class.perform_now(book)
-      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.drm_protected"))
+      expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.drm_protected")
     end
 
-    it "fails a truncated MOBI with a translated message" do
+    it "fails a truncated MOBI with a stable i18n key" do
       book = epub_book("cut.mobi", format: "mobi") { |path| Snugread::SampleBooks.mobi(path).tap { File.truncate(_1, 100) } }
 
       expect { described_class.perform_now(book) }.not_to raise_error
-      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.mobi_malformed"))
+      expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.mobi_malformed")
     end
   end
 
