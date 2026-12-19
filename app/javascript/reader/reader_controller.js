@@ -5,7 +5,7 @@ import "foliate-js/view.js"
 // position with a `reader:relocate` event carrying a Readium locator (docs/decisions/0001-web-reader.md).
 export default class extends Controller {
   static targets = [ "stage", "left", "right", "loading", "loadingPercent", "error", "errorText", "chapter", "footer", "footChapter", "percent", "bar", "fill", "announcer" ]
-  static values = { fileUrl: String, announce: String, noToc: String }
+  static values = { fileUrl: String, announce: String, noToc: String, resume: Object, resumePercentage: Number }
 
   async connect() {
     this.keydown = this.keydown.bind(this)
@@ -75,9 +75,18 @@ export default class extends Controller {
     renderer.addEventListener("relocate", ({ detail }) => this.relocated(detail))
 
     this.publishToc(view.book.toc)
-    await view.init({ showTextStart: true })
+    await view.init({ lastLocation: this.resumeTarget(view), showTextStart: true })
     this.loadingTarget.hidden = true
     this.stageTarget.focus()
+  }
+
+  // Where to reopen the book: the exact CFI, else the book-wide fraction (the file may have changed, or
+  // the locator may come from another reader), else the stored percentage, else the beginning.
+  resumeTarget(view) {
+    const { cfi, totalProgression } = this.resumeValue.locations ?? {}
+    if (cfi && view.resolveNavigation(cfi)) return cfi
+    const fraction = typeof totalProgression === "number" ? totalProgression : this.resumePercentageValue
+    return fraction > 0 ? { fraction: Math.min(1, fraction) } : null
   }
 
   // Book text follows the app colors; settings (font, size, theme) come with the display settings feature.

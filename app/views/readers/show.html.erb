@@ -1,7 +1,10 @@
 <% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
 
-<div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog"
-     data-action="reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader-toc:goto->reader#goTo"
+<div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog reading-progress"
+     data-action="reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader-toc:goto->reader#goTo"
+     data-reader-resume-value="<%= (@progress&.locator || {}).to_json %>"
+     data-reader-resume-percentage-value="<%= @progress ? @progress.percentage.to_f : 0 %>"
+     data-reading-progress-url-value="<%= book_progress_path(@book) %>"
      data-reader-file-url-value="<%= book_file_path(@book) %>"
      data-reader-no-toc-value="<%= t("reader.toc.none") %>"
      data-reader-announce-value="<%= t("reader.announce", chapter: "{chapter}", percent: "{percent}") %>">
@@ -41,9 +44,19 @@
     </div>
     <p class="m-0 flex justify-between gap-4 text-body-sm tabular-nums text-ink-muted">
       <span class="truncate" data-reader-target="footChapter"></span>
-      <span class="flex-none"><%= t("reader.percent_html", percent: tag.span("0", data: { reader_target: "percent" })) %></span>
+      <span class="flex flex-none items-center gap-3">
+        <span class="sr-pill sr-pill--warning" role="status" data-reading-progress-target="error" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reading_progress.not_saved") %></span>
+        <span><%= t("reader.percent_html", percent: tag.span("0", data: { reader_target: "percent" })) %></span>
+      </span>
     </p>
   </footer>
+
+  <% if @progress&.device_name.present? && @progress.device_name != ReadingProgress.device_name_from(request.user_agent) %>
+    <div class="sr-toasts" id="toasts">
+      <%= render Sr::ToastComponent.new(tone: :info, title: t("reading_progress.continued_from", device: @progress.device_name),
+            body: t("reading_progress.continued_from_body", time: time_ago_in_words(@progress.updated_at)), timeout: 8000) %>
+    </div>
+  <% end %>
 
   <div class="sr-sr-only" aria-live="polite" data-reader-target="announcer"></div>
   <%= render Reader::TocComponent.new %>

@@ -2,6 +2,7 @@
 <% content_for :title, "#{title} · #{t("app_name")}" %>
 <% content_for :wide, true %>
 <% book_authors = @book.book_authors.includes(:author) %>
+<% @progress_percent = (@progress.percentage * 100).round if @progress %>
 <% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
 <%= turbo_stream_from @book, :metadata %>
 
@@ -43,7 +44,7 @@
 
     <div class="flex flex-wrap items-center gap-3">
       <% if @book.reflowable? || @book.format_pdf? %>
-        <%= render(Sr::ButtonComponent.new(href: book_reader_path(@book), icon: "book-open", data: { turbo: false })) { t("browse.read") } %>
+        <%= render(Sr::ButtonComponent.new(href: book_reader_path(@book), icon: "book-open", data: { turbo: false })) { @progress ? t("reading_progress.continue", percent: @progress_percent) : t("browse.read") } %>
       <% end %>
       <%= yield :book_actions %>
       <% if Current.user.admin? %>
@@ -56,6 +57,13 @@
     </div>
 
     <%= render "collections/book_menu", book: @book %>
+
+    <% if @progress %>
+      <div class="sr-progress sr-progress--thin max-w-prose" role="progressbar" aria-label="<%= t("reading_progress.progress_label") %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= @progress_percent %>">
+        <div class="sr-progress__track"><div class="sr-progress__fill" style="width: <%= @progress_percent %>%"></div></div>
+        <span class="sr-progress__value"><%= t("reading_progress.percent_read", percent: @progress_percent) %></span>
+      </div>
+    <% end %>
 
     <% if @book.description.present? %>
       <section aria-labelledby="description-heading" class="flex flex-col gap-2">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110031) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110032) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -193,6 +193,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110031) do
     t.index ["slug"], name: "index_libraries_on_slug", unique: true
   end
 
+  create_table "reading_progresses", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.json "locator", default: {}, null: false
+    t.decimal "percentage", precision: 5, scale: 4, default: "0.0", null: false
+    t.string "device_name", limit: 100
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_reading_progresses_on_book_id"
+    t.index ["user_id", "book_id"], name: "index_reading_progresses_on_user_id_and_book_id", unique: true
+    t.index ["user_id", "updated_at"], name: "index_reading_progresses_on_user_id_and_updated_at"
+    t.index ["user_id"], name: "index_reading_progresses_on_user_id"
+  end
+
   create_table "series", force: :cascade do |t|
     t.string "name", null: false
     t.string "sort_name", null: false
@@ -249,6 +263,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110031) do
   add_foreign_key "collections", "users", on_delete: :cascade
   add_foreign_key "duplicate_groups", "books", column: "kept_book_id", on_delete: :nullify
   add_foreign_key "duplicate_groups", "users", column: "resolved_by_id", on_delete: :nullify
+  add_foreign_key "reading_progresses", "books", on_delete: :cascade
+  add_foreign_key "reading_progresses", "users"
   add_foreign_key "sessions", "users"
 
   # Virtual tables defined in this database.

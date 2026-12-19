@@ -1,0 +1,18 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        reading_progress:
+          attributes:
+            locator:
+              missing_position: must have an href or locations
+              not_an_object: must be an object
+              too_large: is too large (10 KB maximum)
+  reading_progress:
+    continue: Continue reading (%{percent}%)
+    continued_from: Continued from %{device}
+    continued_from_body: "%{time} ago"
+    not_saved: Progress not saved
+    percent_read: "%{percent}% read"
+    progress_label: Reading progress

@@ -22,6 +22,7 @@ class ReadersController < ApplicationController
   def show
     return render :unsupported, status: :unprocessable_content unless @book.reflowable? || @book.format_pdf?
 
+    @progress = Current.user.reading_progresses.find_by(book: @book)
     if @book.format_pdf?
       # PDF.js runs its parser in a worker loaded from this origin (blob: kept for its fallbacks).
       request.content_security_policy.worker_src :self, :blob

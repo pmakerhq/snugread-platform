@@ -17,14 +17,16 @@ RSpec.describe "Reader", :library_roots, type: :request do
   end
 
   context "when signed in" do
-    before { sign_in_as(create(:user)) }
+    let(:user) { create(:user) }
+
+    before { sign_in_as(user) }
 
     %w[ epub mobi azw3 ].each do |format|
       it "opens the reader for #{format}" do
         get book_reader_path(add_book("emma.#{format}", format: format))
 
         expect(response).to have_http_status(:ok)
-        expect(response.body).to include("data-controller=\"reader reader-toc dialog\"").and include("/books/")
+        expect(response.body).to include("data-controller=\"reader reader-toc dialog reading-progress\"").and include("/books/")
         expect(response.body).to include("reader-").and include("turbo-cache-control")
         expect(response.headers["Content-Security-Policy"]).to include("script-src 'self'").and include("frame-src blob:").and include("connect-src 'self' blob:")
       end
@@ -39,6 +41,20 @@ RSpec.describe "Reader", :library_roots, type: :request do
       get book_path(book)
       expect(response.body).not_to include("/assets/reader-")
       expect(response.body).to include(book_reader_path(book))
+    end
+
+    it "embeds the saved locator and shows the notice when it comes from another device" do
+      book = add_book("emma.epub", format: "epub")
+      progress = create(:reading_progress, user: user, book: book, device_name: "Pixel 8")
+
+      get book_reader_path(book)
+
+      expect(response.body).to include(CGI.escapeHTML(progress.locator.to_json)).and include("Continued from Pixel 8")
+    end
+
+    it "embeds nothing when there is no progress" do
+      get book_reader_path(add_book("emma.epub", format: "epub"))
+      expect(response.body).to include("data-reader-resume-value=\"{}\"").and(satisfy { |body| body.exclude?("Continued from") })
     end
 
     it "answers 404 for failed, missing and removed books" do

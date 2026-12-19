@@ -441,6 +441,220 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/error"
+  "/api/v1/books/{book_id}/progress":
+    parameters:
+    - name: book_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Read the current user's progress for a book
+      tags:
+      - Progress
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: progress
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - book_id
+                - locator
+                - percentage
+                - updated_at
+                properties:
+                  book_id:
+                    type: integer
+                  locator:
+                    type: object
+                    description: Readium Locator; `href` or `locations` is required.
+                      See docs/decisions/0001-web-reader.md
+                  percentage:
+                    type: number
+                    minimum: 0
+                    maximum: 1
+                  device_name:
+                    type: string
+                    nullable: true
+                  updated_at:
+                    type: string
+                    format: date-time
+                    description: ISO 8601 with milliseconds
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '404':
+          description: another user's progress is invisible
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+    put:
+      summary: Save the current user's progress for a book (last write wins)
+      tags:
+      - Progress
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: second write replaces the first
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - book_id
+                - locator
+                - percentage
+                - updated_at
+                properties:
+                  book_id:
+                    type: integer
+                  locator:
+                    type: object
+                    description: Readium Locator; `href` or `locations` is required.
+                      See docs/decisions/0001-web-reader.md
+                  percentage:
+                    type: number
+                    minimum: 0
+                    maximum: 1
+                  device_name:
+                    type: string
+                    nullable: true
+                  updated_at:
+                    type: string
+                    format: date-time
+                    description: ISO 8601 with milliseconds
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '422':
+          description: oversized locator
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '429':
+          description: rate limited (120 writes per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - locator
+              - percentage
+              properties:
+                locator:
+                  type: object
+                percentage:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                device_name:
+                  type: string
+                  maxLength: 100
+  "/api/v1/progresses":
+    get:
+      summary: List the current user's progress changed since a date
+      tags:
+      - Progress
+      description: Ordered by `updated_at, id`. Store `meta.server_time` of the first
+        page as the next `updated_since`.
+      security:
+      - bearer: []
+      parameters:
+      - name: updated_since
+        in: query
+        format: date-time
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: progress records
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - book_id
+                      - locator
+                      - percentage
+                      - updated_at
+                      properties:
+                        book_id:
+                          type: integer
+                        locator:
+                          type: object
+                          description: Readium Locator; `href` or `locations` is required.
+                            See docs/decisions/0001-web-reader.md
+                        percentage:
+                          type: number
+                          minimum: 0
+                          maximum: 1
+                        device_name:
+                          type: string
+                          nullable: true
+                        updated_at:
+                          type: string
+                          format: date-time
+                          description: ISO 8601 with milliseconds
+                  meta:
+                    type: object
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '422':
+          description: updated_since is not ISO 8601 or is in the future
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
 components:
   schemas:
     error:

@@ -6,6 +6,7 @@ class BooksController < ApplicationController
   before_action :set_editable_book, only: %i[ edit update ]
 
   def show
+    @progress = Current.user.reading_progresses.find_by(book: @book)
   end
 
   def edit
