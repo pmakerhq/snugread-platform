@@ -48,17 +48,26 @@ RSpec.describe "Reader", :library_roots, type: :request do
       end
     end
 
-    it "answers 422 with a message for formats without a reader yet" do
+    it "opens the PDF reader with its own bundle and a worker-capable CSP" do
       book = add_book("emma.pdf", format: "pdf")
 
       get book_reader_path(book)
 
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("data-controller=\"reader-pdf reader-toc dialog\"").and include("/assets/pdf_reader-").and include("/assets/pdf.worker.min-")
+      expect(response.body).not_to include("/assets/reader-")
+      expect(response.headers["Content-Security-Policy"]).to include("worker-src 'self' blob:").and include("script-src 'self'")
+    end
+
+    it "answers 422 with a message for formats without a reader yet" do
+      get book_reader_path(add_book("emma.cbz", format: "cbz"))
+
       expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("PDF")
+      expect(response.body).to include("CBZ")
     end
 
     it "shows no Read button for formats without a reader" do
-      get book_path(add_book("emma.pdf", format: "pdf"))
+      get book_path(add_book("emma.cbz", format: "cbz"))
       expect(response.body).not_to include("/reader")
     end
   end

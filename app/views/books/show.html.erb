@@ -42,7 +42,7 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
-      <% if @book.reflowable? %>
+      <% if @book.reflowable? || @book.format_pdf? %>
         <%= render(Sr::ButtonComponent.new(href: book_reader_path(@book), icon: "book-open", data: { turbo: false })) { t("browse.read") } %>
       <% end %>
       <%= yield :book_actions %>
