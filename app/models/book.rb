@@ -191,6 +191,12 @@ class Book < ApplicationRecord
   end
 
   private
+    # Old keys let the job prune the groups this book just left.
+    def detect_duplicates_later
+      old = Book.new(checksum: checksum_before_last_save, isbn: isbn_before_last_save, duplicate_key: duplicate_key_before_last_save)
+      DuplicateDetectionJob.perform_later(id, DuplicateGroup.keys_for(old).map(&:last))
+    end
+
     def index_later = SearchIndexJob.perform_later(id)
     def compute_reading_time
       self.estimated_reading_minutes = Books::ReadingTime.minutes_for(self)

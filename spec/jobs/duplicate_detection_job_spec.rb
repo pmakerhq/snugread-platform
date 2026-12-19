@@ -97,6 +97,7 @@ RSpec.describe DuplicateDetectionJob, :library_roots do
   it "is enqueued when the checksum changes and after a successful analysis" do
     book = create(:book, library: library, format: "cbz")
     expect { book.update!(checksum: "f" * 64) }.to have_enqueued_job(described_class)
+    allow(Extractors).to receive(:for).with("cbz").and_return(nil)
     expect { BookAnalysisJob.perform_now(book) }.to have_enqueued_job(described_class).with(book.id)
   end
 end
