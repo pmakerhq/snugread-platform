@@ -124,6 +124,15 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 - Front-end: Turbo (Drive, Frames, Streams) + Stimulus as much as possible, no JS
   framework. Reuse existing Stimulus controllers (e.g. `tailwindcss-stimulus-components`,
   `stimulus-components`) before writing one.
+- Interactivity: make the UI feel alive with Stimulus (existing stimulus-components
+  first): instant feedback, inline editing, optimistic updates, smooth transitions,
+  keyboard shortcuts. Always progressive enhancement (works without JS where
+  possible) and respect `prefers-reduced-motion`.
+- UI validation: every feature with UI is checked in a real browser before its pull
+  request: RSpec system specs driven by Playwright (`capybara-playwright-driver`) for
+  the main flows, plus a manual UI/UX pass (Playwright or Claude in Chrome) covering
+  desktop and mobile widths, keyboard navigation, light/dark themes and empty/error
+  states. Attach screenshots to the pull request.
 - Tests: RSpec (`rspec-rails`), not Minitest. Start with simple tests (models,
   requests) and grow them along with the project.
 - Adding a dependency: state in the pull request which library was chosen, the
@@ -141,8 +150,7 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 - Pagination: `pagy`.
 - Jobs: `mission_control-jobs` to monitor Solid Queue.
 - Front: `view_component`; `wicked` for multi-step wizards (onboarding).
-- Icons: Heroicons only, through the `heroicon` gem (check it ships Heroicons v2 and
-  supports Rails 8; otherwise use the maintained `heroicons` gem). No other icon set,
+- Icons: Heroicons only, through the maintained `heroicons` gem. No other icon set,
   no inline ad-hoc SVGs, no emoji as icons.
 - Self-hosted: `litestream` (continuous SQLite backups).
 - Quality: `i18n-tasks`.
