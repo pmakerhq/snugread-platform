@@ -134,13 +134,15 @@ class Book < ApplicationRecord
 
   # Set while metadata extraction fills the book: an analysis alone never reorganizes an external library.
   attr_accessor :analyzing
+  # Set by bulk operations: they enqueue the organize jobs of the whole batch at once.
+  attr_accessor :defer_organize
 
   # Changes that alter what search shows; authors and tags are reindexed by BookMetadata#assign_metadata.
   SEARCH_COLUMNS = %w[ title description series_id status removed_at analyzed_at ].freeze
 
   after_update_commit :index_later, if: -> { saved_changes.keys.intersect?(SEARCH_COLUMNS) }
   after_destroy_commit { BookSearchEntry.delete_for(id) }
-  after_update_commit :organize_later, if: -> { !analyzing && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
+  after_update_commit :organize_later, if: -> { !analyzing && !defer_organize && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
 
   # Formats the foliate-js reader opens (EPUB, MOBI, AZW3).
   REFLOWABLE_FORMATS = %w[ epub mobi azw3 ].freeze
@@ -168,6 +170,9 @@ class Book < ApplicationRecord
   def series_position_label = series_position&.to_s("F")&.delete_suffix(".0")
 
   def browsable? = ready? && removed_at.nil?
+
+  # A failed or missing book has no readable file to move.
+  def organizable? = library.writable? && !failed? && !missing?
 
   # Absolute file path, guaranteed to stay inside the library folder.
   def absolute_path
@@ -228,9 +233,6 @@ class Book < ApplicationRecord
     def organize_later
       BookOrganizeJob.perform_later(self) if organizable?
     end
-
-    # A failed or missing book has no readable file to move.
-    def organizable? = library.writable? && !failed? && !missing?
 
     def isbn_is_normalized
       errors.add(:isbn, :invalid) if isbn.present? && Books::Isbn.normalize(isbn) != isbn

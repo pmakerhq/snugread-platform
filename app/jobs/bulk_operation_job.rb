@@ -1,0 +1,116 @@
+# Runs a BulkOperation book by book: each book in its own transaction, so one failure neither stops
+# nor rolls back the others. Re-running is safe, every action is idempotent.
+class BulkOperationJob < ApplicationJob
+  queue_as :default
+
+  # A book that cannot take the action; the message is shown to the user.
+  class Refused < StandardError; end
+
+  def perform(operation)
+    @operation = operation
+    I18n.with_locale(operation.user.locale.presence || I18n.default_locale) do
+      return refuse_all unless operation.permitted?
+
+      start
+      @organize = []
+      operation.book_ids.each_with_index { |id, index| process(id, index) }
+      ActiveJob.perform_all_later(@organize.map { BookOrganizeJob.new(it) })
+      finish(:completed)
+    end
+  rescue StandardError
+    finish(:failed) if operation && !operation.finished?
+    raise
+  end
+
+  private
+    attr_reader :operation
+
+    def start
+      operation.update!(status: :running, succeeded_count: 0, failed_count: 0, failures: [], finished_at: nil)
+      broadcast
+    end
+
+    def finish(status)
+      operation.update!(status: status, finished_at: Time.current)
+      broadcast
+    end
+
+    def refuse_all
+      operation.update!(failures: [ { book_id: nil, title: nil, error: I18n.t("bulk_operations.errors.not_allowed") } ], failed_count: operation.book_ids.size)
+      finish(:failed)
+    end
+
+    def process(id, index)
+      book = books[id]
+      return record_success if book.nil? && operation.action == "remove_from_library"
+      return record_failure(id, nil, I18n.t("bulk_operations.errors.gone")) unless book
+
+      book.defer_organize = true
+      Book.transaction { apply(book, index) }
+      @organize << book if organize?(book)
+      record_success
+    rescue Refused, ActiveRecord::RecordInvalid, FileBackups::Error, SystemCallError, ArgumentError => e
+      record_failure(id, book&.title.presence || book&.relative_path, e.message)
+    end
+
+    def books = @books ||= operation.books.index_by(&:id)
+
+    def apply(book, index)
+      case operation.action
+      when "set_series" then edit(book) { it.series_name = param(:series_name).to_s.squish; it.series_position = (index + 1).to_s if param(:number) == "1" }
+      when "set_authors" then edit(book) { it.authors = authors_param }
+      when "add_author" then edit(book) { |form| form.authors += authors_param.reject { |new| form.authors.any? { Author.normalize(it[:name]) == Author.normalize(new[:name]) } } }
+      when "set_language" then edit(book) { it.language = param(:language).to_s.strip.downcase }
+      when "add_tags" then edit(book) { |form| form.tag_list = (form.subjects + tags_param).uniq { Tag.normalize(it) }.join(", ") }
+      when "remove_tags" then edit(book) { |form| form.tag_list = form.subjects.reject { |tag| tags_param.any? { Tag.normalize(it) == Tag.normalize(tag) } }.join(", ") }
+      when "add_to_collection" then add_to_collection(book)
+      when "remove_from_library" then remove(book)
+      end
+    end
+
+    # Same path as the edit form: values are locked, the organizer triggers follow.
+    def edit(book)
+      form = Books::MetadataForm.new(book)
+      yield form
+      raise Refused, form.errors.full_messages.to_sentence unless form.save
+    end
+
+    def add_to_collection(book)
+      collection = operation.user.collections.find_by(id: param(:collection_id)) or raise Refused, I18n.t("bulk_operations.errors.collection_gone")
+      raise Refused, I18n.t("bulk_operations.errors.not_available") unless Book.browsable.exists?(book.id)
+
+      collection.add(book)
+    end
+
+    # The file is moved to the backup area, never deleted. A read-only library keeps its file: the
+    # next scan would import it again.
+    def remove(book)
+      unless book.missing?
+        raise Refused, I18n.t("bulk_operations.errors.read_only") unless book.library.writable?
+
+        path = book.absolute_path
+        FileBackups.stash!(path, reason: "removed", details: { book_id: book.id, title: book.title }) if File.file?(path)
+      end
+      book.destroy!
+    end
+
+    def organize?(book)
+      operation.action != "remove_from_library" && book.organizable? &&
+        (book.saved_changes.keys.intersect?(Book::LAYOUT_COLUMNS) || book.metadata_changes.include?("authors"))
+    end
+
+    def record_success = operation.increment!(:succeeded_count)
+
+    def record_failure(book_id, title, error)
+      operation.update!(failed_count: operation.failed_count + 1, failures: operation.failures + [ { book_id:, title:, error: } ])
+    end
+
+    def broadcast
+      Turbo::StreamsChannel.broadcast_replace_to [ operation.user, :bulk_operations ], target: ActionView::RecordIdentifier.dom_id(operation),
+                                                  partial: "bulk_operations/summary", locals: { bulk_operation: operation }
+    end
+
+    def param(key) = operation.params[key.to_s]
+    def tags_param = param(:tags).to_s.split(",").map(&:squish).compact_blank.uniq { Tag.normalize(it) }
+    def authors_param = param(:authors).to_s.split(/[;\n]/).map(&:squish).compact_blank.uniq { Author.normalize(it) }.map { { name: it, role: "author" } }
+end

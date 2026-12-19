@@ -1,0 +1,13 @@
+<div class="contents" data-controller="dialog" data-dialog-open-value="<%= @open %>">
+  <%= trigger %>
+  <dialog id="<%= @id %>" class="sr-modal" aria-labelledby="<%= @id %>-title" data-dialog-target="dialog"<% if @dismissible %> data-action="click->dialog#backdropClose"<% end %>>
+    <div class="sr-modal__head">
+      <h2 class="sr-h2" id="<%= @id %>-title"><%= @title %></h2>
+      <% if @dismissible %>
+        <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("sr.modal.close"), data: { action: "dialog#close" }) %>
+      <% end %>
+    </div>
+    <div class="sr-modal__body"><%= content %></div>
+    <% if footer? %><div class="sr-modal__foot"><%= footer %></div><% end %>
+  </dialog>
+</div>

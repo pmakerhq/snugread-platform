@@ -1,0 +1,115 @@
+---
+fr:
+  activerecord:
+    errors:
+      models:
+        bulk_operation:
+          attributes:
+            action:
+              forbidden: est réservée aux administrateurs
+              inclusion: n’est pas une action connue
+            book_ids:
+              too_long: Sélectionnez 100 livres au maximum à la fois.
+              too_short: Sélectionnez au moins un livre.
+  bulk_operations:
+    actions:
+      add_author: Ajouter un auteur
+      add_tags: Ajouter des étiquettes
+      add_to_collection: Ajouter à une collection
+      remove_from_library: Retirer de la bibliothèque
+      remove_tags: Retirer des étiquettes
+      set_authors: Définir les auteurs
+      set_language: Définir la langue
+      set_series: Définir la série
+    authors:
+      add: Ajouter un auteur
+      help: Séparez plusieurs auteurs par un point-virgule.
+      mode: Que faire
+      names: Auteurs
+      set: Remplacer les auteurs
+      submit: Appliquer aux auteurs
+      title: Modifier les auteurs
+      trigger: Auteurs
+    bar:
+      clear: Effacer la sélection
+      label: Actions sur les livres sélectionnés
+      select_all:
+        one: Sélectionner le %{count} livre de cette page
+        other: Sélectionner les %{count} livres de cette page
+      selected:
+        one: "%{count} livre sélectionné"
+        other: "%{count} livres sélectionnés"
+    cancel: Annuler
+    collection:
+      create: Créer une collection
+      label: Collection
+      none: Vous n’avez pas encore de collection.
+      submit: Ajouter à la collection
+      title: Ajouter à l’une de vos collections
+      trigger: Ajouter à une collection
+    create:
+      queued:
+        one: Traitement de %{count} livre en cours.
+        other: Traitement de %{count} livres en cours.
+      view: Voir le résumé
+    errors:
+      collection_gone: Cette collection n’existe plus.
+      gone: Ce livre n’existe plus.
+      not_allowed: Vous n’avez plus le droit d’exécuter cette action.
+      not_available: Ce livre n’est pas disponible.
+      read_only: 'Cette bibliothèque est en lecture seule : supprimez plutôt le fichier du dossier.'
+    language:
+      help: Les livres gardent cette langue lors des nouvelles analyses.
+      label: Langue
+      none: Aucune langue (vider le champ)
+      submit: Définir la langue
+      title: Définir la langue
+      trigger: Langue
+    remove:
+      keep: Garder les livres
+      more: et %{count} autres
+      read_only_help: 'Cette bibliothèque est en lecture seule : supprimez plutôt le fichier du dossier.'
+      read_only_title: Ces livres sont dans une bibliothèque en lecture seule et ne peuvent pas être retirés
+      submit:
+        one: Retirer %{count} livre
+        other: Retirer %{count} livres
+      summary:
+        one: "%{count} livre sera retiré de la bibliothèque. Son fichier est déplacé dans la zone de sauvegarde, pas supprimé. Sa progression de lecture, ses signets et ses entrées de collection sont supprimés."
+        other: "%{count} livres seront retirés de la bibliothèque. Leurs fichiers sont déplacés dans la zone de sauvegarde, pas supprimés. Leur progression de lecture, leurs signets et leurs entrées de collection sont supprimés."
+      title: Retirer de la bibliothèque
+      trigger: Retirer
+    series:
+      help: Laissez vide pour sortir les livres de leur série.
+      name: Nom de la série
+      number: Numéroter les livres 1, 2, 3 dans l’ordre affiché
+      submit: Définir la série
+      title: Définir la série
+      trigger: Série
+    show:
+      back: Retour aux bibliothèques
+    summary:
+      book_id: Livre %{id}
+      completed: Terminée
+      counts: "%{succeeded} réussis, %{failed} en échec"
+      error: Raison
+      failed: Échec
+      failures: Livres en échec
+      label: Résultat
+      operation: L’action entière
+      pending: En attente
+      running: En cours
+      title: Livre
+    tags:
+      add: Ajouter des étiquettes
+      help: Séparez les étiquettes par des virgules.
+      mode: Que faire
+      names: Étiquettes
+      remove: Retirer des étiquettes
+      submit: Appliquer aux étiquettes
+      title: Modifier les étiquettes
+      trigger: Étiquettes
+  sr:
+    book_select:
+      select: Sélectionner %{title}
+    modal:
+      close: Fermer

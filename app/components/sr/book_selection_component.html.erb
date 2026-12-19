@@ -1,0 +1,156 @@
+<div class="relative" data-controller="checkbox-select-all bulk-selection" data-action="change->bulk-selection#update" <%= tag.attributes(data: values) %>>
+  <div class="mb-4 flex flex-wrap items-center gap-x-6">
+    <label class="sr-check">
+      <input type="checkbox" data-checkbox-select-all-target="checkboxAll">
+      <%= t("bulk_operations.bar.select_all", count: @count) %>
+    </label>
+    <p class="m-0 font-semibold text-ink-muted" role="status" aria-live="polite" data-bulk-selection-target="status"></p>
+  </div>
+
+  <%= content %>
+
+  <div class="sr-bulkbar" role="region" aria-label="<%= t("bulk_operations.bar.label") %>" data-bulk-selection-target="bar" hidden>
+    <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("bulk_operations.bar.clear"), title: t("bulk_operations.bar.clear"), data: { action: "bulk-selection#clear" }) %>
+    <span class="sr-bulkbar__count" aria-hidden="true" data-bulk-selection-target="count"></span>
+
+    <% if admin? %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.series.title")) do |modal| %>
+        <% modal.with_trigger do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "queue-list", data: { action: "dialog#open" })) { t("bulk_operations.series.trigger") } %>
+        <% end %>
+        <%= form_with url: helpers.bulk_operations_path, **form_options(:series) do %>
+          <div data-bulk-selection-target="ids"></div>
+          <%= hidden_field_tag "bulk_operation[action]", "set_series" %>
+          <div class="grid gap-4">
+            <div class="sr-field">
+              <%= label_tag "bulk_series_name", t("bulk_operations.series.name"), class: "sr-label" %>
+              <%= text_field_tag "bulk_operation[series_name]", nil, id: "bulk_series_name", class: "sr-input", list: "bulk_series_names", autocomplete: "off", autofocus: true, "aria-describedby": "bulk_series_help" %>
+              <datalist id="bulk_series_names"><% series_names.each do |name| %><option value="<%= name %>"></option><% end %></datalist>
+              <p class="sr-help" id="bulk_series_help"><%= t("bulk_operations.series.help") %></p>
+            </div>
+            <label class="sr-check">
+              <%= check_box_tag "bulk_operation[number]", "1", false %>
+              <%= t("bulk_operations.series.number") %>
+            </label>
+          </div>
+        <% end %>
+        <% modal.with_footer do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("bulk_operations.cancel") } %>
+          <%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:series))) { t("bulk_operations.series.submit") } %>
+        <% end %>
+      <% end %>
+
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.authors.title")) do |modal| %>
+        <% modal.with_trigger do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "user", data: { action: "dialog#open" })) { t("bulk_operations.authors.trigger") } %>
+        <% end %>
+        <%= form_with url: helpers.bulk_operations_path, **form_options(:authors) do %>
+          <div data-bulk-selection-target="ids"></div>
+          <div class="grid gap-4">
+            <div class="sr-field">
+              <%= label_tag "bulk_authors_action", t("bulk_operations.authors.mode"), class: "sr-label" %>
+              <%= select_tag "bulk_operation[action]", options_for_select([ [ t("bulk_operations.authors.set"), "set_authors" ], [ t("bulk_operations.authors.add"), "add_author" ] ]), id: "bulk_authors_action", class: "sr-select" %>
+            </div>
+            <div class="sr-field">
+              <%= label_tag "bulk_authors", t("bulk_operations.authors.names"), class: "sr-label" %>
+              <%= text_field_tag "bulk_operation[authors]", nil, id: "bulk_authors", class: "sr-input", autocomplete: "off", required: true, "aria-describedby": "bulk_authors_help" %>
+              <p class="sr-help" id="bulk_authors_help"><%= t("bulk_operations.authors.help") %></p>
+            </div>
+          </div>
+        <% end %>
+        <% modal.with_footer do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("bulk_operations.cancel") } %>
+          <%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:authors))) { t("bulk_operations.authors.submit") } %>
+        <% end %>
+      <% end %>
+
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.language.title")) do |modal| %>
+        <% modal.with_trigger do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "language", data: { action: "dialog#open" })) { t("bulk_operations.language.trigger") } %>
+        <% end %>
+        <%= form_with url: helpers.bulk_operations_path, **form_options(:language) do %>
+          <div data-bulk-selection-target="ids"></div>
+          <%= hidden_field_tag "bulk_operation[action]", "set_language" %>
+          <div class="sr-field">
+            <%= label_tag "bulk_language", t("bulk_operations.language.label"), class: "sr-label" %>
+            <%= select_tag "bulk_operation[language]", options_for_select([ [ t("bulk_operations.language.none"), "" ] ] + language_options), id: "bulk_language", class: "sr-select", autofocus: true, "aria-describedby": "bulk_language_help" %>
+            <p class="sr-help" id="bulk_language_help"><%= t("bulk_operations.language.help") %></p>
+          </div>
+        <% end %>
+        <% modal.with_footer do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("bulk_operations.cancel") } %>
+          <%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:language))) { t("bulk_operations.language.submit") } %>
+        <% end %>
+      <% end %>
+
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.tags.title")) do |modal| %>
+        <% modal.with_trigger do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "tag", data: { action: "dialog#open" })) { t("bulk_operations.tags.trigger") } %>
+        <% end %>
+        <%= form_with url: helpers.bulk_operations_path, **form_options(:tags) do %>
+          <div data-bulk-selection-target="ids"></div>
+          <div class="grid gap-4">
+            <div class="sr-field">
+              <%= label_tag "bulk_tags_action", t("bulk_operations.tags.mode"), class: "sr-label" %>
+              <%= select_tag "bulk_operation[action]", options_for_select([ [ t("bulk_operations.tags.add"), "add_tags" ], [ t("bulk_operations.tags.remove"), "remove_tags" ] ]), id: "bulk_tags_action", class: "sr-select" %>
+            </div>
+            <div class="sr-field">
+              <%= label_tag "bulk_tags", t("bulk_operations.tags.names"), class: "sr-label" %>
+              <%= text_field_tag "bulk_operation[tags]", nil, id: "bulk_tags", class: "sr-input", autocomplete: "off", required: true, "aria-describedby": "bulk_tags_help" %>
+              <p class="sr-help" id="bulk_tags_help"><%= t("bulk_operations.tags.help") %></p>
+            </div>
+          </div>
+        <% end %>
+        <% modal.with_footer do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("bulk_operations.cancel") } %>
+          <%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:tags))) { t("bulk_operations.tags.submit") } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <%= render Sr::ModalComponent.new(title: t("bulk_operations.collection.title")) do |modal| %>
+      <% modal.with_trigger do %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "folder-plus", data: { action: "dialog#open" })) { t("bulk_operations.collection.trigger") } %>
+      <% end %>
+      <% if collections.any? %>
+        <%= form_with url: helpers.bulk_operations_path, **form_options(:collection) do %>
+          <div data-bulk-selection-target="ids"></div>
+          <%= hidden_field_tag "bulk_operation[action]", "add_to_collection" %>
+          <div class="sr-field">
+            <%= label_tag "bulk_collection", t("bulk_operations.collection.label"), class: "sr-label" %>
+            <%= select_tag "bulk_operation[collection_id]", options_for_select(collections.map { [ it.name, it.id ] }), id: "bulk_collection", class: "sr-select", autofocus: true %>
+          </div>
+        <% end %>
+      <% else %>
+        <p><%= t("bulk_operations.collection.none") %> <%= link_to t("bulk_operations.collection.create"), helpers.new_collection_path, class: "sr-link" %></p>
+      <% end %>
+      <% modal.with_footer do %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("bulk_operations.cancel") } %>
+        <% if collections.any? %><%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:collection))) { t("bulk_operations.collection.submit") } %><% end %>
+      <% end %>
+    <% end %>
+
+    <% if admin? %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.remove.title")) do |modal| %>
+        <% modal.with_trigger do %>
+          <%= render(Sr::ButtonComponent.new(variant: :danger, icon: "trash", data: { action: "dialog#open" })) { t("bulk_operations.remove.trigger") } %>
+        <% end %>
+        <%= form_with url: helpers.bulk_operations_path, **form_options(:remove) do %>
+          <div data-bulk-selection-target="ids"></div>
+          <%= hidden_field_tag "bulk_operation[action]", "remove_from_library" %>
+          <p data-bulk-selection-target="summary"></p>
+          <ul class="mt-3 list-disc pl-6" data-bulk-selection-target="titles"></ul>
+          <div class="mt-4" data-bulk-selection-target="readOnly" hidden>
+            <p class="font-semibold"><%= t("bulk_operations.remove.read_only_title") %></p>
+            <ul class="mt-2 list-disc pl-6" data-bulk-selection-target="readOnlyTitles"></ul>
+            <p class="mt-2 text-ink-muted"><%= t("bulk_operations.remove.read_only_help") %></p>
+          </div>
+        <% end %>
+        <% modal.with_footer do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }, autofocus: true)) { t("bulk_operations.remove.keep") } %>
+          <%= render(Sr::ButtonComponent.new(variant: :danger, type: :submit, form: form_id(:remove), data: { bulk_selection_target: "removeButton" })) { t("bulk_operations.remove.submit", count: 2) } %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

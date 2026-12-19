@@ -1,0 +1,100 @@
+require "rails_helper"
+
+RSpec.describe "Bulk actions", :library_roots, type: :system do
+  include ActiveJob::TestHelper
+
+  let(:library) { create(:library, name: "Novels") }
+  let(:titles) { %w[ Alpha Bravo Charlie Delta ] }
+
+  before do
+    titles.each { |title| create(:book, library: library, title: title, sort_title: title, status: "ready") }
+  end
+
+  def sign_in(user)
+    visit new_session_path
+    fill_in "Email address", with: user.email_address
+    fill_in "Password", with: AuthenticationHelpers::PASSWORD
+    click_button "Sign in"
+    page.has_content?("Novels")
+  end
+
+  it "lets an admin select three books, set their language and read the summary" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    sign_in(create(:user, :admin))
+    visit library_path(library.slug)
+
+    expect(page).to have_no_css(".sr-bulkbar")
+    check "Select Alpha"
+    check "Select Bravo"
+    check "Select Charlie"
+    expect(page).to have_css("[role=status]", text: "3 books selected")
+    within(".sr-bulkbar") { click_button "Language" }
+
+    within("dialog[open]") do
+      expect(page).to have_css("h2", text: "Set the language")
+      select "French", from: "Language"
+      click_button "Set language"
+    end
+    expect(page).to have_content("Working on 3 books.")
+    expect(page).to have_no_css(".sr-bulkbar")
+    expect(page).to have_no_checked_field
+
+    perform_enqueued_jobs
+    click_link "See the summary"
+
+    expect(page).to have_css("h1", text: "Set language")
+    expect(page).to have_content("Completed")
+    expect(page).to have_content("3 done, 0 failed")
+    expect(Book.where(language: "fr").pluck(:title)).to contain_exactly("Alpha", "Bravo", "Charlie")
+  end
+
+  it "selects the whole page and clears the selection" do
+    sign_in(create(:user, :admin))
+    visit library_path(library.slug)
+
+    check "Select all 4 books on this page"
+    expect(page).to have_css("[role=status]", text: "4 books selected")
+    click_button "Clear selection"
+
+    expect(page).to have_no_css(".sr-bulkbar")
+    expect(page).to have_no_checked_field
+  end
+
+  it "confirms removal with the count and what happens to the files, and closes with Escape" do # rubocop:disable RSpec/ExampleLength
+    sign_in(create(:user, :admin))
+    visit library_path(library.slug)
+    check "Select Alpha"
+    within(".sr-bulkbar") { click_button "Remove" }
+
+    within("dialog[open]") do
+      expect(page).to have_content("1 book will be removed from the library")
+      expect(page).to have_content("moved to the backup area, not deleted")
+      expect(page).to have_button("Remove 1 book")
+    end
+    page.send_keys(:escape)
+    expect(page).to have_no_css("dialog[open]")
+  end
+
+  it "shows a member only the collection action and files the books" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    member = create(:user)
+    collection = create(:collection, user: member, name: "To lend")
+    sign_in(member)
+    visit library_path(library.slug)
+
+    check "Select Alpha"
+    check "Select Delta"
+    within(".sr-bulkbar") do
+      expect(page).to have_button("Add to collection")
+      expect(page).to have_no_button("Series")
+      expect(page).to have_no_button("Remove")
+      click_button "Add to collection"
+    end
+    within("dialog[open]") do
+      select "To lend", from: "Collection"
+      click_button "Add to collection"
+    end
+    expect(page).to have_content("Working on 2 books.")
+
+    perform_enqueued_jobs
+    expect(collection.reload.books.pluck(:title)).to contain_exactly("Alpha", "Delta")
+  end
+end

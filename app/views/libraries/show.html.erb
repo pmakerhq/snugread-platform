@@ -36,7 +36,9 @@
       <%= button_tag t("browse.sort.apply"), type: :submit, name: nil, class: "sr-btn sr-btn--secondary", data: { auto_submit_target: "button" } %>
     <% end %>
 
-    <%= render Sr::BookGridComponent.new(books: @books) %>
+    <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
+      <%= render Sr::BookGridComponent.new(books: @books, selectable: true) %>
+    <% end %>
     <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
   <% end %>
 <% end %>

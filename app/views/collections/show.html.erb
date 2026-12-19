@@ -31,11 +31,13 @@
       <%= button_tag t("browse.sort.apply"), type: :submit, name: nil, class: "sr-btn sr-btn--secondary", data: { auto_submit_target: "button" } %>
     <% end %>
 
-    <%= render Sr::BookGridComponent.new(books: @books, footer: ->(book) {
+    <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
+    <%= render Sr::BookGridComponent.new(books: @books, selectable: true, footer: ->(book) {
       button_to collection_book_path(@collection, book), method: :delete, class: "sr-btn sr-btn--ghost w-full justify-start px-0 text-body-sm", form: { data: { turbo_frame: "_top" } } do
         safe_join([ sr_icon("x-mark", small: true), t("collections.show.remove"), tag.span(": #{book.title}", class: "sr-sr-only") ])
       end
     }) %>
+    <% end %>
     <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
   <% end %>
 <% end %>

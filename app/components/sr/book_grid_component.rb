@@ -1,11 +1,13 @@
 module Sr
   # Responsive grid of book cards: 2 columns on phones up to 6 on wide screens.
   # footer: optional lambda called with each book; its markup goes under the card (e.g. a remove button).
+  # selectable: adds a selection checkbox to each card (inside an Sr::BookSelectionComponent).
   class BookGridComponent < ApplicationComponent
-    def initialize(books:, show_library: false, footer: nil)
+    def initialize(books:, show_library: false, footer: nil, selectable: false)
       @books = books
       @show_library = show_library
       @footer = footer
+      @selectable = selectable
     end
 
     def call
@@ -15,9 +17,10 @@ module Sr
     private
       def item(book)
         card = render(Sr::BookCardComponent.new(book:, show_library: @show_library))
-        return card unless @footer
+        return card unless @footer || @selectable
 
-        tag.div(safe_join([ card, @footer.call(book) ]), id: helpers.dom_id(book, :grid_item), class: "flex min-w-0 flex-col gap-1")
+        parts = [ (render(Sr::BookSelectCheckboxComponent.new(book:)) if @selectable), card, (@footer&.call(book)) ].compact
+        tag.div(safe_join(parts), id: helpers.dom_id(book, :grid_item), class: class_names("flex min-w-0 flex-col gap-1", "sr-book-select": @selectable))
       end
   end
 end

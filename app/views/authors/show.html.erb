@@ -5,16 +5,18 @@
 <h1 class="mt-2 font-display text-display-lg"><%= @author.name %></h1>
 <p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @series_groups.sum { |_, books| books.size } + @standalone.size) %></p>
 
-<% @series_groups.each do |series, books| %>
-  <section class="mt-10" aria-labelledby="<%= dom_id(series, :heading) %>">
-    <h2 class="sr-h3" id="<%= dom_id(series, :heading) %>"><%= link_to series.name, series_path(series), class: "sr-link" %></h2>
-    <div class="mt-4"><%= render Sr::BookGridComponent.new(books: books) %></div>
-  </section>
-<% end %>
+<%= render Sr::BookSelectionComponent.new(user: Current.user, count: @series_groups.sum { |_, books| books.size } + @standalone.size) do %>
+  <% @series_groups.each do |series, books| %>
+    <section class="mt-10" aria-labelledby="<%= dom_id(series, :heading) %>">
+      <h2 class="sr-h3" id="<%= dom_id(series, :heading) %>"><%= link_to series.name, series_path(series), class: "sr-link" %></h2>
+      <div class="mt-4"><%= render Sr::BookGridComponent.new(books: books, selectable: true) %></div>
+    </section>
+  <% end %>
 
-<% if @standalone.any? %>
-  <section class="mt-10" aria-labelledby="standalone-heading">
-    <% if @series_groups.any? %><h2 class="sr-h3" id="standalone-heading"><%= t("browse.author.standalone") %></h2><% else %><h2 class="sr-sr-only" id="standalone-heading"><%= t("browse.author.standalone") %></h2><% end %>
-    <div class="mt-4"><%= render Sr::BookGridComponent.new(books: @standalone) %></div>
-  </section>
+  <% if @standalone.any? %>
+    <section class="mt-10" aria-labelledby="standalone-heading">
+      <% if @series_groups.any? %><h2 class="sr-h3" id="standalone-heading"><%= t("browse.author.standalone") %></h2><% else %><h2 class="sr-sr-only" id="standalone-heading"><%= t("browse.author.standalone") %></h2><% end %>
+      <div class="mt-4"><%= render Sr::BookGridComponent.new(books: @standalone, selectable: true) %></div>
+    </section>
+  <% end %>
 <% end %>

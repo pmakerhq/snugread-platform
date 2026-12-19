@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110041) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110050) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -127,6 +127,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110041) do
     t.index ["status", "library_id"], name: "index_books_on_status_and_library_id"
     t.index ["status"], name: "index_books_on_status"
     t.index ["updated_at", "id"], name: "index_books_on_updated_at_and_id"
+  end
+
+  create_table "bulk_operations", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "action", null: false
+    t.json "params", default: {}, null: false
+    t.json "book_ids", default: [], null: false
+    t.string "status", default: "pending", null: false
+    t.integer "succeeded_count", default: 0, null: false
+    t.integer "failed_count", default: 0, null: false
+    t.json "failures", default: [], null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_bulk_operations_on_created_at"
+    t.index ["user_id", "created_at"], name: "index_bulk_operations_on_user_id_and_created_at"
   end
 
   create_table "collection_books", force: :cascade do |t|
@@ -297,6 +313,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110041) do
   add_foreign_key "book_tags", "tags"
   add_foreign_key "books", "libraries"
   add_foreign_key "books", "series"
+  add_foreign_key "bulk_operations", "users", on_delete: :cascade
   add_foreign_key "collection_books", "books", on_delete: :cascade
   add_foreign_key "collection_books", "collections", on_delete: :cascade
   add_foreign_key "collections", "users", on_delete: :cascade

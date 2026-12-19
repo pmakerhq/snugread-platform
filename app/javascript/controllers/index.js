@@ -36,3 +36,12 @@ application.register("details-menu", DetailsMenuController)
 
 import AutofocusController from "./autofocus_controller"
 application.register("autofocus", AutofocusController)
+
+import CheckboxSelectAll from "@stimulus-components/checkbox-select-all"
+application.register("checkbox-select-all", CheckboxSelectAll)
+
+import Dialog from "@stimulus-components/dialog"
+application.register("dialog", Dialog)
+
+import BulkSelectionController from "./bulk_selection_controller"
+application.register("bulk-selection", BulkSelectionController)

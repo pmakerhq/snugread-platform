@@ -78,6 +78,7 @@ Rails.application.routes.draw do
   resources :libraries, only: %i[ index show ], param: :slug
   resources :series, only: %i[ index show ]
   resources :authors, only: %i[ index show ]
+  resources :bulk_operations, only: %i[ create show ]
   resources :collections do
     resources :books, only: %i[ create destroy ], controller: "collection_books"
   end

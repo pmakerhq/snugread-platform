@@ -8,7 +8,7 @@ class SearchesController < ApplicationController
     expression = Search::Query.new(@query).to_fts
     return unless expression
 
-    scope = BookSearchEntry.matching(Book.browsable.with_attached_cover.includes(:authors, :series), expression)
+    scope = BookSearchEntry.matching(Book.browsable.with_attached_cover.includes(:authors, :series, :library), expression)
     @pagy, @books = pagy(:offset, scope, limit: 20)
   rescue ActiveRecord::StatementInvalid => e
     # The sanitizer should make this impossible; never a 500 for a search box.

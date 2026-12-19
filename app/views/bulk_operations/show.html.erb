@@ -1,0 +1,9 @@
+<% content_for :title, "#{t("bulk_operations.actions.#{@bulk_operation.action}")} · #{t("app_name")}" %>
+
+<%= turbo_stream_from Current.user, :bulk_operations %>
+
+<p><%= link_to t("bulk_operations.show.back"), (libraries_path), class: "sr-link" %></p>
+<h1 class="mt-2 font-display text-display-lg"><%= t("bulk_operations.actions.#{@bulk_operation.action}") %></h1>
+<p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @bulk_operation.book_ids.size) %></p>
+
+<%= render "bulk_operations/summary", bulk_operation: @bulk_operation %>

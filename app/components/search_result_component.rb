@@ -1,6 +1,7 @@
 class SearchResultComponent < ApplicationComponent
-  def initialize(book:)
+  def initialize(book:, selectable: false)
     @book = book
+    @selectable = selectable
   end
 
   private

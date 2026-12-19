@@ -6,5 +6,7 @@
 <p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @books.size) %></p>
 
 <div class="mt-8">
-  <%= render Sr::BookGridComponent.new(books: @books, show_library: @books.map(&:library_id).uniq.size > 1) %>
+  <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
+    <%= render Sr::BookGridComponent.new(books: @books, show_library: @books.map(&:library_id).uniq.size > 1, selectable: true) %>
+  <% end %>
 </div>
