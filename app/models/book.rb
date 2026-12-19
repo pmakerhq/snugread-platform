@@ -4,37 +4,39 @@
 #
 # Table name: books
 #
-#  id                :integer          not null, primary key
-#  analyzed_at       :datetime
-#  checksum          :string(64)       not null
-#  description       :text
-#  error_message     :text
-#  file_mtime        :datetime         not null
-#  file_size         :bigint           not null
-#  format            :string           not null
-#  isbn              :string
-#  language          :string
-#  locked_fields     :json             not null
-#  metadata_sources  :json             not null
-#  page_count        :integer
-#  published_on      :date
-#  publisher         :string
-#  relative_path     :string           not null
-#  removed_at        :datetime
-#  search_indexed_at :datetime
-#  series_position   :decimal(8, 2)
-#  sort_title        :string
-#  status            :string           default("pending"), not null
-#  title             :string
-#  word_count        :integer
-#  created_at        :datetime         not null
-#  updated_at        :datetime         not null
-#  library_id        :integer          not null
-#  series_id         :integer
+#  id                        :integer          not null, primary key
+#  analyzed_at               :datetime
+#  checksum                  :string(64)       not null
+#  description               :text
+#  error_message             :text
+#  estimated_reading_minutes :integer
+#  file_mtime                :datetime         not null
+#  file_size                 :bigint           not null
+#  format                    :string           not null
+#  isbn                      :string
+#  language                  :string
+#  locked_fields             :json             not null
+#  metadata_sources          :json             not null
+#  page_count                :integer
+#  published_on              :date
+#  publisher                 :string
+#  relative_path             :string           not null
+#  removed_at                :datetime
+#  search_indexed_at         :datetime
+#  series_position           :decimal(8, 2)
+#  sort_title                :string
+#  status                    :string           default("pending"), not null
+#  title                     :string
+#  word_count                :integer
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  library_id                :integer          not null
+#  series_id                 :integer
 #
 # Indexes
 #
 #  index_books_on_checksum                                  (checksum)
+#  index_books_on_estimated_reading_minutes                 (estimated_reading_minutes)
 #  index_books_on_isbn                                      (isbn)
 #  index_books_on_library_id                                (library_id)
 #  index_books_on_library_id_and_created_at                 (library_id,created_at)
@@ -97,6 +99,16 @@ class Book < ApplicationRecord
   scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }
   # Volume order: unnumbered last, fractional positions included.
   scope :in_series_order, -> { reorder(Arel.sql("books.series_position IS NULL, books.series_position, books.sort_title COLLATE NOCASE, books.id")) }
+  # Reading time buckets in minutes: short < 120, medium 120-360, long > 360.
+  SHORT_MINUTES = 120
+  LONG_MINUTES = 360
+
+  scope :reading_time_between, ->(min, max) { where(estimated_reading_minutes: min..max) }
+  scope :short, -> { where(estimated_reading_minutes: ...SHORT_MINUTES) }
+  scope :medium, -> { where(estimated_reading_minutes: SHORT_MINUTES..LONG_MINUTES) }
+  scope :long, -> { where(estimated_reading_minutes: (LONG_MINUTES + 1)..) }
+
+  before_save :compute_reading_time, if: -> { will_save_change_to_page_count? || will_save_change_to_word_count? || will_save_change_to_format? }
 
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
   validates :relative_path, uniqueness: { scope: :library_id }
@@ -150,6 +162,9 @@ class Book < ApplicationRecord
 
   private
     def index_later = SearchIndexJob.perform_later(id)
+    def compute_reading_time
+      self.estimated_reading_minutes = Books::ReadingTime.minutes_for(self)
+    end
 
     def organize_later
       BookOrganizeJob.perform_later(self) if library.writable?

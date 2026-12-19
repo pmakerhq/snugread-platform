@@ -241,4 +241,28 @@ RSpec.describe BookAnalysisJob, :library_roots do
     described_class.perform_now(book)
     expect(book.reload).to be_missing
   end
+
+  describe "reading time" do
+    let(:library) { create(:library) }
+    let(:epub) do
+      Snugread::SampleBooks.epub(Pathname(library.path).join("t.epub"), title: "Counted", author: "Ann Writer")
+      create(:book, library: library, relative_path: "t.epub")
+    end
+
+    it "stores word_count and estimated_reading_minutes" do
+      described_class.perform_now(epub)
+
+      expect(epub.reload.word_count).to be > 100
+      expect(epub.estimated_reading_minutes).to eq((epub.word_count / 250.0).ceil)
+    end
+
+    it "does not fail the book when counting raises" do
+      allow(Books::WordCounter).to receive(:call).and_raise("boom")
+
+      described_class.perform_now(epub)
+
+      expect(epub.reload).to be_ready
+      expect(epub.word_count).to be_nil
+    end
+  end
 end

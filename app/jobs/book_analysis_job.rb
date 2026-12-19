@@ -16,6 +16,7 @@ class BookAnalysisJob < ApplicationJob
     result = Extractors.for(book.format)&.call(book.absolute_path)
     book.assign_metadata(result, source: "file") if result
     book.assign_metadata(path_inference(book), source: "path")
+    count_words(book)
     book.update!(status: :ready, error_message: nil, analyzed_at: Time.current)
     BookOrganizeJob.perform_later(book) if book.library.managed?
   rescue *TRANSIENT_ERRORS
@@ -38,5 +39,12 @@ class BookAnalysisJob < ApplicationJob
     return inferred if %w[file user].exclude?(book.metadata_sources["series"]) && book.locked_fields.exclude?("series")
 
     inferred.with(series: nil, series_position: nil)
+  end
+
+  # A counting failure is logged and leaves the counts alone: it never fails the book.
+  def count_words(book)
+    Books::WordCounter.call(book) if book.format.in?(%w[ epub mobi azw3 pdf ])
+  rescue StandardError => e
+    Rails.logger.warn("Word count failed for book #{book.id}: #{e.class}: #{e.message}")
   end
 end
