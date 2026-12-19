@@ -84,7 +84,8 @@ export default class extends Controller {
   // the locator may come from another reader), else the stored percentage, else the beginning.
   resumeTarget(view) {
     const { cfi, totalProgression } = this.resumeValue.locations ?? {}
-    if (cfi && view.resolveNavigation(cfi)) return cfi
+    // A CFI from an older version of the file can point past the last section: treat it as unresolved.
+    if (cfi && view.book.sections[view.resolveNavigation(cfi)?.index]) return cfi
     const fraction = typeof totalProgression === "number" ? totalProgression : this.resumePercentageValue
     return fraction > 0 ? { fraction: Math.min(1, fraction) } : null
   }
