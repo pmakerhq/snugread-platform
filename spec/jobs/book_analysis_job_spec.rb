@@ -32,6 +32,14 @@ RSpec.describe BookAnalysisJob, :library_roots do
     expect(book.reload).not_to be_failed
   end
 
+  it "retries a locked database instead of failing the book" do
+    stub_const("Extractors::Epub", Class.new { def initialize(_book); end; def call = raise(ActiveRecord::StatementTimeout, "database is locked") })
+
+    described_class.perform_later(book)
+    expect { perform_enqueued_jobs }.not_to raise_error
+    expect(book.reload).not_to be_failed
+  end
+
   it "ignores missing books" do
     book.missing!
     described_class.perform_now(book)
