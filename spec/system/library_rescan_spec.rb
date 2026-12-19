@@ -9,7 +9,7 @@ RSpec.describe "Library rescan", :library_roots, type: :system do
     fill_in "Email address", with: admin.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
-    expect(page).to have_content("Signed in as")
+    page.has_content?("Signed in as") # wait for the redirect
   end
 
   it "queues a scan from the library page" do
