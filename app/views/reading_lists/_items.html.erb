@@ -1,0 +1,16 @@
+<%# locals: (reading_list:, items:, moved_to: nil, focus_item: nil, focus_dir: nil) %>
+<div id="<%= dom_id(reading_list, :items) %>" class="mt-8">
+  <p class="text-ink-muted" id="<%= dom_id(reading_list, :count) %>"><%= t("browse.book_count", count: items.size) %></p>
+  <p class="sr-sr-only" role="status" aria-live="polite"><%= t("reading_lists.show.moved", position: moved_to) if moved_to %></p>
+
+  <% if items.empty? %>
+    <%= render "reading_lists/empty" %>
+  <% else %>
+    <p class="mt-2 text-body-sm text-ink-muted" id="<%= dom_id(reading_list, :hint) %>"><%= t("reading_lists.show.reorder_hint") %></p>
+    <ol class="mt-4 grid gap-2" data-controller="sortable" data-sortable-handle-value=".sr-drag__handle" data-sortable-animation-value="150" data-sortable-response-kind-value="turbo-stream">
+      <% items.each do |item| %>
+        <%= render "reading_lists/item", item: item, reading_list: reading_list, last: item == items.last, focus: (focus_dir if item == focus_item), hint_id: dom_id(reading_list, :hint) %>
+      <% end %>
+    </ol>
+  <% end %>
+</div>

@@ -1,0 +1,53 @@
+---
+en:
+  activerecord:
+    attributes:
+      reading_list:
+        description: Description
+        name: Name
+    errors:
+      models:
+        reading_list:
+          attributes:
+            name:
+              taken: is already used by another of your reading lists
+  reading_lists:
+    create:
+      created: Reading list created.
+    destroy:
+      destroyed: Reading list deleted. Its books are still in your library.
+    edit:
+      submit: Save changes
+      title: Edit reading list
+    index:
+      create_first: Create your first reading list
+      empty_text: Put books in reading order, like a saga or a club schedule. Only you can see your reading lists.
+      empty_title: No reading lists yet
+      new: New reading list
+    item:
+      down: 'Move down: %{title}'
+      drag: 'Drag to reorder: %{title}'
+      remove: 'Remove from list: %{title}'
+      unavailable: Unavailable
+      up: 'Move up: %{title}'
+    menu:
+      create: Create and add
+      new_label: New reading list
+      section: Reading lists for this book
+      trigger: Add to reading list
+    nav: Reading lists
+    new:
+      submit: Create reading list
+      title: New reading list
+    show:
+      delete: Delete
+      delete_confirm: Delete the reading list "%{name}"? Its books stay in your library.
+      edit: Edit
+      empty_text: Add books from any book page.
+      empty_title: This reading list is empty
+      moved: Moved to position %{position}
+      reorder_hint: Drag a row by its handle, or use the Move up and Move down buttons.
+    up_next:
+      line_html: 'Up next in %{list}: %{book}'
+    update:
+      updated: Reading list updated.

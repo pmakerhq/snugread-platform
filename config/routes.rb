@@ -81,6 +81,9 @@ Rails.application.routes.draw do
   resources :collections do
     resources :books, only: %i[ create destroy ], controller: "collection_books"
   end
+  resources :reading_lists do
+    resources :items, only: %i[ create update destroy ], controller: "reading_list_items"
+  end
   resources :books, only: %i[ show edit update ] do
     resource :enrichment, only: :create, module: :books
     get :download, on: :member

@@ -1,0 +1,30 @@
+<% content_for :title, "#{t("reading_lists.nav")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <h1 class="font-display text-display-lg"><%= t("reading_lists.nav") %></h1>
+  <%= render(Sr::ButtonComponent.new(href: new_reading_list_path, icon: "plus")) { t(".new") } %>
+</div>
+
+<% if @reading_lists.empty? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
+    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+    <%= render(Sr::ButtonComponent.new(href: new_reading_list_path, icon: "plus")) { t(".create_first") } %>
+  </div>
+<% else %>
+  <div class="sr-grid mt-8">
+    <% @reading_lists.each do |list| %>
+      <%= link_to reading_list_path(list), class: "sr-book", id: dom_id(list) do %>
+        <% if (book = @covers[list]) %>
+          <%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb medium ]) %>
+        <% else %>
+          <span class="sr-book__cover grid place-content-center bg-sunk text-ink-subtle"><%= sr_icon "queue-list" %></span>
+        <% end %>
+        <span class="sr-book__title" title="<%= list.name %>"><%= list.name %></span>
+        <span class="sr-book__author"><%= t("browse.book_count", count: @counts.fetch(list.id, 0)) %></span>
+      <% end %>
+    <% end %>
+  </div>
+  <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+<% end %>

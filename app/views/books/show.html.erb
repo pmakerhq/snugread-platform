@@ -57,6 +57,8 @@
     </div>
 
     <%= render "collections/book_menu", book: @book %>
+    <%= render "reading_lists/book_menu", book: @book %>
+    <%= render ReadingLists::UpNextComponent.new(user: Current.user, book: @book) %>
 
     <% if @progress %>
       <div class="sr-progress sr-progress--thin max-w-prose" role="progressbar" aria-label="<%= t("reading_progress.progress_label") %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= @progress_percent %>">

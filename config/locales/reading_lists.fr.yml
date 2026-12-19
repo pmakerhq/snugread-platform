@@ -1,0 +1,53 @@
+---
+fr:
+  activerecord:
+    attributes:
+      reading_list:
+        description: Description
+        name: Nom
+    errors:
+      models:
+        reading_list:
+          attributes:
+            name:
+              taken: est déjà utilisé par une autre de vos listes de lecture
+  reading_lists:
+    create:
+      created: Liste de lecture créée.
+    destroy:
+      destroyed: Liste de lecture supprimée. Ses livres restent dans votre bibliothèque.
+    edit:
+      submit: Enregistrer les modifications
+      title: Modifier la liste de lecture
+    index:
+      create_first: Créer votre première liste de lecture
+      empty_text: Rangez des livres dans l'ordre de lecture, comme une saga ou le programme d'un club. Vous seul voyez vos listes de lecture.
+      empty_title: Aucune liste de lecture pour l'instant
+      new: Nouvelle liste de lecture
+    item:
+      down: 'Descendre : %{title}'
+      drag: 'Glisser pour réordonner : %{title}'
+      remove: 'Retirer de la liste : %{title}'
+      unavailable: Indisponible
+      up: 'Monter : %{title}'
+    menu:
+      create: Créer et ajouter
+      new_label: Nouvelle liste de lecture
+      section: Listes de lecture pour ce livre
+      trigger: Ajouter à une liste de lecture
+    nav: Listes de lecture
+    new:
+      submit: Créer la liste de lecture
+      title: Nouvelle liste de lecture
+    show:
+      delete: Supprimer
+      delete_confirm: Supprimer la liste de lecture « %{name} » ? Ses livres restent dans votre bibliothèque.
+      edit: Modifier
+      empty_text: Ajoutez des livres depuis n'importe quelle page de livre.
+      empty_title: Cette liste de lecture est vide
+      moved: Déplacé en position %{position}
+      reorder_hint: Faites glisser une ligne par sa poignée, ou utilisez les boutons Monter et Descendre.
+    up_next:
+      line_html: 'À suivre dans %{list} : %{book}'
+    update:
+      updated: Liste de lecture mise à jour.

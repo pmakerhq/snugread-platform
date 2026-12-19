@@ -1,0 +1,2 @@
+<%= turbo_stream.replace dom_id(@book, :reading_lists), method: :morph,
+      partial: "reading_lists/book_menu", locals: { book: @book, new_reading_list: @new_reading_list, open: true } %>

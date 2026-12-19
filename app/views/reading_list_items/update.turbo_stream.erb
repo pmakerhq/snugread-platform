@@ -1,0 +1,2 @@
+<%= turbo_stream.replace dom_id(@reading_list, :items), method: :morph,
+      partial: "reading_lists/items", locals: { reading_list: @reading_list, items: @reading_list.reading_list_items.includes(book: [ :authors, { cover_attachment: :blob } ]).to_a, moved_to: @item.position, focus_item: @item, focus_dir: params[:dir] } %>

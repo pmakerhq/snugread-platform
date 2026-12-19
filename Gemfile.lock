@@ -329,6 +329,9 @@ GEM
       base64
       concurrent-ruby (>= 1.1.6)
       mime-types (>= 3.0)
+    positioning (0.5.1)
+      activerecord (>= 7.2)
+      activesupport (>= 7.2)
     pp (0.6.4)
       prettyprint
     prettyprint (0.2.1)
@@ -604,6 +607,7 @@ DEPENDENCIES
   mission_control-jobs
   pagy
   pdf-reader (~> 2.16)
+  positioning (>= 0.5.1)
   propshaft
   puma (>= 5.0)
   rails (~> 8.1.4, >= 8.1.4.1)
@@ -748,6 +752,7 @@ CHECKSUMS
   parser (3.3.14.0) sha256=62f8f76af7b919425ee2d811880e9dcb8011ab40bfd59970dfb583141697e58f
   pdf-reader (2.16.0) sha256=bf1b5564c085264d8279bde3cf1467778b75841494d20c0fe7da3dad475f3732
   playwright-ruby-client (1.65.1) sha256=d9fff90797816330df4f9afe2a248cdf935cff995b61a19e80d7d45aefc86833
+  positioning (0.5.1) sha256=0af478689bde0c014885bc5e3a2bc74625bbdd1c3d9ae730f59a5650ad6bd954
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
   prettyprint (0.2.1) sha256=d555d57ea6d7cf001d4774b693546a6bd88bec1e778ddffb5c60b68ceec4b7d4
   prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
