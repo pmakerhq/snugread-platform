@@ -1,0 +1,16 @@
+---
+fr:
+  admin:
+    libraries:
+      show:
+        books: Livres
+        status:
+          failed: En échec
+          missing: Manquants
+          pending: En attente
+          ready: Prêts
+  books:
+    errors:
+      empty: Le fichier est vide.
+      unreadable: Le fichier n'a pas pu être lu (%{reason}).
+      unrecognized: Le contenu du fichier n'est pas un format de livre pris en charge.

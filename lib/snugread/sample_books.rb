@@ -1,0 +1,237 @@
+require "zip"
+require "vips"
+require "digest"
+require "fileutils"
+require "securerandom"
+
+module Snugread
+  # Builds small, valid, deterministic book files on the fly (EPUB, PDF, CBZ, plus signature-only
+  # CBR/MOBI stubs) for specs and the dev library. Nothing here is committed or downloaded.
+  module SampleBooks
+    module_function
+
+    # name => [ author, series (or nil) ]
+    CATALOG = [
+      [ "Ada Marlowe", "The Lantern Cycle", [ "A Light in the Fog", "The Harbour Road", "Salt and Iron", "The Last Lantern" ] ],
+      [ "Ada Marlowe", nil, [ "Quiet Rooms", "The Clockmaker's Daughter" ] ],
+      [ "Bastien Roy", "Chronicles of Vale", [ "The Gate of Vale", "Ash over Vale", "A Crown of Moss" ] ],
+      [ "Bastien Roy", nil, [ "Ten Thousand Steps" ] ],
+      [ "Chiara Bellini", "Station Eleven Days", [ "Departures", "Delays", "Arrivals" ] ],
+      [ "Chiara Bellini", nil, [ "The Olive Grove", "Letters from Trieste", "A Small Hotel" ] ],
+      [ "Dmitri Volkov", "Orbit Files", [ "Perihelion", "Aphelion", "Apogee", "Perigee", "Syzygy" ] ],
+      [ "Dmitri Volkov", nil, [ "The Long Silence", "Cold Equations of Love" ] ],
+      [ "Elsie Thornton", nil, [ "Garden Notes", "A Year of Bread", "The Beekeeper's Almanac", "Winter Birds" ] ],
+      [ "Farid Haddad", nil, [ "Maps of Salt", "The Ninth Courtyard", "Sparrows of Aleppo", "The Salt Merchant", "Rooftops of Fez" ] ]
+    ].freeze
+
+    COVERLESS = [ "Quiet Rooms", "Winter Birds", "A Small Hotel" ].freeze
+
+    # Fills dir (created if needed) with 40 books; returns the created paths.
+    def populate(dir)
+      dir = Pathname(dir)
+      paths = []
+      CATALOG.each do |author, series, titles|
+        titles.each_with_index do |title, index|
+          position = index + 1
+          folder = dir.join(*[ author, series ].compact)
+          name = series ? format("%<series>s %<n>02d - %<title>s", series:, n: position, title:) : title
+          paths << epub(folder.join("#{name}.epub"), title:, author:, series:, position: series && position,
+                                                      cover: !COVERLESS.include?(title))
+        end
+      end
+      paths << pdf(dir.join("Ada Marlowe", "Field Guide to Lighthouses.pdf"), title: "Field Guide to Lighthouses", author: "Ada Marlowe")
+      paths << pdf(dir.join("Elsie Thornton", "Preserving Fruit.pdf"), title: "Preserving Fruit", author: "Elsie Thornton", pages: 5)
+      paths << pdf(dir.join("Dmitri Volkov", "Orbital Mechanics Primer.pdf"), title: "Orbital Mechanics Primer", author: "Dmitri Volkov")
+      paths << cbz(dir.join("Comics", "Tiny Heroes 01.cbz"), title: "Tiny Heroes", number: 1)
+      paths << cbz(dir.join("Comics", "Tiny Heroes 02.cbz"), title: "Tiny Heroes", number: 2)
+      paths << cbr(dir.join("Comics", "Moonbase Zero 01.cbr"))
+      paths << mobi(dir.join("Farid Haddad", "Dust and Lanterns.mobi"))
+      paths << corrupt(dir.join("Broken", "Corrupt Book.epub"))
+      # Old enough for the scanner not to treat them as files still being copied.
+      paths.each { |path| File.utime(Time.now - 3600, Time.now - 3600, path) }
+      paths
+    end
+
+    def epub(path, title:, author:, series: nil, position: nil, language: "en", cover: true, chapters: 3, **)
+      path = prepare(path)
+      uid = "urn:uuid:#{Digest::SHA1.hexdigest("#{author}/#{title}").unpack("a8a4a4a4a12").join("-")}"
+      chapter_files = (1..chapters).map { |i| [ "chapter#{i}.xhtml", "Chapter #{i}", chapter_body(title, i) ] }
+      Zip::OutputStream.open(path.to_s) do |zip|
+        zip.put_next_entry("mimetype", nil, nil, Zip::Entry::STORED)
+        zip.write "application/epub+zip"
+        put(zip, "META-INF/container.xml", <<~XML)
+          <?xml version="1.0"?>
+          <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+            <rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+          </container>
+        XML
+        put(zip, "OEBPS/content.opf", opf(uid:, title:, author:, series:, position:, language:, cover:, chapter_files:))
+        put(zip, "OEBPS/nav.xhtml", nav(title, chapter_files))
+        put(zip, "OEBPS/toc.ncx", ncx(uid, title, chapter_files))
+        chapter_files.each { |file, heading, body| put(zip, "OEBPS/#{file}", xhtml(heading, body)) }
+        if cover
+          zip.put_next_entry("OEBPS/cover.jpg")
+          zip.write cover_image(title, author, format: ".jpg")
+        end
+      end
+      path
+    end
+
+    # Minimal one-font PDF with Title/Author metadata and one text line per page.
+    def pdf(path, title:, author: "Unknown", pages: 3)
+      path = prepare(path)
+      objects = [ "<< /Type /Catalog /Pages 2 0 R >>",
+                  "<< /Type /Pages /Kids [#{(0...pages).map { |i| "#{4 + (i * 2)} 0 R" }.join(' ')}] /Count #{pages} >>",
+                  "<< /Title (#{pdf_escape(title)}) /Author (#{pdf_escape(author)}) >>" ]
+      pages.times do |i|
+        stream = "BT /F1 24 Tf 72 700 Td (#{pdf_escape(title)} - page #{i + 1}) Tj ET"
+        objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents #{5 + (i * 2)} 0 R " \
+                   "/Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>"
+        objects << "<< /Length #{stream.bytesize} >>\nstream\n#{stream}\nendstream"
+      end
+      out = +"%PDF-1.4\n"
+      offsets = objects.each_with_index.map do |object, i|
+        offset = out.bytesize
+        out << "#{i + 1} 0 obj\n#{object}\nendobj\n"
+        offset
+      end
+      xref = out.bytesize
+      out << "xref\n0 #{objects.size + 1}\n0000000000 65535 f \n"
+      offsets.each { |o| out << format("%010d 00000 n \n", o) }
+      out << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R /Info 3 0 R >>\nstartxref\n#{xref}\n%%EOF\n"
+      path.binwrite(out)
+      path
+    end
+
+    def cbz(path, title: "Sample Comic", number: 1, pages: 3, **)
+      path = prepare(path)
+      Zip::OutputStream.open(path.to_s) do |zip|
+        put(zip, "ComicInfo.xml", <<~XML)
+          <?xml version="1.0"?>
+          <ComicInfo><Title>#{h(title)} ##{number}</Title><Series>#{h(title)}</Series><Number>#{number}</Number><PageCount>#{pages}</PageCount></ComicInfo>
+        XML
+        pages.times do |i|
+          zip.put_next_entry(format("page-%03d.png", i + 1), nil, nil, Zip::Entry::STORED)
+          zip.write cover_image("#{title} ##{number}", "page #{i + 1}", format: ".png", width: 400, height: 600)
+        end
+      end
+      path
+    end
+
+    # No RAR writer is available: the stub only carries the RAR signature, enough for detection.
+    def cbr(path)
+      prepare(path).tap { |p| p.binwrite("Rar!\x1A\x07\x00".b + ("\0" * 64)) }
+    end
+
+    # PalmDB header with BOOKMOBI at offset 60.
+    def mobi(path)
+      prepare(path).tap { |p| p.binwrite(("\0" * 60) + "BOOKMOBI" + ("\0" * 64)) }
+    end
+
+    def corrupt(path)
+      prepare(path).tap { |p| p.binwrite(Random.new(42).bytes(256)) }
+    end
+
+    # Cover drawn with ruby-vips: background color derived from the title, then title and author.
+    def cover_image(title, author, format: ".jpg", width: 600, height: 900)
+      hue = Digest::MD5.hexdigest(title).to_i(16)
+      rgb = [ 40 + (hue % 120), 40 + ((hue >> 8) % 120), 40 + ((hue >> 16) % 120) ]
+      image = Vips::Image.black(width, height).new_from_image(rgb).copy(interpretation: :srgb)
+      image = overlay_text(image, title, 0.12, 420)
+      image = overlay_text(image, author, 0.80, 240)
+      image.write_to_buffer(format)
+    end
+
+    def overlay_text(image, text, y_ratio, dpi)
+      mask = Vips::Image.text(text, width: image.width - 80, dpi:, align: :centre, wrap: :word)
+      white = mask.new_from_image([ 255, 255, 255 ]).copy(interpretation: :srgb).bandjoin(mask)
+      image.bandjoin(255).composite2(white, :over, x: (image.width - mask.width) / 2, y: (image.height * y_ratio).to_i).extract_band(0, n: 3)
+    rescue Vips::Error
+      image # no text support in this libvips build: plain colored cover
+    end
+
+    def prepare(path)
+      Pathname(path).tap { |p| p.dirname.mkpath }
+    end
+
+    def put(zip, name, content)
+      zip.put_next_entry(name)
+      zip.write content
+    end
+
+    def h(text) = text.to_s.encode(xml: :text)
+
+    def pdf_escape(text) = text.to_s.gsub(/[\\()]/) { |c| "\\#{c}" }
+
+    def chapter_body(title, index)
+      Array.new(4) { |n| "<p>#{h(title)}, chapter #{index}, paragraph #{n + 1}. " + ("The quick brown fox jumps over the lazy dog. " * 6) + "</p>" }.join("\n")
+    end
+
+    def xhtml(heading, body)
+      <<~XML
+        <?xml version="1.0" encoding="utf-8"?>
+        <!DOCTYPE html>
+        <html xmlns="http://www.w3.org/1999/xhtml"><head><title>#{h(heading)}</title></head><body><h1>#{h(heading)}</h1>
+        #{body}
+        </body></html>
+      XML
+    end
+
+    def opf(uid:, title:, author:, series:, position:, language:, cover:, chapter_files:)
+      collection = series ? <<~XML : ""
+        <meta property="belongs-to-collection" id="series">#{h(series)}</meta>
+        <meta refines="#series" property="collection-type">series</meta>
+        <meta refines="#series" property="group-position">#{position}</meta>
+        <meta name="calibre:series" content="#{h(series)}"/>
+        <meta name="calibre:series_index" content="#{position}"/>
+      XML
+      <<~XML
+        <?xml version="1.0" encoding="utf-8"?>
+        <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid">
+          <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+            <dc:identifier id="uid">#{uid}</dc:identifier>
+            <dc:title>#{h(title)}</dc:title>
+            <dc:creator>#{h(author)}</dc:creator>
+            <dc:language>#{language}</dc:language>
+            <dc:publisher>Snugread Sample Press</dc:publisher>
+            <meta property="dcterms:modified">2020-01-01T00:00:00Z</meta>
+            #{collection}#{'<meta name="cover" content="cover"/>' if cover}
+          </metadata>
+          <manifest>
+            <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+            <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+            #{'<item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>' if cover}
+            #{chapter_files.each_with_index.map { |(file, _), i| %(<item id="c#{i + 1}" href="#{file}" media-type="application/xhtml+xml"/>) }.join("\n    ")}
+          </manifest>
+          <spine toc="ncx">
+            #{chapter_files.each_index.map { |i| %(<itemref idref="c#{i + 1}"/>) }.join("\n    ")}
+          </spine>
+        </package>
+      XML
+    end
+
+    def nav(title, chapter_files)
+      items = chapter_files.map { |file, heading, _| %(<li><a href="#{file}">#{h(heading)}</a></li>) }.join
+      <<~XML
+        <?xml version="1.0" encoding="utf-8"?>
+        <!DOCTYPE html>
+        <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><head><title>#{h(title)}</title></head>
+        <body><nav epub:type="toc"><ol>#{items}</ol></nav></body></html>
+      XML
+    end
+
+    def ncx(uid, title, chapter_files)
+      points = chapter_files.each_with_index.map do |(file, heading, _), i|
+        %(<navPoint id="n#{i + 1}" playOrder="#{i + 1}"><navLabel><text>#{h(heading)}</text></navLabel><content src="#{file}"/></navPoint>)
+      end.join
+      <<~XML
+        <?xml version="1.0" encoding="utf-8"?>
+        <ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+          <head><meta name="dtb:uid" content="#{uid}"/></head>
+          <docTitle><text>#{h(title)}</text></docTitle>
+          <navMap>#{points}</navMap>
+        </ncx>
+      XML
+    end
+  end
+end
