@@ -24,6 +24,10 @@ RSpec.describe Extractors::Epub do
     it "falls back to the first non-blank title" do
       expect(extract("<dc:title> </dc:title><dc:title>Second\n  line</dc:title>").title).to eq("Second line")
     end
+
+    it "tolerates element ids with quotes" do
+      expect(extract(%(<dc:title id="it's">Quoted</dc:title>)).title).to eq("Quoted")
+    end
   end
 
   describe "authors" do

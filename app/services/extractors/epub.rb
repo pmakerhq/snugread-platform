@@ -127,7 +127,7 @@ module Extractors
     # EPUB3 refinement of an element: <meta refines="#id" property="...">value</meta>.
     def refinement(node, property)
       id = node["id"].presence or return
-      @opf.xpath("//meta[@refines='##{id}'][@property='#{property}']").first&.text&.strip.presence
+      @opf.xpath("//meta[@refines=$refines][@property=$property]", nil, refines: "##{id}", property:).first&.text&.strip.presence
     end
 
     def title_of(metadata)
