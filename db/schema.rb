@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110020) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110031) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -129,6 +129,27 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110020) do
     t.index ["updated_at", "id"], name: "index_books_on_updated_at_and_id"
   end
 
+  create_table "collection_books", force: :cascade do |t|
+    t.integer "collection_id", null: false
+    t.integer "book_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_collection_books_on_book_id"
+    t.index ["collection_id", "book_id"], name: "index_collection_books_on_collection_id_and_book_id", unique: true
+    t.index ["collection_id"], name: "index_collection_books_on_collection_id"
+  end
+
+  create_table "collections", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", limit: 100, null: false
+    t.text "description"
+    t.integer "collection_books_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_collections_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_collections_on_user_id"
+  end
+
   create_table "duplicate_groups", force: :cascade do |t|
     t.integer "kind", null: false
     t.string "match_key", null: false
@@ -223,6 +244,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110020) do
   add_foreign_key "book_tags", "tags"
   add_foreign_key "books", "libraries"
   add_foreign_key "books", "series"
+  add_foreign_key "collection_books", "books", on_delete: :cascade
+  add_foreign_key "collection_books", "collections", on_delete: :cascade
+  add_foreign_key "collections", "users", on_delete: :cascade
   add_foreign_key "duplicate_groups", "books", column: "kept_book_id", on_delete: :nullify
   add_foreign_key "duplicate_groups", "users", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "sessions", "users"

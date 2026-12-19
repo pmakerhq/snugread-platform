@@ -1,0 +1,44 @@
+<%# locals: (book:, new_collection: nil, open: false) %>
+<% collections = Current.user.collections.order(Arel.sql("name COLLATE NOCASE, id")).to_a %>
+<% member_ids = CollectionBook.where(book_id: book.id, collection_id: collections.map(&:id)).pluck(:collection_id) %>
+<% new_collection ||= Collection.new %>
+<section id="<%= dom_id(book, :collections) %>" class="flex flex-col gap-3" aria-label="<%= t("collections.menu.section") %>">
+  <details class="relative w-fit" data-controller="details-menu" data-action="keydown.esc->details-menu#close click@window->details-menu#clickOutside" <%= "open" if open %>>
+    <summary class="sr-btn sr-btn--secondary list-none [&::-webkit-details-marker]:hidden">
+      <%= sr_icon "rectangle-stack" %><%= t("collections.menu.trigger") %>
+    </summary>
+    <div class="sr-menu absolute left-0 mt-2 w-80 max-w-[calc(100vw-2rem)]">
+      <% if collections.any? %>
+        <ul>
+          <% collections.each do |collection| %>
+            <% included = member_ids.include?(collection.id) %>
+            <li>
+              <%= button_to (included ? collection_book_path(collection, book) : collection_books_path(collection)),
+                    method: (included ? :delete : :post), params: (included ? { from: "book" } : { book_id: book.id }),
+                    class: "sr-menu__item", "aria-pressed": included.to_s do %>
+                <%= included ? sr_icon("check", small: true) : tag.span(class: "inline-block size-4 flex-none", "aria-hidden": true) %>
+                <span class="min-w-0 flex-1 truncate"><%= collection.name %></span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <hr class="sr-menu__sep">
+      <% end %>
+      <%= form_with model: new_collection, url: collections_path, class: "grid gap-3 p-2" do |form| %>
+        <%= hidden_field_tag :book_id, book.id %>
+        <%= render Sr::TextFieldComponent.new(form: form, attribute: :name, label: t("collections.menu.new_label"), autocomplete: "off") %>
+        <%= render(Sr::ButtonComponent.new(type: :submit, variant: :secondary, icon: "plus")) { t("collections.menu.create") } %>
+      <% end %>
+    </div>
+  </details>
+
+  <% included_collections = collections.select { |collection| member_ids.include?(collection.id) } %>
+  <% if included_collections.any? %>
+    <p class="text-body-sm text-ink-muted"><%= t("collections.menu.in") %></p>
+    <ul class="flex flex-wrap gap-2">
+      <% included_collections.each do |collection| %>
+        <li><%= link_to collection.name, collection_path(collection), class: "sr-pill min-w-0 max-w-full" %></li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

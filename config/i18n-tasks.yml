@@ -183,6 +183,7 @@ ignore_unused:
   - "admin.libraries.show.status.*"
   - "extractors.errors.*"
   - "browse.sort.*"
+  - "collections.sort.*"
   - "browse.roles.*"
   - "browse.status.*"
   - "duplicate_group_component.kinds.*"

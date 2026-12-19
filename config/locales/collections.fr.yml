@@ -1,0 +1,48 @@
+---
+fr:
+  activerecord:
+    attributes:
+      collection:
+        description: Description
+        name: Nom
+    errors:
+      models:
+        collection:
+          attributes:
+            name:
+              taken: est déjà utilisé par une autre de vos collections
+  collections:
+    create:
+      created: Collection créée.
+    destroy:
+      destroyed: Collection supprimée. Ses livres restent dans votre bibliothèque.
+    edit:
+      submit: Enregistrer
+      title: Modifier la collection
+    index:
+      create_first: Créer votre première collection
+      empty_text: Regroupez vos livres à votre façon, par exemple « À prêter » ou « Été 2026 ». Vous seul voyez vos collections.
+      empty_title: Aucune collection
+      new: Nouvelle collection
+    menu:
+      create: Créer et ajouter
+      in: 'Dans vos collections :'
+      new_label: Nouvelle collection
+      section: Collections de ce livre
+      trigger: Ajouter à une collection
+    nav: Collections
+    new:
+      submit: Créer la collection
+      title: Nouvelle collection
+    show:
+      delete: Supprimer
+      delete_confirm: Supprimer la collection « %{name} » ? Ses livres restent dans votre bibliothèque.
+      edit: Modifier
+      empty_text: Ajoutez des livres depuis la page de n'importe quel livre.
+      empty_title: Cette collection est vide
+      remove: Retirer de la collection
+    sort:
+      added: Date d'ajout
+      title: Titre
+    update:
+      updated: Collection mise à jour.

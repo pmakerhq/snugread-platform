@@ -1,0 +1,48 @@
+---
+en:
+  activerecord:
+    attributes:
+      collection:
+        description: Description
+        name: Name
+    errors:
+      models:
+        collection:
+          attributes:
+            name:
+              taken: is already used by another of your collections
+  collections:
+    create:
+      created: Collection created.
+    destroy:
+      destroyed: Collection deleted. Its books are still in your library.
+    edit:
+      submit: Save changes
+      title: Edit collection
+    index:
+      create_first: Create your first collection
+      empty_text: Group books your own way, like "To lend" or "Summer 2026". Only you can see your collections.
+      empty_title: No collections yet
+      new: New collection
+    menu:
+      create: Create and add
+      in: 'In your collections:'
+      new_label: New collection
+      section: Collections for this book
+      trigger: Add to collection
+    nav: Collections
+    new:
+      submit: Create collection
+      title: New collection
+    show:
+      delete: Delete
+      delete_confirm: Delete the collection "%{name}"? Its books stay in your library.
+      edit: Edit
+      empty_text: Add books from any book page.
+      empty_title: This collection is empty
+      remove: Remove from collection
+    sort:
+      added: Date added
+      title: Title
+    update:
+      updated: Collection updated.
