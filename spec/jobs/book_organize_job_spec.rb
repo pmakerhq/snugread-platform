@@ -119,13 +119,14 @@ RSpec.describe BookOrganizeJob, :library_roots do
     end
 
     it "enqueues after analysis of a managed book" do
+      stub_const("Extractors::Epub", double(call: Extractors::Result.new(title: "Extracted")))
       expect { BookAnalysisJob.perform_now(book) }.to have_enqueued_job(described_class)
     end
 
     it "does not reorganize an external writable library on analysis, only on a later edit" do
       external = create(:library, kind: :external, writable: true, path: external_root.join("rw").tap(&:mkpath).to_s)
       ext_book = add_book(library: external, title: "Emma")
-      stub_const("Extractors::Epub", Class.new { def initialize(book) = @book = book; def call = @book.title = "Extracted" })
+      stub_const("Extractors::Epub", double(call: Extractors::Result.new(title: "Extracted")))
 
       expect { BookAnalysisJob.perform_now(ext_book) }.not_to have_enqueued_job(described_class)
       expect { ext_book.reload.update!(title: "Edited") }.to have_enqueued_job(described_class)
