@@ -5,8 +5,8 @@ require "fileutils"
 require "securerandom"
 
 module Snugread
-  # Builds small, valid, deterministic book files on the fly (EPUB, PDF, CBZ, plus signature-only
-  # CBR/MOBI stubs) for specs and the dev library. Nothing here is committed or downloaded.
+  # Builds small, valid, deterministic book files on the fly (EPUB, PDF, CBZ, MOBI/AZW3, plus a
+  # signature-only CBR stub) for specs and the dev library. Nothing here is committed or downloaded.
   module SampleBooks
     module_function
 
@@ -45,7 +45,7 @@ module Snugread
       paths << cbz(dir.join("Comics", "Tiny Heroes 01.cbz"), title: "Tiny Heroes", number: 1)
       paths << cbz(dir.join("Comics", "Tiny Heroes 02.cbz"), title: "Tiny Heroes", number: 2)
       paths << cbr(dir.join("Comics", "Moonbase Zero 01.cbr"))
-      paths << mobi(dir.join("Farid Haddad", "Dust and Lanterns.mobi"))
+      paths << mobi(dir.join("Farid Haddad", "Dust and Lanterns.mobi"), title: "Dust and Lanterns", authors: [ "Farid Haddad" ])
       paths << corrupt(dir.join("Broken", "Corrupt Book.epub"))
       # Old enough for the scanner not to treat them as files still being copied.
       paths.each { |path| File.utime(Time.now - 3600, Time.now - 3600, path) }
@@ -123,9 +123,45 @@ module Snugread
       prepare(path).tap { |p| p.binwrite("Rar!\x1A\x07\x00".b + ("\0" * 64)) }
     end
 
-    # PalmDB header with BOOKMOBI at offset 60.
-    def mobi(path)
-      prepare(path).tap { |p| p.binwrite(("\0" * 60) + "BOOKMOBI" + ("\0" * 64)) }
+    # Real, readable MOBI (also used for AZW3, the extension decides): PalmDB header, record 0 with
+    # the MOBI header and EXTH block, one text record and a cover image record. `exth:` adds raw
+    # [type, value] records; `cover_offset: nil` omits EXTH 201; `encryption: 2` sets the DRM flag.
+    def mobi(path, title: "Sample Mobi", authors: [ "Ada Marlowe" ], publisher: "Snug Press", language: "en", isbn: nil,
+             description: nil, subjects: [], published: nil, cover: true, cover_offset: 0, encryption: 0, encoding: 65001,
+             with_exth: true, exth: [], **)
+      path = prepare(path)
+      enc = encoding == 1252 ? Encoding::Windows_1252 : Encoding::UTF_8
+      text = ->(value) { value.to_s.encode(enc, invalid: :replace, undef: :replace).b }
+      records = [ [ 100, authors ], [ 101, publisher ], [ 103, description ], [ 104, isbn ], [ 105, subjects ],
+                  [ 106, published ], [ 524, language ], [ 503, title ] ]
+                .flat_map { |type, values| Array(values).map { |value| [ type, text.call(value) ] } }
+      records << [ 201, [ cover_offset ].pack("N") ] if cover && cover_offset
+      records.concat(exth)
+      exth_block = ""
+      if with_exth
+        body = records.map { |type, value| [ type, value.bytesize + 8 ].pack("NN") + value.b }.join
+        exth_block = "EXTH" + [ body.bytesize + 12, records.size ].pack("NN") + body
+        exth_block += "\0" * ((4 - (exth_block.bytesize % 4)) % 4)
+      end
+      name = text.call(title)
+      header_length = 232
+      name_offset = 16 + header_length + exth_block.bytesize
+      mobi_header = [ "MOBI", header_length, 2, encoding, 0, 6 ].pack("a4NNNNN").b
+      mobi_header = mobi_header.ljust(header_length, "\0".b)
+      mobi_header[0x54, 8] = [ name_offset, name.bytesize ].pack("NN")
+      mobi_header[0x5C, 4] = [ 9 ].pack("N")
+      mobi_header[0x6C, 4] = [ 2 ].pack("N")
+      mobi_header[0x80, 4] = [ with_exth ? 0x40 : 0 ].pack("N")
+      record0 = [ 1, 0, 40, 1, 4096, encryption, 0 ].pack("nnNnnnn") + mobi_header + exth_block + name + "\0\0".b
+      images = cover ? [ cover_image(title, authors.first.to_s, format: ".jpg", width: 300, height: 450) ] : []
+      bodies = [ record0, "A short text record.".b, *images ]
+      offset = 78 + (8 * bodies.size) + 2
+      table = bodies.each_with_index.map do |body, i|
+        [ offset, 2 * i ].pack("NN").tap { offset += body.bytesize }
+      end
+      head = [ title.to_s.tr(" ", "_") ].pack("a32") + ("\0" * 28) + "BOOKMOBI" + ("\0" * 4) + [ 0, bodies.size ].pack("Nn")
+      path.binwrite(head.b + table.join + "\0\0" + bodies.join)
+      path
     end
 
     def corrupt(path)

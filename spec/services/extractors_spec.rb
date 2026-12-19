@@ -3,7 +3,9 @@ require "rails_helper"
 RSpec.describe Extractors do
   it "resolves extractors by format" do
     expect(described_class.for("epub")).to eq(Extractors::Epub)
-    expect(described_class.for("mobi")).to be_nil
+    expect(described_class.for("mobi")).to eq(Extractors::Mobi)
+    expect(described_class.for("azw3")).to eq(Extractors::Mobi)
+    expect(described_class.for("cbz")).to be_nil
   end
 
   it "builds results with empty defaults" do
