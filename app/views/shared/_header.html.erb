@@ -6,6 +6,10 @@
       <%= render(Sr::ButtonComponent.new(variant: :ghost, href: account_api_tokens_path, icon: "key")) { t("shared.api_tokens") } %>
       <% if Current.user.admin? %>
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_libraries_path, icon: "book-open")) { t("libraries.nav") } %>
+        <% problem_count = Book.problem_files.count %>
+        <%= render(Sr::ButtonComponent.new(variant: :ghost, href: problem_files_path, icon: "exclamation-triangle")) do %>
+          <%= t("problem_files.nav") %><% if problem_count.positive? %> <span class="sr-pill sr-pill--count sr-pill--danger"><%= problem_count %><span class="sr-sr-only"> <%= t("problem_files.nav_count", count: problem_count) %></span></span><% end %>
+        <% end %>
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_users_path, icon: "users")) { t("shared.admin") } %>
       <% end %>
       <%= render(Sr::ButtonComponent.new(variant: :ghost, href: edit_account_path, icon: "user-circle")) { t("shared.account") } %>

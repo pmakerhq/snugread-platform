@@ -48,7 +48,7 @@ These patterns appear in the mockups but are not yet `.sr-*` components. Add eac
 
 - Radio card (library type, setup): bordered choice card with title, description and a native radio.
 - Segmented control (reader settings, grid or list toggle): buttons with `aria-pressed`.
-- Data table (problem files, duplicate comparison): header row, aligned columns, row states.
+- ~~Data table~~ done: see components/DataTable.md (problem files, duplicate comparison): header row, aligned columns, row states.
 - Step indicator (setup): named steps, `aria-current="step"`.
 - Bottom sheet (mobile reader settings).
 - Filter chip (library smart shelves), 44px tall, `aria-pressed`.

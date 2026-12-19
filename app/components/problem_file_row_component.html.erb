@@ -1,0 +1,25 @@
+<tr id="<%= helpers.dom_id(book, :problem) %>">
+  <td><%= book.library.name %></td>
+  <th scope="row" class="sr-table__path" title="<%= book.relative_path %>"><%= book.relative_path %></th>
+  <td><%= book.format.upcase %></td>
+  <td class="sr-table__num"><%= number_to_human_size(book.file_size) %></td>
+  <td>
+    <p class="m-0"><%= book.error_reason %></p>
+    <% if book.error_message.present? %>
+      <details class="sr-table__details">
+        <summary><%= t("problem_file_row_component.details") %></summary>
+        <code><%= book.error_message %></code>
+      </details>
+    <% end %>
+  </td>
+  <td class="sr-table__num"><time datetime="<%= attempted_at.iso8601 %>" title="<%= l(attempted_at, format: :long) %>"><%= t("problem_file_row_component.ago", time: time_ago_in_words(attempted_at)) %></time></td>
+  <td class="sr-table__actions">
+    <% if queued? %>
+      <span class="sr-pill sr-pill--info"><%= sr_icon "clock", small: true %><%= t("problem_file_row_component.queued") %></span>
+    <% else %>
+      <%= button_to retry_problem_file_path(book, library_id: helpers.params[:library_id].presence), class: "sr-btn sr-btn--secondary", "aria-label": t("problem_file_row_component.retry_file", path: book.relative_path) do %>
+        <%= sr_icon "arrow-path" %><%= t("problem_file_row_component.retry") %>
+      <% end %>
+    <% end %>
+  </td>
+</tr>

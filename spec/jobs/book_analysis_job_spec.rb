@@ -24,6 +24,16 @@ RSpec.describe BookAnalysisJob, :library_roots do
 
     expect { described_class.perform_now(book) }.not_to raise_error
     expect(book.reload).to have_attributes(status: "failed", error_message: "RuntimeError: bad zip")
+    expect(book.analyzed_at).to be_within(5.seconds).of(Time.current)
+  end
+
+  it "clears the previous error and records the attempt time on success" do
+    book.update!(format: "mobi", status: :failed, error_message: "boom", analyzed_at: 1.day.ago)
+
+    described_class.perform_now(book)
+
+    expect(book.reload).to have_attributes(status: "ready", error_message: nil)
+    expect(book.analyzed_at).to be_within(5.seconds).of(Time.current)
   end
 
   it "retries transient busy errors" do
@@ -64,11 +74,12 @@ RSpec.describe BookAnalysisJob, :library_roots do
       expect { described_class.perform_now(book) }.not_to change { [ Author.count, Series.count, ActiveStorage::Blob.count ] }
     end
 
-    it "fails a truncated EPUB with a translated message" do
+    it "fails a truncated EPUB with a stable i18n key" do
       book = epub_book("cut.epub") { |path| path.binwrite("PK\x03\x04".b + "x" * 40) }
 
       expect { described_class.perform_now(book) }.not_to raise_error
-      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.not_an_epub"))
+      expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.not_an_epub")
+      expect(book.error_reason).to eq(I18n.t("extractors.errors.not_an_epub"))
     end
 
     it "fails a DRM protected EPUB" do
@@ -78,7 +89,7 @@ RSpec.describe BookAnalysisJob, :library_roots do
       end
 
       described_class.perform_now(book)
-      expect(book.reload).to have_attributes(status: "failed", error_message: I18n.t("extractors.errors.drm_protected"))
+      expect(book.reload).to have_attributes(status: "failed", error_message: "extractors.errors.drm_protected")
     end
   end
 

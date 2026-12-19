@@ -1,0 +1,45 @@
+---
+fr:
+  books:
+    errors:
+      generic: Impossible de lire ce fichier
+  extractors:
+    errors:
+      empty_file: Le fichier est vide
+  problem_file_row_component:
+    ago: il y a %{time}
+    details: Détails techniques
+    queued: En attente
+    retry: Relancer
+    retry_file: Relancer %{path}
+  problem_files:
+    index:
+      actions: Actions
+      all_libraries: Toutes les bibliothèques
+      count:
+        one: "%{count} fichier n'a pas pu être lu"
+        other: "%{count} fichiers n'ont pas pu être lus"
+        zero: Rien à corriger
+      empty_text: Tous les fichiers ont été lus avec succès.
+      empty_title: Aucun fichier en erreur
+      error: Erreur
+      filter: Filtrer
+      format: Format
+      last_attempt: Dernière tentative
+      library: Bibliothèque
+      pages: Pages
+      path: Chemin
+      retry_all: Tout relancer
+      size: Taille
+      title: Fichiers en erreur
+    nav: Fichiers en erreur
+    nav_count:
+      one: "%{count} fichier en erreur"
+      other: "%{count} fichiers en erreur"
+    retry:
+      queued: Analyse planifiée
+    retry_all:
+      queued:
+        one: "%{count} fichier planifié pour analyse"
+        other: "%{count} fichiers planifiés pour analyse"
+        zero: Aucun fichier à relancer
