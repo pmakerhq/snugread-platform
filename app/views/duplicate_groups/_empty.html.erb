@@ -1,0 +1,9 @@
+<div class="sr-empty mt-8">
+  <h2 class="sr-empty__title"><%= t(".#{tab}_title") %></h2>
+  <p class="sr-empty__text">
+    <%= t(".#{tab}_text") %>
+    <% if tab == "open" && last_run_at %>
+      <%= t("duplicate_groups.empty.last_run", date: l(last_run_at, format: :long)) %>
+    <% end %>
+  </p>
+</div>

@@ -21,6 +21,7 @@ class BookAnalysisJob < ApplicationJob
     BookOrganizeJob.perform_later(book) if book.library.managed?
     # Opt-in: no book data leaves the server unless the admin enabled it.
     MetadataEnrichmentJob.perform_later(book.id) if ENV["SNUGREAD_AUTO_ENRICH"] == "true" && book.enriched_at.nil?
+    DuplicateDetectionJob.perform_later(book.id)
   rescue *TRANSIENT_ERRORS
     raise
   rescue Extractors::UnreadableFile => e

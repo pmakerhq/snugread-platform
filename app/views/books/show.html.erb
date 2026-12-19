@@ -33,6 +33,9 @@
           <%= link_to @book.series.name, series_path(@book.series), class: "sr-link" %><% if @book.series_position_label %>, <%= t("browse.book_number", position: @book.series_position_label) %><% end %>
         </p>
       <% end %>
+      <% if (kept = @book.kept_duplicate) %>
+        <p><%= render DuplicateBadgeComponent.new(kept_book: kept, href: book_path(kept)) %></p>
+      <% end %>
       <% if @book.pending? %>
         <p><span class="sr-pill sr-pill--info"><%= sr_icon "arrow-path", small: true %><%= t("browse.processing") %></span></p>
       <% end %>

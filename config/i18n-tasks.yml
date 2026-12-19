@@ -177,6 +177,9 @@ ignore_unused:
   - "browse.sort.*"
   - "browse.roles.*"
   - "browse.status.*"
+  - "duplicate_group_component.kinds.*"
+  - "duplicate_groups.empty.*_{title,text}"
+  - "duplicate_groups.tabs.{open,resolved}"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'

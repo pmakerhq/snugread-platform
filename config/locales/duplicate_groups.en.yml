@@ -1,0 +1,53 @@
+---
+en:
+  duplicate_badge_component:
+    label: Duplicate
+    of: Duplicate of %{title}
+  duplicate_group_component:
+    choose: Choose the book to keep
+    details: Details
+    format: Format and size
+    ignore: Not duplicates
+    ignored: Not duplicates
+    keep: Keep
+    keep_this: Keep this one
+    kept: Resolved
+    kinds:
+      same_book: Same book
+      same_file: Same file
+    library: Library
+    no_author: Unknown author
+    path: Path
+    reasons:
+      isbn: Same ISBN (%{isbn})
+      same_file: Identical file contents
+      title: Same title, author and series position
+    reopen: Reopen
+  duplicate_groups:
+    empty:
+      last_run: Last detection run %{date}.
+      open_text: Books that exist twice will show up here.
+      open_title: No duplicates found
+      resolved_text: Groups you keep or dismiss will show up here.
+      resolved_title: Nothing resolved yet
+    ignore:
+      ignored: Marked as not duplicates
+    index:
+      intro: Pick the book to keep in each group. Nothing is ever deleted.
+      pages: Pages
+      title: Duplicates
+    keep:
+      kept: Keeping %{title}
+    nav: Duplicates
+    nav_count:
+      one: "%{count} open duplicate group"
+      other: "%{count} open duplicate groups"
+    reopen:
+      reopened: Group reopened
+    show:
+      back: All duplicates
+      title: Duplicate group
+    tabs:
+      open: Open
+      resolved: Resolved
+      tabs: Duplicate groups

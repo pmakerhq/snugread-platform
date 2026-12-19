@@ -8,6 +8,8 @@
 #  analyzed_at               :datetime
 #  checksum                  :string(64)       not null
 #  description               :text
+#  duplicate_key             :string
+#  enriched_at               :datetime
 #  error_message             :text
 #  estimated_reading_minutes :integer
 #  file_mtime                :datetime         not null
@@ -36,6 +38,7 @@
 # Indexes
 #
 #  index_books_on_checksum                                  (checksum)
+#  index_books_on_duplicate_key                             (duplicate_key)
 #  index_books_on_estimated_reading_minutes                 (estimated_reading_minutes)
 #  index_books_on_isbn                                      (isbn)
 #  index_books_on_library_id                                (library_id)
@@ -92,6 +95,8 @@ class Book < ApplicationRecord
   scope :browsable, -> { ready.where(removed_at: nil) }
   scope :problem_files, -> { failed.where(removed_at: nil) }
 
+  before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
+  after_update_commit :detect_duplicates_later, if: -> { saved_changes.keys.intersect?(%w[ checksum isbn duplicate_key removed_at ]) }
   after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }
 
   # What browse pages list: failed, missing and removed books stay out (the scanner owns those states).
@@ -178,6 +183,11 @@ class Book < ApplicationRecord
     return reason if reason && !reason.include?("%{")
 
     I18n.t("books.errors.generic")
+  end
+
+  # The book kept in place of this one when an admin resolved its duplicate group, if any.
+  def kept_duplicate
+    DuplicateGroup.keys_for(self).filter_map { |kind, key| DuplicateGroup.resolution_kept.where.not(kept_book_id: id).find_by(kind:, match_key: key) }.first&.kept_book
   end
 
   private
