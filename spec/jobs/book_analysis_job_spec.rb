@@ -198,6 +198,44 @@ RSpec.describe BookAnalysisJob, :library_roots do
     end
   end
 
+  describe "path inference" do
+    let(:library) { create(:library) }
+
+    def named_book(name, &build)
+      path = Pathname(library.path).join(name)
+      path.dirname.mkpath
+      build.call(path)
+      create(:book, library:, relative_path: name, format: File.extname(name).delete("."))
+    end
+
+    it "takes series, position and title from the file name when the file has none" do
+      book = named_book("Tiny Heroes/Tiny Heroes #003 - First Flight.cbz") { |path| path.binwrite("not a zip") }
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(series_position: 3, title: "First Flight")
+      expect(book.series.name).to eq("Tiny Heroes")
+      expect(book.metadata_sources).to include("series" => "path", "series_position" => "path", "title" => "path")
+    end
+
+    it "keeps the embedded series over the path" do
+      book = named_book("Other 09 - Name.epub") { |path| Snugread::SampleBooks.epub(path, title: "The Gate of Vale", author: "Bastien Roy", series: "Chronicles of Vale", position: 1) }
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(title: "The Gate of Vale", series_position: 1)
+      expect(book.series.name).to eq("Chronicles of Vale")
+      expect(book.metadata_sources).to include("series" => "file", "title" => "file")
+    end
+
+    it "leaves a user-locked series untouched" do
+      book = named_book("Other 09 - Name.epub") { |path| path.binwrite("x") }
+      book.update!(series: Series.for_name("Mine"), locked_fields: [ "series" ], metadata_sources: { "series" => "user" })
+
+      described_class.perform_now(book)
+      expect(book.reload.series.name).to eq("Mine")
+      expect(book.series_position).to be_nil
+    end
+  end
+
   it "ignores missing books" do
     book.missing!
     described_class.perform_now(book)
