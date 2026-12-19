@@ -5,6 +5,7 @@
 # Table name: books
 #
 #  id               :integer          not null, primary key
+#  analyzed_at      :datetime
 #  checksum         :string(64)       not null
 #  description      :text
 #  error_message    :text
@@ -38,6 +39,7 @@
 #  index_books_on_library_id_and_relative_path  (library_id,relative_path) UNIQUE
 #  index_books_on_series_id                     (series_id)
 #  index_books_on_status                        (status)
+#  index_books_on_status_and_library_id         (status,library_id)
 #
 # Foreign Keys
 #
@@ -64,9 +66,19 @@ class Book < ApplicationRecord
   enum :status, { pending: "pending", ready: "ready", failed: "failed", missing: "missing" }, validate: true
 
   scope :present, -> { where.not(status: "missing") }
+  scope :problem_files, -> { failed.where(removed_at: nil) }
+
+  after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }
 
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
   validates :relative_path, uniqueness: { scope: :library_id }
+
+  LAYOUT_COLUMNS = %w[ title series_position published_on ].freeze
+
+  # Set while metadata extraction fills the book: an analysis alone never reorganizes an external library.
+  attr_accessor :analyzing
+
+  after_update_commit :organize_later, if: -> { !analyzing && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
 
   # Absolute file path, guaranteed to stay inside the library folder.
   def absolute_path
@@ -76,4 +88,39 @@ class Book < ApplicationRecord
 
     root.join(path).to_s
   end
+
+  # Arguments for BookLayout.relative_path.
+  def layout_attributes
+    { format: format, title: title.presence || File.basename(relative_path, ".*"), author: authors.first&.name, series: series&.name,
+      series_position: series_position, year: published_on&.year }
+  end
+
+  # Readable, translated reason for a failed analysis. error_message holds either an i18n key
+  # (raised by the extractors) or free text (scanner or I/O errors), which is never trusted as a key.
+  def error_reason
+    return if error_message.blank?
+
+    key = error_message.strip
+    reason = I18n.t(key) if key.start_with?("extractors.errors.") && I18n.exists?(key)
+    # A text still holding "%{...}" needs details the key alone cannot give.
+    return reason if reason && !reason.include?("%{")
+
+    I18n.t("books.errors.generic")
+  end
+
+  private
+    def organize_later
+      BookOrganizeJob.perform_later(self) if library.writable?
+    end
+
+    # Keeps open problem file pages current: the row follows a failure and leaves once fixed.
+    def broadcast_problem_file
+      if problem_file?
+        broadcast_replace_to "problem_files", target: ActionView::RecordIdentifier.dom_id(self, :problem), renderable: ProblemFileRowComponent.new(book: self)
+      elsif ready? || missing? || removed_at?
+        broadcast_remove_to "problem_files", target: ActionView::RecordIdentifier.dom_id(self, :problem)
+      end
+    end
+
+    def problem_file? = failed? && removed_at.nil?
 end

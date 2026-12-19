@@ -1,0 +1,56 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<%= turbo_stream_from "problem_files" %>
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+    <p class="sr-muted mt-1"><%= t(".count", count: @pagy.count) %></p>
+  </div>
+  <% if @pagy.count.positive? %>
+    <%= button_to retry_all_problem_files_path(library_id: params[:library_id].presence), class: "sr-btn" do %>
+      <%= sr_icon "arrow-path" %><%= t(".retry_all") %>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @libraries.size > 1 || params[:library_id].present? %>
+  <%= form_with url: problem_files_path, method: :get, class: "mt-6 flex flex-wrap items-end gap-3" do |form| %>
+    <div class="sr-field">
+      <%= form.label :library_id, t(".library"), class: "sr-label" %>
+      <%= form.select :library_id, options_from_collection_for_select(@libraries, :id, :name, params[:library_id]), { include_blank: t(".all_libraries") }, class: "sr-select" %>
+    </div>
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit, icon: "funnel")) { t(".filter") } %>
+  <% end %>
+<% end %>
+
+<% if @pagy.count.zero? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
+    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+  </div>
+<% else %>
+  <div class="sr-table-wrap mt-6">
+    <table class="sr-table">
+      <caption class="sr-sr-only"><%= t(".title") %></caption>
+      <thead>
+        <tr>
+          <th scope="col"><%= t(".library") %></th>
+          <th scope="col"><%= t(".path") %></th>
+          <th scope="col"><%= t(".format") %></th>
+          <th scope="col" class="sr-table__num"><%= t(".size") %></th>
+          <th scope="col"><%= t(".error") %></th>
+          <th scope="col" class="sr-table__num"><%= t(".last_attempt") %></th>
+          <th scope="col"><span class="sr-sr-only"><%= t(".actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody id="problem_files">
+        <% @books.each do |book| %>
+          <%= render ProblemFileRowComponent.new(book: book) %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @pagy.last > 1 %>
+    <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
+  <% end %>
+<% end %>
