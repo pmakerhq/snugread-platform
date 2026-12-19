@@ -5,6 +5,13 @@ class SeriesController < ApplicationController
     @covers = Book.browsable.where(series_id: @series.map(&:id)).in_series_order.with_card_data.group_by(&:series_id).transform_values(&:first)
   end
 
+  # Turbo Frame content of the lazy "Duplicated pages by volume" report.
+  def duplicated_pages
+    @series = Series.find(params[:id])
+    @books = @series.books.browsable.where(format: %w[ cbz cbr ]).to_a
+    @flags = Books::DuplicatedPages.call(@books)
+  end
+
   def show
     @series = Series.find(params[:id])
     @books = @series.books.browsable.with_card_data.in_series_order.to_a

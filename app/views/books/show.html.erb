@@ -106,6 +106,10 @@
   </div>
 </div>
 
+<% if @book.format.in?(%w[ cbz cbr ]) %>
+  <%= turbo_frame_tag "duplicated_pages", src: duplicated_pages_book_path(@book), loading: :lazy, class: "mt-14 block" %>
+<% end %>
+
 <% if @book.series %>
   <%= turbo_frame_tag "related_series", src: related_book_path(@book, kind: :series), loading: :lazy, class: "mt-14 block" do %>
     <%= render "books/skeleton" %>

@@ -35,6 +35,11 @@ class BooksController < ApplicationController
     @books = scope ? scope.with_card_data.limit(RELATED_LIMIT).to_a : []
   end
 
+  # Turbo Frame content of the lazy "Duplicated pages" report (CBZ/CBR only).
+  def duplicated_pages
+    @flags = Books::DuplicatedPages.call([ @book ])[@book.id] || []
+  end
+
   # The file is streamed from disk; the path must stay inside the library folder.
   def download
     path = safe_path

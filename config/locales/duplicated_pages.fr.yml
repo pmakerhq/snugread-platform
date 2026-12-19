@@ -1,0 +1,14 @@
+---
+fr:
+  duplicated_pages:
+    hint: Détection seulement, le fichier n'est jamais modifié.
+    page: Page %{number}
+    recurring:
+      one: Présente dans %{count} tome de cette série
+      other: Présente dans %{count} tomes de cette série
+    repeated: Répétée dans ce livre
+    series_line:
+      one: "%{count} page dupliquée"
+      other: "%{count} pages dupliquées"
+    series_title: Pages dupliquées par tome
+    title: Pages dupliquées

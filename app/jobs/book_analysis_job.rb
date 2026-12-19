@@ -18,6 +18,7 @@ class BookAnalysisJob < ApplicationJob
     book.assign_metadata(path_inference(book), source: "path")
     count_words(book)
     book.update!(status: :ready, error_message: nil, analyzed_at: Time.current)
+    ComicPageHashJob.perform_later(book.id) if book.format.in?(%w[ cbz cbr ])
     BookOrganizeJob.perform_later(book) if book.library.managed?
     # Opt-in: no book data leaves the server unless the admin enabled it.
     MetadataEnrichmentJob.perform_later(book.id) if ENV["SNUGREAD_AUTO_ENRICH"] == "true" && book.enriched_at.nil?

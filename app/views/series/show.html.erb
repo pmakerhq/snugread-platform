@@ -10,3 +10,7 @@
     <%= render Sr::BookGridComponent.new(books: @books, show_library: @books.map(&:library_id).uniq.size > 1, selectable: true) %>
   <% end %>
 </div>
+
+<% if @books.any? { _1.format.in?(%w[ cbz cbr ]) } %>
+  <%= turbo_frame_tag "duplicated_pages", src: duplicated_pages_series_path(@series), loading: :lazy, class: "mt-14 block" %>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110050) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110060) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -166,6 +166,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110050) do
     t.index ["user_id"], name: "index_collections_on_user_id"
   end
 
+  create_table "comic_pages", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.integer "position", null: false
+    t.string "entry_name", null: false
+    t.string "sha256", limit: 64, null: false
+    t.string "dhash", limit: 16, null: false
+    t.boolean "uniform", default: false, null: false
+    t.boolean "repeated_in_book", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "position"], name: "index_comic_pages_on_book_id_and_position", unique: true
+    t.index ["dhash"], name: "index_comic_pages_on_dhash"
+    t.index ["sha256"], name: "index_comic_pages_on_sha256"
+  end
+
   create_table "duplicate_groups", force: :cascade do |t|
     t.integer "kind", null: false
     t.string "match_key", null: false
@@ -317,6 +332,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110050) do
   add_foreign_key "collection_books", "books", on_delete: :cascade
   add_foreign_key "collection_books", "collections", on_delete: :cascade
   add_foreign_key "collections", "users", on_delete: :cascade
+  add_foreign_key "comic_pages", "books", on_delete: :cascade
   add_foreign_key "duplicate_groups", "books", column: "kept_book_id", on_delete: :nullify
   add_foreign_key "duplicate_groups", "users", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "epub_repairs", "books"

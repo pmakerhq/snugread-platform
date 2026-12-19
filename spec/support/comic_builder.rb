@@ -7,6 +7,14 @@ module ComicBuilder
     Vips::Image.black(20, 30).new_from_image([ (index * 37) % 256, (index * 91) % 256, 120 ]).copy(interpretation: :srgb).write_to_buffer(".png")
   end
 
+  # A textured (non-uniform) PNG page, identical for the same seed and unrelated for another one.
+  def textured_page(seed, color: nil)
+    noise = Vips::Image.new_from_memory(Random.new(seed).bytes(32 * 32), 32, 32, 1, :uchar)
+    (color ? noise.invert : noise).resize(2, kernel: :nearest).write_to_buffer(".png")
+  end
+
+  def blank_page(level = 255) = Vips::Image.black(40, 60).new_from_image(level).cast(:uchar).copy(interpretation: :b_w).write_to_buffer(".png")
+
   # entries: "name" => bytes; the default is three pages page1..page3.png.
   def comic_entries(info: nil, entries: nil)
     entries ||= { "page1.png" => comic_page(1), "page2.png" => comic_page(2), "page3.png" => comic_page(3) }

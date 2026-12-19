@@ -76,7 +76,9 @@ Rails.application.routes.draw do
   end
 
   resources :libraries, only: %i[ index show ], param: :slug
-  resources :series, only: %i[ index show ]
+  resources :series, only: %i[ index show ] do
+    get :duplicated_pages, on: :member
+  end
   resources :authors, only: %i[ index show ]
   resources :bulk_operations, only: %i[ create show ]
   resources :collections do
@@ -95,6 +97,7 @@ Rails.application.routes.draw do
     resource :cover, only: %i[ update destroy ], module: :books
     resource :epub_diagnosis, only: :show, module: :books
     resources :epub_repairs, only: :create, module: :books
+    get :duplicated_pages, on: :member
   end
 
   root "home#show"
