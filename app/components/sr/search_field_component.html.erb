@@ -1,0 +1,8 @@
+<form role="search" class="sr-search" action="<%= @url %>" method="get">
+  <label class="sr-sr-only" for="search_<%= @name %>"><%= t("search_field_component.label") %></label>
+  <div class="sr-search__box">
+    <input class="sr-search__input" id="search_<%= @name %>" name="<%= @name %>" type="search" value="<%= @value %>"
+           placeholder="<%= t("search_field_component.placeholder") %>" autocomplete="off" enterkeyhint="search">
+    <button type="submit" class="sr-icon-btn" aria-label="<%= t("search_field_component.submit") %>"><%= sr_icon "magnifying-glass" %></button>
+  </div>
+</form>

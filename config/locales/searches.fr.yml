@@ -1,0 +1,18 @@
+---
+fr:
+  search_field_component:
+    label: Rechercher dans la bibliothèque
+    placeholder: Titres, auteurs, texte
+    submit: Rechercher
+  searches:
+    show:
+      count:
+        one: "%{count} livre trouvé"
+        other: "%{count} livres trouvés"
+      no_results_text: Vérifiez l’orthographe ou essayez moins de mots.
+      no_results_title: Aucun livre ne correspond à « %{query} »
+      pages: Pages
+      prompt_text: Saisissez un titre, un auteur, une série ou une phrase tirée d’un livre.
+      prompt_title: Rechercher dans votre bibliothèque
+      results: Résultats de la recherche
+      title: Recherche
