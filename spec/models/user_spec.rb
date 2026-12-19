@@ -45,7 +45,7 @@ RSpec.describe User do
     end
 
     it "rejects a non-numeric or out-of-range size" do
-      [ "999", "abc", "12.5" ].each do |value|
+      [ "999", "abc", "12.5", 100.5 ].each do |value|
         user.font_size = value
         expect(user).not_to be_valid
       end

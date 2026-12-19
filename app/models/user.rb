@@ -65,7 +65,7 @@ class User < ApplicationRecord
   validates :reading_theme, inclusion: { in: READING_THEMES }, allow_nil: true
   validates :reading_font, inclusion: { in: READING_FONTS }, allow_nil: true
   validates :font, inclusion: { in: READER_FONTS }
-  validates :font_size, inclusion: { in: READER_FONT_SIZES }
+  validates :font_size, numericality: { only_integer: true, in: READER_FONT_SIZES }
   validates :theme, inclusion: { in: READER_THEMES }
   validates :margins, inclusion: { in: READER_MARGINS }
   validate :keep_one_active_admin, on: :update
