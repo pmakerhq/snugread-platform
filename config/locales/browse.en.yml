@@ -24,8 +24,8 @@ en:
       format: Format
       isbn: ISBN
       language: Language
+      length: Length
       library: Library
-      page_count: Pages
       published_on: Published
       publisher: Publisher
       relative_path: File path

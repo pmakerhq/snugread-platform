@@ -65,7 +65,7 @@
         [ t("browse.fields.publisher"), @book.publisher ],
         [ t("browse.fields.published_on"), (l(@book.published_on, format: :long) if @book.published_on) ],
         [ t("browse.fields.isbn"), @book.isbn ],
-        [ t("browse.fields.page_count"), @book.page_count ],
+        [ t("browse.fields.length"), render(BookLengthComponent.new(book: @book)) ],
         [ t("browse.fields.library"), link_to(@book.library.name, library_path(@book.library.slug), class: "sr-link") ],
         [ t("browse.fields.format"), @book.format.upcase ],
         [ t("browse.fields.file_size"), number_to_human_size(@book.file_size) ],
