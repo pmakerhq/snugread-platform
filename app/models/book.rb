@@ -78,6 +78,8 @@ class Book < ApplicationRecord
                     "cbr" => "application/vnd.comicbook-rar", "mobi" => "application/x-mobipocket-ebook",
                     "azw3" => "application/vnd.amazon.ebook" }.freeze
 
+  ENRICHMENT_SOURCES = %w[ open_library google_books ].freeze
+
   SORTS = {
     "title" => "books.sort_title COLLATE NOCASE, books.id",
     "added" => "books.created_at DESC, books.id DESC",
@@ -111,6 +113,7 @@ class Book < ApplicationRecord
   # Also when still unknown, so the backfill fills books whose counts predate this column.
   before_save :compute_reading_time, if: -> { estimated_reading_minutes.nil? || will_save_change_to_page_count? || will_save_change_to_word_count? || will_save_change_to_format? }
 
+  validates :cover, content_type: %w[ image/jpeg image/png image/webp image/gif ]
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
   validates :relative_path, uniqueness: { scope: :library_id }
 

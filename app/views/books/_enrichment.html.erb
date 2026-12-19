@@ -1,0 +1,17 @@
+<%# Status and action of the "Find missing metadata" button. Replaced in place by the controller and by the job's broadcast. %>
+<% queued = local_assigns[:queued] %>
+<% completed = local_assigns[:completed] %>
+<div id="<%= dom_id(book, :enrichment) %>" class="flex flex-wrap items-center gap-3">
+  <% if queued %>
+    <span class="sr-pill sr-pill--info"><%= sr_icon "arrow-path", small: true %><%= t("books.enrichment.looking_up") %></span>
+  <% else %>
+    <%= button_to book_enrichment_path(book), class: "sr-btn sr-btn--secondary" do %>
+      <%= sr_icon "cloud-arrow-down" %><%= t("books.enrichment.find") %>
+    <% end %>
+    <% if completed&.positive? %>
+      <span class="sr-pill sr-pill--success"><%= sr_icon "check-circle", small: true %><%= t("books.enrichment.completed", count: completed) %></span>
+    <% elsif completed %>
+      <span class="sr-pill"><%= sr_icon "information-circle", small: true %><%= t("books.enrichment.nothing_found") %></span>
+    <% end %>
+  <% end %>
+</div>

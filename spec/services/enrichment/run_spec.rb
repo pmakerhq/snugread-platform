@@ -1,0 +1,72 @@
+require "rails_helper"
+
+RSpec.describe Enrichment::Run, :library_roots do
+  let(:book) { create(:book, library: create(:library), isbn: EnrichmentStubs::ISBN) }
+
+  before do
+    stub_open_library_isbn
+    stub_open_library_cover("https://covers.openlibrary.org/b/isbn/#{EnrichmentStubs::ISBN}-L.jpg?default=false")
+    stub_google_books
+    stub_request(:get, "https://books.google.com/books/content").with(query: hash_including("zoom" => "1")).to_return(body: png)
+  end
+
+  it "fills a book with only an ISBN: Open Library first, Google Books for the rest" do
+    expect(described_class.call(book)).to eq(7)
+
+    expect(book.reload).to have_attributes(title: "Pride and Prejudice", publisher: "Penguin Classics", language: "en", published_on: Date.new(1813, 1, 28))
+    expect(book.description).to eq("Elizabeth Bennet meets Mr Darcy.\nA novel of manners.")
+    expect(book.authors.map(&:name)).to eq([ "Jane Austen" ])
+    expect(book.cover).to be_attached
+    expect(book.metadata_sources).to include("title" => "open_library", "publisher" => "open_library", "language" => "google_books", "cover" => "open_library")
+    expect(a_request(:get, %r{books.google.com})).not_to have_been_made
+  end
+
+  it "replaces path values but never file or user values" do
+    book.assign_metadata(Extractors::Result.new(title: "From path", publisher: "Path Press"), source: "path")
+    book.assign_metadata(Extractors::Result.new(publisher: "File Press", description: "From file"), source: "file")
+    book.update!(locked_fields: [ "title" ])
+
+    described_class.call(book)
+
+    expect(book.reload).to have_attributes(title: "From path", publisher: "File Press", description: "From file", language: "en")
+  end
+
+  it "only replaces a cover that came from enrichment" do
+    attach_cover(book)
+    book.update!(metadata_sources: { "cover" => "file" })
+    described_class.call(book)
+    expect(a_request(:get, /covers.openlibrary.org/)).not_to have_been_made
+
+    book.update!(metadata_sources: { "cover" => "google_books" })
+    described_class.call(book)
+    expect(a_request(:get, /covers.openlibrary.org/)).to have_been_made
+  end
+
+  it "leaves a book without ISBN untouched unless title and author match exactly" do
+    book.update!(isbn: nil, title: "Pride and Prejudice")
+    book.assign_metadata(Extractors::Result.new(authors: [ { name: "Jane Austen", sort_name: nil, role: "author" } ]), source: "file")
+    stub_request(:get, "https://openlibrary.org/search.json").with(query: hash_including("limit" => "5")).to_return(body: enrichment_fixture("open_library_search"))
+    stub_google_books("google_books_search")
+    stub_open_library_cover("https://covers.openlibrary.org/b/id/8231856-L.jpg?default=false")
+
+    expect(described_class.call(book)).to be_positive
+    expect(book.reload.isbn).to eq(EnrichmentStubs::ISBN)
+
+    other = create(:book, library: book.library, title: "Emma", isbn: nil)
+    other.assign_metadata(Extractors::Result.new(authors: [ { name: "Jane Austen", sort_name: nil, role: "author" } ]), source: "file")
+    expect(described_class.call(other)).to eq(0)
+    expect(other.reload.description).to be_nil
+  end
+
+  it "keeps what one provider found when the other is rate limited, then raises for the retry" do
+    stub_request(:get, /googleapis/).to_return(status: 429)
+
+    expect { described_class.call(book) }.to raise_error(Enrichment::RateLimited)
+    expect(book.reload.title).to eq("Pride and Prejudice")
+  end
+
+  it "does nothing for a book without ISBN, title or author" do
+    expect(described_class.call(create(:book, library: book.library))).to eq(0)
+    expect(a_request(:any, /.*/)).not_to have_been_made
+  end
+end

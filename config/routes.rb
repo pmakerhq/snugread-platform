@@ -65,6 +65,7 @@ Rails.application.routes.draw do
   resources :series, only: %i[ index show ]
   resources :authors, only: %i[ index show ]
   resources :books, only: :show do
+    resource :enrichment, only: :create, module: :books
     get :download, on: :member
     get :related, on: :member
     resource :reader, only: :show

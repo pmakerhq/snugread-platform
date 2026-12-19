@@ -1,0 +1,16 @@
+---
+en:
+  books:
+    enrichment:
+      completed:
+        one: "%{count} field completed"
+        other: "%{count} fields completed"
+      find: Find missing metadata
+      looking_up: Looking up…
+      nothing_found: Nothing found
+      source:
+        google_books: from Google Books
+        open_library: from Open Library
+    enrichments:
+      create:
+        queued: Looking up missing metadata. The page updates when it is done.

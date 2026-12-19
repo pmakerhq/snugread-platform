@@ -1,0 +1,12 @@
+{
+  "ISBN:9780141439518": {
+    "url": "https://openlibrary.org/books/OL7353617M/Pride_and_Prejudice",
+    "key": "/books/OL7353617M",
+    "title": "Pride and Prejudice",
+    "authors": [ { "url": "https://openlibrary.org/authors/OL21594A/Jane_Austen", "name": "Jane Austen" } ],
+    "publishers": [ { "name": "Penguin Classics" } ],
+    "publish_date": "Jan 28, 1813",
+    "works": [ { "key": "/works/OL66554W" } ],
+    "cover": { "large": "https://covers.openlibrary.org/b/id/8231856-L.jpg" }
+  }
+}

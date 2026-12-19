@@ -1,0 +1,8 @@
+{
+  "numFound": 2,
+  "docs": [
+    { "key": "/works/OL1W", "title": "Pride and Prejudice and Zombies", "author_name": [ "Jane Austen", "Seth Grahame-Smith" ], "first_publish_year": 2009, "cover_i": 1 },
+    { "key": "/works/OL66554W", "title": "Pride & Prejudice", "author_name": [ "Austen, Jane" ], "isbn": [ "0141439513", "9780141439518" ],
+      "first_publish_year": 1813, "language": [ "eng", "fre" ], "cover_i": 8231856 }
+  ]
+}
