@@ -11,6 +11,29 @@
       "code": "File.rename(claim_target(book, Library.resolve(book.library.path), BookLayout.relative_path(**book.layout_attributes)), book.absolute_path)",
       "confidence": "Weak",
       "note": "Rollback of the organizer move: the target is built from sanitized components and checked with real-path containment in claim_target; the source is Book#absolute_path, which is contained in the library folder."
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "b0750814ef3368fd08d71b43743d2afbd0080795daa4c56a2a7ab409a3ebb518",
+      "check_name": "FileAccess",
+      "message": "Model attribute used in file name",
+      "file": "app/services/book_upload.rb",
+      "line": 55,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "FileUtils.rm_f(claim(Library.resolve(library.path), stage(Library.resolve(library.path)), format, library.books.missing.find_by(:checksum => checksum)))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "BookUpload",
+        "method": "store"
+      },
+      "user_input": "Library.resolve(library.path)",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "Target built by BookUpload#claim from BookLayout-sanitized components and checked with real-path containment inside the library root; never from the raw client file name."
     }
   ],
   "brakeman_version": "8.1.1"

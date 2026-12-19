@@ -5,6 +5,9 @@
 <div class="flex flex-wrap items-center justify-between gap-4">
   <h1 class="font-display text-display-lg"><%= @library.name %></h1>
   <div class="flex flex-wrap gap-2">
+    <% if @library.managed? %>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, href: new_library_upload_path(@library), icon: "arrow-up-tray")) { t("uploads.nav") } %>
+    <% end %>
     <%= button_to admin_library_rescan_path(@library), class: "sr-btn sr-btn--secondary", data: { turbo_submits_with: t("admin.libraries.rescan.submitting") } do %><%= sr_icon "arrow-path" %><%= t("admin.libraries.rescan.label") %><% end %>
     <%= render(Sr::ButtonComponent.new(variant: :secondary, href: edit_admin_library_path(@library), icon: "pencil-square")) { t(".edit") } %>
     <%= button_to admin_library_path(@library), method: :delete, class: "sr-btn sr-btn--danger",

@@ -1,0 +1,17 @@
+<li class="sr-upload sr-upload--<%= state %>">
+  <span class="sr-upload__icon" data-upload-icons>
+    <% icons.each do |icon_state, icon| %>
+      <%= sr_icon icon, "data-state": icon_state, class: class_names("sr-icon", hidden: icon_state != state) %>
+    <% end %>
+  </span>
+  <div class="min-w-0">
+    <span class="sr-upload__name block" data-upload-name><%= name %></span>
+    <span class="sr-upload__meta block" data-upload-meta><%= message || (t("uploads.item.uploading") if state == :uploading) %></span>
+    <% if state == :uploading %>
+      <span class="sr-progress sr-progress--thin mt-1" role="progressbar" aria-label="<%= t("uploads.item.progress_label", name: name) %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-upload-progress>
+        <span class="sr-progress__track"><span class="sr-progress__fill" style="width: 0%"></span></span>
+      </span>
+    <% end %>
+  </div>
+  <span class="sr-upload__meta pr-2" data-upload-size><%= size_label %></span>
+</li>

@@ -15,3 +15,6 @@ application.register("notification", Notification)
 
 import LibraryFormController from "./library_form_controller"
 application.register("library-form", LibraryFormController)
+
+import UploadController from "./upload_controller"
+application.register("upload", UploadController)
