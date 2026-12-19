@@ -21,6 +21,10 @@ require "rails_helper"
 #  index_file_backups_on_book_id     (book_id)
 #  index_file_backups_on_created_at  (created_at)
 #
+# Foreign Keys
+#
+#  book_id  (book_id => books.id) ON DELETE => nullify
+#
 RSpec.describe FileBackup, :backup_root, type: :model do
   subject(:backup) do
     described_class.new(original_path: "/lib/a.epub", backup_path: backup_root.join("files/a.epub").to_s,

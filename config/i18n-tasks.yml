@@ -189,6 +189,10 @@ ignore_unused:
   - "duplicate_group_component.kinds.*"
   - "duplicate_groups.empty.*_{title,text}"
   - "duplicate_groups.tabs.{open,resolved}"
+  - "epub_repairs.status.*"
+  - "epub_repairs.errors.*"
+  - "epub_repairs.issues.*"
+  - "epub_repairs.report.codes.*"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'

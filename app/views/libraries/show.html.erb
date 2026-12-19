@@ -6,7 +6,18 @@
     <h1 class="font-display text-display-lg"><%= @library.name %></h1>
     <p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @pagy.count) %></p>
   </div>
-  <%= render LibraryKindBadgeComponent.new(library: @library) %>
+  <div class="flex flex-wrap items-center gap-3">
+    <% if Current.user.admin? %>
+      <% epub_count = @library.books.present.where(format: "epub", removed_at: nil).count %>
+      <% if @library.writable? && epub_count.positive? %>
+        <%= button_to library_epub_repairs_path(@library), class: "sr-btn sr-btn--secondary", form: { data: { turbo_confirm: t("epub_repairs.library.confirm", count: epub_count) } } do %>
+          <%= sr_icon "wrench-screwdriver" %><%= t("epub_repairs.library.repair_all") %>
+        <% end %>
+      <% end %>
+      <%= render(Sr::ButtonComponent.new(variant: :quiet, href: epub_repairs_path(library_id: @library.id), icon: "clock")) { t("epub_repairs.library.history") } %>
+    <% end %>
+    <%= render LibraryKindBadgeComponent.new(library: @library) %>
+  </div>
 </div>
 
 <% if @pagy.count.zero? %>

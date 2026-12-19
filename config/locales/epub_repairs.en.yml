@@ -1,0 +1,89 @@
+---
+en:
+  books:
+    epub_repairs:
+      create:
+        queued: EPUB repair queued
+  epub_repairs:
+    diagnosis:
+      found:
+        one: "%{count} problem found"
+        other: "%{count} problems found"
+      no_problems: No problems found
+      unreadable: This file could not be checked. It may not be a valid EPUB archive.
+    errors:
+      busy: The file was locked by another process. Try again later.
+      changed: The file changed on disk since the last scan. Rescan the library first.
+      invalid_result: The repaired file could not be read back, so nothing was changed.
+      not_epub: This book is not an EPUB.
+      protected: This file is protected and was never modified.
+      unreadable: This file does not open as an EPUB, so it cannot be repaired.
+    index:
+      ago: "%{time} ago"
+      all_libraries: All libraries
+      all_statuses: All statuses
+      book: Book
+      count:
+        one: "%{count} repair"
+        other: "%{count} repairs"
+        zero: 0 repairs
+      date: Date
+      empty_text: Run "Check EPUB" on a book page, or "Repair all EPUBs" on a library page.
+      empty_title: No repairs yet
+      filter: Filter
+      fixes: Fixes
+      library: Library
+      pages: Pages
+      status: Status
+      title: EPUB repairs
+    issues:
+      broken_toc_link:
+        one: "%{count} table-of-contents link points nowhere"
+        other: "%{count} table-of-contents links point nowhere"
+      encoding_declaration:
+        one: "%{count} chapter declares the wrong text encoding"
+        other: "%{count} chapters declare the wrong text encoding"
+      missing_language: Language is missing. Set it on the book first, then repair.
+      missing_language_fixable: Language is missing. Repair will set it to "%{language}".
+    library:
+      confirm:
+        one: Check and repair %{count} EPUB? Originals are backed up first.
+        other: Check and repair %{count} EPUBs? Originals are backed up first.
+      history: Repair history
+      repair_all: Repair all EPUBs
+    panel:
+      check: Check EPUB
+      checking: Checking the EPUB
+      full_report: Full report
+      intro: Finds and fixes text encoding, table-of-contents and language problems. The original file is kept.
+      last_repair: Last repair
+      nothing_fixable: Nothing here can be fixed automatically.
+      read_only: This library is read-only. Enable writing in the library settings to repair files.
+      repair: Repair EPUB
+      title: EPUB health
+    report:
+      codes:
+        broken_toc_link: Table of contents
+        encoding_declaration: Text encoding
+        missing_language: Language
+      failed_generic: The repair failed.
+      fixes: Fixed
+      original_kept: 'Original kept: %{date}'
+      original_untouched: The original file was not changed.
+      remaining: Not fixed
+    show:
+      found: Problems found before the repair
+      title: EPUB repair report
+    status:
+      failed: Failed
+      nothing_to_fix: Nothing to fix
+      pending: Repairing
+      repaired: Repaired
+      skipped_read_only: Read-only library
+  libraries:
+    epub_repairs:
+      create:
+        queued:
+          one: "%{count} EPUB queued for repair"
+          other: "%{count} EPUBs queued for repair"
+          zero: No EPUB to repair

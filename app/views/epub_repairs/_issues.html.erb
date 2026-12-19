@@ -1,0 +1,10 @@
+<%# locals: (issues:, book:) %>
+<ul class="flex flex-col gap-2">
+  <% Epub::Issue.wrap(issues).group_by(&:code).each do |code, list| %>
+    <% key = code == "missing_language" && book.language.present? ? "missing_language_fixable" : code %>
+    <li class="flex items-start gap-2">
+      <%= sr_icon "exclamation-triangle", class: "sr-icon text-warning mt-0.5 shrink-0" %>
+      <span><%= t("epub_repairs.issues.#{key}", count: list.size, language: book.language) %></span>
+    </li>
+  <% end %>
+</ul>

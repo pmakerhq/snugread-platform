@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110032) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110034) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -165,6 +165,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110032) do
     t.index ["resolved_by_id"], name: "index_duplicate_groups_on_resolved_by_id"
   end
 
+  create_table "epub_repairs", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.integer "user_id"
+    t.string "status", default: "pending", null: false
+    t.json "issues_before", default: [], null: false
+    t.json "fixes", default: [], null: false
+    t.json "remaining", default: [], null: false
+    t.text "error_message"
+    t.integer "file_backup_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "created_at"], name: "index_epub_repairs_on_book_id_and_created_at"
+    t.index ["file_backup_id"], name: "index_epub_repairs_on_file_backup_id"
+    t.index ["status"], name: "index_epub_repairs_on_status"
+    t.index ["user_id"], name: "index_epub_repairs_on_user_id"
+  end
+
   create_table "file_backups", force: :cascade do |t|
     t.string "original_path", null: false
     t.string "backup_path", null: false
@@ -263,6 +280,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110032) do
   add_foreign_key "collections", "users", on_delete: :cascade
   add_foreign_key "duplicate_groups", "books", column: "kept_book_id", on_delete: :nullify
   add_foreign_key "duplicate_groups", "users", column: "resolved_by_id", on_delete: :nullify
+  add_foreign_key "epub_repairs", "books"
+  add_foreign_key "epub_repairs", "file_backups"
+  add_foreign_key "epub_repairs", "users"
+  add_foreign_key "file_backups", "books", on_delete: :nullify
   add_foreign_key "reading_progresses", "books", on_delete: :cascade
   add_foreign_key "reading_progresses", "users"
   add_foreign_key "sessions", "users"

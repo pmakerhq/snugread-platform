@@ -1,0 +1,89 @@
+---
+fr:
+  books:
+    epub_repairs:
+      create:
+        queued: Réparation de l'EPUB planifiée
+  epub_repairs:
+    diagnosis:
+      found:
+        one: "%{count} problème trouvé"
+        other: "%{count} problèmes trouvés"
+      no_problems: Aucun problème trouvé
+      unreadable: Ce fichier n'a pas pu être vérifié. Ce n'est peut-être pas une archive EPUB valide.
+    errors:
+      busy: Le fichier était verrouillé par un autre processus. Réessayez plus tard.
+      changed: Le fichier a changé sur le disque depuis le dernier scan. Relancez d'abord un scan de la bibliothèque.
+      invalid_result: Le fichier réparé n'a pas pu être relu, rien n'a donc été modifié.
+      not_epub: Ce livre n'est pas un EPUB.
+      protected: Ce fichier est protégé et n'a jamais été modifié.
+      unreadable: Ce fichier ne s'ouvre pas comme un EPUB, il ne peut donc pas être réparé.
+    index:
+      ago: il y a %{time}
+      all_libraries: Toutes les bibliothèques
+      all_statuses: Tous les statuts
+      book: Livre
+      count:
+        one: "%{count} réparation"
+        other: "%{count} réparations"
+        zero: 0 réparation
+      date: Date
+      empty_text: Lancez « Vérifier l'EPUB » depuis la page d'un livre, ou « Réparer tous les EPUB » depuis une bibliothèque.
+      empty_title: Aucune réparation
+      filter: Filtrer
+      fixes: Corrections
+      library: Bibliothèque
+      pages: Pages
+      status: Statut
+      title: Réparations d'EPUB
+    issues:
+      broken_toc_link:
+        one: "%{count} lien de la table des matières ne mène nulle part"
+        other: "%{count} liens de la table des matières ne mènent nulle part"
+      encoding_declaration:
+        one: "%{count} chapitre déclare un mauvais encodage de texte"
+        other: "%{count} chapitres déclarent un mauvais encodage de texte"
+      missing_language: La langue est absente. Renseignez-la d'abord sur le livre, puis réparez.
+      missing_language_fixable: La langue est absente. La réparation la définira sur « %{language} ».
+    library:
+      confirm:
+        one: Vérifier et réparer %{count} EPUB ? Les originaux sont sauvegardés avant toute modification.
+        other: Vérifier et réparer %{count} EPUB ? Les originaux sont sauvegardés avant toute modification.
+      history: Historique des réparations
+      repair_all: Réparer tous les EPUB
+    panel:
+      check: Vérifier l'EPUB
+      checking: Vérification de l'EPUB
+      full_report: Rapport complet
+      intro: Repère et corrige les problèmes d'encodage du texte, de table des matières et de langue. Le fichier d'origine est conservé.
+      last_repair: Dernière réparation
+      nothing_fixable: Rien ici ne peut être corrigé automatiquement.
+      read_only: Cette bibliothèque est en lecture seule. Activez l'écriture dans les réglages de la bibliothèque pour réparer les fichiers.
+      repair: Réparer l'EPUB
+      title: État de l'EPUB
+    report:
+      codes:
+        broken_toc_link: Table des matières
+        encoding_declaration: Encodage du texte
+        missing_language: Langue
+      failed_generic: La réparation a échoué.
+      fixes: Corrigé
+      original_kept: 'Original conservé : %{date}'
+      original_untouched: Le fichier d'origine n'a pas été modifié.
+      remaining: Non corrigé
+    show:
+      found: Problèmes trouvés avant la réparation
+      title: Rapport de réparation d'EPUB
+    status:
+      failed: Échec
+      nothing_to_fix: Rien à corriger
+      pending: Réparation en cours
+      repaired: Réparé
+      skipped_read_only: Bibliothèque en lecture seule
+  libraries:
+    epub_repairs:
+      create:
+        queued:
+          one: "%{count} EPUB planifié pour réparation"
+          other: "%{count} EPUB planifiés pour réparation"
+          zero: Aucun EPUB à réparer

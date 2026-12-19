@@ -1,0 +1,45 @@
+<%# locals: (repair:) %>
+<% fixes = Epub::Issue.wrap(repair.fixes) %>
+<% remaining = Epub::Issue.wrap(repair.remaining) %>
+<div class="flex flex-col gap-4">
+  <p class="flex flex-wrap items-center gap-3">
+    <%= render EpubRepairStatusComponent.new(status: repair.status) %>
+    <time class="text-ink-muted" datetime="<%= repair.updated_at.iso8601 %>"><%= l(repair.updated_at, format: :long) %></time>
+  </p>
+
+  <% if repair.failed? %>
+    <div class="sr-banner sr-banner--danger" role="alert">
+      <%= sr_icon "exclamation-circle" %>
+      <div class="sr-banner__body">
+        <p class="sr-banner__title"><%= repair.error_key ? repair.error_reason : t("epub_repairs.report.failed_generic") %></p>
+        <% if repair.error_message.present? && !repair.error_key %><code class="break-all text-sm"><%= repair.error_message %></code><% end %>
+        <p class="text-ink-muted"><%= t("epub_repairs.report.original_untouched") %></p>
+      </div>
+    </div>
+  <% end %>
+
+  <% if fixes.any? %>
+    <section aria-label="<%= t("epub_repairs.report.fixes") %>" class="flex flex-col gap-2">
+      <h3 class="font-semibold"><%= t("epub_repairs.report.fixes") %></h3>
+      <ul class="flex flex-col gap-2">
+        <% fixes.each do |fix| %>
+          <li class="flex items-start gap-2">
+            <%= sr_icon "check-circle", class: "sr-icon text-success mt-0.5 shrink-0" %>
+            <span class="min-w-0"><%= t("epub_repairs.report.codes.#{fix.code}") %>: <code class="break-all text-sm"><%= fix.entry %></code> <span class="text-ink-muted"><%= fix.detail %></span></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <% if remaining.any? && !repair.failed? %>
+    <section aria-label="<%= t("epub_repairs.report.remaining") %>" class="flex flex-col gap-2">
+      <h3 class="font-semibold"><%= t("epub_repairs.report.remaining") %></h3>
+      <%= render "epub_repairs/issues", issues: remaining, book: repair.book %>
+    </section>
+  <% end %>
+
+  <% if repair.file_backup %>
+    <p class="text-ink-muted"><%= t("epub_repairs.report.original_kept", date: l(repair.file_backup.created_at, format: :long)) %></p>
+  <% end %>
+</div>
