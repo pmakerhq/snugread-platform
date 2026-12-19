@@ -91,6 +91,7 @@ RSpec.describe Bookmark do
       pdf = build(:bookmark, locator: { "href" => "publication.pdf", "locations" => { "position" => 4 } })
       expect(pdf.same_place?({ "href" => "publication.pdf", "locations" => { "position" => 4 } })).to be true
       expect(pdf.same_place?({ "href" => "publication.pdf", "locations" => { "position" => 5 } })).to be false
+      expect(pdf.same_place?({ "href" => "publication.pdf", "locations" => "4" })).to be false
     end
   end
 end

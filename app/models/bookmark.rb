@@ -54,7 +54,7 @@ class Bookmark < ApplicationRecord
   def same_place?(other)
     return false unless locator.is_a?(Hash) && other.is_a?(Hash)
 
-    mine, theirs = locator["locations"].to_h, other["locations"].to_h
+    mine, theirs = [ locator["locations"], other["locations"] ].map { |locations| locations.is_a?(Hash) ? locations : {} }
     return mine["cfi"] == theirs["cfi"] if mine["cfi"].present? || theirs["cfi"].present?
 
     mine["position"].present? && mine["position"] == theirs["position"] && locator["href"] == other["href"]
