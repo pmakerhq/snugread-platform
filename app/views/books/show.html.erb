@@ -2,6 +2,8 @@
 <% content_for :title, "#{title} · #{t("app_name")}" %>
 <% content_for :wide, true %>
 <% book_authors = @book.book_authors.includes(:author) %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from @book, :metadata %>
 
 <nav aria-label="<%= t("browse.breadcrumb") %>" class="text-ink-muted">
   <%= link_to @book.library.name, library_path(@book.library.slug), class: "sr-link" %>
@@ -42,11 +44,14 @@
       <% end %>
       <%= yield :book_actions %>
       <%= render(Sr::ButtonComponent.new(variant: :secondary, href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("browse.download") } %>
+      <% if Current.user.admin? %>
+        <div aria-live="polite"><%= render "books/enrichment", book: @book %></div>
+      <% end %>
     </div>
 
     <% if @book.description.present? %>
       <section aria-labelledby="description-heading" class="flex flex-col gap-2">
-        <h2 class="sr-h3" id="description-heading"><%= t("browse.description") %></h2>
+        <h2 class="sr-h3" id="description-heading"><%= t("browse.description") %><%= metadata_source_hint(@book, :description) %></h2>
         <p class="max-w-prose whitespace-pre-line"><%= @book.description %></p>
       </section>
     <% end %>
@@ -63,10 +68,10 @@
     <section aria-labelledby="details-heading" class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
       <h2 class="sr-h3" id="details-heading"><%= t("browse.details") %></h2>
       <%= render Sr::MetadataListComponent.new(items: [
-        [ t("browse.fields.language"), @book.language ],
-        [ t("browse.fields.publisher"), @book.publisher ],
-        [ t("browse.fields.published_on"), (l(@book.published_on, format: :long) if @book.published_on) ],
-        [ t("browse.fields.isbn"), @book.isbn ],
+        [ t("browse.fields.language"), (safe_join([ @book.language, metadata_source_hint(@book, :language) ]) if @book.language.present?) ],
+        [ t("browse.fields.publisher"), (safe_join([ @book.publisher, metadata_source_hint(@book, :publisher) ]) if @book.publisher.present?) ],
+        [ t("browse.fields.published_on"), (safe_join([ l(@book.published_on, format: :long), metadata_source_hint(@book, :published_on) ]) if @book.published_on) ],
+        [ t("browse.fields.isbn"), (safe_join([ @book.isbn, metadata_source_hint(@book, :isbn) ]) if @book.isbn.present?) ],
         [ t("browse.fields.length"), render(BookLengthComponent.new(book: @book)) ],
         [ t("browse.fields.library"), link_to(@book.library.name, library_path(@book.library.slug), class: "sr-link") ],
         [ t("browse.fields.format"), @book.format.upcase ],

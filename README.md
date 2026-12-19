@@ -44,6 +44,8 @@ Everything is configured through environment variables.
 | `SNUGREAD_LIBRARY_ROOT` | No | Folder holding managed libraries (default `/rails/storage/library`). |
 | `SNUGREAD_EXTERNAL_ROOTS` | No | Colon-separated folders external libraries may live in (default `/books`). |
 | `SNUGREAD_MAX_UPLOAD_SIZE` | No | Largest book file accepted by the web upload, in bytes (default `524288000`, 500 MB). If you set Thruster's `MAX_REQUEST_BODY`, keep it at least as large. |
+| `SNUGREAD_AUTO_ENRICH` | No | Set to `true` to complete missing metadata (description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org) and [Google Books](https://books.google.com). Default `false`: nothing leaves your server unless an admin clicks "Find missing metadata" on a book page. Either way the title, author and ISBN of the book are sent to these two services. |
+| `GOOGLE_BOOKS_API_KEY` | No | Optional Google Books API key, for a higher request quota. |
 | `SNUGREAD_WATCH` | No | Set to `false` to disable the folder watcher (default: enabled). |
 | `SNUGREAD_WATCH_POLLING` | No | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
 | `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |

@@ -1,0 +1,16 @@
+---
+fr:
+  books:
+    enrichment:
+      completed:
+        one: "%{count} champ complété"
+        other: "%{count} champs complétés"
+      find: Compléter les métadonnées manquantes
+      looking_up: Recherche en cours…
+      nothing_found: Rien trouvé
+      source:
+        google_books: depuis Google Books
+        open_library: depuis Open Library
+    enrichments:
+      create:
+        queued: Recherche des métadonnées manquantes. La page se met à jour une fois terminée.

@@ -1,0 +1,7 @@
+{
+  "totalItems": 1,
+  "items": [
+    { "id": "pp", "volumeInfo": { "title": "Pride and Prejudice", "authors": [ "Jane Austen" ], "publisher": "Google Classics", "publishedDate": "1813",
+        "language": "en", "industryIdentifiers": [ { "type": "ISBN_13", "identifier": "9780141439518" } ] } }
+  ]
+}
