@@ -24,6 +24,12 @@ RSpec.describe LibraryScanJob, :library_roots do
     expect(library.reload.last_scanned_at).to be_present
   end
 
+  it "refreshes open admin pages when a scan finishes" do
+    allow(library).to receive(:broadcast_refresh_later)
+    scan
+    expect(library).to have_received(:broadcast_refresh_later)
+  end
+
   it "writes nothing when rescanning unchanged files" do
     add_epub("one")
     scan
@@ -39,7 +45,7 @@ RSpec.describe LibraryScanJob, :library_roots do
 
     expect(writes).to be_empty
     expect(library.books.pluck(:id, :updated_at)).to eq(before)
-    expect(ActiveJob::Base.queue_adapter.enqueued_jobs).to be_empty
+    expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job[:job] }).to eq([ Turbo::Streams::BroadcastStreamJob ])
   end
 
   it "re-analyzes a modified file and only touches size and mtime when content is unchanged" do

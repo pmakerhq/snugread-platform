@@ -31,6 +31,7 @@ class LibraryScanJob < ApplicationJob
     flush_new_rows
     mark_missing
     library.update_columns(last_scanned_at: Time.current)
+    library.broadcast_refresh_later # update_columns skips callbacks; open admin pages refresh
     self.class.set(wait: 30.seconds).perform_later(library) if @settling
   end
 

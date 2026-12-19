@@ -1,0 +1,12 @@
+---
+en:
+  admin:
+    libraries:
+      rescan:
+        label: Rescan
+        library: Rescan %{name}
+        submitting: Queuing…
+      rescans:
+        create:
+          queued: Scan queued
+          rate_limited: Too many rescans. Try again in a minute.

@@ -37,6 +37,9 @@ plugin :tmp_restart
 # Run the Solid Queue supervisor inside of Puma for single-server deployments.
 plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
 
+# Enqueue a library scan when files change (SNUGREAD_WATCH=false disables it).
+plugin :library_watcher
+
 # Continuous SQLite backups, only when a replica bucket is configured.
 plugin :litestream if ENV["LITESTREAM_REPLICA_BUCKET"]
 
