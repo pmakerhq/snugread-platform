@@ -7,7 +7,7 @@ StrongMigrations.statement_timeout = 1.hour
 
 # Analyze tables after indexes are added
 # Outdated statistics can sometimes hurt performance
-StrongMigrations.auto_analyze = true
+StrongMigrations.auto_analyze = false # not supported on SQLite
 
 # Set the version of the production database
 # so the right checks are run in development

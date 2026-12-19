@@ -10,5 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 0) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_150446) do
+  create_table "file_backups", force: :cascade do |t|
+    t.string "original_path", null: false
+    t.string "backup_path", null: false
+    t.string "checksum", limit: 64, null: false
+    t.bigint "file_size", null: false
+    t.string "reason", null: false
+    t.json "details", default: {}, null: false
+    t.integer "book_id"
+    t.datetime "restored_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_file_backups_on_book_id"
+    t.index ["created_at"], name: "index_file_backups_on_created_at"
+  end
 end
