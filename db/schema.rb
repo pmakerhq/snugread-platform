@@ -26,6 +26,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
     t.index ["created_at"], name: "index_file_backups_on_created_at"
   end
 
+  create_table "libraries", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "kind", null: false
+    t.string "path", null: false
+    t.boolean "writable", default: false, null: false
+    t.datetime "last_scanned_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["path"], name: "index_libraries_on_path", unique: true
+    t.index ["slug"], name: "index_libraries_on_slug", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"

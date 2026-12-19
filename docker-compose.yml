@@ -6,6 +6,8 @@ services:
       - "${SNUGREAD_PORT:-3000}:80"
     volumes:
       - snugread_storage:/rails/storage
+      # Optional: an existing book folder as an external library (read-only is recommended).
+      # - /srv/books:/books:ro
     environment:
       # Optional: a secret is generated and stored in the volume on first boot.
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-}

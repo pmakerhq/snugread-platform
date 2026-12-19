@@ -22,6 +22,7 @@ Rails.application.routes.draw do
   patch "invitations/:token", to: "invitations#update"
 
   namespace :admin do
+    resources :libraries
     resources :users, except: %i[ show destroy ] do
       resource :disablement, only: %i[ create destroy ], module: :users
     end

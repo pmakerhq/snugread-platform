@@ -1,0 +1,22 @@
+<% content_for :title, "#{@library.name} · #{t("app_name")}" %>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <h1 class="font-display text-display-lg"><%= @library.name %></h1>
+  <div class="flex flex-wrap gap-2">
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: edit_admin_library_path(@library), icon: "pencil-square")) { t(".edit") } %>
+    <%= button_to admin_library_path(@library), method: :delete, class: "sr-btn sr-btn--danger",
+          data: { turbo_confirm: t(".confirm_destroy", name: @library.name) } do %><%= sr_icon "trash" %><%= t(".destroy") %><% end %>
+  </div>
+</div>
+
+<dl class="mt-8 grid max-w-2xl gap-4 rounded-xl bg-surface p-6 shadow-sm sm:grid-cols-[10rem_1fr]">
+  <dt class="text-ink-muted"><%= Library.human_attribute_name(:kind) %></dt>
+  <dd><%= render LibraryKindBadgeComponent.new(library: @library) %></dd>
+  <dt class="text-ink-muted"><%= Library.human_attribute_name(:path) %></dt>
+  <dd class="font-mono text-body-sm break-all"><%= @library.path %></dd>
+  <dt class="text-ink-muted"><%= t("admin.libraries.index.access") %></dt>
+  <dd><%= @library.writable? ? t("libraries.writable") : t("libraries.read_only") %></dd>
+  <dt class="text-ink-muted"><%= Library.human_attribute_name(:last_scanned_at) %></dt>
+  <dd><%= @library.last_scanned_at ? l(@library.last_scanned_at, format: :short) : t("admin.libraries.index.never") %></dd>
+</dl>
+<p class="mt-4 max-w-2xl text-ink-muted"><%= t(".files_kept") %></p>

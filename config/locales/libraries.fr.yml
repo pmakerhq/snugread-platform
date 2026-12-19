@@ -1,0 +1,74 @@
+---
+fr:
+  activerecord:
+    attributes:
+      library:
+        kind: Type
+        last_scanned_at: Dernière analyse
+        name: Nom
+        path: Chemin du dossier
+        writable: Modifiable
+    errors:
+      models:
+        library:
+          attributes:
+            path:
+              blank: ne peut pas être vide
+              not_absolute: doit être un chemin absolu
+              not_creatable: n'a pas pu être créé, vérifiez les permissions de la racine des bibliothèques
+              not_directory: n'est pas un dossier
+              not_found: n'existe pas ou n'est pas monté dans le conteneur
+              not_readable: n'est pas lisible par SnugRead, vérifiez les permissions du dossier
+              outside_roots: est en dehors des dossiers autorisés (SNUGREAD_EXTERNAL_ROOTS)
+              overlaps: chevauche une autre bibliothèque
+              protected: est dans un dossier géré par SnugRead (sauvegardes, images ou caches), ou le contient
+            writable:
+              not_writable: est impossible, le dossier n'est pas modifiable (montage en lecture seule ou permissions)
+  admin:
+    libraries:
+      create:
+        created: Bibliothèque créée
+      destroy:
+        destroyed: Bibliothèque retirée. Ses fichiers n'ont pas été supprimés.
+      edit:
+        submit: Enregistrer la bibliothèque
+        title: Modifier la bibliothèque
+      index:
+        access: Accès
+        actions: Actions
+        create: Créer une bibliothèque
+        edit: Modifier
+        edit_library: Modifier %{name}
+        empty_external: Une bibliothèque externe pointe vers un dossier monté dans le conteneur, par exemple un partage NAS. Elle est en lecture seule sauf si vous activez l'écriture.
+        empty_managed: Une bibliothèque gérée vit dans le volume de stockage de SnugRead et reçoit les envois.
+        empty_title: Aucune bibliothèque
+        never: Jamais
+        new: Nouvelle bibliothèque
+        title: Bibliothèques
+      new:
+        intro: Une bibliothèque est un ensemble de livres lié à un dossier.
+        submit: Créer la bibliothèque
+        title: Nouvelle bibliothèque
+      show:
+        confirm_destroy: Retirer %{name} ? Ses fichiers restent sur le disque.
+        destroy: Retirer
+        edit: Modifier
+        files_kept: Retirer une bibliothèque ne fait que l'oublier. Les fichiers de son dossier ne sont jamais supprimés.
+      update:
+        updated: Bibliothèque mise à jour
+  libraries:
+    form:
+      external_description: Un dossier existant monté dans le conteneur. En lecture seule par défaut.
+      kind_help: Le type et le dossier ne peuvent pas être modifiés après la création.
+      managed_description: Un dossier créé par SnugRead dans son propre stockage. Reçoit les envois.
+      no_roots: Les bibliothèques externes sont désactivées, aucun dossier n'est monté. Définissez SNUGREAD_EXTERNAL_ROOTS et montez un dossier.
+      path_help: Chemin absolu dans l'un des dossiers autorisés, %{roots}.
+      writable: Autoriser SnugRead à modifier les fichiers de ce dossier
+      writable_help: Désactivé par défaut. Le dossier doit aussi être modifiable par le conteneur.
+      writable_warning: SnugRead peut renommer, déplacer et réécrire les fichiers de ce dossier. Les originaux sont sauvegardés d'abord.
+    nav: Bibliothèques
+    read_only: Lecture seule
+    writable: Modifiable
+  library_kinds:
+    external: Externe
+    managed: Gérée

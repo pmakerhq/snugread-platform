@@ -41,12 +41,37 @@ Everything is configured through environment variables.
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | With Litestream | Credentials for the backup bucket. |
 | `SNUGREAD_BACKUP_PATH` | No | Backup root for database snapshots and original files (default `/rails/storage/backups`). |
 | `SNUGREAD_DB_BACKUP_KEEP` | No | Number of daily database snapshots to keep (default `14`). |
+| `SNUGREAD_LIBRARY_ROOT` | No | Folder holding managed libraries (default `/rails/storage/library`). |
+| `SNUGREAD_EXTERNAL_ROOTS` | No | Colon-separated folders external libraries may live in (default `/books`). |
 | `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |
 
 SnugRead is an installable PWA. Browsers only register the service worker and offer
 "Install" over HTTPS (or on `localhost`), so put the container behind a TLS reverse proxy.
 
 See [docs/backups.md](docs/backups.md) for backups and restores.
+
+## Libraries
+
+A library is a named set of books bound to one folder. Admins manage them under **Libraries**.
+
+- **Managed**: SnugRead creates the folder in `SNUGREAD_LIBRARY_ROOT` and receives uploads there.
+- **External**: an existing folder, such as a NAS share, mounted into the container. It must be inside
+  one of the `SNUGREAD_EXTERNAL_ROOTS` and is read-only unless an admin enables writing.
+
+Mount the folder in `docker-compose.yml` (a commented example is included):
+
+```yaml
+volumes:
+  - /srv/books:/books:ro
+```
+
+Keep `:ro` unless you want SnugRead to rename, move or rewrite files: it makes the folder read-only
+at the mount level, so nothing can be changed even by mistake. To allow writing, drop `:ro`, make the
+folder writable by the container user (set `user: "UID:GID"` on the service, or `chown`/`chmod` the
+folder), then enable writing on the library. Originals are backed up before any change.
+
+A library folder cannot be inside the backup root, `storage/images` or `storage/cache`, and two
+libraries cannot overlap. Removing a library never deletes files.
 
 ## Development
 
