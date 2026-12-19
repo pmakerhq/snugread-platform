@@ -1,0 +1,58 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+    <p class="sr-muted mt-1"><%= t(".count", count: @pagy.count) %></p>
+  </div>
+</div>
+
+<%= form_with url: epub_repairs_path, method: :get, class: "mt-6 flex flex-wrap items-end gap-3" do |form| %>
+  <div class="sr-field">
+    <%= form.label :status, t(".status"), class: "sr-label" %>
+    <%= form.select :status, options_for_select(EpubRepair::STATUSES.map { |status| [ t("epub_repairs.status.#{status}"), status ] }, params[:status]), { include_blank: t(".all_statuses") }, class: "sr-select" %>
+  </div>
+  <% if @libraries.any? %>
+    <div class="sr-field">
+      <%= form.label :library_id, t(".library"), class: "sr-label" %>
+      <%= form.select :library_id, options_from_collection_for_select(@libraries, :id, :name, params[:library_id]), { include_blank: t(".all_libraries") }, class: "sr-select" %>
+    </div>
+  <% end %>
+  <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit, icon: "funnel")) { t(".filter") } %>
+<% end %>
+
+<% if @pagy.count.zero? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
+    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+  </div>
+<% else %>
+  <div class="sr-table-wrap mt-6">
+    <table class="sr-table">
+      <caption class="sr-sr-only"><%= t(".title") %></caption>
+      <thead>
+        <tr>
+          <th scope="col"><%= t(".book") %></th>
+          <th scope="col"><%= t(".library") %></th>
+          <th scope="col"><%= t(".status") %></th>
+          <th scope="col" class="sr-table__num"><%= t(".fixes") %></th>
+          <th scope="col" class="sr-table__num"><%= t(".date") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @repairs.each do |repair| %>
+          <tr id="<%= dom_id(repair) %>">
+            <th scope="row" title="<%= repair.book.relative_path %>"><%= link_to repair.book.title.presence || repair.book.relative_path, epub_repair_path(repair), class: "sr-link" %></th>
+            <td><%= repair.book.library.name %></td>
+            <td><%= render EpubRepairStatusComponent.new(status: repair.status) %></td>
+            <td class="sr-table__num"><%= repair.fixes.size %></td>
+            <td class="sr-table__num"><time datetime="<%= repair.created_at.iso8601 %>" title="<%= l(repair.created_at, format: :long) %>"><%= t("epub_repairs.index.ago", time: time_ago_in_words(repair.created_at)) %></time></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @pagy.last > 1 %>
+    <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
+  <% end %>
+<% end %>

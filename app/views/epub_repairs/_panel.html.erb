@@ -1,0 +1,27 @@
+<%# locals: (book:, repair: nil, queued: false) %>
+<% repair ||= book.epub_repairs.recent.first %>
+<% busy = queued || repair&.pending? %>
+<section id="<%= dom_id(book, :epub_repair) %>" aria-labelledby="<%= dom_id(book, :epub_repair_heading) %>" class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+  <h2 class="sr-h3" id="<%= dom_id(book, :epub_repair_heading) %>"><%= t("epub_repairs.panel.title") %></h2>
+  <p class="text-ink-muted"><%= t("epub_repairs.panel.intro") %></p>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: book_epub_diagnosis_path(book), icon: "magnifying-glass", disabled: busy, data: { turbo_frame: dom_id(book, :epub_diagnosis) })) { t("epub_repairs.panel.check") } %>
+    <% if busy %>
+      <span class="sr-pill sr-pill--info" role="status"><%= sr_icon "arrow-path" %><%= t("epub_repairs.status.pending") %></span>
+    <% end %>
+  </div>
+
+  <div class="group/check flex flex-col gap-4">
+    <p class="hidden items-center gap-2 text-ink-muted group-has-[[aria-busy=true]]/check:flex" role="status"><%= sr_icon "arrow-path", class: "sr-icon motion-safe:animate-spin" %><%= t("epub_repairs.panel.checking") %></p>
+    <%= turbo_frame_tag dom_id(book, :epub_diagnosis), class: "block" %>
+  </div>
+
+  <% if repair && !repair.pending? %>
+    <div class="flex flex-col gap-2 border-t border-line pt-4">
+      <h3 class="font-semibold"><%= t("epub_repairs.panel.last_repair") %></h3>
+      <%= render "epub_repairs/report", repair: repair %>
+      <p><%= link_to t("epub_repairs.panel.full_report"), epub_repair_path(repair), class: "sr-link" %></p>
+    </div>
+  <% end %>
+</section>

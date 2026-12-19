@@ -81,6 +81,11 @@
       </section>
     <% end %>
 
+    <% if Current.user.admin? && @book.format_epub? %>
+      <%= turbo_stream_from @book, :epub_repair %>
+      <%= render "epub_repairs/panel", book: @book %>
+    <% end %>
+
     <section aria-labelledby="details-heading" class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
       <h2 class="sr-h3" id="details-heading"><%= t("browse.details") %></h2>
       <%= render Sr::MetadataListComponent.new(items: [

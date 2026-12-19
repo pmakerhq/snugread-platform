@@ -47,7 +47,9 @@ Rails.application.routes.draw do
 
   resources :libraries, only: [] do
     resources :uploads, only: %i[ new create ]
+    resources :epub_repairs, only: :create, module: :libraries
   end
+  resources :epub_repairs, only: %i[ index show ]
   resource :search, only: :show
 
   resources :problem_files, only: :index do
@@ -87,6 +89,8 @@ Rails.application.routes.draw do
     resource :progress, only: :update
     resource :file, only: :show, module: :books
     resource :cover, only: %i[ update destroy ], module: :books
+    resource :epub_diagnosis, only: :show, module: :books
+    resources :epub_repairs, only: :create, module: :books
   end
 
   root "home#show"

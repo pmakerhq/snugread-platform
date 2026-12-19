@@ -1,0 +1,27 @@
+<%= turbo_frame_tag dom_id(@book, :epub_diagnosis), class: "block" do %>
+  <div class="flex flex-col gap-4" aria-live="polite">
+    <% if @unreadable %>
+      <div class="sr-banner sr-banner--danger">
+        <%= sr_icon "exclamation-circle" %>
+        <div class="sr-banner__body"><p class="sr-banner__title"><%= t("epub_repairs.diagnosis.unreadable") %></p></div>
+      </div>
+    <% elsif @issues.empty? %>
+      <p class="sr-pill sr-pill--success self-start"><%= sr_icon "check-circle" %><%= t("epub_repairs.diagnosis.no_problems") %></p>
+    <% else %>
+      <% fixable = EpubRepairJob.fixable(@issues, @book).any? %>
+      <h3 class="font-semibold"><%= t("epub_repairs.diagnosis.found", count: @issues.size) %></h3>
+      <%= render "epub_repairs/issues", issues: @issues, book: @book %>
+      <% if @book.library.writable? %>
+        <%= button_to book_epub_repairs_path(@book), class: "sr-btn self-start", disabled: !fixable, form: { data: { turbo_frame: "_top" } } do %>
+          <%= sr_icon "wrench-screwdriver" %><%= t("epub_repairs.panel.repair") %>
+        <% end %>
+        <% unless fixable %><p class="text-ink-muted"><%= t("epub_repairs.panel.nothing_fixable") %></p><% end %>
+      <% else %>
+        <div class="flex flex-col items-start gap-2">
+          <%= render(Sr::ButtonComponent.new(icon: "wrench-screwdriver", disabled: true, "aria-describedby": dom_id(@book, :repair_reason))) { t("epub_repairs.panel.repair") } %>
+          <p id="<%= dom_id(@book, :repair_reason) %>" class="flex items-start gap-2 text-ink-muted"><%= sr_icon "lock-closed", class: "sr-icon mt-0.5 shrink-0" %><%= t("epub_repairs.panel.read_only") %></p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

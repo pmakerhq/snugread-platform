@@ -67,6 +67,8 @@ class Book < ApplicationRecord
   has_many :reading_progresses, dependent: :destroy
   has_many :tags, through: :book_tags
   has_many :collection_books, dependent: :delete_all
+  has_many :file_backups, dependent: :nullify
+  has_many :epub_repairs, dependent: :destroy
 
   # Covers live on the disposable `images` service, regenerable from the book file.
   has_one_attached :cover do |attachable|

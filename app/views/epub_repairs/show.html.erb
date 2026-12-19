@@ -1,0 +1,23 @@
+<% book = @repair.book %>
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<nav aria-label="<%= t("browse.breadcrumb") %>" class="text-ink-muted">
+  <%= link_to t("epub_repairs.index.title"), epub_repairs_path, class: "sr-link" %>
+</nav>
+
+<h1 class="mt-4 font-display text-display-lg"><%= t(".title") %></h1>
+<p class="mt-1 text-ink-muted">
+  <%= link_to (book.title.presence || book.relative_path), book_path(book), class: "sr-link" %> · <%= book.library.name %>
+</p>
+<p class="mt-1 break-all font-mono text-mono-sm text-ink-muted"><%= book.relative_path %></p>
+
+<div class="mt-8 flex max-w-3xl flex-col gap-6 rounded-xl bg-surface p-6 shadow-sm">
+  <%= render "epub_repairs/report", repair: @repair %>
+
+  <% if @repair.issues_before.any? %>
+    <section class="flex flex-col gap-2 border-t border-line pt-4">
+      <h2 class="font-semibold"><%= t(".found") %></h2>
+      <%= render "epub_repairs/issues", issues: @repair.issues_before, book: book %>
+    </section>
+  <% end %>
+</div>
