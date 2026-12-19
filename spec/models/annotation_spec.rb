@@ -1,5 +1,29 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: annotations
+#
+#  id         :integer          not null, primary key
+#  color      :string           default("yellow"), not null
+#  locator    :json             not null
+#  note       :text
+#  text       :text             not null
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#  book_id    :integer          not null
+#  user_id    :integer          not null
+#
+# Indexes
+#
+#  index_annotations_on_book_id              (book_id)
+#  index_annotations_on_user_id_and_book_id  (user_id,book_id)
+#
+# Foreign Keys
+#
+#  book_id  (book_id => books.id) ON DELETE => cascade
+#  user_id  (user_id => users.id)
+#
 RSpec.describe Annotation do
   subject(:annotation) { build(:annotation) }
 

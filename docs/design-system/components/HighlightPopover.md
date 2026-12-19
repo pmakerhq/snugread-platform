@@ -32,7 +32,7 @@ When not to use: PDF and comics have no highlights in V1.
 
 ## Tokens
 
-- New: `--hl-yellow`, `--hl-green`, `--hl-blue`, `--hl-pink`, one value per hue shared by every theme. They are chosen as mid-tones that stay visible on paper, night green and sepia. The text layer is never recolored.
+- New: `--hl-yellow`, `--hl-green`, `--hl-blue`, `--hl-pink`, role tokens in `design/tokens.json` with one value per theme (light, dark, sepia), generated into `tokens.css`. The highlight is a 30% fill plus a solid underline; ink text on the fill stays at 4.5:1 or more in every theme (checked in a browser). The text layer is never recolored.
 - Popover: `surface`, `line`, `radius-md`, `elevation-lg`. Item: `line`, `hover`, `ink-muted`.
 
 ## States

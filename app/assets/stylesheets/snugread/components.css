@@ -469,7 +469,6 @@
 /* ---------- Highlights (reader annotations) ---------- */
 @layer components {
   /* One set for every theme: mid-tone hues read on paper, night green and sepia. Fills are drawn at 30% with a solid underline. */
-  :root { --hl-yellow: #e0a800; --hl-green: #2f9e5a; --hl-blue: #2f7fd1; --hl-pink: #d6458c; }
   .sr-hl--yellow { --hl: var(--hl-yellow); }
   .sr-hl--green { --hl: var(--hl-green); }
   .sr-hl--blue { --hl: var(--hl-blue); }
