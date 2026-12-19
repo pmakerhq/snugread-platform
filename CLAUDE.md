@@ -142,6 +142,28 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 - EPUB: epub-parser gem; PDF: pdf-reader gem; previews via Poppler
 - Incremental sync: clients only fetch what changed (stable identifiers + updated_at)
 
+## Design system (mandatory for every UI change)
+Direction "Hearth by night": warm grey + tomato in light, night green + ember in dark, sepia reader theme.
+Every view, ViewComponent and Stimulus controller follows it; never invent colors, type, spacing,
+radii, shadows or components outside it.
+- Read first: `docs/design-system/README.md` (brand book, a11y contract, copy rules), then the card of
+  each component you touch in `docs/design-system/components/<Comp>.md`, then the screen mockup in
+  `docs/design-system/screens.md` for the page you build.
+- Tokens: `design/tokens.json` is the source; `bin/rails design:tokens` regenerates
+  `app/assets/stylesheets/snugread/tokens.css` (CSS variables per theme + Tailwind v4 `@theme`). Never
+  edit tokens.css by hand; use role utilities (`bg-surface`, `text-ink-muted`, `border-line-strong`).
+- Components: `app/assets/stylesheets/snugread/components.css` holds the `.sr-*` classes. ViewComponents
+  live in `app/components/sr/` (`Sr::ButtonComponent`...) and render those classes; layout around them
+  uses Tailwind utilities. State comes from native attributes (`disabled`, `aria-*`, `[open]`), not
+  classes toggled by JavaScript.
+- A new component or variant is added to the design system first (Claude Design artifact, then
+  `docs/design-system/`), then built.
+- Accessibility is non-negotiable: WCAG 2.2 AA in light, dark and sepia, 44px targets, visible focus,
+  keyboard paths, `prefers-reduced-motion`, never color alone (icon + word).
+- Visual references (Claude Design): design system
+  https://claude.ai/artifact/Q66Ba73cau5Cos3enB6oYK and screens canvas
+  https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4.
+
 ## Product scope
 The V1 product specification is `docs/v1.md`. Build only what it describes.
 Implementation order: pinned issue #51 (V1 roadmap), wave by wave. Every feature has a
