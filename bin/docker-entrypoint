@@ -1,5 +1,13 @@
 #!/bin/bash -e
 
+# Generate a secret key base on first boot and keep it in the storage volume,
+# unless one is provided through the environment.
+if [ -z "${SECRET_KEY_BASE}" ]; then
+  secret_file="/rails/storage/secret_key_base"
+  [ -s "$secret_file" ] || (umask 077 && head -c 64 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$secret_file")
+  export SECRET_KEY_BASE="$(cat "$secret_file")"
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare

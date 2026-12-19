@@ -1,0 +1,21 @@
+services:
+  snugread:
+    image: ghcr.io/pmakerhq/snugread-platform:latest
+    restart: unless-stopped
+    ports:
+      - "${SNUGREAD_PORT:-3000}:80"
+    volumes:
+      - snugread_storage:/rails/storage
+    environment:
+      # Optional: a secret is generated and stored in the volume on first boot.
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-}
+      # Background jobs dashboard at /jobs (access denied unless both are set).
+      MISSION_CONTROL_USER: ${MISSION_CONTROL_USER:-}
+      MISSION_CONTROL_PASSWORD: ${MISSION_CONTROL_PASSWORD:-}
+      # Optional: continuous SQLite backups to an S3 bucket with Litestream.
+      LITESTREAM_REPLICA_BUCKET: ${LITESTREAM_REPLICA_BUCKET:-}
+      LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:-}
+      LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:-}
+
+volumes:
+  snugread_storage:

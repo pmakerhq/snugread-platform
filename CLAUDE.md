@@ -74,6 +74,8 @@ Goal: a very simple and clean platform. Simplicity comes first: start with a pla
 that works correctly. The whole library must be available and synced at once on every
 device, reading progress included.
 
+Domain: snugread.com.
+
 Maintainer: senior Rails / Swift / Kotlin / DevOps engineer. No need to explain the
 basics; favor Rails conventions and simplicity.
 

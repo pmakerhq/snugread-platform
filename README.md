@@ -1,24 +1,68 @@
-# README
+# SnugRead
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+[![CI](https://github.com/pmakerhq/snugread-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/pmakerhq/snugread-platform/actions/workflows/ci.yml)
+[![Docker](https://github.com/pmakerhq/snugread-platform/actions/workflows/docker.yml/badge.svg)](https://github.com/pmakerhq/snugread-platform/pkgs/container/snugread-platform)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 
-Things you may want to cover:
+A simple, self-hosted e-book library. Your whole library, available and synced on
+every device, reading progress included.
 
-* Ruby version
+> Early stage: the platform skeleton is in place, features are not implemented yet.
 
-* System dependencies
+## Run with Docker
 
-* Configuration
+```sh
+curl -O https://raw.githubusercontent.com/pmakerhq/snugread-platform/main/docker-compose.yml
+docker compose up -d
+```
 
-* Database creation
+SnugRead is then available on http://localhost:3000.
 
-* Database initialization
+Images are published to GitHub Container Registry for `linux/amd64` and `linux/arm64`:
 
-* How to run the test suite
+| Tag | Content |
+| --- | --- |
+| `latest` | Latest release |
+| `X.Y.Z`, `X.Y` | A specific release |
+| `edge` | Latest commit on `main` |
 
-* Services (job queues, cache servers, search engines, etc.)
+All data (SQLite databases and uploaded files) lives in a single volume mounted at
+`/rails/storage`. Database migrations run automatically on every start.
 
-* Deployment instructions
+## Configuration
 
-* ...
+Everything is configured through environment variables.
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `SECRET_KEY_BASE` | No | Generated and stored in the volume on first boot if not set. Generate one with `openssl rand -hex 64`. |
+| `MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD` | No | HTTP basic auth for the background jobs dashboard at `/jobs`. Access is denied unless both are set. |
+| `LITESTREAM_REPLICA_BUCKET` | No | Enables continuous SQLite backups to this S3 bucket. |
+| `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | With Litestream | Credentials for the backup bucket. |
+| `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |
+
+## Development
+
+Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn.
+
+```sh
+bin/setup      # install dependencies, prepare the database, start the server
+bin/dev        # start the app with CSS/JS watchers
+bin/rspec      # run the test suite
+bin/ci         # run the full CI locally (lint, security, tests)
+```
+
+API documentation is generated from the specs with rswag and served at `/api-docs`.
+
+## Contributing
+
+Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or a pull request.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+## License
+
+[AGPL-3.0](LICENSE)
