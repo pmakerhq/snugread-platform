@@ -1,22 +1,16 @@
 {
   "name": "SnugRead",
+  "short_name": "SnugRead",
+  "description": <%= raw I18n.t("pwa.description", locale: I18n.default_locale).to_json %>,
+  "lang": "<%= I18n.default_locale %>",
   "icons": [
-    {
-      "src": "/icon.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    },
-    {
-      "src": "/icon.png",
-      "type": "image/png",
-      "sizes": "512x512",
-      "purpose": "maskable"
-    }
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "/icon.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
   ],
   "start_url": "/",
-  "display": "standalone",
   "scope": "/",
-  "description": "SnugRead.",
-  "theme_color": "red",
-  "background_color": "red"
+  "display": "standalone",
+  "theme_color": "#F5F2ED",
+  "background_color": "#F5F2ED"
 }

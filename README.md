@@ -43,6 +43,9 @@ Everything is configured through environment variables.
 | `SNUGREAD_DB_BACKUP_KEEP` | No | Number of daily database snapshots to keep (default `14`). |
 | `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |
 
+SnugRead is an installable PWA. Browsers only register the service worker and offer
+"Install" over HTTPS (or on `localhost`), so put the container behind a TLS reverse proxy.
+
 See [docs/backups.md](docs/backups.md) for backups and restores.
 
 ## Development
