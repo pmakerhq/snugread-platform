@@ -1,0 +1,74 @@
+---
+en:
+  activerecord:
+    attributes:
+      library:
+        kind: Type
+        last_scanned_at: Last scanned
+        name: Name
+        path: Folder path
+        writable: Writable
+    errors:
+      models:
+        library:
+          attributes:
+            path:
+              blank: can't be blank
+              not_absolute: must be an absolute path
+              not_creatable: could not be created, check the permissions of the library root
+              not_directory: is not a folder
+              not_found: does not exist or is not mounted in the container
+              not_readable: is not readable by SnugRead, check the folder permissions
+              outside_roots: is outside the allowed folders (SNUGREAD_EXTERNAL_ROOTS)
+              overlaps: overlaps another library
+              protected: is inside, or contains, a folder SnugRead manages itself (backups, images or caches)
+            writable:
+              not_writable: is not possible, the folder is not writable (read-only mount or permissions)
+  admin:
+    libraries:
+      create:
+        created: Library created
+      destroy:
+        destroyed: Library removed. Its files were not deleted.
+      edit:
+        submit: Save library
+        title: Edit library
+      index:
+        access: Access
+        actions: Actions
+        create: Create a library
+        edit: Edit
+        edit_library: Edit %{name}
+        empty_external: An external library points at a folder you mounted into the container, such as a NAS share. It is read-only unless you enable writing.
+        empty_managed: A managed library lives in the SnugRead storage volume and receives uploads.
+        empty_title: No library yet
+        never: Never
+        new: New library
+        title: Libraries
+      new:
+        intro: A library is a named set of books bound to one folder.
+        submit: Create library
+        title: New library
+      show:
+        confirm_destroy: Remove %{name}? Its files stay on disk.
+        destroy: Remove
+        edit: Edit
+        files_kept: Removing a library only forgets it. Files in its folder are never deleted.
+      update:
+        updated: Library updated
+  libraries:
+    form:
+      external_description: An existing folder mounted into the container. Read-only by default.
+      kind_help: The type and the folder cannot be changed after creation.
+      managed_description: A folder SnugRead creates in its own storage. Receives uploads.
+      no_roots: External libraries are disabled, no folder is mounted. Set SNUGREAD_EXTERNAL_ROOTS and mount a folder.
+      path_help: Absolute path inside one of the allowed folders, %{roots}.
+      writable: Allow SnugRead to change files in this folder
+      writable_help: Off by default. The folder must also be writable by the container.
+      writable_warning: SnugRead may rename, move and rewrite files in this folder. Originals are backed up first.
+    nav: Libraries
+    read_only: Read-only
+    writable: Writable
+  library_kinds:
+    external: External
+    managed: Managed

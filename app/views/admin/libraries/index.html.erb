@@ -1,0 +1,49 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+  <% if @libraries.any? %>
+    <%= render(Sr::ButtonComponent.new(href: new_admin_library_path, icon: "plus")) { t(".new") } %>
+  <% end %>
+</div>
+
+<% if @libraries.empty? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
+    <p class="sr-empty__text"><%= t(".empty_managed") %></p>
+    <p class="sr-empty__text"><%= t(".empty_external") %></p>
+    <%= render(Sr::ButtonComponent.new(href: new_admin_library_path, icon: "plus")) { t(".create") } %>
+  </div>
+<% else %>
+  <div class="mt-8 overflow-x-auto rounded-xl bg-surface shadow-sm">
+    <table class="w-full min-w-[48rem] text-left">
+      <caption class="sr-sr-only"><%= t(".title") %></caption>
+      <thead class="border-b border-line text-label text-ink-muted">
+        <tr>
+          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:name) %></th>
+          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:kind) %></th>
+          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:path) %></th>
+          <th scope="col" class="px-4 py-3"><%= t(".access") %></th>
+          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:last_scanned_at) %></th>
+          <th scope="col" class="relative px-4 py-3"><span class="sr-sr-only"><%= t(".actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @libraries.each do |library| %>
+          <tr class="border-b border-line last:border-0">
+            <th scope="row" class="px-4 py-2 font-normal"><%= link_to library.name, admin_library_path(library), class: "sr-link" %></th>
+            <td class="px-4 py-2"><%= render LibraryKindBadgeComponent.new(library: library) %></td>
+            <td class="px-4 py-2 font-mono text-body-sm break-all"><%= library.path %></td>
+            <td class="px-4 py-2"><%= library.writable? ? t("libraries.writable") : t("libraries.read_only") %></td>
+            <td class="px-4 py-2 tabular-nums"><%= library.last_scanned_at ? l(library.last_scanned_at, format: :short) : t(".never") %></td>
+            <td class="px-4 py-2">
+              <div class="flex justify-end">
+                <%= render(Sr::ButtonComponent.new(variant: :quiet, href: edit_admin_library_path(library), icon: "pencil-square", "aria-label": t(".edit_library", name: library.name))) { t(".edit") } %>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

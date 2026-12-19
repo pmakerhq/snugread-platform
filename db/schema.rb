@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_170000) do
   create_table "file_backups", force: :cascade do |t|
     t.string "original_path", null: false
     t.string "backup_path", null: false
@@ -24,6 +24,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
     t.datetime "updated_at", null: false
     t.index ["book_id"], name: "index_file_backups_on_book_id"
     t.index ["created_at"], name: "index_file_backups_on_created_at"
+  end
+
+  create_table "libraries", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.string "kind", null: false
+    t.string "path", null: false
+    t.boolean "writable", default: false, null: false
+    t.datetime "last_scanned_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["path"], name: "index_libraries_on_path", unique: true
+    t.index ["slug"], name: "index_libraries_on_slug", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|

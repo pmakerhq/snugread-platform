@@ -19,6 +19,8 @@ data:
   read:
     - config/locales/%{locale}.yml
     - config/locales/**/*.%{locale}.yml
+    ## Default:
+    # - config/locales/%{locale}.yml
     ## More files:
     # - config/locales/**/*.%{locale}.yml
 
@@ -166,6 +168,7 @@ ignore_unused:
   - "activerecord.*"
   - "user_status.*"
   - "accounts.edit.locales.*"
+  - "libraries.form.*_description"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'

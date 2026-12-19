@@ -4,6 +4,7 @@
     <nav class="flex flex-wrap items-center gap-2" aria-label="<%= t("shared.account_nav") %>">
       <span class="text-body-sm text-ink-muted px-2"><%= t("shared.signed_in_as", email: Current.user.email_address) %></span>
       <% if Current.user.admin? %>
+        <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_libraries_path, icon: "book-open")) { t("libraries.nav") } %>
         <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_users_path, icon: "users")) { t("shared.admin") } %>
       <% end %>
       <%= render(Sr::ButtonComponent.new(variant: :ghost, href: edit_account_path, icon: "user-circle")) { t("shared.account") } %>

@@ -12,3 +12,6 @@ application.register("clipboard", Clipboard)
 
 import Notification from "@stimulus-components/notification"
 application.register("notification", Notification)
+
+import LibraryFormController from "./library_form_controller"
+application.register("library-form", LibraryFormController)

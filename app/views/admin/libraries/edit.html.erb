@@ -1,0 +1,6 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+<div class="mt-8">
+  <%= render "form", library: @library, submit: t(".submit") %>
+</div>
