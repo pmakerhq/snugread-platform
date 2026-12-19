@@ -18,6 +18,11 @@ class ApplicationController < ActionController::Base
       redirect_to onboarding_path(:welcome) if request.get? && Current.user && !Current.user.onboarded?
     end
 
+    # Admin-only actions answer members with 403 (the page itself is not hidden, its action is refused).
+    def require_admin_action
+      head :forbidden unless Current.user.admin?
+    end
+
     def render_not_found
       render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
     end

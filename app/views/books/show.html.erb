@@ -2,7 +2,7 @@
 <% content_for :title, "#{title} · #{t("app_name")}" %>
 <% content_for :wide, true %>
 <% book_authors = @book.book_authors.includes(:author) %>
-<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<% content_for :head, turbo_refreshes_with(method: :morph, scroll: :preserve) %>
 <%= turbo_stream_from @book, :metadata %>
 
 <nav aria-label="<%= t("browse.breadcrumb") %>" class="text-ink-muted">
@@ -46,6 +46,9 @@
         <%= render(Sr::ButtonComponent.new(href: book_reader_path(@book), icon: "book-open", data: { turbo: false })) { t("browse.read") } %>
       <% end %>
       <%= yield :book_actions %>
+      <% if Current.user.admin? %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: edit_book_path(@book), icon: "pencil-square")) { t("book_form.edit") } %>
+      <% end %>
       <%= render(Sr::ButtonComponent.new(variant: :secondary, href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("browse.download") } %>
       <% if Current.user.admin? %>
         <div aria-live="polite"><%= render "books/enrichment", book: @book %></div>

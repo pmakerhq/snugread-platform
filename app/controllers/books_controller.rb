@@ -1,9 +1,26 @@
 class BooksController < ApplicationController
   RELATED_LIMIT = 6
 
-  before_action :set_book
+  before_action :require_admin_action, only: %i[ edit update ]
+  before_action :set_book, except: %i[ edit update ]
+  before_action :set_editable_book, only: %i[ edit update ]
 
   def show
+  end
+
+  def edit
+    @form = Books::MetadataForm.new(@book)
+  end
+
+  def update
+    @form = Books::MetadataForm.new(@book, params.expect(book: [ :title, :sort_title, :language, :publisher, :published_on, :isbn, :description,
+                                                                :series_name, :series_position, :tag_list, { unlock: [] },
+                                                                { authors_attributes: [ [ :name, :role, :_destroy ] ] } ]))
+    if @form.save
+      redirect_to @book, notice: t(".saved")
+    else
+      render :edit, status: :unprocessable_content
+    end
   end
 
   # Turbo Frame content for the lazy "More in this series" / "More by this author" sections.
@@ -26,6 +43,11 @@ class BooksController < ApplicationController
   end
 
   private
+    # Any status is editable: a failed or missing book still deserves a right title.
+    def set_editable_book
+      @book = Book.find(params[:id])
+    end
+
     def set_book
       @book = Book.browsable.with_card_data.find(params[:id])
     end

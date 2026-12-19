@@ -8,37 +8,99 @@ module BookMetadata
   SOURCE_RANKS = { "user" => 4, "file" => 3, "open_library" => 2, "google_books" => 2, "path" => 1 }.freeze
   SCALAR_FIELDS = %w[title language publisher published_on isbn description page_count series_position].freeze
 
+  # Fields written by the last assign_metadata (callers decide what to enqueue from it).
+  def metadata_changes = @metadata_changes ||= []
+
+  # The "user" source (the edit form) writes only the fields that really changed, locks them, and
+  # may clear a field; it is the only source allowed to write a locked field.
   def assign_metadata(result, source:)
     source = source.to_s
+    user = source == "user"
     rank = SOURCE_RANKS.fetch(source)
     sources = metadata_sources.dup
+    @metadata_changes = []
 
     transaction do
-      writable = ->(field, value) do
-        next false if locked_fields.include?(field)
-        next false if value.blank? && source != "user"
-        next false if SOURCE_RANKS.fetch(sources[field].to_s, 0) > rank
+      writable = ->(field, value, differs = true) do
+        if user
+          next false unless differs
+
+          self.locked_fields = locked_fields | [ field ]
+        else
+          next false if locked_fields.include?(field)
+          next false if value.blank?
+          next false if SOURCE_RANKS.fetch(sources[field].to_s, 0) > rank
+        end
 
         sources[field] = source
+        metadata_changes << field
         true
       end
 
-      SCALAR_FIELDS.each { |field| self[field] = result.public_send(field) if writable.(field, result.public_send(field)) }
-      self.sort_title = SortName.title(title) if sources["title"] == source && title.present?
-      assign_authors(result.authors) if writable.("authors", result.authors)
-      self.series = result.series.present? ? Series.for_name(result.series, sort_name: SortName.title(result.series)) : nil if writable.("series", result.series)
-      self.tags = result.subjects.map { Tag.for_name(_1) }.uniq if writable.("tags", result.subjects)
-      assign_cover(result.cover) if writable.("cover", result.cover)
+      # page_count is not editable: a form result carries none.
+      (user ? SCALAR_FIELDS - %w[page_count] : SCALAR_FIELDS).each do |field|
+        value = result.public_send(field).presence
+        differs = user && self.class.type_for_attribute(field).cast(value) != self[field]
+        self[field] = value if writable.(field, value, differs)
+      end
+      assign_sort_title(result, user, sources["title"] == source) { |value| writable.("sort_title", value) }
+      assign_authors(result.authors) if writable.("authors", result.authors, user && author_keys(result.authors) != current_author_keys)
+      if writable.("series", result.series, user && Series.normalize(result.series) != series&.normalized_name.to_s)
+        self.series = result.series.present? ? Series.for_name(result.series, sort_name: SortName.title(result.series)) : nil
+      end
+      if writable.("tags", result.subjects, user && result.subjects.map { Tag.normalize(_1) }.to_set != tags.map(&:normalized_name).to_set)
+        self.tags = result.subjects.map { Tag.for_name(_1) }.uniq
+      end
+      assign_cover(result.cover) if writable.("cover", result.cover, user && !result.try(:keeps_cover?) && (result.cover.present? || cover.attached?))
 
       self.metadata_sources = sources
-      save!
+      save!(context: (:user_edit if user))
     end
     # An analysis reindexes once it finishes; any other source (user edit, enrichment) reindexes now.
     SearchIndexJob.perform_later(id) unless analyzing
     self
   end
 
+  # Lets automatic sources update the fields again; the values are kept.
+  def unlock_metadata(fields)
+    fields = Array(fields) & locked_fields
+    return if fields.empty?
+
+    self.locked_fields = locked_fields - fields
+    self.metadata_sources = metadata_sources.except(*fields)
+  end
+
+  # Cover chosen by the admin: replaces the current one and protects it from rescans.
+  def replace_cover(upload)
+    self.cover = upload
+    lock_cover
+  end
+
+  def remove_cover
+    lock_cover
+    save!(context: :user_edit)
+    cover.purge
+  end
+
   private
+
+  def lock_cover
+    self.locked_fields = locked_fields | [ "cover" ]
+    self.metadata_sources = metadata_sources.merge("cover" => "user")
+  end
+
+  # A user edit derives the sort title from the title, unless the sort title itself was edited.
+  def assign_sort_title(result, user, title_from_source)
+    edited = result.try(:sort_title).presence if user
+    if edited && edited != sort_title
+      self.sort_title = edited if yield(edited)
+    elsif title_from_source && title.present? && locked_fields.exclude?("sort_title")
+      self.sort_title = SortName.title(title)
+    end
+  end
+
+  def author_keys(entries) = entries.map { [ Author.normalize(_1[:name]), _1[:role].presence || "author" ] }.uniq
+  def current_author_keys = book_authors.reload.map { [ _1.author.normalized_name, _1.role ] }
 
   def assign_authors(entries)
     wanted = entries.map { |entry| [ Author.for_name(entry[:name], sort_name: entry[:sort_name].presence), entry[:role].presence || "author" ] }.uniq

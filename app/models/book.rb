@@ -98,6 +98,8 @@ class Book < ApplicationRecord
   before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
   after_update_commit :detect_duplicates_later, if: -> { saved_changes.keys.intersect?(%w[ checksum isbn duplicate_key removed_at ]) }
   after_update_commit :broadcast_library_refresh, if: :saved_change_to_status?
+  # Open book pages morph to the new metadata and cover, whoever changed them (a rescan, an edit).
+  after_update_commit -> { broadcast_refresh_to([ self, :metadata ]) }, if: -> { saved_change_to_analyzed_at? || saved_change_to_metadata_sources? }
   after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }
 
   # What browse pages list: failed, missing and removed books stay out (the scanner owns those states).
@@ -123,7 +125,7 @@ class Book < ApplicationRecord
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
   validates :relative_path, uniqueness: { scope: :library_id }
 
-  LAYOUT_COLUMNS = %w[ title series_position published_on ].freeze
+  LAYOUT_COLUMNS = %w[ title series_id series_position published_on ].freeze
 
   # Set while metadata extraction fills the book: an analysis alone never reorganizes an external library.
   attr_accessor :analyzing
@@ -137,6 +139,21 @@ class Book < ApplicationRecord
 
   # Formats the foliate-js reader opens (EPUB, MOBI, AZW3).
   REFLOWABLE_FORMATS = %w[ epub mobi azw3 ].freeze
+  LANGUAGES = I18nData.languages("EN").keys.map(&:downcase).freeze
+  COVER_TYPES = %w[ image/jpeg image/png image/webp ].freeze
+
+  # Manual edits only (validation context :user_edit), and only for what the edit changed: an
+  # extractor value that does not pass (a 3-letter language, say) never blocks an unrelated edit.
+  with_options on: :user_edit do
+    validates :title, presence: true, if: :will_save_change_to_title?
+    validates :language, inclusion: { in: LANGUAGES }, allow_blank: true, if: :will_save_change_to_language?
+    validates :series_position, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true, if: :will_save_change_to_series_position?
+    validates :cover, content_type: COVER_TYPES, size: { less_than: 10.megabytes }, dimension: { width: { min: 100 }, height: { min: 100 } },
+                      if: -> { attachment_changes["cover"].is_a?(ActiveStorage::Attached::Changes::CreateOne) }
+    validate :isbn_is_normalized, if: :will_save_change_to_isbn?
+    validate :series_position_needs_series, if: -> { will_save_change_to_series_position? || will_save_change_to_series_id? }
+    validate :published_on_not_in_future, if: :will_save_change_to_published_on?
+  end
 
   def content_type = CONTENT_TYPES.fetch(format)
 
@@ -204,7 +221,22 @@ class Book < ApplicationRecord
     end
 
     def organize_later
-      BookOrganizeJob.perform_later(self) if library.writable?
+      BookOrganizeJob.perform_later(self) if organizable?
+    end
+
+    # A failed or missing book has no readable file to move.
+    def organizable? = library.writable? && !failed? && !missing?
+
+    def isbn_is_normalized
+      errors.add(:isbn, :invalid) if isbn.present? && Books::Isbn.normalize(isbn) != isbn
+    end
+
+    def series_position_needs_series
+      errors.add(:series_position, :requires_series) if series_position && series.nil?
+    end
+
+    def published_on_not_in_future
+      errors.add(:published_on, :in_future) if published_on&.future?
     end
 
     # Open library pages (the setup import step) follow the analysis; the broadcast is debounced.

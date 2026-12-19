@@ -74,12 +74,13 @@ Rails.application.routes.draw do
   resources :libraries, only: %i[ index show ], param: :slug
   resources :series, only: %i[ index show ]
   resources :authors, only: %i[ index show ]
-  resources :books, only: :show do
+  resources :books, only: %i[ show edit update ] do
     resource :enrichment, only: :create, module: :books
     get :download, on: :member
     get :related, on: :member
     resource :reader, only: :show
     resource :file, only: :show, module: :books
+    resource :cover, only: %i[ update destroy ], module: :books
   end
 
   root "home#show"

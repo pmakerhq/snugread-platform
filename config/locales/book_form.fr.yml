@@ -1,0 +1,83 @@
+---
+fr:
+  activemodel:
+    attributes:
+      book:
+        description: Description
+        isbn: ISBN
+        language: Langue
+        published_on: Date de publication
+        publisher: Éditeur
+        series_name: Série
+        series_position: Numéro dans la série
+        sort_title: Titre de tri
+        tag_list: Étiquettes
+        title: Titre
+    errors:
+      models:
+        book:
+          attributes:
+            published_on:
+              invalid: n’est pas une date valide
+            series_position:
+              not_a_number: doit être un nombre
+  activerecord:
+    errors:
+      models:
+        book:
+          attributes:
+            isbn:
+              invalid: n’est pas un ISBN-10 ou ISBN-13 valide
+            published_on:
+              in_future: ne peut pas être dans le futur
+            series_position:
+              requires_series: nécessite une série
+  book_form:
+    authors:
+      add: Ajouter un auteur
+      down: Descendre
+      drag: Glisser pour réordonner
+      heading: Auteurs
+      hint: Glissez avec le pointeur, ou utilisez les boutons Monter et Descendre. L’ordre est l’ordre d’affichage.
+      moved: Déplacé en position %{position} sur %{total}
+      name: Nom de l’auteur
+      remove: Retirer l’auteur
+      role: Rôle
+      up: Monter
+    cover:
+      from_file: Utiliser la couverture du fichier
+      heading: Couverture
+      remove: Retirer la couverture
+      remove_confirm: Retirer la couverture de ce livre ?
+      upload: Envoyer la couverture
+      upload_help: JPEG, PNG ou WebP, au moins 100 x 100 pixels, jusqu’à 10 Mo.
+      upload_label: Nouvelle couverture
+    edit: Modifier
+    isbn_help: ISBN-10 ou ISBN-13. Il est enregistré en ISBN-13.
+    locked: Modifié manuellement, protégé des mises à jour automatiques
+    roles:
+      ann: Annotateur
+      aui: Introduction
+      author: Auteur
+      edt: Éditeur scientifique
+      ill: Illustrateur
+      pfr: Correcteur
+      trl: Traducteur
+      wpr: Préface
+    save: Enregistrer les modifications
+    series_position_help: Un nombre comme 2 ou 1,5. Laissez vide si le livre n’a pas de numéro.
+    sort_title_help: Sert à l’ordre alphabétique. Déduit du titre tant que vous ne le modifiez pas.
+    tag_list_help: Séparez les étiquettes par des virgules.
+    unlock: Déverrouiller
+  books:
+    covers:
+      destroy:
+        removed: Couverture retirée.
+      update:
+        from_file: Recherche de la couverture dans le fichier du livre.
+        missing: Choisissez d’abord une image.
+        replaced: Couverture remplacée.
+    edit:
+      title: Modifier le livre
+    update:
+      saved: Livre enregistré.
