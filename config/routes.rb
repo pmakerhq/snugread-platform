@@ -98,6 +98,7 @@ Rails.application.routes.draw do
     get :related, on: :member
     resource :reader, only: :show
     resource :progress, only: :update
+    resources :annotations, only: %i[ index create update destroy ]
     resource :read_status, only: %i[ update destroy ]
     resources :bookmarks, only: %i[ index create edit update destroy ]
     resource :file, only: :show, module: :books

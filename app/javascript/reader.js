@@ -1,14 +1,19 @@
 // Entry point of the reflowable reader (EPUB, MOBI, AZW3). Loaded only on the reader page.
 import { Application } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 import Dialog from "@stimulus-components/dialog"
 import Notification from "@stimulus-components/notification"
 import "./reader/turbo_frames"
 import AutofocusController from "./controllers/autofocus_controller"
 import ReaderBookmarkController from "./reader/reader_bookmark_controller"
 import ReadingProgressController from "./reader/reading_progress_controller"
+import ReaderAnnotationsController from "./reader/reader_annotations_controller"
 import ReaderController from "./reader/reader_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderTocController from "./reader/reader_toc_controller"
+
+// Turbo Frames load the highlights panel; the reader page itself is never navigated by Turbo.
+Turbo.session.drive = false
 
 const application = Application.start()
 application.register("dialog", Dialog)
@@ -17,6 +22,7 @@ application.register("autofocus", AutofocusController)
 application.register("reader-bookmark", ReaderBookmarkController)
 application.register("notification", Notification)
 application.register("reader", ReaderController)
+application.register("reader-annotations", ReaderAnnotationsController)
 application.register("reading-progress", ReadingProgressController)
 application.register("reader-toc", ReaderTocController)
 application.register("reader-settings", ReaderSettingsController)

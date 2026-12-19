@@ -40,6 +40,7 @@ class User < ApplicationRecord
   has_many :bulk_operations, dependent: :destroy
   has_many :read_statuses, dependent: :delete_all
   has_many :reading_sessions, dependent: :destroy
+  has_many :annotations, dependent: :destroy
 
   store_accessor :reader_settings, *READER_DEFAULTS.keys
 

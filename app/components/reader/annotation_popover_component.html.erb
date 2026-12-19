@@ -1,0 +1,23 @@
+<div class="sr-hl-popover" popover="manual" role="dialog" aria-label="<%= t("annotations.popover.label") %>" data-reader-annotations-target="popover">
+  <div class="sr-hl-popover__bar">
+    <div class="sr-hl-popover__colors" role="group" aria-label="<%= t("annotations.popover.colors") %>">
+      <% COLORS.each do |color| %>
+        <button type="button" class="sr-hl-swatch sr-hl--<%= color %>" aria-pressed="false" data-color="<%= color %>" data-action="reader-annotations#pick">
+          <%= sr_icon "check", small: true %>
+          <span class="sr-sr-only"><%= t("annotations.highlight_label", color: t("annotations.colors.#{color}")) %></span>
+        </button>
+      <% end %>
+    </div>
+    <%= render(Sr::ButtonComponent.new(variant: :ghost, icon: "pencil", data: { action: "reader-annotations#editNote", reader_annotations_target: "noteButton" })) { t("annotations.popover.add_note") } %>
+    <%= render Sr::IconButtonComponent.new(icon: "trash", label: t("annotations.delete"), hidden: true, data: { action: "reader-annotations#removeCurrent", reader_annotations_target: "deleteButton" }) %>
+  </div>
+  <form class="sr-hl-popover__note" hidden data-reader-annotations-target="noteForm" data-action="submit->reader-annotations#saveNote">
+    <label class="sr-sr-only" for="annotation-note"><%= t("annotations.note") %></label>
+    <textarea id="annotation-note" class="sr-textarea" rows="3" maxlength="<%= Annotation::MAX_NOTE_LENGTH %>" data-reader-annotations-target="noteField"></textarea>
+    <div class="flex justify-end gap-2">
+      <%= render(Sr::ButtonComponent.new(variant: :ghost, data: { action: "reader-annotations#cancelNote" })) { t("annotations.popover.cancel") } %>
+      <%= render(Sr::ButtonComponent.new(type: :submit)) { t("annotations.popover.save") } %>
+    </div>
+  </form>
+  <p class="m-0 text-body-sm text-danger" role="status" data-reader-annotations-target="status"></p>
+</div>

@@ -1,0 +1,20 @@
+<li class="sr-annot sr-hl--<%= annotation.color %>" id="annotation_<%= annotation.id %>" data-annotation-id="<%= annotation.id %>">
+  <a class="sr-annot__link" href="<%= href %>" data-turbo-frame="_top" data-turbo="false" data-cfi="<%= annotation.cfi %>"
+     data-action="reader-annotations#jump">
+    <span class="sr-annot__meta">
+      <span class="sr-annot__dot" aria-hidden="true"></span>
+      <%= t("annotations.highlight_label", color: t("annotations.colors.#{annotation.color}")) %>
+      <% if annotation.chapter %><span aria-hidden="true">·</span> <%= annotation.chapter %><% end %>
+    </span>
+    <blockquote class="sr-annot__quote"><%= annotation.text.truncate(300) %></blockquote>
+    <% if annotation.note.present? %>
+      <span class="sr-annot__note"><span class="sr-sr-only"><%= t("annotations.note") %>: </span><%= annotation.note.truncate(300) %></span>
+    <% end %>
+    <span class="sr-pill sr-pill--warning self-start" hidden data-annotation-missing>
+      <%= sr_icon "exclamation-triangle", small: true %><%= t("annotations.not_found") %>
+    </span>
+  </a>
+  <% if panel? %>
+    <%= render Sr::IconButtonComponent.new(icon: "trash", label: t("annotations.delete"), data: { action: "reader-annotations#remove", annotation_id: annotation.id }) %>
+  <% end %>
+</li>

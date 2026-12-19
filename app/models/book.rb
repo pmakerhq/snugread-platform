@@ -74,6 +74,7 @@ class Book < ApplicationRecord
   has_many :epub_repairs, dependent: :destroy
   has_many :reading_list_items, dependent: :delete_all
   has_many :read_statuses, dependent: :delete_all
+  has_many :annotations, dependent: :destroy
 
   # Covers live on the disposable `images` service, regenerable from the book file.
   has_one_attached :cover do |attachable|

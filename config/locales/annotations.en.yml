@@ -1,0 +1,41 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        annotation:
+          attributes:
+            book:
+              not_reflowable: does not support highlights (only EPUB, MOBI and AZW3 do)
+            locator:
+              missing_range: must have a CFI range
+              not_an_object: must be an object
+              too_large: is too large (10 KB maximum)
+  annotations:
+    colors:
+      blue: Blue
+      green: Green
+      pink: Pink
+      yellow: Yellow
+    delete: Delete highlight
+    empty: No highlights yet. Select text to highlight it.
+    export: Export (Markdown)
+    highlight_label: "%{color} highlight"
+    markdown:
+      color: Color
+      note: Note
+    not_found: Location not found in this version of the book
+    note: Note
+    panel:
+      close: Close highlights
+      open: Highlights
+      title: Highlights
+    popover:
+      add_note: Add note
+      cancel: Cancel
+      colors: Highlight color
+      edit_note: Edit note
+      error: The highlight could not be saved.
+      label: Highlight
+      save: Save note
+    section_title: Highlights
