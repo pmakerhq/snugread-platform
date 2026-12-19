@@ -24,6 +24,17 @@ Rails.application.routes.draw do
   get "invitations/:token", to: "invitations#edit", as: :invitation
   patch "invitations/:token", to: "invitations#update"
 
+  namespace :account do
+    resources :api_tokens, only: %i[ index create destroy ]
+  end
+
+  namespace :api, defaults: { format: :json } do
+    namespace :v1 do
+      get "me", to: "me#show"
+      match "*path", to: "errors#not_found", via: :all
+    end
+  end
+
   namespace :admin do
     resources :libraries
     resources :users, except: %i[ show destroy ] do

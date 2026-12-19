@@ -18,16 +18,33 @@ RSpec.configure do |config|
     'v1/swagger.yaml' => {
       openapi: '3.0.1',
       info: {
-        title: 'API V1',
+        title: 'SnugRead API',
         version: 'v1'
       },
       paths: {},
+      components: {
+        schemas: {
+          error: {
+            type: :object, required: %w[ error ],
+            properties: {
+              error: {
+                type: :object, required: %w[ code message ],
+                properties: { code: { type: :string, example: 'not_found' }, message: { type: :string, example: 'Book not found' },
+                              details: { type: :object, description: 'Validation errors by attribute (422 only)' } }
+              }
+            }
+          }
+        },
+        securitySchemes: {
+          bearer: { type: :http, scheme: :bearer, description: 'Personal API token created on the account page' }
+        }
+      },
       servers: [
         {
           url: 'https://{defaultHost}',
           variables: {
             defaultHost: {
-              default: 'www.example.com'
+              default: ENV.fetch('SNUGREAD_HOST', 'localhost:3000')
             }
           }
         }

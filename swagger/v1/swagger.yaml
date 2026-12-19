@@ -1,0 +1,72 @@
+---
+openapi: 3.0.1
+info:
+  title: SnugRead API
+  version: v1
+paths:
+  "/api/v1/me":
+    get:
+      summary: Current user
+      tags:
+      - Account
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the user behind the token
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - email_address
+                - role
+                - locale
+                properties:
+                  id:
+                    type: integer
+                  email_address:
+                    type: string
+                  role:
+                    type: string
+                  locale:
+                    type: string
+        '401':
+          description: missing, malformed, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+components:
+  schemas:
+    error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              example: not_found
+            message:
+              type: string
+              example: Book not found
+            details:
+              type: object
+              description: Validation errors by attribute (422 only)
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      description: Personal API token created on the account page
+servers:
+- url: https://{defaultHost}
+  variables:
+    defaultHost:
+      default: localhost:3000
