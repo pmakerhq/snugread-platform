@@ -150,7 +150,8 @@ Community project: ship a Docker image anyone can deploy on their own instance.
 - Pagination: `pagy`.
 - Jobs: `mission_control-jobs` to monitor Solid Queue.
 - Front: `view_component`; `wicked` for multi-step wizards (onboarding).
-- Icons: Heroicons only, through the maintained `heroicons` gem. No other icon set,
+- Icons: Heroicons only, through the `heroicon` gem (check it ships Heroicons v2 and
+  supports Rails 8; otherwise use the maintained `heroicons` gem). No other icon set,
   no inline ad-hoc SVGs, no emoji as icons.
 - Self-hosted: `litestream` (continuous SQLite backups).
 - Quality: `i18n-tasks`.
