@@ -45,17 +45,17 @@ module Snugread
       paths << cbz(dir.join("Comics", "Tiny Heroes 01.cbz"), title: "Tiny Heroes", number: 1)
       paths << cbz(dir.join("Comics", "Tiny Heroes 02.cbz"), title: "Tiny Heroes", number: 2)
       paths << cbr(dir.join("Comics", "Moonbase Zero 01.cbr"))
-      paths << mobi(dir.join("Farid Haddad", "Dust and Lanterns.mobi"), title: "Dust and Lanterns", authors: [ "Farid Haddad" ])
+      paths << mobi(dir.join("Farid Haddad", "Dust and Lanterns.mobi"), title: "Dust and Lanterns", authors: [ "Farid Haddad" ], chapters: 3)
       paths << corrupt(dir.join("Broken", "Corrupt Book.epub"))
       # Old enough for the scanner not to treat them as files still being copied.
       paths.each { |path| File.utime(Time.now - 3600, Time.now - 3600, path) }
       paths
     end
 
-    def epub(path, title:, author:, series: nil, position: nil, language: "en", cover: true, chapters: 3, text: nil, **)
+    def epub(path, title:, author:, series: nil, position: nil, language: "en", cover: true, chapters: 3, text: nil, extra_body: "", **)
       path = prepare(path)
       uid = "urn:uuid:#{Digest::SHA1.hexdigest("#{author}/#{title}").unpack("a8a4a4a4a12").join("-")}"
-      chapter_files = (1..chapters).map { |i| [ "chapter#{i}.xhtml", "Chapter #{i}", chapter_body(title, i, i == chapters ? text : nil) ] }
+      chapter_files = (1..chapters).map { |i| [ "chapter#{i}.xhtml", "Chapter #{i}", chapter_body(title, i, i == chapters ? text : nil) + (i == 1 ? extra_body : "") ] }
       Zip::OutputStream.open(path.to_s) do |zip|
         zip.put_next_entry("mimetype", nil, nil, Zip::Entry::STORED)
         zip.write "application/epub+zip"
@@ -136,9 +136,10 @@ module Snugread
     # Real, readable MOBI (also used for AZW3, the extension decides): PalmDB header, record 0 with
     # the MOBI header and EXTH block, one text record and a cover image record. `exth:` adds raw
     # [type, value] records; `cover_offset: nil` omits EXTH 201; `encryption: 2` sets the DRM flag.
+    # `chapters: n` writes a readable book: a contents page (guide + filepos links) and n chapters, one section each.
     def mobi(path, title: "Sample Mobi", authors: [ "Ada Marlowe" ], publisher: "Snug Press", language: "en", isbn: nil,
              description: nil, subjects: [], published: nil, cover: true, cover_offset: 0, encryption: 0, encoding: 65001,
-             with_exth: true, exth: [], **)
+             with_exth: true, exth: [], chapters: 0, **)
       path = prepare(path)
       enc = encoding == 1252 ? Encoding::Windows_1252 : Encoding::UTF_8
       text = ->(value) { value.to_s.encode(enc, invalid: :replace, undef: :replace).b }
@@ -153,6 +154,8 @@ module Snugread
         exth_block = "EXTH" + [ body.bytesize + 12, records.size ].pack("NN") + body
         exth_block += "\0" * ((4 - (exth_block.bytesize % 4)) % 4)
       end
+      body_text = chapters.positive? ? mobi_text(title, chapters).b : "A short text record.".b
+      text_records = body_text.scan(/.{1,4096}/mn)
       name = text.call(title)
       header_length = 232
       name_offset = 16 + header_length + exth_block.bytesize
@@ -160,11 +163,11 @@ module Snugread
       mobi_header = mobi_header.ljust(header_length, "\0".b)
       mobi_header[0x54, 8] = [ name_offset, name.bytesize ].pack("NN")
       mobi_header[0x5C, 4] = [ 9 ].pack("N")
-      mobi_header[0x6C, 4] = [ 2 ].pack("N")
+      mobi_header[0x6C, 4] = [ text_records.size + 1 ].pack("N")
       mobi_header[0x80, 4] = [ with_exth ? 0x40 : 0 ].pack("N")
-      record0 = [ 1, 0, 40, 1, 4096, encryption, 0 ].pack("nnNnnnn") + mobi_header + exth_block + name + "\0\0".b
+      record0 = [ 1, 0, body_text.bytesize, text_records.size, 4096, encryption, 0 ].pack("nnNnnnn") + mobi_header + exth_block + name + "\0\0".b
       images = cover ? [ cover_image(title, authors.first.to_s, format: ".jpg", width: 300, height: 450) ] : []
-      bodies = [ record0, "A short text record.".b, *images ]
+      bodies = [ record0, *text_records, *images ]
       offset = 78 + (8 * bodies.size) + 2
       table = bodies.each_with_index.map do |body, i|
         [ offset, 2 * i ].pack("NN").tap { offset += body.bytesize }
@@ -188,6 +191,22 @@ module Snugread
     end
 
     def rar_block(body) = [ Zlib.crc32(body) & 0xFFFF ].pack("v") + body
+    # MOBI 6 text: sections split at <mbp:pagebreak/>, a guide pointing at the contents page, and
+    # `filepos` links (10-digit byte offsets, so the text keeps its length between the two passes).
+    def mobi_text(title, chapters)
+      pagebreak = "<mbp:pagebreak/>"
+      pos = ->(offset) { format("%010d", offset) }
+      render = lambda do |toc_at, chapter_at|
+        guide = %(<guide><reference type="toc" title="Contents" filepos=#{pos.(toc_at)} /></guide>)
+        links = chapter_at.each_with_index.map { |at, i| %(<p><a filepos=#{pos.(at)}>Chapter #{i + 1}</a></p>) }.join
+        sections = [ "<html><head>#{guide}</head><body><h1>#{h(title)}</h1>", "<h2>Contents</h2>#{links}" ] +
+                   (1..chapters).map { |i| "<h2>Chapter #{i}</h2>#{chapter_body(title, i)}" }
+        sections.each_with_index.map { |section, i| i.zero? ? section : pagebreak + section }.join + "</body></html>"
+      end
+      draft = render.(0, Array.new(chapters, 0))
+      starts = draft.b.enum_for(:scan, /<mbp:pagebreak\/>/).map { Regexp.last_match.end(0) }
+      render.(starts.first, starts.drop(1))
+    end
 
     def corrupt(path)
       prepare(path).tap { |p| p.binwrite(Random.new(42).bytes(256)) }

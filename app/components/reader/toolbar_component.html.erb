@@ -1,0 +1,9 @@
+<header class="flex h-14 flex-none items-center gap-1 border-b border-line px-1 sm:h-16 sm:gap-3 sm:px-4">
+  <%= render Sr::IconButtonComponent.new(icon: "arrow-left", label: t("reader.back_to_book"), href: book_path(@book), data: { turbo: false }) %>
+  <p class="m-0 flex min-w-0 flex-1 flex-col leading-[18px] sm:flex-row sm:items-baseline sm:gap-3">
+    <span class="truncate text-label sm:text-body-strong"><%= title %></span>
+    <span class="truncate text-caption text-ink-muted sm:text-body-sm" data-reader-target="chapter"></span>
+  </p>
+  <%= render Sr::IconButtonComponent.new(icon: "list-bullet", label: t("reader.toc.open"), hidden: true, data: { reader_toc_target: "button", action: "dialog#open" }, aria: { haspopup: "dialog" }) %>
+  <div class="flex items-center gap-1" data-reader-slot="actions"><%= content %></div>
+</header>

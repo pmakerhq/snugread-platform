@@ -1,0 +1,65 @@
+require "rails_helper"
+
+RSpec.describe "Reader", :library_roots, type: :request do
+  let(:library) { create(:library) }
+  let(:root) { Pathname(library.path) }
+
+  def add_book(path, format:, **attrs)
+    create(:book, library: library, relative_path: path, format: format, status: "ready", title: "Emma", **attrs)
+  end
+
+  context "when signed out" do
+    it "redirects to sign-in" do
+      create(:user)
+      get book_reader_path(add_book("emma.epub", format: "epub"))
+      expect(response).to redirect_to(new_session_path)
+    end
+  end
+
+  context "when signed in" do
+    before { sign_in_as(create(:user)) }
+
+    %w[ epub mobi azw3 ].each do |format|
+      it "opens the reader for #{format}" do
+        get book_reader_path(add_book("emma.#{format}", format: format))
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("data-controller=\"reader reader-toc dialog\"").and include("/books/")
+        expect(response.body).to include("reader-").and include("turbo-cache-control")
+        expect(response.headers["Content-Security-Policy"]).to include("script-src 'self'").and include("frame-src blob:").and include("connect-src 'self' blob:")
+      end
+    end
+
+    it "loads the reader bundle only on the reader page" do
+      book = add_book("emma.epub", format: "epub")
+
+      get book_reader_path(book)
+      expect(response.body).to include("/assets/reader-")
+
+      get book_path(book)
+      expect(response.body).not_to include("/assets/reader-")
+      expect(response.body).to include(book_reader_path(book))
+    end
+
+    it "answers 404 for failed, missing and removed books" do
+      [ { status: "failed" }, { status: "missing" }, { removed_at: Time.current } ].each do |attrs|
+        get book_reader_path(add_book("x#{attrs.hash}.epub", format: "epub", **attrs))
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    it "answers 422 with a message for formats without a reader yet" do
+      book = add_book("emma.pdf", format: "pdf")
+
+      get book_reader_path(book)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("PDF")
+    end
+
+    it "shows no Read button for formats without a reader" do
+      get book_path(add_book("emma.pdf", format: "pdf"))
+      expect(response.body).not_to include("/reader")
+    end
+  end
+end

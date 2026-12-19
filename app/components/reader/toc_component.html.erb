@@ -1,0 +1,7 @@
+<dialog class="sr-drawer" aria-labelledby="toc-title" data-dialog-target="dialog" data-reader-toc-target="dialog" data-action="click->dialog#backdropClose">
+  <div class="sr-drawer__head">
+    <h2 class="sr-h3" id="toc-title"><%= t("reader.toc.title") %></h2>
+    <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.toc.close"), data: { action: "dialog#close" }) %>
+  </div>
+  <nav class="sr-drawer__body" aria-labelledby="toc-title" data-reader-toc-target="list"></nav>
+</dialog>

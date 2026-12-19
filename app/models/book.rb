@@ -126,7 +126,12 @@ class Book < ApplicationRecord
   after_destroy_commit { BookSearchEntry.delete_for(id) }
   after_update_commit :organize_later, if: -> { !analyzing && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
 
+  # Formats the foliate-js reader opens (EPUB, MOBI, AZW3).
+  REFLOWABLE_FORMATS = %w[ epub mobi azw3 ].freeze
+
   def content_type = CONTENT_TYPES.fetch(format)
+
+  def reflowable? = format.in?(REFLOWABLE_FORMATS)
 
   # Position without a useless ".0": 2 or 1.5.
   def series_position_label = series_position&.to_s("F")&.delete_suffix(".0")
@@ -140,6 +145,17 @@ class Book < ApplicationRecord
     raise ArgumentError, "unsafe path: #{relative_path}" if path.absolute? || path.each_filename.include?("..")
 
     root.join(path).to_s
+  end
+
+  # Real path of the file for serving: nil when the book is removed, the file is gone, or it resolves
+  # outside the library root (traversal, or a symlink retargeted elsewhere).
+  def readable_path
+    return if removed_at?
+
+    path = Library.resolve(absolute_path)
+    path.to_s if path.file? && Library.inside?(path, Library.resolve(library.path))
+  rescue ArgumentError
+    nil
   end
 
   # Arguments for BookLayout.relative_path.

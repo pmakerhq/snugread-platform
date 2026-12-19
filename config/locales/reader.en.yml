@@ -1,0 +1,23 @@
+---
+en:
+  reader:
+    announce: "{chapter}, {percent}% of the book"
+    back_to_book: Back to book
+    error:
+      download: Download file
+      not_found: File not found. Ask an admin to rescan the library.
+      title: This book cannot be opened
+      unreadable: The file is damaged or protected, so it cannot be displayed here. You can still download it.
+    loading: Opening the book
+    next_page: Next page
+    percent_html: "%{percent}% of book"
+    position: Position in book
+    previous_page: Previous page
+    toc:
+      close: Close table of contents
+      none: No table of contents
+      open: Table of contents
+      title: Contents
+    unsupported:
+      text: SnugRead cannot read %{kind} files in the browser yet. You can download the file instead.
+      title: No reader for this format yet

@@ -1,0 +1,7 @@
+<% content_for :title, "#{t("reader.unsupported.title")} · #{t("app_name")}" %>
+
+<div class="sr-empty" role="alert">
+  <h1 class="sr-empty__title"><%= t("reader.unsupported.title") %></h1>
+  <p class="sr-empty__text"><%= t("reader.unsupported.text", kind: @book.format.upcase) %></p>
+  <%= render(Sr::ButtonComponent.new(href: book_path(@book), icon: "arrow-left")) { t("reader.back_to_book") } %>
+</div>
