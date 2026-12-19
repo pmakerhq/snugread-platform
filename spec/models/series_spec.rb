@@ -14,6 +14,7 @@ require "rails_helper"
 # Indexes
 #
 #  index_series_on_normalized_name  (normalized_name) UNIQUE
+#  index_series_on_sort_name        (sort_name)
 #
 RSpec.describe Series do
   subject { described_class.new(name: "Sample") }

@@ -66,7 +66,7 @@ en:
       writable: Allow SnugRead to change files in this folder
       writable_help: Off by default. The folder must also be writable by the container.
       writable_warning: SnugRead may rename, move and rewrite files in this folder. Originals are backed up first.
-    nav: Libraries
+    nav: Manage libraries
     read_only: Read-only
     writable: Writable
   library_kinds:

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110009) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110010) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -58,6 +58,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110009) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["normalized_name"], name: "index_authors_on_normalized_name", unique: true
+    t.index ["sort_name"], name: "index_authors_on_sort_name"
   end
 
   create_table "book_authors", force: :cascade do |t|
@@ -67,6 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110009) do
     t.integer "position", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["author_id", "book_id"], name: "index_book_authors_on_author_id_and_book_id"
     t.index ["author_id"], name: "index_book_authors_on_author_id"
     t.index ["book_id", "author_id", "role"], name: "index_book_authors_on_book_id_and_author_id_and_role", unique: true
     t.index ["book_id"], name: "index_book_authors_on_book_id"
@@ -110,8 +112,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110009) do
     t.datetime "analyzed_at"
     t.index ["checksum"], name: "index_books_on_checksum"
     t.index ["isbn"], name: "index_books_on_isbn"
+    t.index ["library_id", "created_at"], name: "index_books_on_library_id_and_created_at"
     t.index ["library_id", "relative_path"], name: "index_books_on_library_id_and_relative_path", unique: true
+    t.index ["library_id", "removed_at", "sort_title"], name: "index_books_on_library_id_and_removed_at_and_sort_title"
     t.index ["library_id"], name: "index_books_on_library_id"
+    t.index ["series_id", "series_position"], name: "index_books_on_series_id_and_series_position"
     t.index ["series_id"], name: "index_books_on_series_id"
     t.index ["status", "library_id"], name: "index_books_on_status_and_library_id"
     t.index ["status"], name: "index_books_on_status"
@@ -153,6 +158,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110009) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["normalized_name"], name: "index_series_on_normalized_name", unique: true
+    t.index ["sort_name"], name: "index_series_on_sort_name"
   end
 
   create_table "sessions", force: :cascade do |t|

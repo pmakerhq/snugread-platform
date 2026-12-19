@@ -15,7 +15,7 @@ A single row of book covers standing on a wooden plank, with titles under the pl
 | --- | --- | --- |
 | `title:` | String | Section heading, rendered as `.sr-h3` with a "See all" link. |
 | `books:` | `Book` relation | Limited to `count`. |
-| `count:` | `4`, `6` (default), `8` | Columns. Phones show 3 and scroll horizontally. |
+| `count:` | `4`, `6` (default), `8` | Columns. Phones scroll horizontally with about 3 covers visible (the row needs `grid-auto-flow: column` with fixed column widths there, not the `auto-fill` template). |
 | `see_all_path:` | String or `nil` | Link beside the title. |
 
 Slots: `empty` (optional) rendered instead of the row when `books` is empty, usually a small EmptyState.
@@ -38,7 +38,7 @@ Slots: `empty` (optional) rendered instead of the row when `books` is empty, usu
 </section>
 ```
 
-The covers row and the captions row share one column template so titles line up under their covers. Today this needs the captions in a second grid (hidden from assistive tech, the link carries the full name); see the components.css note in the report for a single-grid version.
+The covers row and the captions row share one column template so titles line up under their covers. The captions live in a second grid (hidden from assistive tech, the link carries the full name), so both grids must keep identical column templates and gaps.
 
 ## States
 
@@ -70,3 +70,4 @@ The covers row and the captions row share one column template so titles line up 
 - Don't let the shelf wrap to a second row; use a grid without a plank.
 - Don't place titles above the plank, inside the cover column; the plank must run under the covers.
 - Don't mix sizes of shelves on one page.
+- Don't use a shelf on the library, series or author pages: those are full grids (`.sr-grid` of BookCards, no plank).

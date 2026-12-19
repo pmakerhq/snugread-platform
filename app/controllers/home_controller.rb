@@ -1,4 +1,10 @@
 class HomeController < ApplicationController
+  # One library: straight to its books. Otherwise the list of libraries.
   def show
+    libraries = Library.order(:name).to_a
+    return redirect_to library_path(libraries.first.slug) if libraries.one?
+
+    @libraries = libraries
+    render "libraries/index"
   end
 end

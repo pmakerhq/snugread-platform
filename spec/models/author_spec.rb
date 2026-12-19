@@ -14,6 +14,7 @@ require "rails_helper"
 # Indexes
 #
 #  index_authors_on_normalized_name  (normalized_name) UNIQUE
+#  index_authors_on_sort_name        (sort_name)
 #
 RSpec.describe Author do
   subject { described_class.new(name: "Sample") }

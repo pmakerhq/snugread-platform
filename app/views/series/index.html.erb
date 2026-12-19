@@ -1,0 +1,22 @@
+<% content_for :title, "#{t("browse.nav.series")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<h1 class="font-display text-display-lg"><%= t("browse.nav.series") %></h1>
+
+<% if @series.empty? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t("browse.series.empty_title") %></h2>
+    <p class="sr-empty__text"><%= t("browse.series.empty_text") %></p>
+  </div>
+<% else %>
+  <div class="sr-grid mt-8">
+    <% @series.each do |series| %>
+      <a class="sr-book" href="<%= series_path(series) %>">
+        <%= render Sr::CoverComponent.new(book: @covers.fetch(series.id)) %>
+        <span class="sr-book__title" title="<%= series.name %>"><%= series.name %></span>
+        <span class="sr-book__author"><%= t("browse.book_count", count: @counts.fetch(series.id, 0)) %></span>
+      </a>
+    <% end %>
+  </div>
+  <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+<% end %>

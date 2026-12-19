@@ -33,14 +33,17 @@ require "rails_helper"
 #
 # Indexes
 #
-#  index_books_on_checksum                      (checksum)
-#  index_books_on_isbn                          (isbn)
-#  index_books_on_library_id                    (library_id)
-#  index_books_on_library_id_and_relative_path  (library_id,relative_path) UNIQUE
-#  index_books_on_series_id                     (series_id)
-#  index_books_on_status                        (status)
-#  index_books_on_status_and_library_id         (status,library_id)
-#  index_books_on_updated_at_and_id             (updated_at,id)
+#  index_books_on_checksum                                  (checksum)
+#  index_books_on_isbn                                      (isbn)
+#  index_books_on_library_id                                (library_id)
+#  index_books_on_library_id_and_created_at                 (library_id,created_at)
+#  index_books_on_library_id_and_relative_path              (library_id,relative_path) UNIQUE
+#  index_books_on_library_id_and_removed_at_and_sort_title  (library_id,removed_at,sort_title)
+#  index_books_on_series_id                                 (series_id)
+#  index_books_on_series_id_and_series_position             (series_id,series_position)
+#  index_books_on_status                                    (status)
+#  index_books_on_status_and_library_id                     (status,library_id)
+#  index_books_on_updated_at_and_id                         (updated_at,id)
 #
 # Foreign Keys
 #
@@ -142,6 +145,48 @@ RSpec.describe Book, :library_roots do
     it "bumps updated_at when a cover is attached" do
       book.cover.attach(io: StringIO.new(EpubBuilder::PNG), filename: "cover.png", content_type: "image/png")
       expect(book.reload.updated_at).to be > 1.hour.ago
+    end
+  end
+
+  describe "browse scopes" do
+    it "lists pending and ready books that are not removed" do
+      ready = create(:book, library: library, status: "ready")
+      pending = create(:book, library: library, status: "pending")
+      create(:book, library: library, status: "failed")
+      create(:book, library: library, status: "missing")
+      create(:book, library: library, status: "ready", removed_at: Time.current)
+
+      expect(described_class.browsable).to contain_exactly(ready, pending)
+    end
+
+    it "orders series volumes with fractional positions and unnumbered books last" do
+      series = Series.create!(name: "Cycle")
+      books = { "b" => nil, "a" => nil, "two" => 2, "half" => 1.5, "one" => 1 }.map do |title, position|
+        create(:book, library: library, series: series, title: title, sort_title: title, series_position: position)
+      end
+
+      expect(series.books.in_series_order.map(&:title)).to eq(%w[one half two a b])
+      expect(books.size).to eq(5)
+    end
+
+    it "sorts by title, recent addition and first author" do
+      zola = Author.for_name("Emile Zola")
+      austen = Author.for_name("Jane Austen")
+      first = create(:book, library: library, title: "Beta", sort_title: "beta", created_at: 2.days.ago)
+      second = create(:book, library: library, title: "Alpha", sort_title: "alpha", created_at: 1.day.ago)
+      first.book_authors.create!(author: austen, position: 0)
+      second.book_authors.create!(author: zola, position: 0)
+
+      expect(described_class.sorted_by("title")).to eq([ second, first ])
+      expect(described_class.sorted_by("added")).to eq([ second, first ])
+      expect(described_class.sorted_by("author")).to eq([ first, second ])
+      expect(described_class.sorted_by("nonsense")).to eq([ second, first ])
+    end
+
+    it "formats the series position" do
+      expect(build(:book, series_position: 2).series_position_label).to eq("2")
+      expect(build(:book, series_position: 1.5).series_position_label).to eq("1.5")
+      expect(build(:book, series_position: nil).series_position_label).to be_nil
     end
   end
 end

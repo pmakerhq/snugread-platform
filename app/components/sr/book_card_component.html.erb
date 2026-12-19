@@ -1,0 +1,15 @@
+<a class="sr-book" href="<%= helpers.book_path(@book) %>" data-turbo-frame="_top" id="<%= helpers.dom_id(@book) %>">
+  <%= render Sr::CoverComponent.new(book: @book) do %>
+    <span class="sr-book__format"><%= @book.format.upcase %></span>
+    <% if @book.series_position_label && @book.series %>
+      <span class="sr-book__position" title="<%= t("browse.series_position", name: @book.series.name, position: @book.series_position_label) %>">
+        <span class="sr-sr-only"><%= t("browse.series_position_short") %></span><%= @book.series_position_label %>
+      </span>
+    <% end %>
+  <% end %>
+  <span class="sr-book__title" title="<%= title %>"><%= title %></span>
+  <% if author_line.present? %><span class="sr-book__author"><%= author_line %></span><% end %>
+  <% if @book.pending? %>
+    <span class="sr-pill sr-pill--info self-start"><%= helpers.sr_icon "arrow-path", small: true %><%= t("browse.processing") %></span>
+  <% end %>
+</a>

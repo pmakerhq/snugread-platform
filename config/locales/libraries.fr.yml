@@ -66,7 +66,7 @@ fr:
       writable: Autoriser SnugRead à modifier les fichiers de ce dossier
       writable_help: Désactivé par défaut. Le dossier doit aussi être modifiable par le conteneur.
       writable_warning: SnugRead peut renommer, déplacer et réécrire les fichiers de ce dossier. Les originaux sont sauvegardés d'abord.
-    nav: Bibliothèques
+    nav: Gérer les bibliothèques
     read_only: Lecture seule
     writable: Modifiable
   library_kinds:

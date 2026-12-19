@@ -1,0 +1,22 @@
+<% content_for :title, "#{t("browse.nav.authors")} · #{t("app_name")}" %>
+
+<h1 class="font-display text-display-lg"><%= t("browse.nav.authors") %></h1>
+
+<% if @authors.empty? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t("browse.authors.empty_title") %></h2>
+    <p class="sr-empty__text"><%= t("browse.authors.empty_text") %></p>
+  </div>
+<% else %>
+  <ul class="mt-8 overflow-hidden rounded-xl bg-surface shadow-sm">
+    <% @authors.each do |author| %>
+      <li class="border-b border-line last:border-0">
+        <%= link_to author_path(author), class: "flex min-h-12 items-center justify-between gap-4 px-4 py-2 hover:bg-hover" do %>
+          <span class="font-semibold"><%= author.name %></span>
+          <span class="text-ink-muted tabular-nums"><%= t("browse.book_count", count: @counts.fetch(author.id, 0)) %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+<% end %>

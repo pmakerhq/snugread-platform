@@ -174,6 +174,9 @@ ignore_unused:
   - "extractors.errors.*"
   - "admin.libraries.show.status.*"
   - "extractors.errors.*"
+  - "browse.sort.*"
+  - "browse.roles.*"
+  - "browse.status.*"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'

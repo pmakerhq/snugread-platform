@@ -60,5 +60,13 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :libraries, only: %i[ index show ], param: :slug
+  resources :series, only: %i[ index show ]
+  resources :authors, only: %i[ index show ]
+  resources :books, only: :show do
+    get :download, on: :member
+    get :related, on: :member
+  end
+
   root "home#show"
 end

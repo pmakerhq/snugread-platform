@@ -1,0 +1,25 @@
+<% content_for :title, "#{t("browse.nav.libraries")} · #{t("app_name")}" %>
+
+<h1 class="font-display text-display-lg"><%= t("browse.nav.libraries") %></h1>
+
+<% if @libraries.empty? %>
+  <div class="sr-empty mt-8">
+    <h2 class="sr-empty__title"><%= t("browse.libraries.empty_title") %></h2>
+    <% if Current.user.admin? %>
+      <p class="sr-empty__text"><%= t("browse.libraries.empty_admin") %></p>
+      <%= render(Sr::ButtonComponent.new(href: new_admin_library_path, icon: "plus")) { t("browse.libraries.create") } %>
+    <% else %>
+      <p class="sr-empty__text"><%= t("browse.libraries.empty_user") %></p>
+    <% end %>
+  </div>
+<% else %>
+  <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <% @libraries.each do |library| %>
+      <li class="rounded-xl bg-surface p-6 shadow-sm">
+        <h2 class="sr-h3"><%= link_to library.name, library_path(library.slug), class: "sr-link" %></h2>
+        <p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: library.books.browsable.count) %></p>
+        <div class="mt-3"><%= render LibraryKindBadgeComponent.new(library: library) %></div>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
