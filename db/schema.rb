@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_170000) do
   create_table "file_backups", force: :cascade do |t|
     t.string "original_path", null: false
     t.string "backup_path", null: false
