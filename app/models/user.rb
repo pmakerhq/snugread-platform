@@ -33,6 +33,7 @@ class User < ApplicationRecord
   has_many :collections, dependent: :destroy
   has_many :reading_progresses, dependent: :destroy
   has_many :reading_lists, dependent: :destroy
+  has_many :bulk_operations, dependent: :destroy
 
   enum :role, { admin: "admin", member: "member" }, validate: true
 

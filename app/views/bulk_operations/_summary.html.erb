@@ -1,0 +1,34 @@
+<%# locals: (bulk_operation:) %>
+<section id="<%= dom_id(bulk_operation) %>" class="mt-8 grid gap-6" aria-label="<%= t("bulk_operations.summary.label") %>">
+  <p class="flex flex-wrap items-center gap-3" role="status">
+    <% if bulk_operation.failed? %>
+      <%= render Sr::StatusPillComponent.new(status: :failed, label: t("bulk_operations.summary.failed")) %>
+    <% elsif bulk_operation.completed? %>
+      <%= render Sr::StatusPillComponent.new(status: :finished, label: t("bulk_operations.summary.completed")) %>
+    <% else %>
+      <%= render Sr::StatusPillComponent.new(status: :analyzing, label: t("bulk_operations.summary.#{bulk_operation.status}")) %>
+    <% end %>
+    <span><%= t("bulk_operations.summary.counts", succeeded: bulk_operation.succeeded_count, failed: bulk_operation.failed_count) %></span>
+  </p>
+
+  <% if bulk_operation.failures.any? %>
+    <div>
+      <h2 class="sr-h3"><%= t("bulk_operations.summary.failures") %></h2>
+      <div class="sr-table-wrap mt-4">
+        <table class="sr-table min-w-0!">
+          <thead>
+            <tr><th scope="col"><%= t("bulk_operations.summary.title") %></th><th scope="col"><%= t("bulk_operations.summary.error") %></th></tr>
+          </thead>
+          <tbody>
+            <% bulk_operation.failures.each do |failure| %>
+              <tr>
+                <th scope="row" class="font-semibold"><%= failure["title"].presence || (failure["book_id"] && t("bulk_operations.summary.book_id", id: failure["book_id"])) || t("bulk_operations.summary.operation") %></th>
+                <td><%= failure["error"] %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% end %>
+</section>

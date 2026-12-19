@@ -1,0 +1,4 @@
+<%= turbo_stream.append "toasts" do %>
+  <%= render Sr::ToastComponent.new(title: t(".queued", count: @bulk_operation.book_ids.size), tone: :success,
+        body: link_to(t(".view"), bulk_operation_path(@bulk_operation), class: "sr-link", data: { turbo_frame: "_top" })) %>
+<% end %>

@@ -1,4 +1,5 @@
-<li class="sr-row" id="<%= helpers.dom_id(book, :result) %>">
+<li class="sr-row<%= " sr-row--selectable" if @selectable %>" id="<%= helpers.dom_id(book, :result) %>">
+  <% if @selectable %><%= render Sr::BookSelectCheckboxComponent.new(book: book, class_name: "sr-row__check") %><% end %>
   <span class="sr-row__thumb" aria-hidden="true">
     <% if book.cover.attached? %><%= helpers.image_tag book.cover.variant(:thumb), alt: "", loading: "lazy", class: "h-full w-full object-cover" %><% end %>
   </span>

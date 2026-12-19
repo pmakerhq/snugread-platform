@@ -19,6 +19,9 @@ production:
   database_backup:
     class: DatabaseBackupJob
     schedule: every day at 3am
+  purge_bulk_operations:
+    command: "BulkOperation.expired.delete_all"
+    schedule: every day at 4am
 
 development:
   rescan_libraries:

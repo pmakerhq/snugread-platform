@@ -1,0 +1,115 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        bulk_operation:
+          attributes:
+            action:
+              forbidden: is reserved for administrators
+              inclusion: is not a known action
+            book_ids:
+              too_long: Select at most 100 books at a time.
+              too_short: Select at least one book.
+  bulk_operations:
+    actions:
+      add_author: Add an author
+      add_tags: Add tags
+      add_to_collection: Add to a collection
+      remove_from_library: Remove from library
+      remove_tags: Remove tags
+      set_authors: Set authors
+      set_language: Set language
+      set_series: Set series
+    authors:
+      add: Add an author
+      help: Separate several authors with a semicolon.
+      mode: What to do
+      names: Authors
+      set: Replace the authors
+      submit: Apply to authors
+      title: Change authors
+      trigger: Authors
+    bar:
+      clear: Clear selection
+      label: Actions on selected books
+      select_all:
+        one: Select the %{count} book on this page
+        other: Select all %{count} books on this page
+      selected:
+        one: "%{count} book selected"
+        other: "%{count} books selected"
+    cancel: Cancel
+    collection:
+      create: Create a collection
+      label: Collection
+      none: You have no collection yet.
+      submit: Add to collection
+      title: Add to one of your collections
+      trigger: Add to collection
+    create:
+      queued:
+        one: Working on %{count} book.
+        other: Working on %{count} books.
+      view: See the summary
+    errors:
+      collection_gone: This collection no longer exists.
+      gone: This book no longer exists.
+      not_allowed: You are no longer allowed to run this action.
+      not_available: This book is not available.
+      read_only: 'This library is read-only: remove the file from the folder instead.'
+    language:
+      help: Books keep this language when files are rescanned.
+      label: Language
+      none: No language (clear the field)
+      submit: Set language
+      title: Set the language
+      trigger: Language
+    remove:
+      keep: Keep books
+      more: and %{count} more
+      read_only_help: 'This library is read-only: remove the file from the folder instead.'
+      read_only_title: These books are in a read-only library and cannot be removed
+      submit:
+        one: Remove %{count} book
+        other: Remove %{count} books
+      summary:
+        one: "%{count} book will be removed from the library. Its file is moved to the backup area, not deleted. Reading progress, bookmarks and collection entries for it are deleted."
+        other: "%{count} books will be removed from the library. Their files are moved to the backup area, not deleted. Reading progress, bookmarks and collection entries for them are deleted."
+      title: Remove from library
+      trigger: Remove
+    series:
+      help: Leave empty to remove the books from their series.
+      name: Series name
+      number: Number the books 1, 2, 3 in the order shown
+      submit: Set series
+      title: Set the series
+      trigger: Series
+    show:
+      back: Back to libraries
+    summary:
+      book_id: Book %{id}
+      completed: Completed
+      counts: "%{succeeded} done, %{failed} failed"
+      error: Reason
+      failed: Failed
+      failures: Books that failed
+      label: Result
+      operation: The whole action
+      pending: Queued
+      running: Running
+      title: Book
+    tags:
+      add: Add tags
+      help: Separate tags with commas.
+      mode: What to do
+      names: Tags
+      remove: Remove tags
+      submit: Apply to tags
+      title: Change tags
+      trigger: Tags
+  sr:
+    book_select:
+      select: Select %{title}
+    modal:
+      close: Close

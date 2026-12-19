@@ -15,11 +15,13 @@
     </div>
   <% else %>
     <p class="sr-muted" role="status" aria-live="polite"><%= t(".count", count: @pagy.count) %></p>
-    <ul class="mt-2" aria-label="<%= t(".results") %>">
-      <% @books.each do |book| %>
-        <%= render SearchResultComponent.new(book: book) %>
-      <% end %>
-    </ul>
+    <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
+      <ul class="mt-2" aria-label="<%= t(".results") %>">
+        <% @books.each do |book| %>
+          <%= render SearchResultComponent.new(book: book, selectable: true) %>
+        <% end %>
+      </ul>
+    <% end %>
     <% if @pagy.last > 1 %>
       <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
     <% end %>

@@ -90,9 +90,10 @@ module Books
 
       # A layout change by authors alone leaves no changed column for Book's own trigger.
       def enqueue_organize_for_authors
+        return if book.defer_organize
         return unless book.metadata_changes.include?("authors") && !book.saved_changes.keys.intersect?(Book::LAYOUT_COLUMNS)
 
-        BookOrganizeJob.perform_later(book) if book.send(:organizable?)
+        BookOrganizeJob.perform_later(book) if book.organizable?
       end
   end
 end
