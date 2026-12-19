@@ -25,6 +25,11 @@ RSpec.describe "Book covers", :library_roots, type: :request do
       expect(book.reload.cover.blob.key).not_to eq(key)
     end
 
+    it "saves every uploaded cover into the EPUB" do
+      expect { upload(png) }.to have_enqueued_job(MetadataWriteBackJob).with(book)
+      expect { upload(png(width: 220)) }.to have_enqueued_job(MetadataWriteBackJob).with(book)
+    end
+
     it "rejects a PDF renamed .jpg", :aggregate_failures do
       upload("%PDF-1.4\n%fake\n", filename: "cover.jpg", type: "image/jpeg")
       expect(response).to have_http_status(:unprocessable_content)
