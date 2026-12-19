@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T16:00:00Z",
+  "title": "Design System: SnugRead",
+  "extensions": {
+    "colorMeta": {
+      "tomato": { "role": "primary", "displayName": "Tomato", "canonical": "#C2331A" },
+      "ember": { "role": "primary", "displayName": "Ember (dark accent)", "canonical": "#FF7A5C" },
+      "sepia-rust": { "role": "primary", "displayName": "Sepia Rust (reader accent)", "canonical": "#A8341A" },
+      "paper": { "role": "neutral", "displayName": "Warm Paper", "canonical": "#F5F2ED" },
+      "ink": { "role": "neutral", "displayName": "Ink Brown", "canonical": "#241C17" },
+      "night-surface": { "role": "neutral", "displayName": "Night Green", "canonical": "#142621" },
+      "night-ink": { "role": "neutral", "displayName": "Mint White", "canonical": "#EEF3EA" },
+      "shelf-oak": { "role": "neutral", "displayName": "Shelf Oak", "canonical": "#A07F5E" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero titles on setup, sign-in, empty states." },
+      "headline": { "displayName": "Headline", "purpose": "Page titles." },
+      "title": { "displayName": "Title", "purpose": "Section, card, modal titles." },
+      "body": { "displayName": "Body", "purpose": "All interface text, max 70ch." },
+      "label": { "displayName": "Label", "purpose": "Form labels, pills, table headers; sentence case." },
+      "reading": { "displayName": "Reading", "purpose": "Book text in the reader, 65ch." },
+      "mono": { "displayName": "Mono", "purpose": "Paths, checksums, API tokens." }
+    },
+    "shadows": [
+      { "name": "elevation-sm", "value": "0 1px 2px rgba(36,28,23,.06)", "purpose": "Active nav item, toggle knob, chips." },
+      { "name": "elevation-md", "value": "0 1px 2px rgba(36,28,23,.05), 0 8px 24px rgba(36,28,23,.07)", "purpose": "Cards, menus, toasts." },
+      { "name": "elevation-lg", "value": "0 2px 4px rgba(36,28,23,.06), 0 24px 48px rgba(36,28,23,.12)", "purpose": "App shell, modals, reader settings." },
+      { "name": "elevation-cover", "value": "0 8px 18px rgba(36,28,23,.20)", "purpose": "Book covers only." }
+    ],
+    "motion": [
+      { "name": "duration-fast", "value": "120ms", "purpose": "Hover, press, toggle knob." },
+      { "name": "duration-base", "value": "200ms", "purpose": "Menus, tooltips, tabs, toasts." },
+      { "name": "duration-slow", "value": "320ms", "purpose": "Modals, cover lift, series fan." },
+      { "name": "duration-page", "value": "480ms", "purpose": "Reader page turn." },
+      { "name": "ease-out-soft", "value": "cubic-bezier(.2,.8,.2,1)", "purpose": "Default easing." },
+      { "name": "ease-in-out-page", "value": "cubic-bezier(.4,0,.2,1)", "purpose": "Page turn, slides." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "One per view; the main action.",
+      "html": "<button class=\"ds-btn\">Resume at 42%</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--accent);color:var(--on-accent);font:600 16px/1 var(--font-sans);cursor:pointer;transition:background-color 120ms cubic-bezier(.2,.8,.2,1),transform 120ms cubic-bezier(.2,.8,.2,1)}.ds-btn:hover{background:var(--accent-hover)}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:3px solid var(--focus);outline-offset:3px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Second action next to a primary.",
+      "html": "<button class=\"ds-btn-secondary\">Add to list</button>",
+      "css": ".ds-btn-secondary{min-height:44px;padding:0 20px;border:2px solid var(--line-strong);border-radius:9999px;background:transparent;color:var(--ink);font:600 16px/1 var(--font-sans);cursor:pointer}.ds-btn-secondary:hover{background:var(--sunk)}.ds-btn-secondary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, help or error below.",
+      "html": "<label class=\"ds-field\"><span>Email</span><input class=\"ds-input\" type=\"email\" placeholder=\"you@example.com\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:600 14px/20px var(--font-sans);color:var(--ink)}.ds-input{min-height:44px;padding:0 14px;border:2px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink);font:400 16px/24px var(--font-sans)}.ds-input::placeholder{color:var(--ink-muted)}.ds-input:focus-visible{border-color:var(--focus);outline:3px solid var(--focus);outline-offset:2px}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "pill-reading",
+      "description": "Icon plus word, never color alone.",
+      "html": "<span class=\"ds-pill\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z\"/><path d=\"M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>Reading</span>",
+      "css": ".ds-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9999px;background:var(--accent-soft);color:var(--accent-ink);font:600 14px/20px var(--font-sans)}"
+    },
+    {
+      "name": "Sidebar Nav Item",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Current page on raised surface with accent icon.",
+      "html": "<a class=\"ds-nav\" href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/></svg>Library</a>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:var(--ink-muted);font:400 16px/24px var(--font-sans);text-decoration:none}.ds-nav:hover{background:var(--raised);color:var(--ink)}.ds-nav[aria-current=page]{background:var(--raised);color:var(--ink);font-weight:600;box-shadow:var(--elevation-sm)}.ds-nav[aria-current=page] svg{color:var(--accent)}.ds-nav:focus-visible{outline:3px solid var(--focus);outline-offset:3px}"
+    },
+    {
+      "name": "Book Cover",
+      "kind": "card",
+      "refersTo": "book-cover",
+      "description": "Square spine, round fore-edge, stitched spine, opens on hover.",
+      "html": "<div class=\"ds-cover\"><span>Pride and Prejudice</span></div>",
+      "css": ".ds-cover{position:relative;width:140px;height:210px;padding:16px 14px 16px 26px;border-radius:4px 12px 12px 4px;background:var(--cover-1);color:var(--cover-ink);font:400 20px/26px var(--font-display);box-shadow:var(--elevation-cover);transform-origin:left center;transition:transform 320ms cubic-bezier(.2,.8,.2,1)}.ds-cover::before{content:'';position:absolute;inset:0 auto 0 0;width:12px;border-radius:4px 0 0 4px;background:repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0 6px,transparent 6px 10px)}.ds-cover:hover{transform:perspective(600px) rotateY(-14deg)}@media (prefers-reduced-motion:reduce){.ds-cover:hover{transform:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Hearth by night",
+    "overview": "SnugRead should feel like curling up with a good book. In daylight it is a lamp-lit reading room: warm grey paper, ink-brown type, one tomato accent. After dark it becomes a night-green reading van with the lamps on: deep green surfaces, mint-white type, an ember accent. A sepia theme exists for the reader. The chrome stays quiet so the books carry the color.",
+    "keyCharacteristics": [
+      "Warm grey and tomato by day, night green and ember after dark, sepia for reading.",
+      "A soft bookish serif (Young Serif) for titles only; Atkinson Hyperlegible Next for everything else.",
+      "Pill buttons, 12px fields, 24px panels, covers with a square spine and round fore-edge.",
+      "Soft, warm, downward shadows in light; hairline rings plus shadows in dark.",
+      "Every status is an icon plus a word."
+    ],
+    "rules": [
+      { "name": "The Books Carry the Color Rule", "body": "Covers, the shelf plank and one accent are the only saturated things on a screen. Surfaces, borders and text stay neutral.", "section": "colors" },
+      { "name": "The One Tomato Rule", "body": "One filled accent button per view. A second action becomes secondary (ink outline) or quiet (sunk fill).", "section": "colors" },
+      { "name": "The Icon Plus Word Rule", "body": "Finished, reading, duplicate, error, read-only: always an icon and a word, never a colored dot or a tint alone.", "section": "colors" },
+      { "name": "The Two Weights Rule", "body": "400 and 600 only. Young Serif is never bolded and never used below 20px.", "section": "typography" },
+      { "name": "The Sentence Case Rule", "body": "No uppercase labels, no letter-spaced captions, no italic emphasis in the interface.", "section": "typography" },
+      { "name": "The No Glow Rule", "body": "No colored shadows, no halos, no hard zero-blur offsets, no backdrop blur.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use role tokens (bg-surface, text-ink-muted, border-line-strong), never raw hex in views.",
+      "Do keep one filled accent button per view and put the accent on the single thing that matters.",
+      "Do pair every status with an icon and a word, and keep all targets at 44px or more.",
+      "Do render the theme server side on <html data-theme> and test every screen in light, dark and sepia.",
+      "Do honor prefers-reduced-motion: covers stop opening, page turns become instant, durations go to 0."
+    ],
+    "donts": [
+      "Don't use purple gradients, glassmorphism, glows or hard offset shadows.",
+      "Don't use uppercase tracked labels, eyebrow labels above headings, or pulsing badges.",
+      "Don't use emoji as icons; use Lucide at 2px stroke.",
+      "Don't bold Young Serif or set it below 20px; don't set running text below 16px.",
+      "Don't put white text on ember; dark-theme accent fills take night-sunk text."
+    ]
+  }
+}
