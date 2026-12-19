@@ -1,0 +1,14 @@
+<header class="border-b border-line bg-surface">
+  <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
+    <%= render "shared/brand" %>
+    <nav class="flex flex-wrap items-center gap-2" aria-label="<%= t("shared.account_nav") %>">
+      <span class="text-body-sm text-ink-muted px-2"><%= t("shared.signed_in_as", email: Current.user.email_address) %></span>
+      <% if Current.user.admin? %>
+        <%= render(Sr::ButtonComponent.new(variant: :ghost, href: admin_users_path, icon: "users")) { t("shared.admin") } %>
+      <% end %>
+      <%= button_to session_path, method: :delete, class: "sr-btn sr-btn--secondary" do %>
+        <%= sr_icon "arrow-right-start-on-rectangle" %><%= t("shared.sign_out") %>
+      <% end %>
+    </nav>
+  </div>
+</header>

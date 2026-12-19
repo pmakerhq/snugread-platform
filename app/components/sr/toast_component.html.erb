@@ -1,0 +1,12 @@
+<%= tag.div class: "sr-toast sr-toast--#{@tone}", role: (danger? ? "alert" : "status"), data: data do %>
+  <span class="sr-toast__icon"><%= sr_icon ICONS.fetch(@tone) %></span>
+  <div class="sr-toast__body">
+    <span class="sr-toast__title"><%= @title %></span>
+    <% if @body %><span><%= @body %></span><% end %>
+  </div>
+  <% if @dismissible %>
+    <button type="button" class="sr-icon-btn" aria-label="<%= t("shared.dismiss") %>" data-action="notification#hide">
+      <%= sr_icon "x-mark" %>
+    </button>
+  <% end %>
+<% end %>

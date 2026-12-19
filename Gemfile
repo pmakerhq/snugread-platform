@@ -20,7 +20,7 @@ gem "cssbundling-rails"
 gem "jbuilder"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -46,6 +46,8 @@ gem "ruby-vips", "~> 2.3"
 gem "active_storage_validations"
 gem "litestream"
 gem "mission_control-jobs"
+gem "heroicon"
+gem "rails-i18n"
 gem "pagy"
 gem "rswag-api"
 gem "rswag-ui"
@@ -82,5 +84,6 @@ group :test do
   gem "shoulda-matchers"
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
+  gem "capybara-playwright-driver"
   gem "selenium-webdriver"
 end

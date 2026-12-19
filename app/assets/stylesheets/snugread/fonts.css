@@ -1,0 +1,9 @@
+/* Self-hosted fonts (app/assets/fonts). Propshaft resolves the relative urls to digested paths. */
+@font-face { font-family: "Young Serif"; font-weight: 400; font-style: normal; font-display: swap; src: url("young-serif-400.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 400; font-style: normal; font-display: swap; src: url("atkinson-hyperlegible-next-400.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 600; font-style: normal; font-display: swap; src: url("atkinson-hyperlegible-next-600.woff2") format("woff2"); }
+@font-face { font-family: "Atkinson Hyperlegible Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("atkinson-hyperlegible-mono-400.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-weight: 400; font-style: normal; font-display: swap; src: url("newsreader-400.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-weight: 500; font-style: normal; font-display: swap; src: url("newsreader-500.woff2") format("woff2"); }
+@font-face { font-family: "Newsreader"; font-weight: 400; font-style: italic; font-display: swap; src: url("newsreader-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "OpenDyslexic"; font-weight: 400; font-style: normal; font-display: swap; src: url("opendyslexic-400.woff2") format("woff2"); }

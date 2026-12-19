@@ -1,0 +1,20 @@
+<%# Linked list of every error of the record; each link jumps to its field. %>
+<% if record.errors.any? %>
+  <div class="sr-banner sr-banner--danger" role="alert">
+    <%= sr_icon "exclamation-circle" %>
+    <div class="sr-banner__body">
+      <span class="sr-banner__title"><%= t("shared.errors_title", count: record.errors.count) %></span>
+      <ul class="list-disc pl-5">
+        <% record.errors.each do |error| %>
+          <li>
+            <% if error.attribute == :base %>
+              <%= error.full_message %>
+            <% else %>
+              <%= link_to error.full_message, "##{record.model_name.param_key}_#{error.attribute}", class: "underline" %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </div>
+<% end %>

@@ -1,3 +1,121 @@
 ---
 en:
+  activerecord:
+    attributes:
+      user:
+        created_at: Created
+        email_address: Email address
+        password: Password
+        password_confirmation: Password confirmation
+        role: Role
+    errors:
+      models:
+        user:
+          attributes:
+            base:
+              last_admin: There must be at least one active admin
+  admin:
+    users:
+      disablements:
+        create:
+          disabled: User disabled
+          self: You cannot disable your own account
+        destroy:
+          enabled: User enabled
+      edit:
+        submit: Save role
+        title: Edit user
+      index:
+        actions: Actions
+        confirm_disable: Disable %{email}? They will be signed out and will not be able to sign in.
+        confirm_enable: Enable %{email}?
+        copied: Copied
+        copy: Copy link
+        disable: Disable
+        disable_user: Disable %{email}
+        edit: Edit
+        edit_user: Edit %{email}
+        enable: Enable
+        enable_user: Enable %{email}
+        invitation_help: The link works once and expires in 7 days. Send it to the person yourself.
+        invitation_intro: "%{email} was invited. Share this link so they can choose a password."
+        invitation_link: Invitation link
+        invitation_title: Invitation link
+        new: New user
+        status: Status
+        title: Users
+      new:
+        intro: The person receives an invitation link to choose their own password.
+        submit: Create user
+        title: New user
+      update:
+        updated: User updated
   app_name: SnugRead
+  home:
+    show:
+      intro: Signed in as %{email}. Your library will appear here.
+      title: Welcome to SnugRead
+  invitations:
+    edit:
+      intro: Choose a password for %{email}.
+      submit: Save password and sign in
+      title: Accept your invitation
+    invalid: This invitation link is invalid or has expired. Ask an admin for a new one.
+    update:
+      accepted: Welcome to SnugRead
+  passwords:
+    edit:
+      submit: Save password
+      title: Choose a new password
+    invalid_token: The password reset link is invalid or has expired.
+    new:
+      back: Back to sign in
+      intro: Enter your email address. If an account exists, you receive a link to reset your password.
+      submit: Email reset instructions
+      title: Forgot your password?
+    rate_limited: Too many attempts. Try again later.
+    reset: Your password has been reset.
+    sent: If an account exists for this email address, reset instructions were sent.
+  sessions:
+    invalid: Email address or password is incorrect.
+    new:
+      email: Email address
+      forgot: Forgot your password?
+      password: Password
+      submit: Sign in
+      submitting: Signing in
+      title: Sign in
+    rate_limited: Too many attempts. Try again later.
+  setups:
+    create:
+      created: Your admin account is ready
+    new:
+      intro: Create the admin account for this SnugRead instance. Only you will be able to add other people.
+      submit: Create admin account
+      submitting: Creating account
+      title: Welcome to SnugRead
+    rate_limited: Too many attempts. Try again later.
+  shared:
+    account_nav: Account
+    admin: Admin
+    cancel: Cancel
+    dismiss: Dismiss
+    errors_title:
+      one: "%{count} error needs your attention"
+      other: "%{count} errors need your attention"
+    sign_out: Sign out
+    signed_in_as: Signed in as %{email}
+    skip_to_content: Skip to content
+  user_status:
+    active: Active
+    disabled: Disabled
+  users:
+    email: Email address
+    password: Password
+    password_confirmation: Confirm password
+    password_help: At least 8 characters.
+    role: Role
+    role_help: Admins manage users. Members read the library.
+    roles:
+      admin: Admin
+      member: Member

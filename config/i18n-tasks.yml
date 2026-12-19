@@ -162,7 +162,10 @@ search:
 #     - '{devise,simple_form}.*'
 
 ## Consider these keys used:
-# ignore_unused:
+ignore_unused:
+  - "users.roles.*"
+  - "activerecord.*"
+  - "user_status.*"
 # - 'activerecord.attributes.*'
 # - '{devise,kaminari,will_paginate}.*'
 # - 'simple_form.{yes,no}'

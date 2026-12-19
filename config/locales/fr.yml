@@ -1,0 +1,121 @@
+---
+fr:
+  activerecord:
+    attributes:
+      user:
+        created_at: Créé le
+        email_address: Adresse e-mail
+        password: Mot de passe
+        password_confirmation: Confirmation du mot de passe
+        role: Rôle
+    errors:
+      models:
+        user:
+          attributes:
+            base:
+              last_admin: Il doit rester au moins un administrateur actif
+  admin:
+    users:
+      disablements:
+        create:
+          disabled: Utilisateur désactivé
+          self: Vous ne pouvez pas désactiver votre propre compte
+        destroy:
+          enabled: Utilisateur réactivé
+      edit:
+        submit: Enregistrer le rôle
+        title: Modifier l'utilisateur
+      index:
+        actions: Actions
+        confirm_disable: Désactiver %{email} ? Cette personne sera déconnectée et ne pourra plus se connecter.
+        confirm_enable: Réactiver %{email} ?
+        copied: Copié
+        copy: Copier le lien
+        disable: Désactiver
+        disable_user: Désactiver %{email}
+        edit: Modifier
+        edit_user: Modifier %{email}
+        enable: Réactiver
+        enable_user: Réactiver %{email}
+        invitation_help: Le lien ne fonctionne qu'une fois et expire dans 7 jours. Envoyez-le vous-même à la personne.
+        invitation_intro: "%{email} est invité·e. Partagez ce lien pour qu'elle choisisse un mot de passe."
+        invitation_link: Lien d'invitation
+        invitation_title: Lien d'invitation
+        new: Nouvel utilisateur
+        status: Statut
+        title: Utilisateurs
+      new:
+        intro: La personne reçoit un lien d'invitation pour choisir son propre mot de passe.
+        submit: Créer l'utilisateur
+        title: Nouvel utilisateur
+      update:
+        updated: Utilisateur mis à jour
+  app_name: SnugRead
+  home:
+    show:
+      intro: Connecté en tant que %{email}. Votre bibliothèque apparaîtra ici.
+      title: Bienvenue sur SnugRead
+  invitations:
+    edit:
+      intro: Choisissez un mot de passe pour %{email}.
+      submit: Enregistrer le mot de passe et se connecter
+      title: Acceptez votre invitation
+    invalid: Ce lien d'invitation est invalide ou a expiré. Demandez-en un nouveau à un administrateur.
+    update:
+      accepted: Bienvenue sur SnugRead
+  passwords:
+    edit:
+      submit: Enregistrer le mot de passe
+      title: Choisissez un nouveau mot de passe
+    invalid_token: Le lien de réinitialisation est invalide ou a expiré.
+    new:
+      back: Retour à la connexion
+      intro: Saisissez votre adresse e-mail. Si un compte existe, vous recevrez un lien pour réinitialiser votre mot de passe.
+      submit: Envoyer les instructions
+      title: Mot de passe oublié ?
+    rate_limited: Trop de tentatives. Réessayez plus tard.
+    reset: Votre mot de passe a été réinitialisé.
+    sent: Si un compte existe pour cette adresse e-mail, les instructions ont été envoyées.
+  sessions:
+    invalid: L'adresse e-mail ou le mot de passe est incorrect.
+    new:
+      email: Adresse e-mail
+      forgot: Mot de passe oublié ?
+      password: Mot de passe
+      submit: Se connecter
+      submitting: Connexion en cours
+      title: Connexion
+    rate_limited: Trop de tentatives. Réessayez plus tard.
+  setups:
+    create:
+      created: Votre compte administrateur est prêt
+    new:
+      intro: Créez le compte administrateur de cette instance SnugRead. Vous seul pourrez ajouter d'autres personnes.
+      submit: Créer le compte administrateur
+      submitting: Création du compte
+      title: Bienvenue sur SnugRead
+    rate_limited: Trop de tentatives. Réessayez plus tard.
+  shared:
+    account_nav: Compte
+    admin: Administration
+    cancel: Annuler
+    dismiss: Fermer
+    errors_title:
+      one: "%{count} erreur à corriger"
+      other: "%{count} erreurs à corriger"
+    sign_out: Se déconnecter
+    signed_in_as: Connecté en tant que %{email}
+    skip_to_content: Aller au contenu
+  user_status:
+    active: Actif
+    disabled: Désactivé
+  users:
+    email: Adresse e-mail
+    password: Mot de passe
+    password_confirmation: Confirmer le mot de passe
+    password_help: Au moins 8 caractères.
+    role: Rôle
+    role_help: Les administrateurs gèrent les utilisateurs. Les membres lisent la bibliothèque.
+    roles:
+      admin: Administrateur
+      member: Membre
