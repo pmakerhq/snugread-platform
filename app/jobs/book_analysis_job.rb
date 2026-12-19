@@ -12,12 +12,16 @@ class BookAnalysisJob < ApplicationJob
   def perform(book)
     return if book.missing?
 
-    extractor = "Extractors::#{book.format.camelize}".safe_constantize
-    extractor&.new(book)&.call
+    result = Extractors.for(book.format)&.call(book.absolute_path)
+    book.assign_metadata(result, source: "file") if result
     book.update!(status: :ready, error_message: nil)
   rescue *TRANSIENT_ERRORS
     raise
+  rescue Extractors::UnreadableFile => e
+    book.update!(status: :failed, error_message: e.message.truncate(500))
   rescue StandardError => e
     book.update!(status: :failed, error_message: "#{e.class}: #{e.message}".truncate(500))
+  ensure
+    result&.cover&.fetch(:io)&.close
   end
 end
