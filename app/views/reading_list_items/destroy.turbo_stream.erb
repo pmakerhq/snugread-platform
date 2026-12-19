@@ -1,0 +1,7 @@
+<% if params[:from] == "book" %>
+  <%= turbo_stream.replace dom_id(@book, :reading_lists), method: :morph,
+        partial: "reading_lists/book_menu", locals: { book: @book, open: true } %>
+<% else %>
+  <%= turbo_stream.replace dom_id(@reading_list, :items), method: :morph,
+        partial: "reading_lists/items", locals: { reading_list: @reading_list, items: @reading_list.reading_list_items.includes(book: [ :authors, { cover_attachment: :blob } ]).to_a, moved_to: nil } %>
+<% end %>

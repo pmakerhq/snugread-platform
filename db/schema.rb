@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_110034) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_110041) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -210,6 +210,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110034) do
     t.index ["slug"], name: "index_libraries_on_slug", unique: true
   end
 
+  create_table "reading_list_items", force: :cascade do |t|
+    t.integer "reading_list_id", null: false
+    t.integer "book_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_reading_list_items_on_book_id"
+    t.index ["reading_list_id", "book_id"], name: "index_reading_list_items_on_reading_list_id_and_book_id", unique: true
+    t.index ["reading_list_id", "position"], name: "index_reading_list_items_on_reading_list_id_and_position"
+  end
+
+  create_table "reading_lists", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "name", limit: 100, null: false
+    t.text "description"
+    t.integer "reading_list_items_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "name"], name: "index_reading_lists_on_user_id_and_name", unique: true
+    t.index ["user_id"], name: "index_reading_lists_on_user_id"
+  end
+
   create_table "reading_progresses", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "book_id", null: false
@@ -284,6 +306,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_110034) do
   add_foreign_key "epub_repairs", "file_backups"
   add_foreign_key "epub_repairs", "users"
   add_foreign_key "file_backups", "books", on_delete: :nullify
+  add_foreign_key "reading_list_items", "books", on_delete: :cascade
+  add_foreign_key "reading_list_items", "reading_lists", on_delete: :cascade
+  add_foreign_key "reading_lists", "users", on_delete: :cascade
   add_foreign_key "reading_progresses", "books", on_delete: :cascade
   add_foreign_key "reading_progresses", "users"
   add_foreign_key "sessions", "users"

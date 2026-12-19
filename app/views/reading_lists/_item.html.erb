@@ -1,0 +1,29 @@
+<%# locals: (item:, reading_list:, last:, hint_id:, focus: nil) %>
+<% book = item.book %>
+<% available = book.browsable? %>
+<% focus = (focus == "down" ? "up" : "down") if (focus == "down" && last) || (focus == "up" && item.position == 1) %>
+<li id="<%= dom_id(item) %>" class="sr-drag grid-cols-[44px_24px_minmax(0,1fr)] sm:grid-cols-[44px_40px_minmax(0,1fr)_auto]" data-sortable-update-url="<%= reading_list_item_path(reading_list, item) %>">
+  <button class="sr-drag__handle" type="button" aria-label="<%= t("reading_lists.item.drag", title: book.title) %>" aria-describedby="<%= hint_id %>"><%= sr_icon "bars-3" %></button>
+  <span class="sr-drag__pos" aria-hidden="true"><%= item.position %></span>
+  <div class="flex min-w-0 items-center gap-3">
+    <div class="w-10 flex-none [&_.sr-book\_\_generated]:hidden [&_.sr-book\_\_cover]:block"><%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: "40px") if available %></div>
+    <div class="min-w-0">
+      <% if available %>
+        <%= link_to book.title, book_path(book), class: "sr-link block truncate font-semibold" %>
+        <p class="truncate text-body-sm text-ink-muted"><%= book.authors.map(&:name).to_sentence %></p>
+        <%= render BookLengthComponent.new(book: book) %>
+      <% else %>
+        <p class="truncate font-semibold text-ink-muted"><%= book.title %></p>
+        <p><span class="sr-pill"><%= sr_icon "exclamation-circle", small: true %><%= t("reading_lists.item.unavailable") %></span></p>
+      <% end %>
+    </div>
+  </div>
+  <div class="col-span-3 flex items-center justify-end sm:col-span-1">
+    <%= button_to reading_list_item_path(reading_list, item), method: :patch, params: { position: item.position - 1, dir: "up" }, id: dom_id(item, :up), disabled: item.position == 1, data: ({ controller: "autofocus" } if focus == "up"),
+          class: "sr-icon-btn", form_class: "inline", "aria-label": t("reading_lists.item.up", title: book.title) do %><%= sr_icon "arrow-up" %><% end %>
+    <%= button_to reading_list_item_path(reading_list, item), method: :patch, params: { position: item.position + 1, dir: "down" }, id: dom_id(item, :down), disabled: last, data: ({ controller: "autofocus" } if focus == "down"),
+          class: "sr-icon-btn", form_class: "inline", "aria-label": t("reading_lists.item.down", title: book.title) do %><%= sr_icon "arrow-down" %><% end %>
+    <%= button_to reading_list_item_path(reading_list, item), method: :delete, id: dom_id(item, :remove),
+          class: "sr-icon-btn", form_class: "inline", "aria-label": t("reading_lists.item.remove", title: book.title) do %><%= sr_icon "trash" %><% end %>
+  </div>
+</li>

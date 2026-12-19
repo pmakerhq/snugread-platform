@@ -1,0 +1,21 @@
+<% content_for :title, "#{@reading_list.name} · #{t("app_name")}" %>
+
+<p><%= link_to t("browse.back_to", name: t("reading_lists.nav")), reading_lists_path, class: "sr-link" %></p>
+
+<div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+  <div class="min-w-0">
+    <h1 class="font-display text-display-lg break-words"><%= @reading_list.name %></h1>
+  </div>
+  <div class="flex flex-wrap items-center gap-3">
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: edit_reading_list_path(@reading_list), icon: "pencil-square")) { t(".edit") } %>
+    <%= button_to reading_list_path(@reading_list), method: :delete, class: "sr-btn sr-btn--danger", data: { turbo_confirm: t(".delete_confirm", name: @reading_list.name) } do %>
+      <%= sr_icon "trash" %><%= t(".delete") %>
+    <% end %>
+  </div>
+</div>
+
+<% if @reading_list.description.present? %>
+  <p class="mt-4 max-w-prose whitespace-pre-line"><%= @reading_list.description %></p>
+<% end %>
+
+<%= render "reading_lists/items", reading_list: @reading_list, items: @items, moved_to: nil %>

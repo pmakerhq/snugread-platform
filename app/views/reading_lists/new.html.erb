@@ -1,0 +1,4 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<h1 class="mb-8 font-display text-display-lg"><%= t(".title") %></h1>
+<%= render "form", reading_list: @reading_list, submit: t(".submit"), cancel_path: reading_lists_path %>

@@ -1,0 +1,12 @@
+<%# locals: (reading_list:, submit:, cancel_path:) %>
+<%= form_with model: reading_list, class: "grid max-w-2xl gap-6 rounded-xl bg-surface p-6 shadow-sm" do |form| %>
+  <%= render "shared/error_summary", record: reading_list %>
+
+  <%= render Sr::TextFieldComponent.new(form: form, attribute: :name, required: true, autofocus: true, autocomplete: "off") %>
+  <%= render Sr::TextFieldComponent.new(form: form, attribute: :description, multiline: true) %>
+
+  <div class="flex flex-wrap gap-3">
+    <%= render(Sr::ButtonComponent.new(type: :submit)) { submit } %>
+    <%= render(Sr::ButtonComponent.new(variant: :ghost, href: cancel_path)) { t("shared.cancel") } %>
+  </div>
+<% end %>
