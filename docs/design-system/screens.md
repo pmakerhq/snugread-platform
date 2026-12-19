@@ -1,0 +1,56 @@
+# Screen mockups
+
+Every V1 screen has a mockup on the SnugRead screens canvas (Claude Design). Build the page from its
+mockup, with the components in `docs/design-system/components/` and the tokens in
+`app/assets/stylesheets/snugread/tokens.css`. Mockups use sample data: public-domain books, generic
+user names.
+
+Canvas: https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4 (board name in brackets).
+
+## Browse
+
+| Screen | Board | Theme | What it shows |
+| --- | --- | --- | --- |
+| Home | `ScreenHome` | light | Continue reading card with progress and last device, recently added shelf, on deck (next in series), quick stats line. |
+| Home, mobile | `ScreenHomeMobile` | dark, 390 x 844 | Same content stacked, bottom bar (Home, Library, Search, Lists, You). |
+| Library | `ScreenLibrary` | light | Status tabs (All, Reading, To read, Read), smart-shelf chips, sort select, grid or list toggle, cover grid with status and format, bulk selection with a floating action bar, pagination. |
+| Series | `ScreenSeries` | dark | Series stack header, "6 of 20 read", books in reading order with numbers, a missing volume shown as "Not in library", continue the series card. |
+| Author | `ScreenAuthor` | light | Initial avatar, name, years, short bio, books grouped by series then standalone. |
+| Book | `ScreenBook` | light | Large cover, title, author, series position, Resume, "Add to list" menu open, metadata grid (format, size, pages, language, ISBN, file path and SHA-256 in mono), description, progress per device, possible duplicate notice. |
+
+## Manage the library
+
+| Screen | Board | Theme | What it shows |
+| --- | --- | --- | --- |
+| Upload | `ScreenUpload` | light | Target library select (writable libraries only), dropzone in dragover state, per-file rows: uploading, analyzing, done, duplicate (links to the existing book), error with a plain message. |
+| Library settings | `ScreenLibrarySettings` | light | One expandable card per library; managed versus external folder as radio cards; external folder is read-only by default, with its path, last scan, Scan now, watch toggle, write toggle off, "never modifies or deletes" banner; danger zone (books stay on disk). |
+| Duplicates | `ScreenDuplicates` | dark | Group list with review state, "4 of 12 groups reviewed", two candidates side by side with a radio to keep one, differing fields marked with an icon and a word, Merge, Not duplicates, Skip; Delete file only for a managed copy. |
+| Problem files | `ScreenProblems` | light | Tabs by reason with counts, rows with reason pill, library, path, detected at, Retry, Ignore, Copy folder path; one row expanded with technical details in mono. |
+| Collections and reading lists | `ScreenCollections` | light | Collection cards with cover mosaics; an open reading list with drag items, one being dragged, Move up and Move down buttons, share toggle. |
+| Saved filters | `ScreenSavedFilters` | light | Filter list, builder rows joined by "and", match all or any, live count, preview shelf, Save filter modal open. |
+
+## Read, stats, onboarding
+
+| Screen | Board | Theme | What it shows |
+| --- | --- | --- | --- |
+| EPUB reader | `ScreenReaderEpub` | sepia | Minimal top bar, book text in Newsreader 20/32 at 65ch, progress footer, display settings panel: theme swatches, font (including OpenDyslexic), size, line height, margins, justify, page turns or scroll. |
+| PDF reader | `ScreenReaderPdf` | dark | Page number input, zoom, fit width, thumbnail rail, light page on the dark ground. |
+| Comic reader | `ScreenReaderComic` | dark | Full-bleed spread, reading direction, single or double page, fit, page scrubber. |
+| EPUB reader, mobile | `ScreenReaderMobile` | dark, 390 x 844 | Display settings as a bottom sheet. |
+| Reading stats | `ScreenStats` | light | One main chart (minutes per day, current week in accent), three figures, most-read authors with thin bars, finished shelf. |
+| Sign in | `ScreenSignIn` | light | Magic link form, "Check your inbox" with resend countdown, invalid email state. |
+| First-run setup | `ScreenSetup` | light | Steps named Your account, First library, Ready; managed or external folder radio cards, folder path with validation, what happens next. |
+
+## Patterns built inline in the mockups
+
+These patterns appear in the mockups but are not yet `.sr-*` components. Add each one to the design system
+(artifact, then `components.css` and a card here) before building the first screen that needs it:
+
+- Radio card (library type, setup): bordered choice card with title, description and a native radio.
+- Segmented control (reader settings, grid or list toggle): buttons with `aria-pressed`.
+- Data table (problem files, duplicate comparison): header row, aligned columns, row states.
+- Step indicator (setup): named steps, `aria-current="step"`.
+- Bottom sheet (mobile reader settings).
+- Filter chip (library smart shelves), 44px tall, `aria-pressed`.
+- Breadcrumb, stat figure card, settings card with danger zone, collection mosaic, metadata `dl` grid.
+- Spinner (`.sr-spin` exists; the analyzing upload row uses it).
