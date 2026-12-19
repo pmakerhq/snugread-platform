@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnugRead — Simple self-hosted e-book library</title>
+  <meta name="description" content="SnugRead is a simple, self-hosted e-book library. Your whole library, available and synced on every device, reading progress included.">
+  <meta property="og:title" content="SnugRead">
+  <meta property="og:description" content="A simple, self-hosted e-book library.">
+  <meta property="og:url" content="https://snugread.com">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📖</text></svg>">
+  <style>
+    :root {
+      --bg: #f7f3ec; --fg: #2b2622; --muted: #6f655c; --accent: #b4532a;
+      --card: #fffdf9; --border: #e4dccf; --code-bg: #2b2622; --code-fg: #f7f3ec;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1917; --fg: #ede6dc; --muted: #a39789; --accent: #e07a4b;
+        --card: #24201d; --border: #3a332d; --code-bg: #0f0d0c; --code-fg: #ede6dc;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font: 17px/1.6 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    }
+    main { max-width: 680px; margin: 0 auto; padding: 72px 24px 48px; }
+    h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.01em; }
+    h2 { font-size: 1.15rem; margin: 48px 0 12px; }
+    .tagline { font-size: 1.25rem; color: var(--muted); margin: 0 0 32px; }
+    .status {
+      display: inline-block; font: 600 0.8rem/1 system-ui, sans-serif;
+      padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px;
+      color: var(--muted); margin-bottom: 24px;
+    }
+    ul { padding-left: 1.2em; }
+    li { margin: 6px 0; }
+    pre {
+      background: var(--code-bg); color: var(--code-fg); padding: 16px 18px;
+      border-radius: 8px; overflow-x: auto; font: 14px/1.5 ui-monospace, Menlo, monospace;
+    }
+    a { color: var(--accent); }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    .button {
+      font: 600 0.95rem/1 system-ui, sans-serif; text-decoration: none;
+      padding: 12px 18px; border-radius: 8px; border: 1px solid var(--accent);
+    }
+    .button.primary { background: var(--accent); color: var(--bg); }
+    .button:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+    footer {
+      margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border);
+      color: var(--muted); font: 0.85rem/1.5 system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="status">Early stage · not ready for daily use yet</span>
+    <h1>SnugRead</h1>
+    <p class="tagline">A simple, self-hosted e-book library. Your whole library, available and synced on every device, reading progress included.</p>
+
+    <div class="actions">
+      <a class="button primary" href="https://github.com/pmakerhq/snugread-platform">View on GitHub</a>
+      <a class="button" href="https://github.com/pmakerhq/snugread-platform#run-with-docker">Install</a>
+    </div>
+
+    <h2>Why SnugRead</h2>
+    <ul>
+      <li><strong>Simple.</strong> One container, one volume, nothing else to run.</li>
+      <li><strong>Yours.</strong> Runs on your own server; your books never leave it.</li>
+      <li><strong>Open source.</strong> AGPL-3.0, built in the open with the community.</li>
+    </ul>
+
+    <h2>Run it</h2>
+    <pre><code>curl -O https://raw.githubusercontent.com/pmakerhq/snugread-platform/main/docker-compose.yml
+docker compose up -d</code></pre>
+    <p>Images for <code>linux/amd64</code> and <code>linux/arm64</code> are published on GitHub Container Registry.</p>
+
+    <footer>
+      SnugRead · <a href="https://github.com/pmakerhq/snugread-platform/blob/main/LICENSE">AGPL-3.0</a> ·
+      <a href="https://github.com/pmakerhq/snugread-platform/blob/main/CONTRIBUTING.md">Contribute</a>
+    </footer>
+  </main>
+</body>
+</html>
