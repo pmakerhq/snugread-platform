@@ -2,8 +2,8 @@
 # check=error=true
 
 # This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t snug_read .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name snug_read snug_read
+# docker build -t snugread .
+# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name snugread snugread
 
 # For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
 
@@ -85,6 +85,12 @@ COPY --chown=rails:rails --from=build /rails /rails
 
 # Entrypoint prepares the database.
 ENTRYPOINT ["/rails/bin/docker-entrypoint"]
+
+# Databases and uploaded files live in a single persistent volume
+VOLUME /rails/storage
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD curl -fsS http://localhost/up || exit 1
 
 # Start server via Thruster by default, this can be overwritten at runtime
 EXPOSE 80
