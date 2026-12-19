@@ -80,9 +80,11 @@ module Snugread
     # Minimal one-font PDF with Title/Author metadata and one text line per page. `info` replaces the
     # info dictionary body with raw PDF syntax ("" = empty dictionary); `encrypted` adds a standard
     # security handler whose user password is unknown, so readers cannot open it.
-    def pdf(path, title:, author: "Unknown", pages: 3, info: nil, encrypted: false)
+    # `outline` is a list of [title, page] bookmarks.
+    def pdf(path, title:, author: "Unknown", pages: 3, info: nil, encrypted: false, outline: [])
       path = prepare(path)
-      objects = [ "<< /Type /Catalog /Pages 2 0 R >>",
+      outlines_id = 4 + (pages * 2)
+      objects = [ "<< /Type /Catalog /Pages 2 0 R#{" /Outlines #{outlines_id} 0 R" if outline.any?} >>",
                   "<< /Type /Pages /Kids [#{(0...pages).map { |i| "#{4 + (i * 2)} 0 R" }.join(' ')}] /Count #{pages} >>",
                   "<< #{info || "/Title (#{pdf_escape(title)}) /Author (#{pdf_escape(author)})"} >>" ]
       pages.times do |i|
@@ -90,6 +92,16 @@ module Snugread
         objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents #{5 + (i * 2)} 0 R " \
                    "/Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>"
         objects << "<< /Length #{stream.bytesize} >>\nstream\n#{stream}\nendstream"
+      end
+      if outline.any?
+        first_item = outlines_id + 1
+        last_item = outlines_id + outline.size
+        objects << "<< /Type /Outlines /First #{first_item} 0 R /Last #{last_item} 0 R /Count #{outline.size} >>"
+        outline.each_with_index do |(text, page), i|
+          id = first_item + i
+          links = [ ("/Prev #{id - 1} 0 R" if i.positive?), ("/Next #{id + 1} 0 R" if id < last_item) ].compact.join(" ")
+          objects << "<< /Title (#{pdf_escape(text)}) /Parent #{outlines_id} 0 R #{links} /Dest [#{4 + ((page - 1) * 2)} 0 R /Fit] >>"
+        end
       end
       objects << "<< /Filter /Standard /V 1 /R 2 /P -4 /O <#{'11' * 32}> /U <#{'22' * 32}> >>" if encrypted
       out = +"%PDF-1.4\n"

@@ -36,6 +36,17 @@ RSpec.describe "Book files", :library_roots, type: :request do
       expect(response.headers["Content-Range"]).to start_with("bytes 0-3/")
     end
 
+    it "serves a PDF as application/pdf and answers Range with 206" do
+      sample_books.pdf(root.join("guide.pdf"), title: "Guide")
+      pdf = create(:book, library: library, relative_path: "guide.pdf", format: "pdf", status: "ready")
+
+      get book_file_path(pdf), headers: { "Range" => "bytes=0-4" }
+
+      expect(response).to have_http_status(:partial_content)
+      expect(response.headers["Content-Type"]).to start_with("application/pdf")
+      expect(response.body).to eq("%PDF-")
+    end
+
     it "takes the content type from the book format, not the file name" do
       sample_books.mobi(root.join("kindle.azw3"), title: "Kindle")
       azw3 = create(:book, library: library, relative_path: "kindle.azw3", format: "azw3", status: "ready")

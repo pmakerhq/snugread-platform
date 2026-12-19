@@ -1,0 +1,21 @@
+---
+en:
+  reader:
+    loading_pdf: Opening the PDF
+    pdf:
+      announce: Page {page} of {count}
+      controls: Page and zoom controls
+      error:
+        password: SnugRead cannot ask for a password yet. You can download the file and open it in another app.
+        password_title: This PDF is password protected
+        title: This PDF could not be opened
+        unreadable: The file is damaged, so it cannot be displayed here. You can still download it.
+      first: First page
+      fit_page: Fit page
+      fit_width: Fit width
+      last: Last page
+      page: Page
+      single_page: Single page
+      zoom: Zoom
+      zoom_in: Zoom in
+      zoom_out: Zoom out

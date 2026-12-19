@@ -20,9 +20,15 @@ class ReadersController < ApplicationController
   before_action :set_book
 
   def show
-    return render :unsupported, status: :unprocessable_content unless @book.reflowable?
+    return render :unsupported, status: :unprocessable_content unless @book.reflowable? || @book.format_pdf?
 
-    render layout: "reader"
+    if @book.format_pdf?
+      # PDF.js runs its parser in a worker loaded from this origin (blob: kept for its fallbacks).
+      request.content_security_policy.worker_src :self, :blob
+      render :pdf, layout: "reader"
+    else
+      render layout: "reader"
+    end
   end
 
   private

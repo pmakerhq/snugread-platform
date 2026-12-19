@@ -42,3 +42,6 @@
 !/app/assets/builds/.keep
 
 /node_modules
+
+# pdfjs-dist cmaps, standard fonts and wasm, copied by `yarn build`
+/public/pdfjs

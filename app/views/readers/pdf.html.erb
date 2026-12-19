@@ -1,0 +1,64 @@
+<% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "pdf_reader" %>
+  <%= javascript_include_tag "pdf_reader", type: "module" %>
+<% end %>
+
+<div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog"
+     data-action="reader:toc->reader-toc#load reader-toc:goto->reader-pdf#goTo"
+     data-reader-pdf-file-url-value="<%= book_file_path(@book) %>"
+     data-reader-pdf-worker-url-value="<%= asset_path("pdf.worker.min.js") %>"
+     data-reader-pdf-announce-value="<%= t("reader.pdf.announce", page: "{page}", count: "{count}") %>">
+  <%= render Reader::ToolbarComponent.new(book: @book) %>
+
+  <div class="flex flex-none flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-surface px-2 py-1 sm:px-4" role="toolbar" aria-label="<%= t("reader.pdf.controls") %>">
+    <div class="flex items-center gap-1">
+      <%= render Sr::IconButtonComponent.new(icon: "chevron-double-left", label: t("reader.pdf.first"), disabled: true, data: { reader_pdf_target: "first", action: "reader-pdf#first" }) %>
+      <%= render Sr::IconButtonComponent.new(icon: "chevron-left", label: t("reader.previous_page"), disabled: true, data: { reader_pdf_target: "previous", action: "reader-pdf#previous" }) %>
+      <label for="pdf-page" class="sr-sr-only"><%= t("reader.pdf.page") %></label>
+      <input id="pdf-page" class="sr-input w-16 px-2 text-center tabular-nums" inputmode="numeric" autocomplete="off"
+             data-reader-pdf-target="pageInput" data-action="change->reader-pdf#jump focus->reader-pdf#selectInput">
+      <span class="whitespace-nowrap px-1 text-ink-muted tabular-nums" aria-hidden="true">/ <span data-reader-pdf-target="count">…</span></span>
+      <%= render Sr::IconButtonComponent.new(icon: "chevron-right", label: t("reader.next_page"), disabled: true, data: { reader_pdf_target: "next", action: "reader-pdf#next" }) %>
+      <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.pdf.last"), disabled: true, data: { reader_pdf_target: "last", action: "reader-pdf#last" }) %>
+    </div>
+    <div class="flex items-center gap-1">
+      <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass-minus", label: t("reader.pdf.zoom_out"), disabled: true, data: { reader_pdf_target: "zoomOut", action: "reader-pdf#zoomOut" }) %>
+      <label for="pdf-zoom" class="sr-sr-only"><%= t("reader.pdf.zoom") %></label>
+      <select id="pdf-zoom" class="sr-select w-32" disabled data-reader-pdf-target="zoom" data-action="change->reader-pdf#setZoom">
+        <option value="page-fit"><%= t("reader.pdf.fit_page") %></option>
+        <option value="page-width"><%= t("reader.pdf.fit_width") %></option>
+        <% [ 50, 75, 100, 125, 150, 200, 300, 400 ].each do |percent| %>
+          <option value="<%= percent / 100.0 %>"><%= percent %>%</option>
+        <% end %>
+      </select>
+      <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass-plus", label: t("reader.pdf.zoom_in"), disabled: true, data: { reader_pdf_target: "zoomIn", action: "reader-pdf#zoomIn" }) %>
+      <%= render Sr::IconButtonComponent.new(icon: "document", label: t("reader.pdf.single_page"), pressed: false, disabled: true, data: { reader_pdf_target: "single", action: "reader-pdf#toggleSingle" }) %>
+    </div>
+  </div>
+
+  <div class="relative min-h-0 flex-1">
+    <%# PDFViewer only accepts a div as its scroll container. %>
+    <div id="main" role="main" class="absolute inset-0 overflow-auto outline-none" tabindex="-1" data-reader-pdf-target="container">
+      <div class="pdfViewer" data-reader-pdf-target="viewer"></div>
+    </div>
+
+    <div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-paper" data-reader-pdf-target="loading" role="status">
+      <%= sr_icon "arrow-path", class: "sr-spin" %>
+      <p class="m-0 text-ink-muted"><%= t("reader.loading_pdf") %> <span class="tabular-nums" data-reader-pdf-target="loadingPercent"></span></p>
+    </div>
+
+    <div class="sr-empty absolute inset-0 z-10 m-0 max-w-none justify-center bg-paper" role="alert" data-reader-pdf-target="error" hidden>
+      <h1 class="sr-empty__title" data-reader-pdf-target="errorTitle" data-password="<%= t("reader.pdf.error.password_title") %>"><%= t("reader.pdf.error.title") %></h1>
+      <p class="sr-empty__text" data-reader-pdf-target="errorText"
+         data-default="<%= t("reader.pdf.error.unreadable") %>" data-password="<%= t("reader.pdf.error.password") %>" data-not-found="<%= t("reader.error.not_found") %>"><%= t("reader.pdf.error.unreadable") %></p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <%= render(Sr::ButtonComponent.new(href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("reader.error.download") } %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: book_path(@book), icon: "arrow-left", data: { turbo: false })) { t("reader.back_to_book") } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-sr-only" aria-live="polite" data-reader-pdf-target="announcer"></div>
+  <%= render Reader::TocComponent.new %>
+</div>

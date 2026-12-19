@@ -1,0 +1,21 @@
+---
+fr:
+  reader:
+    loading_pdf: Ouverture du PDF
+    pdf:
+      announce: Page {page} sur {count}
+      controls: Commandes de page et de zoom
+      error:
+        password: SnugRead ne sait pas encore demander de mot de passe. Vous pouvez télécharger le fichier et l'ouvrir dans une autre application.
+        password_title: Ce PDF est protégé par un mot de passe
+        title: Ce PDF ne peut pas être ouvert
+        unreadable: Le fichier est endommagé, il ne peut donc pas être affiché ici. Vous pouvez quand même le télécharger.
+      first: Première page
+      fit_page: Page entière
+      fit_width: Pleine largeur
+      last: Dernière page
+      page: Page
+      single_page: Page unique
+      zoom: Zoom
+      zoom_in: Zoom avant
+      zoom_out: Zoom arrière
