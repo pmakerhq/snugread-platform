@@ -18,3 +18,6 @@ application.register("library-form", LibraryFormController)
 
 import UploadController from "./upload_controller"
 application.register("upload", UploadController)
+
+import AutoSubmitController from "./auto_submit_controller"
+application.register("auto-submit", AutoSubmitController)

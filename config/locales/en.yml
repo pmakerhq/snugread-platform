@@ -51,10 +51,6 @@ en:
       update:
         updated: User updated
   app_name: SnugRead
-  home:
-    show:
-      intro: Signed in as %{email}. Your library will appear here.
-      title: Welcome to SnugRead
   invitations:
     edit:
       intro: Choose a password for %{email}.

@@ -1,0 +1,77 @@
+---
+en:
+  books:
+    show:
+      file_missing: The file is no longer on disk. It will be flagged on the next scan.
+  browse:
+    author:
+      standalone: Standalone books
+    authors:
+      empty_text: Authors appear here once books have been analyzed.
+      empty_title: No authors yet
+    back_to: Back to %{name}
+    book_count:
+      one: "%{count} book"
+      other: "%{count} books"
+      zero: No books
+    book_number: book %{position}
+    breadcrumb: Where you are
+    description: Description
+    details: Details
+    download: Download
+    fields:
+      file_size: File size
+      format: Format
+      isbn: ISBN
+      language: Language
+      library: Library
+      page_count: Pages
+      published_on: Published
+      publisher: Publisher
+      relative_path: File path
+      status: Status
+    libraries:
+      create: Create a library
+      empty_admin: Create a library to start building the shelves.
+      empty_title: No library yet
+      empty_user: Ask an administrator to create a library.
+    library:
+      empty_text: Books appear here once a scan has found them.
+      empty_title: No books yet
+      rescan: Rescan now
+    more_by_author: More by %{name}
+    more_in_series: More in this series
+    nav:
+      authors: Authors
+      label: Browse
+      libraries: Libraries
+      series: Series
+    pagination:
+      label: Pagination
+      next: Next
+      page: Page %{page} of %{pages}
+      previous: Previous
+    processing: Processing
+    roles:
+      ann: annotator
+      aui: introduction
+      edt: editor
+      ill: illustrator
+      pfr: proofreader
+      trl: translator
+      wpr: preface
+    series:
+      empty_text: Series appear here once books with a series have been analyzed.
+      empty_title: No series yet
+    series_position: "%{name}, book %{position}"
+    series_position_short: Book
+    sort:
+      added: Recently added
+      apply: Sort
+      author: Author
+      label: Sort by
+      title: Title
+    status:
+      pending: Processing
+      ready: Ready
+    subjects: Subjects

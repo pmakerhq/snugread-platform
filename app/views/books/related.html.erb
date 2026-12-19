@@ -1,0 +1,8 @@
+<%= turbo_frame_tag "related_#{@kind}", class: "mt-14 block" do %>
+  <% if @books.any? %>
+    <section aria-labelledby="related-<%= @kind %>-heading">
+      <h2 class="sr-h2" id="related-<%= @kind %>-heading"><%= @kind == "series" ? t("browse.more_in_series") : t("browse.more_by_author", name: @book.authors.first.name) %></h2>
+      <div class="mt-4"><%= render Sr::BookGridComponent.new(books: @books, show_library: @books.any? { |book| book.library_id != @book.library_id }) %></div>
+    </section>
+  <% end %>
+<% end %>

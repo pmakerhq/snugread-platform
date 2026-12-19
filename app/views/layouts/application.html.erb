@@ -40,7 +40,7 @@
       <%= render "shared/header" %>
     <% end %>
 
-    <main id="main" class="<%= authenticated? ? "mx-auto w-full max-w-5xl px-4 py-8 sm:px-8" : "mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-4 py-12" %>">
+    <main id="main" class="<%= authenticated? ? "mx-auto w-full #{content_for?(:wide) ? "max-w-7xl" : "max-w-5xl"} px-4 py-8 sm:px-8" : "mx-auto grid min-h-dvh w-full max-w-md content-center gap-8 px-4 py-12" %>">
       <% unless authenticated? %>
         <%= render "shared/brand", size: "h-14" %>
       <% end %>

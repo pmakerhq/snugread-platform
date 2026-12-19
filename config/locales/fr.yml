@@ -51,10 +51,6 @@ fr:
       update:
         updated: Utilisateur mis à jour
   app_name: SnugRead
-  home:
-    show:
-      intro: Connecté en tant que %{email}. Votre bibliothèque apparaîtra ici.
-      title: Bienvenue sur SnugRead
   invitations:
     edit:
       intro: Choisissez un mot de passe pour %{email}.

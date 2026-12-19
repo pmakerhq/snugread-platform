@@ -1,0 +1,89 @@
+<% title = @book.title.presence || File.basename(@book.relative_path, ".*") %>
+<% content_for :title, "#{title} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+<% book_authors = @book.book_authors.includes(:author) %>
+
+<nav aria-label="<%= t("browse.breadcrumb") %>" class="text-ink-muted">
+  <%= link_to @book.library.name, library_path(@book.library.slug), class: "sr-link" %>
+  <% if @book.series %>
+    <span aria-hidden="true">/</span> <%= link_to @book.series.name, series_path(@book.series), class: "sr-link" %>
+  <% end %>
+</nav>
+
+<div class="mt-6 grid gap-8 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-14">
+  <div class="mx-auto flex w-full max-w-[16rem] flex-col md:max-w-none">
+    <%= render Sr::CoverComponent.new(book: @book, alt: title, variants: %i[ medium large ], sizes: "(min-width: 768px) 320px, 256px", lazy: false) %>
+  </div>
+
+  <div class="flex min-w-0 flex-col gap-6">
+    <div class="flex flex-col gap-3">
+      <h1 class="font-display text-display-lg"><%= title %></h1>
+      <% if book_authors.any? %>
+        <p class="text-body-lg">
+          <%= safe_join(book_authors.map { |entry|
+            link = link_to(entry.author.name, author_path(entry.author), class: "sr-link")
+            entry.role == "author" ? link : safe_join([ link, " (#{t("browse.roles.#{entry.role}", default: entry.role)})" ])
+          }, ", ") %>
+        </p>
+      <% end %>
+      <% if @book.series %>
+        <p class="text-ink-muted">
+          <%= link_to @book.series.name, series_path(@book.series), class: "sr-link" %><% if @book.series_position_label %>, <%= t("browse.book_number", position: @book.series_position_label) %><% end %>
+        </p>
+      <% end %>
+      <% if @book.pending? %>
+        <p><span class="sr-pill sr-pill--info"><%= sr_icon "arrow-path", small: true %><%= t("browse.processing") %></span></p>
+      <% end %>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <%# Slot for the Read button (web reader). %>
+      <%= yield :book_actions %>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("browse.download") } %>
+    </div>
+
+    <% if @book.description.present? %>
+      <section aria-labelledby="description-heading" class="flex flex-col gap-2">
+        <h2 class="sr-h3" id="description-heading"><%= t("browse.description") %></h2>
+        <p class="max-w-prose whitespace-pre-line"><%= @book.description %></p>
+      </section>
+    <% end %>
+
+    <% if @book.tags.any? %>
+      <section aria-labelledby="subjects-heading" class="flex flex-col gap-2">
+        <h2 class="sr-h3" id="subjects-heading"><%= t("browse.subjects") %></h2>
+        <ul class="flex flex-wrap gap-2">
+          <% @book.tags.each do |tag| %><li class="sr-pill min-w-0 max-w-full whitespace-normal"><%= tag.name %></li><% end %>
+        </ul>
+      </section>
+    <% end %>
+
+    <section aria-labelledby="details-heading" class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+      <h2 class="sr-h3" id="details-heading"><%= t("browse.details") %></h2>
+      <%= render Sr::MetadataListComponent.new(items: [
+        [ t("browse.fields.language"), @book.language ],
+        [ t("browse.fields.publisher"), @book.publisher ],
+        [ t("browse.fields.published_on"), (l(@book.published_on, format: :long) if @book.published_on) ],
+        [ t("browse.fields.isbn"), @book.isbn ],
+        [ t("browse.fields.page_count"), @book.page_count ],
+        [ t("browse.fields.library"), link_to(@book.library.name, library_path(@book.library.slug), class: "sr-link") ],
+        [ t("browse.fields.format"), @book.format.upcase ],
+        [ t("browse.fields.file_size"), number_to_human_size(@book.file_size) ],
+        [ t("browse.fields.status"), t("browse.status.#{@book.status}") ],
+        [ t("browse.fields.relative_path"), @book.relative_path, :mono ]
+      ]) %>
+    </section>
+  </div>
+</div>
+
+<% if @book.series %>
+  <%= turbo_frame_tag "related_series", src: related_book_path(@book, kind: :series), loading: :lazy, class: "mt-14 block" do %>
+    <%= render "books/skeleton" %>
+  <% end %>
+<% end %>
+
+<% if @book.authors.any? %>
+  <%= turbo_frame_tag "related_author", src: related_book_path(@book, kind: :author), loading: :lazy, class: "mt-14 block" do %>
+    <%= render "books/skeleton" %>
+  <% end %>
+<% end %>

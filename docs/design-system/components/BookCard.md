@@ -21,10 +21,13 @@ A book as its cover: stitched spine, format chip, reading progress, then title, 
 | `selected:` | `false`, `true` | Initial checkbox state in select mode. |
 | `current:` | `false`, `true` | `aria-current="true"`, for "the book you just opened". |
 | `size:` | `:md` (default), `:sm` | `:sm` for phone grids; it only changes the generated title size. |
+| `show_library:` | `false` (default), `true` | Appends the library name to the author line, for grids that mix libraries (series page, related books). |
+
+The cover also carries `.sr-book__position` (top right, a pill with the series volume, `1.5` for fractional ones; the full text "Series, book N" is its `title`) and, for books still being analyzed, a "Processing" `.sr-pill--info` under the author. Cards are links with `data-turbo-frame="_top"` so they leave any frame they sit in.
 
 Slots: `badge` (optional, for example a duplicate pill rendered by the problem files page).
 
-Covers come from Active Storage variants (`book.cover.variant(:card)`). When there is no cover, the component renders `.sr-book__generated` on `var(--cover-N)`, N = `book.id % 6 + 1`.
+Covers come from Active Storage variants: `Sr::CoverComponent` renders a lazy `<img>` with `srcset` thumb (200w, 1x) and medium (400w, 2x), `width`/`height` 2:3 and the `.sr-book__cover` aspect ratio, so nothing shifts while images load and the `cover-N` color is the placeholder. The variants `thumb` and `medium` are pre-generated when the cover is attached; the book page uses `medium` and `large`. The card image has an empty `alt` (the title below names the link); the book page image uses the title as `alt`. When there is no cover, the component renders `.sr-book__generated` on `var(--cover-N)`, N = `book.id % 6 + 1`.
 
 ## Markup
 

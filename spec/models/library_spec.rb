@@ -1,5 +1,24 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: libraries
+#
+#  id              :integer          not null, primary key
+#  kind            :string           not null
+#  last_scanned_at :datetime
+#  name            :string           not null
+#  path            :string           not null
+#  slug            :string           not null
+#  writable        :boolean          default(FALSE), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#
+# Indexes
+#
+#  index_libraries_on_path  (path) UNIQUE
+#  index_libraries_on_slug  (slug) UNIQUE
+#
 RSpec.describe Library, :library_roots do
   def external(name: "Comics", path: external_root.join("comics"), **attrs)
     Pathname(path).mkpath

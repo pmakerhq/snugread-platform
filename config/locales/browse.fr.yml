@@ -1,0 +1,77 @@
+---
+fr:
+  books:
+    show:
+      file_missing: Le fichier n'est plus sur le disque. Il sera signalé au prochain scan.
+  browse:
+    author:
+      standalone: Livres indépendants
+    authors:
+      empty_text: Les auteurs apparaissent ici une fois les livres analysés.
+      empty_title: Aucun auteur pour le moment
+    back_to: Retour à %{name}
+    book_count:
+      one: "%{count} livre"
+      other: "%{count} livres"
+      zero: Aucun livre
+    book_number: tome %{position}
+    breadcrumb: Où vous êtes
+    description: Description
+    details: Détails
+    download: Télécharger
+    fields:
+      file_size: Taille du fichier
+      format: Format
+      isbn: ISBN
+      language: Langue
+      library: Bibliothèque
+      page_count: Pages
+      published_on: Publication
+      publisher: Éditeur
+      relative_path: Chemin du fichier
+      status: Statut
+    libraries:
+      create: Créer une bibliothèque
+      empty_admin: Créez une bibliothèque pour commencer à remplir vos étagères.
+      empty_title: Aucune bibliothèque pour le moment
+      empty_user: Demandez à un administrateur de créer une bibliothèque.
+    library:
+      empty_text: Les livres apparaissent ici une fois trouvés par une analyse.
+      empty_title: Aucun livre pour le moment
+      rescan: Relancer l'analyse
+    more_by_author: Plus de %{name}
+    more_in_series: Dans la même série
+    nav:
+      authors: Auteurs
+      label: Parcourir
+      libraries: Bibliothèques
+      series: Séries
+    pagination:
+      label: Pagination
+      next: Suivant
+      page: Page %{page} sur %{pages}
+      previous: Précédent
+    processing: Analyse en cours
+    roles:
+      ann: annotateur
+      aui: introduction
+      edt: éditeur
+      ill: illustrateur
+      pfr: correcteur
+      trl: traducteur
+      wpr: préface
+    series:
+      empty_text: Les séries apparaissent ici une fois les livres analysés.
+      empty_title: Aucune série pour le moment
+    series_position: "%{name}, tome %{position}"
+    series_position_short: Tome
+    sort:
+      added: Ajoutés récemment
+      apply: Trier
+      author: Auteur
+      label: Trier par
+      title: Titre
+    status:
+      pending: Analyse en cours
+      ready: Prêt
+    subjects: Sujets

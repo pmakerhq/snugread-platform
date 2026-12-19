@@ -1,7 +1,12 @@
 <header class="border-b border-line bg-surface">
-  <div class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
+  <div class="mx-auto flex w-full <%= content_for?(:wide) ? "max-w-7xl" : "max-w-5xl" %> flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
     <%= render "shared/brand" %>
-    <nav class="flex flex-wrap items-center gap-2" aria-label="<%= t("shared.account_nav") %>">
+    <nav class="sr-tabs" aria-label="<%= t("browse.nav.label") %>">
+      <%= link_to t("browse.nav.libraries"), libraries_path, class: "sr-tab", "aria-current": ("page" if controller_name == "libraries" || controller_name == "home" || controller_name == "books") %>
+      <%= link_to t("browse.nav.series"), series_index_path, class: "sr-tab", "aria-current": ("page" if controller_name == "series") %>
+      <%= link_to t("browse.nav.authors"), authors_path, class: "sr-tab", "aria-current": ("page" if controller_name == "authors") %>
+    </nav>
+    <nav class="flex flex-wrap items-center gap-2 lg:ml-auto" aria-label="<%= t("shared.account_nav") %>">
       <span class="text-body-sm text-ink-muted px-2"><%= t("shared.signed_in_as", email: Current.user.email_address) %></span>
       <%= render(Sr::ButtonComponent.new(variant: :ghost, href: account_api_tokens_path, icon: "key")) { t("shared.api_tokens") } %>
       <% if (upload_library = Library.managed.order(:name).first) %>

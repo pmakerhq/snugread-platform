@@ -31,14 +31,17 @@
 #
 # Indexes
 #
-#  index_books_on_checksum                      (checksum)
-#  index_books_on_isbn                          (isbn)
-#  index_books_on_library_id                    (library_id)
-#  index_books_on_library_id_and_relative_path  (library_id,relative_path) UNIQUE
-#  index_books_on_series_id                     (series_id)
-#  index_books_on_status                        (status)
-#  index_books_on_status_and_library_id         (status,library_id)
-#  index_books_on_updated_at_and_id             (updated_at,id)
+#  index_books_on_checksum                                  (checksum)
+#  index_books_on_isbn                                      (isbn)
+#  index_books_on_library_id                                (library_id)
+#  index_books_on_library_id_and_created_at                 (library_id,created_at)
+#  index_books_on_library_id_and_relative_path              (library_id,relative_path) UNIQUE
+#  index_books_on_library_id_and_removed_at_and_sort_title  (library_id,removed_at,sort_title)
+#  index_books_on_series_id                                 (series_id)
+#  index_books_on_series_id_and_series_position             (series_id,series_position)
+#  index_books_on_status                                    (status)
+#  index_books_on_status_and_library_id                     (status,library_id)
+#  index_books_on_updated_at_and_id                         (updated_at,id)
 #
 # Foreign Keys
 #

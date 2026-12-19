@@ -1,0 +1,10 @@
+<% content_for :title, "#{@series.name} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<p><%= link_to t("browse.back_to", name: t("browse.nav.series")), series_index_path, class: "sr-link" %></p>
+<h1 class="mt-2 font-display text-display-lg"><%= @series.name %></h1>
+<p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @books.size) %></p>
+
+<div class="mt-8">
+  <%= render Sr::BookGridComponent.new(books: @books, show_library: @books.map(&:library_id).uniq.size > 1) %>
+</div>

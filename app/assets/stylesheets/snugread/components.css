@@ -207,6 +207,17 @@
   .sr-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 28px; align-items: end; padding: 0 12px; }
   .sr-shelf__plank { height: 14px; border-radius: 4px; background: var(--shelf); box-shadow: inset 0 2px 0 rgba(255,255,255,0.14), 0 10px 16px rgba(0,0,0,0.18); }
 
+  /* ---------- Book grid, series badge, metadata list, pager ---------- */
+  .sr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 28px 20px; align-items: start; }
+  .sr-book__position { position: absolute; z-index: 2; top: 8px; right: 8px; min-width: 28px; padding: 3px 8px; border-radius: var(--radius-full); background: var(--surface); color: var(--ink); font: 600 12px/16px var(--font-sans); text-align: center; font-variant-numeric: tabular-nums; }
+  .sr-meta { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 20px 24px; }
+  .sr-meta__item { min-width: 0; }
+  .sr-meta dt { font: 600 14px/20px var(--font-sans); color: var(--ink-muted); }
+  .sr-meta dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .sr-meta__mono { font: 400 14px/20px var(--font-mono); }
+  .sr-pager { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .sr-pager__status { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
   /* ---------- Series stack ---------- */
   .sr-series { display: flex; flex-direction: column; gap: 6px; color: var(--ink); text-decoration: none; width: 180px; }
   .sr-series__stack { position: relative; height: 200px; }

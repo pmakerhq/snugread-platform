@@ -33,14 +33,17 @@
 #
 # Indexes
 #
-#  index_books_on_checksum                      (checksum)
-#  index_books_on_isbn                          (isbn)
-#  index_books_on_library_id                    (library_id)
-#  index_books_on_library_id_and_relative_path  (library_id,relative_path) UNIQUE
-#  index_books_on_series_id                     (series_id)
-#  index_books_on_status                        (status)
-#  index_books_on_status_and_library_id         (status,library_id)
-#  index_books_on_updated_at_and_id             (updated_at,id)
+#  index_books_on_checksum                                  (checksum)
+#  index_books_on_isbn                                      (isbn)
+#  index_books_on_library_id                                (library_id)
+#  index_books_on_library_id_and_created_at                 (library_id,created_at)
+#  index_books_on_library_id_and_relative_path              (library_id,relative_path) UNIQUE
+#  index_books_on_library_id_and_removed_at_and_sort_title  (library_id,removed_at,sort_title)
+#  index_books_on_series_id                                 (series_id)
+#  index_books_on_series_id_and_series_position             (series_id,series_position)
+#  index_books_on_status                                    (status)
+#  index_books_on_status_and_library_id                     (status,library_id)
+#  index_books_on_updated_at_and_id                         (updated_at,id)
 #
 # Foreign Keys
 #
@@ -59,17 +62,39 @@ class Book < ApplicationRecord
 
   # Covers live on the disposable `images` service, regenerable from the book file.
   has_one_attached :cover do |attachable|
-    attachable.variant :thumb, resize_to_limit: [ 200, 300 ], format: :webp
-    attachable.variant :medium, resize_to_limit: [ 400, 600 ], format: :webp
+    # Grid cards use thumb (1x) and medium (2x): generated when the cover is attached, not on first view.
+    attachable.variant :thumb, resize_to_limit: [ 200, 300 ], format: :webp, preprocessed: true
+    attachable.variant :medium, resize_to_limit: [ 400, 600 ], format: :webp, preprocessed: true
+    attachable.variant :large, resize_to_limit: [ 640, 960 ], format: :webp
   end
 
   enum :format, { epub: "epub", pdf: "pdf", cbz: "cbz", cbr: "cbr", mobi: "mobi", azw3: "azw3" }, prefix: true, validate: true
   enum :status, { pending: "pending", ready: "ready", failed: "failed", missing: "missing" }, validate: true
 
+  CONTENT_TYPES = { "epub" => "application/epub+zip", "pdf" => "application/pdf", "cbz" => "application/vnd.comicbook+zip",
+                    "cbr" => "application/vnd.comicbook-rar", "mobi" => "application/x-mobipocket-ebook",
+                    "azw3" => "application/vnd.amazon.ebook" }.freeze
+
+  SORTS = {
+    "title" => "books.sort_title COLLATE NOCASE, books.id",
+    "added" => "books.created_at DESC, books.id DESC",
+    # Name of the first author by position; books without author last.
+    "author" => "COALESCE((SELECT authors.sort_name FROM book_authors JOIN authors ON authors.id = book_authors.author_id " \
+                "WHERE book_authors.book_id = books.id ORDER BY book_authors.position LIMIT 1), '~') COLLATE NOCASE, books.sort_title, books.id"
+  }.freeze
+
   scope :present, -> { where.not(status: "missing") }
   scope :problem_files, -> { failed.where(removed_at: nil) }
 
   after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }
+
+  # What browse pages list: failed, missing and removed books stay out (the scanner owns those states).
+  scope :browsable, -> { where(removed_at: nil, status: %w[pending ready]) }
+  scope :with_card_data, -> { includes(:library, :series, :authors).with_attached_cover }
+  # Whitelisted keys only: the values are static SQL.
+  scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }
+  # Volume order: unnumbered last, fractional positions included.
+  scope :in_series_order, -> { reorder(Arel.sql("books.series_position IS NULL, books.series_position, books.sort_title COLLATE NOCASE, books.id")) }
 
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
   validates :relative_path, uniqueness: { scope: :library_id }
@@ -80,6 +105,11 @@ class Book < ApplicationRecord
   attr_accessor :analyzing
 
   after_update_commit :organize_later, if: -> { !analyzing && saved_changes.keys.intersect?(LAYOUT_COLUMNS) }
+
+  def content_type = CONTENT_TYPES.fetch(format)
+
+  # Position without a useless ".0": 2 or 1.5.
+  def series_position_label = series_position&.to_s("F")&.delete_suffix(".0")
 
   # Absolute file path, guaranteed to stay inside the library folder.
   def absolute_path
