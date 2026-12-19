@@ -18,6 +18,9 @@ class Series < ApplicationRecord
 
   has_many :books, -> { order(:series_position) }, dependent: :nullify
 
+  # Renames show in the book payload: clients must see the books as changed.
+  after_update_commit { books.touch_all }
+
   before_validation { self.sort_name = SortName.title(name) if sort_name.blank? }
   validates :sort_name, presence: true
 end

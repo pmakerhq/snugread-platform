@@ -20,6 +20,6 @@
 #  tag_id   (tag_id => tags.id)
 #
 class BookTag < ApplicationRecord
-  belongs_to :book
+  belongs_to :book, touch: true
   belongs_to :tag
 end

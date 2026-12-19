@@ -4,6 +4,409 @@ info:
   title: SnugRead API
   version: v1
 paths:
+  "/api/v1/books":
+    get:
+      summary: List books
+      tags:
+      - Books
+      description: |
+        Without `updated_since`, only ready, non-removed books are listed. With it, every book changed after that time is listed:
+        full records for any status (`pending` and `failed` books carry their `status` so clients can show or ignore them) and
+        tombstones (`deleted: true`) for removed books. Store `meta.server_time` of the first page as the next `updated_since`.
+      security:
+      - bearer: []
+      parameters:
+      - name: updated_since
+        in: query
+        format: date-time
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      - name: library_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: If-None-Match
+        in: header
+        required: false
+        description: ETag of a previous response
+        schema:
+          type: string
+      responses:
+        '200':
+          description: a page of books
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - library_id
+                      - title
+                      - authors
+                      - format
+                      - download_url
+                      - updated_at
+                      properties:
+                        id:
+                          type: integer
+                        library_id:
+                          type: integer
+                        status:
+                          type: string
+                          enum:
+                          - pending
+                          - ready
+                          - failed
+                          - missing
+                        title:
+                          type: string
+                          nullable: true
+                        sort_title:
+                          type: string
+                          nullable: true
+                        authors:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              role:
+                                type: string
+                        series:
+                          type: object
+                          nullable: true
+                          properties:
+                            id:
+                              type: integer
+                            name:
+                              type: string
+                            position:
+                              type: number
+                              nullable: true
+                        language:
+                          type: string
+                          nullable: true
+                        publisher:
+                          type: string
+                          nullable: true
+                        published_on:
+                          type: string
+                          nullable: true
+                        isbn:
+                          type: string
+                          nullable: true
+                        description:
+                          type: string
+                          nullable: true
+                        subjects:
+                          type: array
+                          items:
+                            type: string
+                        format:
+                          type: string
+                        file_size:
+                          type: integer
+                        checksum:
+                          type: string
+                        page_count:
+                          type: integer
+                          nullable: true
+                        word_count:
+                          type: integer
+                          nullable: true
+                        cover:
+                          type: object
+                          nullable: true
+                          properties:
+                            full_url:
+                              type: string
+                            thumb_url:
+                              type: string
+                        download_url:
+                          type: string
+                        created_at:
+                          type: string
+                          format: date-time
+                        updated_at:
+                          type: string
+                          format: date-time
+                        deleted:
+                          type: boolean
+                          description: 'Tombstone: only id, deleted, removed_at and
+                            updated_at are present'
+                        removed_at:
+                          type: string
+                          format: date-time
+                  meta:
+                    type: object
+                    required:
+                    - next_cursor
+                    - per_page
+                    - server_time
+                    properties:
+                      next_cursor:
+                        type: string
+                        nullable: true
+                      per_page:
+                        type: integer
+                      server_time:
+                        type: string
+                        format: date-time
+        '304':
+          description: nothing changed since the ETag
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '422':
+          description: invalid updated_since or cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '429':
+          description: rate limited (600 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+  "/api/v1/books/{id}":
+    get:
+      summary: Show a book
+      tags:
+      - Books
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a removed book is a tombstone
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - deleted
+                - removed_at
+                - updated_at
+                properties:
+                  id:
+                    type: integer
+                  library_id:
+                    type: integer
+                  status:
+                    type: string
+                    enum:
+                    - pending
+                    - ready
+                    - failed
+                    - missing
+                  title:
+                    type: string
+                    nullable: true
+                  sort_title:
+                    type: string
+                    nullable: true
+                  authors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        role:
+                          type: string
+                  series:
+                    type: object
+                    nullable: true
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      position:
+                        type: number
+                        nullable: true
+                  language:
+                    type: string
+                    nullable: true
+                  publisher:
+                    type: string
+                    nullable: true
+                  published_on:
+                    type: string
+                    nullable: true
+                  isbn:
+                    type: string
+                    nullable: true
+                  description:
+                    type: string
+                    nullable: true
+                  subjects:
+                    type: array
+                    items:
+                      type: string
+                  format:
+                    type: string
+                  file_size:
+                    type: integer
+                  checksum:
+                    type: string
+                  page_count:
+                    type: integer
+                    nullable: true
+                  word_count:
+                    type: integer
+                    nullable: true
+                  cover:
+                    type: object
+                    nullable: true
+                    properties:
+                      full_url:
+                        type: string
+                      thumb_url:
+                        type: string
+                  download_url:
+                    type: string
+                  created_at:
+                    type: string
+                    format: date-time
+                  updated_at:
+                    type: string
+                    format: date-time
+                  deleted:
+                    type: boolean
+                    description: 'Tombstone: only id, deleted, removed_at and updated_at
+                      are present'
+                  removed_at:
+                    type: string
+                    format: date-time
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+  "/api/v1/books/{id}/download":
+    get:
+      summary: Download the original file
+      tags:
+      - Books
+      description: Streams the original file; supports `Range` requests. Rate limited
+        to 60 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: Range
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the file
+        '206':
+          description: a byte range
+        '404':
+          description: removed, or file missing on disk
+          content:
+            application/epub+zip:
+              schema:
+                "$ref": "#/components/schemas/error"
+            application/pdf:
+              schema:
+                "$ref": "#/components/schemas/error"
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+        '429':
+          description: rate limited (60 per minute)
+          content:
+            application/epub+zip:
+              schema:
+                "$ref": "#/components/schemas/error"
+            application/pdf:
+              schema:
+                "$ref": "#/components/schemas/error"
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/error"
+  "/api/v1/books/{id}/cover":
+    get:
+      summary: Cover image
+      tags:
+      - Books
+      description: Redirects (302) to a signed image URL; cacheable for a day.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: size
+        in: query
+        enum:
+        - full
+        - thumb
+        required: false
+        schema:
+          type: string
+        description: ":\n * `full` \n * `thumb` \n "
+      responses:
+        '302':
+          description: redirect to the thumbnail
+        '404':
+          description: the book has no cover
+        '422':
+          description: unknown size
   "/api/v1/me":
     get:
       summary: Current user

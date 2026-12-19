@@ -6,9 +6,17 @@ module Api
       DEFAULT_PER_PAGE = 100
       MAX_PER_PAGE = 500
 
-      # Declared first so unauthenticated attempts are limited too: per token when the token is valid, per IP otherwise.
-      rate_limit to: 300, within: 1.minute, by: -> { api_token&.id || request.remote_ip },
-        with: -> { render_error :too_many_requests, "rate_limited", "Too many requests" }
+      # Controllers with their own limits (see api_rate_limit) turn the 300/min default off.
+      class_attribute :default_rate_limit, default: true
+
+      # Per token when the token is valid, per IP otherwise, so unauthenticated attempts are limited too.
+      def self.api_rate_limit(to:, **options)
+        rate_limit to: to, within: 1.minute, by: -> { api_token&.id || request.remote_ip },
+          with: -> { render_error :too_many_requests, "rate_limited", "Too many requests" }, **options
+      end
+
+      # Declared first so unauthenticated attempts are limited before anything else runs.
+      api_rate_limit to: 300, if: -> { default_rate_limit }
 
       before_action :parse_body
       before_action :authenticate
@@ -76,7 +84,7 @@ module Api
         end
 
         def per_page
-          params.fetch(:per_page, DEFAULT_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+          (params[:per_page].presence || DEFAULT_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
         end
     end
   end

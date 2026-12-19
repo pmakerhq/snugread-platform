@@ -22,7 +22,7 @@
 #  book_id    (book_id => books.id)
 #
 class BookAuthor < ApplicationRecord
-  belongs_to :book
+  belongs_to :book, touch: true
   belongs_to :author
 
   validates :role, presence: true

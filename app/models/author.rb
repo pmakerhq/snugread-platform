@@ -19,6 +19,9 @@ class Author < ApplicationRecord
   has_many :book_authors, dependent: :destroy
   has_many :books, through: :book_authors
 
+  # Renames show in the book payload: clients must see the books as changed.
+  after_update_commit { books.touch_all }
+
   before_validation { self.sort_name = SortName.person(name) if sort_name.blank? }
   validates :sort_name, presence: true
 end
