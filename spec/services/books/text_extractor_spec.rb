@@ -20,6 +20,13 @@ RSpec.describe Books::TextExtractor, :library_roots do
     expect(described_class.each_chunk(book_for(path, "pdf")).to_a.join).to include("Zephyr - page 2")
   end
 
+  it "reads only the first and last pages of a PDF when asked for its edges" do
+    path = sample_books.pdf(Pathname(library.path).join("long.pdf"), title: "Zephyr", pages: 10)
+    chunks = described_class.each_chunk(book_for(path, "pdf"), edges: 2).to_a
+
+    expect(chunks).to eq([ 1, 2, 9, 10 ].map { "Zephyr - page #{_1}" })
+  end
+
   it "yields the text of a PDF with a broken cross-reference table through pdftotext", skip: (Open3.capture2e("pdftotext", "-v").last.nil? rescue "pdftotext is not installed") do
     path = sample_books.pdf(Pathname(library.path).join("b.pdf"), title: "Zephyr", broken_xref: true)
     expect(described_class.each_chunk(book_for(path, "pdf")).to_a).to eq([ "Zephyr - page 1", "Zephyr - page 2", "Zephyr - page 3" ])
