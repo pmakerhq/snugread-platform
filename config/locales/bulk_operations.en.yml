@@ -33,6 +33,7 @@ en:
     bar:
       clear: Clear selection
       label: Actions on selected books
+      more: More
       select_all:
         one: Select the %{count} book on this page
         other: Select all %{count} books on this page

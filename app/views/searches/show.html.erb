@@ -4,15 +4,9 @@
 
 <turbo-frame id="search_results" data-turbo-action="advance" class="mt-6 block">
   <% if @books.nil? %>
-    <div class="sr-empty" role="status">
-      <h2 class="sr-empty__title"><%= t(".prompt_title") %></h2>
-      <p class="sr-empty__text"><%= t(".prompt_text") %></p>
-    </div>
+    <%= render Sr::EmptyStateComponent.new(title: t(".prompt_title"), text: t(".prompt_text"), art: :search, role: "status") %>
   <% elsif @books.blank? %>
-    <div class="sr-empty" role="status">
-      <h2 class="sr-empty__title"><%= t(".no_results_title", query: @query) %></h2>
-      <p class="sr-empty__text"><%= t(".no_results_text") %></p>
-    </div>
+    <%= render Sr::EmptyStateComponent.new(title: t(".no_results_title", query: @query), text: t(".no_results_text"), art: :search, role: "status") %>
   <% else %>
     <p class="sr-muted" role="status" aria-live="polite"><%= t(".count", count: @pagy.count) %></p>
     <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>

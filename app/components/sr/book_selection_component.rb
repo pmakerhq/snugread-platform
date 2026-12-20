@@ -37,6 +37,14 @@ module Sr
 
     def form_id(name) = "bulk-form-#{name}"
 
+    def modal_id(name) = "bulk-modal-#{name}"
+
+    # The actions offered in the phone "More" menu, in the bar's order; each opens the dialog of the same name.
+    def actions
+      all = { series: "queue-list", authors: "user", language: "language", tags: "tag", collection: "folder-plus", remove: "trash" }
+      admin? ? all : all.slice(:collection)
+    end
+
     def form_options(name)
       { id: form_id(name), data: { action: "turbo:submit-end->bulk-selection#submitted" } }
     end

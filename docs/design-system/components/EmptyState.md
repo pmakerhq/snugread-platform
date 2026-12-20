@@ -1,6 +1,6 @@
 # EmptyState
 
-A calm, centered message when there is nothing to show yet: a small line drawing, a display title, one sentence and one action.
+A calm, centered message when there is nothing to show yet: a line icon in a soft tinted disc, a display title, one sentence and one action.
 
 ## When to use
 
@@ -15,16 +15,17 @@ A calm, centered message when there is nothing to show yet: a small line drawing
 | --- | --- | --- |
 | `title:` | String | Display font, sentence case. |
 | `text:` | String | One or two sentences, what to do next. |
-| `art:` | `:book_stack` (default), `:search`, `:open_book`, `:lamp`, `nil` | Inline SVG line drawings in `ink-muted`. |
+| `art:` | `:book_stack` (default), `:search`, `:open_book`, `:lamp` | Heroicon (outline) `rectangle-stack`, `magnifying-glass`, `book-open`, `light-bulb`, 44px at stroke 1.5, in `accent-ink` on a 96px `accent-soft` disc. |
+| `heading:` | `:h2` (default), `:h1`... | The title's heading level. |
 | `size:` | `:page` (default), `:inline` | `:inline` drops the art for small panels. |
 
-Slots: `action` (one button or link). A second, quieter link is allowed only as text inside `text`.
+Content: the action (one button or link). Other HTML attributes (`class:`, `role:`) go on the wrapper. A second, quieter link is allowed only as text inside `text`.
 
 ## Markup
 
 ```erb
 <div class="sr-empty">
-  <svg class="sr-empty__art" viewBox="0 0 160 120" aria-hidden="true">...</svg>
+  <span class="sr-empty__art" aria-hidden="true"><svg class="sr-icon">...</svg></span>
   <h2 class="sr-empty__title">Your library is empty</h2>
   <p class="sr-empty__text">Upload a few books or point SnugRead at a folder. Covers, authors and series fill in on their own.</p>
   <a class="sr-btn" href="/uploads/new"><svg class="sr-icon" aria-hidden="true">...</svg>Upload books</a>
@@ -35,7 +36,7 @@ Slots: `action` (one button or link). A second, quieter link is allowed only as 
 
 | State | What changes | Driven by |
 | --- | --- | --- |
-| Default | Art, title, text and one action centered, max 520px | `.sr-empty` |
+| Default | Art disc, title, text and one action centered, max 520px | `.sr-empty`, `.sr-empty__art` |
 | Hover | Only on the action | `.sr-btn:hover` |
 | Focus | Only on the action | `:focus-visible` |
 | Active | Only on the action (scale 0.97) | `.sr-btn:active` |
@@ -60,5 +61,5 @@ Slots: `action` (one button or link). A second, quieter link is allowed only as 
 ## Don't
 
 - Don't add a second primary button; one action, the most useful one.
-- Don't use mascots, stock illustrations or filled color art.
+- Don't use mascots, stock illustrations, filled color art or ad-hoc inline SVG; the art is always a Heroicon from the list above.
 - Don't blame the user ("You have no books"); describe the state and the next step.

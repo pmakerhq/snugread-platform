@@ -97,4 +97,24 @@ RSpec.describe "Bulk actions", :library_roots, type: :system do
     perform_enqueued_jobs
     expect(collection.reload.books.pluck(:title)).to contain_exactly("Alpha", "Delta")
   end
+
+  it "fits the bar on a phone and opens the other actions from a More menu" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    sign_in(create(:user, :admin))
+    page.current_window.resize_to(390, 844)
+    visit library_path(library.slug)
+
+    check "Select Alpha"
+    bar = find(".sr-bulkbar")
+    expect(page.evaluate_script("(() => { const bar = document.querySelector('.sr-bulkbar'); return bar.scrollWidth <= bar.clientWidth })()")).to be(true)
+    within(bar) do
+      expect(page).to have_no_button("Language")
+      find("summary", text: "More").click
+      expect(page).to have_button("Series")
+      click_button "Language"
+    end
+
+    within("dialog[open]") { expect(page).to have_css("h2", text: "Set the language") }
+    find("dialog[open]").send_keys(:escape)
+    expect(page).to have_no_css("dialog[open]")
+  end
 end

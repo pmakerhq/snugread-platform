@@ -19,7 +19,7 @@
   <dt class="text-ink-muted"><%= Library.human_attribute_name(:kind) %></dt>
   <dd><%= render LibraryKindBadgeComponent.new(library: @library) %></dd>
   <dt class="text-ink-muted"><%= Library.human_attribute_name(:path) %></dt>
-  <dd class="font-mono text-body-sm break-all"><%= @library.path %></dd>
+  <dd class="font-mono text-body-sm"><%= sr_path(@library.path) %></dd>
   <dt class="text-ink-muted"><%= t("admin.libraries.index.access") %></dt>
   <dd><%= @library.writable? ? t("libraries.writable") : t("libraries.read_only") %></dd>
   <dt class="text-ink-muted"><%= Library.human_attribute_name(:last_scanned_at) %></dt>

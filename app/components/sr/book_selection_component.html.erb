@@ -14,9 +14,9 @@
     <span class="sr-bulkbar__count" aria-hidden="true" data-bulk-selection-target="count"></span>
 
     <% if admin? %>
-      <%= render Sr::ModalComponent.new(title: t("bulk_operations.series.title")) do |modal| %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.series.title"), id: modal_id(:series)) do |modal| %>
         <% modal.with_trigger do %>
-          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "queue-list", data: { action: "dialog#open" })) { t("bulk_operations.series.trigger") } %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "queue-list", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.series.trigger") } %>
         <% end %>
         <%= form_with url: helpers.bulk_operations_path, **form_options(:series) do %>
           <div data-bulk-selection-target="ids"></div>
@@ -40,9 +40,9 @@
         <% end %>
       <% end %>
 
-      <%= render Sr::ModalComponent.new(title: t("bulk_operations.authors.title")) do |modal| %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.authors.title"), id: modal_id(:authors)) do |modal| %>
         <% modal.with_trigger do %>
-          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "user", data: { action: "dialog#open" })) { t("bulk_operations.authors.trigger") } %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "user", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.authors.trigger") } %>
         <% end %>
         <%= form_with url: helpers.bulk_operations_path, **form_options(:authors) do %>
           <div data-bulk-selection-target="ids"></div>
@@ -64,9 +64,9 @@
         <% end %>
       <% end %>
 
-      <%= render Sr::ModalComponent.new(title: t("bulk_operations.language.title")) do |modal| %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.language.title"), id: modal_id(:language)) do |modal| %>
         <% modal.with_trigger do %>
-          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "language", data: { action: "dialog#open" })) { t("bulk_operations.language.trigger") } %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "language", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.language.trigger") } %>
         <% end %>
         <%= form_with url: helpers.bulk_operations_path, **form_options(:language) do %>
           <div data-bulk-selection-target="ids"></div>
@@ -83,9 +83,9 @@
         <% end %>
       <% end %>
 
-      <%= render Sr::ModalComponent.new(title: t("bulk_operations.tags.title")) do |modal| %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.tags.title"), id: modal_id(:tags)) do |modal| %>
         <% modal.with_trigger do %>
-          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "tag", data: { action: "dialog#open" })) { t("bulk_operations.tags.trigger") } %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "tag", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.tags.trigger") } %>
         <% end %>
         <%= form_with url: helpers.bulk_operations_path, **form_options(:tags) do %>
           <div data-bulk-selection-target="ids"></div>
@@ -108,9 +108,9 @@
       <% end %>
     <% end %>
 
-    <%= render Sr::ModalComponent.new(title: t("bulk_operations.collection.title")) do |modal| %>
+    <%= render Sr::ModalComponent.new(title: t("bulk_operations.collection.title"), id: modal_id(:collection)) do |modal| %>
       <% modal.with_trigger do %>
-        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "folder-plus", data: { action: "dialog#open" })) { t("bulk_operations.collection.trigger") } %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "folder-plus", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.collection.trigger") } %>
       <% end %>
       <% if collections.any? %>
         <%= form_with url: helpers.bulk_operations_path, **form_options(:collection) do %>
@@ -130,10 +130,22 @@
       <% end %>
     <% end %>
 
+    <details class="sr-bulkbar__more relative" data-controller="details-menu" data-action="keydown.esc->details-menu#close click@window->details-menu#clickOutside">
+      <summary class="sr-btn sr-btn--secondary list-none [&::-webkit-details-marker]:hidden"><%= sr_icon "ellipsis-horizontal" %><%= t("bulk_operations.bar.more") %></summary>
+      <div class="sr-menu absolute right-0 bottom-full mb-2">
+        <% actions.each do |name, icon| %>
+          <% if name == :remove %><hr class="sr-menu__sep"><% end %>
+          <button type="button" class="<%= class_names("sr-menu__item", "sr-menu__item--danger": name == :remove) %>" data-action="bulk-selection#openDialog" data-bulk-selection-dialog-param="<%= modal_id(name) %>">
+            <%= sr_icon icon %><%= t("bulk_operations.#{name}.trigger") %>
+          </button>
+        <% end %>
+      </div>
+    </details>
+
     <% if admin? %>
-      <%= render Sr::ModalComponent.new(title: t("bulk_operations.remove.title")) do |modal| %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.remove.title"), id: modal_id(:remove)) do |modal| %>
         <% modal.with_trigger do %>
-          <%= render(Sr::ButtonComponent.new(variant: :danger, icon: "trash", data: { action: "dialog#open" })) { t("bulk_operations.remove.trigger") } %>
+          <%= render(Sr::ButtonComponent.new(variant: :danger, icon: "trash", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.remove.trigger") } %>
         <% end %>
         <%= form_with url: helpers.bulk_operations_path, **form_options(:remove) do %>
           <div data-bulk-selection-target="ids"></div>

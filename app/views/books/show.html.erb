@@ -131,12 +131,12 @@
         [ t("browse.fields.publisher"), (safe_join([ @book.publisher, metadata_source_hint(@book, :publisher) ]) if @book.publisher.present?) ],
         [ t("browse.fields.published_on"), (safe_join([ l(@book.published_on, format: :long), metadata_source_hint(@book, :published_on) ]) if @book.published_on) ],
         [ t("browse.fields.isbn"), (safe_join([ @book.isbn, metadata_source_hint(@book, :isbn) ]) if @book.isbn.present?) ],
-        [ t("browse.fields.length"), render(BookLengthComponent.new(book: @book)) ],
+        [ t("browse.fields.length"), render(BookLengthComponent.new(book: @book, small: false)) ],
         [ t("browse.fields.library"), link_to(@book.library.name, library_path(@book.library.slug), class: "sr-link") ],
         [ t("browse.fields.format"), @book.format.upcase ],
         [ t("browse.fields.file_size"), number_to_human_size(@book.file_size) ],
         [ t("browse.fields.status"), t("browse.status.#{@book.status}") ],
-        [ t("browse.fields.relative_path"), @book.relative_path, :mono ]
+        [ t("browse.fields.relative_path"), sr_path(@book.relative_path), :mono ]
       ]) %>
     </section>
   </div>

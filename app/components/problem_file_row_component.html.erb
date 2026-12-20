@@ -1,6 +1,6 @@
 <tr id="<%= helpers.dom_id(book, :problem) %>">
   <td><%= book.library.name %></td>
-  <th scope="row" class="sr-table__path" title="<%= book.relative_path %>"><%= book.relative_path %></th>
+  <th scope="row" class="sr-table__path"><%= helpers.sr_path(book.relative_path) %></th>
   <td><%= book.format.upcase %></td>
   <td class="sr-table__num"><%= number_to_human_size(book.file_size) %></td>
   <td>

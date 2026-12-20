@@ -110,7 +110,7 @@ Concept "Hearth bookmark": a bookmark ribbon whose rounded top is the arch of a 
 
 ## Imagery
 
-The only pictures are book covers and author photos from the library. A book without a cover gets a generated one: `cover-N` chosen from a hash of the book id, title in Young Serif in `cover-ink`, the stitched spine on the left. Empty states use small line drawings in `ink-muted` (a book stack, an open book, a lamp), never stock illustrations or mascots.
+The only pictures are book covers and author photos from the library. A book without a cover gets a generated one: `cover-N` chosen from a hash of the book id, title in Young Serif in `cover-ink`, the stitched spine on the left. Empty states use a line Heroicon in a soft `accent-soft` disc (a book stack, an open book, a lamp, a magnifier), never stock illustrations, mascots or ad-hoc drawings.
 
 ## Voice and copy
 

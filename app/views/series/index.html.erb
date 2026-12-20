@@ -4,10 +4,7 @@
 <h1 class="font-display text-display-lg"><%= t("browse.nav.series") %></h1>
 
 <% if @series.empty? %>
-  <div class="sr-empty mt-8">
-    <h2 class="sr-empty__title"><%= t("browse.series.empty_title") %></h2>
-    <p class="sr-empty__text"><%= t("browse.series.empty_text") %></p>
-  </div>
+  <%= render Sr::EmptyStateComponent.new(title: t("browse.series.empty_title"), text: t("browse.series.empty_text"), art: :book_stack, class: "mt-8") %>
 <% else %>
   <div class="sr-grid mt-8">
     <% @series.each do |series| %>

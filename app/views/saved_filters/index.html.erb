@@ -5,11 +5,9 @@
   <h1 class="font-display text-display-lg"><%= t("saved_filters.index.title") %></h1>
 
   <% if @saved_filters.empty? %>
-    <div class="sr-empty mt-8">
-      <h2 class="sr-empty__title"><%= t("saved_filters.index.empty_title") %></h2>
-      <p class="sr-empty__text"><%= t("saved_filters.index.empty_text") %></p>
+    <%= render Sr::EmptyStateComponent.new(title: t("saved_filters.index.empty_title"), text: t("saved_filters.index.empty_text"), art: :search, class: "mt-8") do %>
       <%= render(Sr::ButtonComponent.new(href: books_path, icon: "book-open")) { t("shelves.nav.all_books") } %>
-    </div>
+    <% end %>
   <% else %>
     <ul class="mt-8 grid gap-3">
       <% @saved_filters.each do |saved| %>

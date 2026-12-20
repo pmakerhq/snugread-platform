@@ -11,12 +11,10 @@
 </div>
 
 <% if @libraries.empty? %>
-  <div class="sr-empty mt-8">
-    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
-    <p class="sr-empty__text"><%= t(".empty_managed") %></p>
+  <%= render Sr::EmptyStateComponent.new(title: t(".empty_title"), text: t(".empty_managed"), class: "mt-8") do %>
     <p class="sr-empty__text"><%= t(".empty_external") %></p>
     <%= render(Sr::ButtonComponent.new(href: new_admin_library_path, icon: "plus")) { t(".create") } %>
-  </div>
+  <% end %>
 <% else %>
   <div class="sr-table-wrap mt-8">
     <table class="sr-table">
@@ -36,7 +34,7 @@
           <tr class="*:align-middle">
             <th scope="row"><%= link_to library.name, admin_library_path(library), class: "sr-link inline-flex min-h-11 items-center" %></th>
             <td><%= render LibraryKindBadgeComponent.new(library: library) %></td>
-            <td class="sr-table__path"><%= library.path %></td>
+            <td class="sr-table__path"><%= sr_path(library.path) %></td>
             <td><%= library.writable? ? t("libraries.writable") : t("libraries.read_only") %></td>
             <td class="whitespace-nowrap tabular-nums"><%= library.last_scanned_at ? l(library.last_scanned_at, format: :short) : t(".never") %></td>
             <td class="sr-table__actions">

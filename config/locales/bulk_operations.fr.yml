@@ -33,6 +33,7 @@ fr:
     bar:
       clear: Effacer la sélection
       label: Actions sur les livres sélectionnés
+      more: Plus
       select_all:
         one: Sélectionner le %{count} livre de cette page
         other: Sélectionner les %{count} livres de cette page

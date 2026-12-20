@@ -9,7 +9,7 @@
 <p class="mt-1 text-ink-muted">
   <%= link_to (book.title.presence || book.relative_path), book_path(book), class: "sr-link" %> · <%= book.library.name %>
 </p>
-<p class="mt-1 break-all font-mono text-mono-sm text-ink-muted"><%= book.relative_path %></p>
+<p class="mt-1 font-mono text-mono-sm text-ink-muted"><%= sr_path(book.relative_path) %></p>
 
 <div class="mt-8 flex max-w-3xl flex-col gap-6 rounded-xl bg-surface p-6 shadow-sm">
   <%= render "epub_repairs/report", repair: @repair %>

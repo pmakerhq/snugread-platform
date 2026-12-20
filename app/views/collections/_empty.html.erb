@@ -1,5 +1,3 @@
-<div class="sr-empty mt-8">
-  <h2 class="sr-empty__title"><%= t("collections.show.empty_title") %></h2>
-  <p class="sr-empty__text"><%= t("collections.show.empty_text") %></p>
+<%= render Sr::EmptyStateComponent.new(title: t("collections.show.empty_title"), text: t("collections.show.empty_text"), art: :book_stack, class: "mt-8") do %>
   <%= render(Sr::ButtonComponent.new(variant: :secondary, href: books_path, icon: "book-open", data: { turbo_frame: "_top" })) { t("collections.show.browse") } %>
-</div>
+<% end %>

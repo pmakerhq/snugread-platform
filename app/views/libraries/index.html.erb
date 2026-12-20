@@ -4,15 +4,11 @@
 <h1 class="font-display text-display-lg"><%= t("browse.nav.libraries") %></h1>
 
 <% if @libraries.empty? %>
-  <div class="sr-empty mt-8">
-    <h2 class="sr-empty__title"><%= t("browse.libraries.empty_title") %></h2>
+  <%= render Sr::EmptyStateComponent.new(title: t("browse.libraries.empty_title"), text: (Current.user.admin? ? t("browse.libraries.empty_admin") : t("browse.libraries.empty_user")), class: "mt-8") do %>
     <% if Current.user.admin? %>
-      <p class="sr-empty__text"><%= t("browse.libraries.empty_admin") %></p>
       <%= render(Sr::ButtonComponent.new(href: new_admin_library_path, icon: "plus")) { t("browse.libraries.create") } %>
-    <% else %>
-      <p class="sr-empty__text"><%= t("browse.libraries.empty_user") %></p>
     <% end %>
-  </div>
+  <% end %>
 <% else %>
   <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     <% @libraries.each do |library| %>

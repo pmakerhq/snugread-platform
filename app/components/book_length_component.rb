@@ -1,8 +1,10 @@
 # Page count ("about 320 pages" for reflowable formats) and estimated reading time of a book.
 # Renders nothing when neither is known.
 class BookLengthComponent < ApplicationComponent
-  def initialize(book:)
+  # small: the card size (body-sm); otherwise the text inherits the size around it (the book page's metadata list).
+  def initialize(book:, small: true)
     @book = book
+    @small = small
   end
 
   def render?
@@ -11,7 +13,7 @@ class BookLengthComponent < ApplicationComponent
 
   def call
     parts = [ pages_text, minutes_tag ].compact
-    tag.span(safe_join(parts, " · "), class: "text-sm text-ink-muted")
+    tag.span(safe_join(parts, " · "), class: class_names("text-ink-muted", "text-body-sm": @small))
   end
 
   private
