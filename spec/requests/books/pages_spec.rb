@@ -87,6 +87,14 @@ RSpec.describe "Book pages", :library_roots, type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "returns 404 when the file disappears between the path check and the read" do
+      get book_pages_path(cbz) # names cached, as during reading
+      allow(Zip::File).to receive(:open).and_raise(Errno::ENOENT)
+
+      get book_page_path(cbz, 2)
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "does not serve entries that are not images" do
       build_cbz(root.join("fake.cbz"), entries: { "page1.png" => "<svg xmlns='http://www.w3.org/2000/svg'/>", "page2.png" => comic_page(2) })
       book = add_book("fake.cbz", format: "cbz")
