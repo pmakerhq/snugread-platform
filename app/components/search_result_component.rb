@@ -1,6 +1,7 @@
 class SearchResultComponent < ApplicationComponent
-  def initialize(book:, selectable: false)
+  def initialize(book:, snippet: nil, selectable: false)
     @book = book
+    @snippet = snippet
     @selectable = selectable
   end
 
@@ -11,5 +12,5 @@ class SearchResultComponent < ApplicationComponent
     def meta = [ book.authors.map(&:name).to_sentence.presence, book.series&.name, book.format.upcase ].compact.join(" · ")
 
     # Escaped, with <mark> only; blank when the best match was a metadata column already shown above.
-    def snippet = BookSearchEntry.highlight(book.attributes["snippet"])
+    def snippet = BookSearchEntry.highlight(@snippet)
 end

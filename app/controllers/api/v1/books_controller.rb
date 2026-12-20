@@ -23,8 +23,11 @@ module Api
       def index
         server_time = Time.current
         scope = index_scope
-        return unless stale?(etag: [ scope.maximum(:updated_at), scope.count, params.permit(:updated_since, :cursor, :per_page, :library_id).to_h.compact_blank ],
-                             last_modified: scope.maximum(:updated_at))
+        # Without the includes: on a relation that preloads, count and maximum join every association.
+        books = scope.except(:includes)
+        latest = books.maximum(:updated_at)
+        return unless stale?(etag: [ latest, books.count, params.permit(:updated_since, :cursor, :per_page, :library_id).to_h.compact_blank ],
+                             last_modified: latest)
 
         @server_time = server_time
         @books = paginate(scope)

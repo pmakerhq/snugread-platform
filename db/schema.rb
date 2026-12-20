@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_170001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_090000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -155,13 +155,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_170001) do
     t.datetime "identified_at"
     t.json "ai_suggestion"
     t.datetime "verified_at"
+    t.index "library_id, removed_at, lower(sort_title), id", name: "index_books_on_library_and_title_order"
+    t.index "removed_at, lower(sort_title), id", name: "index_books_on_title_order"
     t.index ["checksum"], name: "index_books_on_checksum"
     t.index ["duplicate_key"], name: "index_books_on_duplicate_key"
     t.index ["estimated_reading_minutes"], name: "index_books_on_estimated_reading_minutes"
     t.index ["isbn"], name: "index_books_on_isbn"
     t.index ["library_id", "created_at"], name: "index_books_on_library_id_and_created_at"
     t.index ["library_id", "relative_path"], name: "index_books_on_library_id_and_relative_path", unique: true
-    t.index ["library_id", "removed_at", "sort_title"], name: "index_books_on_library_id_and_removed_at_and_sort_title"
     t.index ["library_id"], name: "index_books_on_library_id"
     t.index ["series_id", "series_position"], name: "index_books_on_series_id_and_series_position"
     t.index ["series_id"], name: "index_books_on_series_id"

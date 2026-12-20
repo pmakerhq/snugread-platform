@@ -32,12 +32,21 @@ class BookSearchEntry < ApplicationRecord
       end
     end
 
-    # Books matching an FTS expression, best first, each with a `snippet` attribute (marked with sentinels).
+    # Books matching an FTS expression, best first.
     def matching(books, expression)
       books.joins("JOIN book_search_entries ON book_search_entries.rowid = books.id")
            .where("book_search_entries MATCH ?", expression)
-           .select("books.*", "snippet(book_search_entries, -1, '#{MARK_START}', '#{MARK_END}', '…', 12) AS snippet")
            .reorder(Arel.sql("bm25(book_search_entries, #{WEIGHTS}), books.id"))
+    end
+
+    # { book_id => snippet marked with sentinels } for the results shown. snippet() reads a book's whole
+    # stored text: asked in the ranking query, SQLite computes it for every match before sorting (a
+    # common word in a large library took seconds), so it only runs on the page.
+    def snippets(book_ids, expression)
+      return {} if book_ids.empty?
+
+      where("book_search_entries MATCH ?", expression).where(rowid: book_ids)
+        .pluck(:rowid, Arel.sql("snippet(book_search_entries, -1, '#{MARK_START}', '#{MARK_END}', '…', 12)")).to_h
     end
 
     # Escaped snippet with only <mark> tags: untrusted book text never reaches the page as markup.

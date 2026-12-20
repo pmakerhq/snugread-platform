@@ -42,19 +42,20 @@
 #
 # Indexes
 #
-#  index_books_on_checksum                                  (checksum)
-#  index_books_on_duplicate_key                             (duplicate_key)
-#  index_books_on_estimated_reading_minutes                 (estimated_reading_minutes)
-#  index_books_on_isbn                                      (isbn)
-#  index_books_on_library_id                                (library_id)
-#  index_books_on_library_id_and_created_at                 (library_id,created_at)
-#  index_books_on_library_id_and_relative_path              (library_id,relative_path) UNIQUE
-#  index_books_on_library_id_and_removed_at_and_sort_title  (library_id,removed_at,sort_title)
-#  index_books_on_series_id                                 (series_id)
-#  index_books_on_series_id_and_series_position             (series_id,series_position)
-#  index_books_on_status                                    (status)
-#  index_books_on_status_and_library_id                     (status,library_id)
-#  index_books_on_updated_at_and_id                         (updated_at,id)
+#  index_books_on_checksum                       (checksum)
+#  index_books_on_duplicate_key                  (duplicate_key)
+#  index_books_on_estimated_reading_minutes      (estimated_reading_minutes)
+#  index_books_on_isbn                           (isbn)
+#  index_books_on_library_and_title_order        (library_id, removed_at, lower(sort_title), id)
+#  index_books_on_library_id                     (library_id)
+#  index_books_on_library_id_and_created_at      (library_id,created_at)
+#  index_books_on_library_id_and_relative_path   (library_id,relative_path) UNIQUE
+#  index_books_on_series_id                      (series_id)
+#  index_books_on_series_id_and_series_position  (series_id,series_position)
+#  index_books_on_status                         (status)
+#  index_books_on_status_and_library_id          (status,library_id)
+#  index_books_on_title_order                    (removed_at, lower(sort_title), id)
+#  index_books_on_updated_at_and_id              (updated_at,id)
 #
 # Foreign Keys
 #
@@ -112,7 +113,8 @@ class Book < ApplicationRecord
   GUESSED_SOURCES = [ nil, "path", "ai" ].freeze
 
   SORTS = {
-    "title" => "books.sort_title COLLATE NOCASE, books.id",
+    # lower() orders like COLLATE NOCASE (ASCII only, both) and matches the index_books_on_*title_order indexes.
+    "title" => "lower(books.sort_title), books.id",
     "added" => "books.created_at DESC, books.id DESC",
     # Name of the first author by position; books without author last.
     "author" => "COALESCE((SELECT authors.sort_name FROM book_authors JOIN authors ON authors.id = book_authors.author_id " \
