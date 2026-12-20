@@ -5,12 +5,14 @@ module Sr
   class CoverComponent < ApplicationComponent
     CARD_SIZES = "(min-width: 1024px) 190px, (min-width: 640px) 25vw, 45vw".freeze
 
-    def initialize(book:, alt: "", variants: %i[ thumb medium ], sizes: CARD_SIZES, lazy: true)
+    # initial: the generated cover shows only the title's first letter, for covers too small for a title.
+    def initialize(book:, alt: "", variants: %i[ thumb medium ], sizes: CARD_SIZES, lazy: true, initial: false)
       @book = book
       @alt = alt
       @variants = variants
       @sizes = sizes
       @lazy = lazy
+      @initial = initial
     end
 
     def call
@@ -28,7 +30,8 @@ module Sr
       end
 
       def generated
-        tag.span(@book.title.presence || File.basename(@book.relative_path, ".*"), class: "sr-book__generated", "aria-hidden": true)
+        title = @book.title.presence || File.basename(@book.relative_path, ".*")
+        tag.span(@initial ? title.first.upcase : title, class: "sr-book__generated", "aria-hidden": true)
       end
   end
 end

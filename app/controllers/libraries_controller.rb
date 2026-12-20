@@ -7,6 +7,8 @@ class LibrariesController < ApplicationController
 
   def index
     @libraries = Library.order(:name)
+    @stats = Library.stats
+    @shelves = Library.shelves
   end
 
   def show

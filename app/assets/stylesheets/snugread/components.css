@@ -264,6 +264,37 @@
   .sr-series__name { font: 600 16px/22px var(--font-sans); }
   .sr-series__meta { font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
+  /* ---------- Library card: a shelf of covers over the name, counts and state ---------- */
+  .sr-libcard { position: relative; display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--elevation-sm); transition: transform var(--duration-fast) var(--ease-out-soft), box-shadow var(--duration-fast) var(--ease-out-soft); }
+  .sr-libcard:hover { transform: translateY(-2px); box-shadow: var(--elevation-md); }
+  /* The name link covers the card; its focus ring is drawn on the card. */
+  .sr-libcard:has(.sr-libcard__link:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .sr-libcard__link, .sr-libcard__link:focus-visible { color: inherit; text-decoration: none; outline: none; }
+  .sr-libcard__link::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .sr-libcard__link:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  .sr-libcard__shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; padding: 24px 24px 16px; border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0; background: var(--sunk); }
+  .sr-libcard__shelf .sr-book__cover { transition: transform var(--duration-slow) var(--ease-out-soft); }
+  /* Too small for a title: the generated cover shows the initial, in display type. */
+  .sr-libcard__shelf .sr-book__generated { padding: 10px 4px 0 20px; font-size: 28px; line-height: 1; }
+  .sr-libcard:hover .sr-book__cover { transform: translateY(-4px); }
+  .sr-libcard:hover .sr-book__cover:nth-child(2) { transition-delay: 30ms; }
+  .sr-libcard:hover .sr-book__cover:nth-child(3) { transition-delay: 60ms; }
+  .sr-libcard:hover .sr-book__cover:nth-child(4) { transition-delay: 90ms; }
+  .sr-libcard:hover .sr-book__cover:nth-child(5) { transition-delay: 120ms; }
+  .sr-libcard__slot { display: grid; place-items: center; aspect-ratio: 2 / 3; border: 1px dashed var(--line-strong); border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); color: var(--ink-muted); font: 400 20px/26px var(--font-display); }
+  /* Phones keep four places so the covers stay wide enough to read. */
+  @media (max-width: 639px) { .sr-libcard__shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sr-libcard__shelf > :nth-child(5) { display: none; } }
+  .sr-libcard__plank { grid-column: 1 / -1; height: 10px; margin: -4px -8px 0; }
+  .sr-libcard__body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 16px 24px 20px; }
+  .sr-libcard__counts { margin: 0; font: 600 16px/24px var(--font-sans); font-variant-numeric: tabular-nums; }
+  .sr-libcard__meta { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  /* Two rows: what the library is (kind, access, import), then for admins what needs attention. */
+  .sr-libcard__pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; }
+  .sr-libcard__pills--attention { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); gap: 0 8px; }
+  /* Admin links sit above the stretched name link, each a 44px target. */
+  .sr-libcard__action { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--radius-full); text-decoration: none; }
+  .sr-libcard__action:hover .sr-pill { text-decoration: underline; text-underline-offset: 3px; }
+
   /* ---------- Author chip ---------- */
   .sr-author { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 6px; border-radius: var(--radius-full); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 600 14px/20px var(--font-sans); text-decoration: none; }
   .sr-author:hover { background: var(--raised); box-shadow: var(--elevation-sm); }
@@ -479,6 +510,8 @@
   .sr-book:hover .sr-book__cover, .sr-book:focus-visible .sr-book__cover { transform: none; }
   .sr-series:is(:hover, :focus-visible) .sr-series__stack > :nth-child(2) { transform: rotate(2deg); }
   .sr-series:is(:hover, :focus-visible) .sr-series__stack > :nth-child(3) { transform: rotate(7deg); }
+  .sr-libcard, .sr-libcard__shelf .sr-book__cover { transition: none; }
+  .sr-libcard:hover, .sr-libcard:hover .sr-book__cover { transform: none; }
   .sr-spin { animation-duration: 2.4s; }
   .sr-modal[open], .sr-toast, .sr-drawer[open], .sr-drawer[closing] { animation: none; }
   .sr-skel { animation: none; }

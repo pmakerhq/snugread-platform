@@ -46,7 +46,40 @@ class Library < ApplicationRecord
   validate :path_outside_protected_roots, :path_not_overlapping_libraries, on: :create
   validate :external_writable_possible, if: -> { external? && (new_record? || will_save_change_to_writable?) }
 
+  # What a library card shows (Sr::LibraryCardComponent). Counts follow the browse pages (Book.browsable);
+  # busy matches the header activity (Books::LiveUpdates), to_review the "Needs review" filter.
+  Stats = Data.define(:books, :series, :authors, :bytes, :last_added_at, :busy, :to_review, :problems) do
+    def self.empty = new(books: 0, series: 0, authors: 0, bytes: 0, last_added_at: nil, busy: 0, to_review: 0, problems: 0)
+  end
+  SHELF_SIZE = 5
+
   class << self
+    # Stats of every library in two grouped queries, whatever the number of libraries.
+    # ponytail: scans the books table on each index view; cache it if huge libraries make the page slow.
+    def stats
+      browsable = "books.status IN ('pending', 'ready')"
+      rows = Book.where(removed_at: nil).group(:library_id).pluck(:library_id, *[
+        "SUM(#{browsable})", "COUNT(DISTINCT CASE WHEN #{browsable} THEN books.series_id END)",
+        "COALESCE(SUM(CASE WHEN #{browsable} THEN books.file_size END), 0)", "MAX(CASE WHEN #{browsable} THEN books.created_at END)",
+        "SUM(books.status = 'pending' OR (books.activity IS NOT NULL AND books.activity != 'enriching'))",
+        "SUM(#{browsable} AND (#{Book::NEEDS_REVIEW_SQL}))", "SUM(books.status = 'failed')"
+      ].map { |sql| Arel.sql(sql) })
+      authors = Book.browsable.joins(:book_authors).group(:library_id).distinct.count(:author_id)
+      rows.to_h do |id, books, series, bytes, last_added_at, busy, to_review, problems|
+        [ id, Stats.new(books:, series:, authors: authors.fetch(id, 0), bytes:, busy:, to_review:, problems:,
+                        last_added_at: last_added_at && Time.find_zone("UTC").parse(last_added_at)) ]
+      end.tap { |stats| stats.default = Stats.empty }
+    end
+
+    # The covers on each card's shelf, in one query: books with a cover first, newest first.
+    def shelves
+      ranked = Book.browsable.select("books.*, ROW_NUMBER() OVER (PARTITION BY books.library_id ORDER BY NOT EXISTS (" \
+        "SELECT 1 FROM active_storage_attachments WHERE record_type = 'Book' AND record_id = books.id AND name = 'cover'), " \
+        "books.created_at DESC, books.id DESC) AS shelf_rank")
+      Book.from(ranked, :books).where(shelf_rank: ..SHELF_SIZE).order(:library_id, :shelf_rank)
+          .with_attached_cover.group_by(&:library_id).tap { |shelves| shelves.default = [] }
+    end
+
     def managed_root
       resolve(ENV.fetch("SNUGREAD_LIBRARY_ROOT") { Rails.root.join("storage/library") })
     end

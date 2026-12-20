@@ -125,14 +125,13 @@ class Book < ApplicationRecord
   scope :verified, -> { where.not(verified_at: nil) }
   # The review queue: AI suggestions waiting for an admin.
   scope :awaiting_review, -> { where.not(ai_suggestion: nil).where(removed_at: nil).where.not(status: %w[ failed missing ]) }
-  # Same rule as #needs_review?, in SQL.
-  scope :needs_review, lambda {
-    where.not(status: "failed").where(<<~SQL.squish)
-      books.ai_suggestion IS NOT NULL
-      OR COALESCE(json_extract(books.metadata_sources, '$.title'), '') IN ('', 'path', 'ai')
-      OR COALESCE(json_extract(books.metadata_sources, '$.authors'), '') IN ('', 'path', 'ai')
-    SQL
-  }
+  # Same rule as #needs_review?, in SQL (also summed per library by Library.stats).
+  NEEDS_REVIEW_SQL = <<~SQL.squish.freeze
+    books.ai_suggestion IS NOT NULL
+    OR COALESCE(json_extract(books.metadata_sources, '$.title'), '') IN ('', 'path', 'ai')
+    OR COALESCE(json_extract(books.metadata_sources, '$.authors'), '') IN ('', 'path', 'ai')
+  SQL
+  scope :needs_review, -> { where.not(status: "failed").where(NEEDS_REVIEW_SQL) }
 
   before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
   after_update_commit :detect_duplicates_later, if: -> { saved_changes.keys.intersect?(%w[ checksum isbn duplicate_key removed_at ]) }

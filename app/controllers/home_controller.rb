@@ -5,6 +5,8 @@ class HomeController < ApplicationController
     return redirect_to library_path(libraries.first.slug) if libraries.one?
 
     @libraries = libraries
+    @stats = Library.stats
+    @shelves = Library.shelves
     render "libraries/index"
   end
 end

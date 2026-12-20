@@ -10,13 +10,9 @@
     <% end %>
   <% end %>
 <% else %>
-  <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+  <ul class="mt-8 grid list-none gap-6 p-0 md:grid-cols-2">
     <% @libraries.each do |library| %>
-      <li class="rounded-xl bg-surface p-6 shadow-sm">
-        <h2 class="sr-h3"><%= link_to library.name, library_path(library.slug), class: "sr-link" %></h2>
-        <p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: library.books.browsable.count) %></p>
-        <div class="mt-3"><%= render LibraryKindBadgeComponent.new(library: library) %></div>
-      </li>
+      <li><%= render Sr::LibraryCardComponent.new(library: library, stats: @stats[library.id], books: @shelves[library.id], admin: Current.user.admin?) %></li>
     <% end %>
   </ul>
 <% end %>
