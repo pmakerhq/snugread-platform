@@ -34,7 +34,7 @@ RSpec.describe "First run", :library_roots, type: :system do
     click_button "Open my library"
     expect(page).to have_css("h1", text: "Novels")
     visit setup_path(:welcome)
-    expect(page).to have_content("The page you were looking for doesn't exist")
+    expect(page).to have_content("Page not found")
 
     visit admin_users_path
     click_link "New user"

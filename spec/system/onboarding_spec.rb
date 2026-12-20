@@ -25,7 +25,7 @@ RSpec.describe "User onboarding", type: :system do
     expect(page).to have_content("Signed in as #{user.email_address}")
     expect(user.reload).to have_attributes(theme: "sepia", font: "sans_serif")
     visit onboarding_path(:welcome)
-    expect(page).to have_content("The page you were looking for doesn't exist")
+    expect(page).to have_content("Page not found")
   end
 
   it "can be skipped from any step" do

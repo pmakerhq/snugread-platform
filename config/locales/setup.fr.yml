@@ -7,7 +7,7 @@ fr:
       welcome: Bienvenue
     steps:
       done:
-        intro: Vous pouvez modifier ces choix à tout moment depuis la page de votre compte.
+        intro: Changez la langue depuis votre compte, et le thème et la police de lecture depuis les réglages d'affichage du lecteur.
         submit: Commencer à lire
         title: Tout est prêt
       preferences:

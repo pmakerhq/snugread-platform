@@ -2,7 +2,12 @@
 
 <div class="flex flex-wrap items-center justify-between gap-4">
   <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
-  <%= render(Sr::ButtonComponent.new(href: new_admin_user_path, icon: "user-plus")) { t(".new") } %>
+  <div class="flex flex-wrap gap-2">
+    <% if Snugread.jobs_dashboard_enabled? %>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, href: mission_control_jobs_path, icon: "queue-list")) { t(".jobs") } %>
+    <% end %>
+    <%= render(Sr::ButtonComponent.new(href: new_admin_user_path, icon: "user-plus")) { t(".new") } %>
+  </div>
 </div>
 
 <% if (invitation = flash[:invitation]) %>
@@ -24,26 +29,26 @@
   </section>
 <% end %>
 
-<div class="mt-8 overflow-x-auto rounded-xl bg-surface shadow-sm">
-  <table class="w-full min-w-[40rem] text-left">
+<div class="sr-table-wrap mt-8">
+  <table class="sr-table">
     <caption class="sr-sr-only"><%= t(".title") %></caption>
-    <thead class="border-b border-line text-label text-ink-muted">
-      <tr>
-        <th scope="col" class="px-4 py-3"><%= User.human_attribute_name(:email_address) %></th>
-        <th scope="col" class="px-4 py-3"><%= User.human_attribute_name(:role) %></th>
-        <th scope="col" class="px-4 py-3"><%= t(".status") %></th>
-        <th scope="col" class="px-4 py-3"><%= User.human_attribute_name(:created_at) %></th>
-        <th scope="col" class="relative px-4 py-3"><span class="sr-sr-only"><%= t(".actions") %></span></th>
+    <thead>
+      <tr class="*:whitespace-nowrap">
+        <th scope="col"><%= User.human_attribute_name(:email_address) %></th>
+        <th scope="col"><%= User.human_attribute_name(:role) %></th>
+        <th scope="col"><%= t(".status") %></th>
+        <th scope="col"><%= User.human_attribute_name(:created_at) %></th>
+        <th scope="col"><span class="sr-sr-only"><%= t(".actions") %></span></th>
       </tr>
     </thead>
     <tbody>
       <% @users.each do |user| %>
-        <tr class="border-b border-line last:border-0">
-          <th scope="row" class="px-4 py-2 font-normal"><%= user.email_address %></th>
-          <td class="px-4 py-2"><%= t("users.roles.#{user.role}") %></td>
-          <td class="px-4 py-2"><%= render UserStatusBadgeComponent.new(user: user) %></td>
-          <td class="px-4 py-2 tabular-nums"><%= l(user.created_at.to_date, format: :long) %></td>
-          <td class="px-4 py-2">
+        <tr class="*:align-middle">
+          <th scope="row"><%= user.email_address %></th>
+          <td><%= t("users.roles.#{user.role}") %></td>
+          <td><%= render UserStatusBadgeComponent.new(user: user) %></td>
+          <td class="whitespace-nowrap tabular-nums"><%= l(user.created_at.to_date, format: :long) %></td>
+          <td class="sr-table__actions">
             <div class="flex flex-wrap justify-end gap-2">
               <%= render(Sr::ButtonComponent.new(variant: :quiet, href: edit_admin_user_path(user), icon: "pencil-square", "aria-label": t(".edit_user", email: user.email_address))) { t(".edit") } %>
               <% if user.active? %>

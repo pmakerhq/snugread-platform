@@ -13,7 +13,7 @@ fr:
         create: Créer un jeton
         created_title: Jeton « %{name} » créé
         docs: Lire la documentation de l'API.
-        empty: Aucun jeton pour l'instant. Un jeton permet à un script ou à une application de lire votre bibliothèque en votre nom.
+        empty: Aucun jeton pour l'instant. Créez-en un ci-dessus pour chaque script ou application, afin de pouvoir les révoquer un par un.
         intro: Les jetons d'API permettent à un script ou à une application d'accéder à votre bibliothèque en votre nom.
         name: Nom
         name_help: À quoi sert ce jeton, par exemple « Script de sauvegarde ».

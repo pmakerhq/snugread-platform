@@ -13,7 +13,7 @@ en:
         create: Create token
         created_title: Token "%{name}" created
         docs: Read the API documentation.
-        empty: No tokens yet. A token lets a script or an app read your library on your behalf.
+        empty: No tokens yet. Create one above for each script or app, so you can revoke them one by one.
         intro: API tokens let a script or an app access your library on your behalf.
         name: Name
         name_help: What this token is for, for example "Backup script".

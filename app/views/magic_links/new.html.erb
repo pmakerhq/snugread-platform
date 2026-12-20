@@ -2,7 +2,7 @@
 
 <section class="grid gap-6 rounded-xl bg-surface p-6 shadow-md sm:p-8">
   <div class="grid gap-2">
-    <h1 class="font-display text-display-md"><%= t(".title") %></h1>
+    <h1 class="font-display text-display-md text-balance"><%= t(".title") %></h1>
     <p class="text-ink-muted"><%= t(".intro") %></p>
   </div>
 
@@ -11,5 +11,5 @@
     <%= render(Sr::ButtonComponent.new(type: :submit, block: true, data: { turbo_submits_with: t(".submitting") })) { t(".submit") } %>
   <% end %>
 
-  <%= link_to t(".back"), new_session_path, class: "sr-link" %>
+  <%= link_to t(".back"), new_session_path, class: "sr-link inline-flex min-h-11 items-center justify-self-start" %>
 </section>
