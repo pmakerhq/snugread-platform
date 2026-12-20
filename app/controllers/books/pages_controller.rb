@@ -3,7 +3,8 @@ module Books
   # Pages are addressed by number, never by entry name.
   class PagesController < ApplicationController
     before_action :set_archive
-    rescue_from Comics::Archive::PageNotFound, ActiveRecord::RecordNotFound do
+    # Errno::ENOENT: the file was moved or removed (organizer, rescan) after the readable_path check.
+    rescue_from Comics::Archive::PageNotFound, ActiveRecord::RecordNotFound, Errno::ENOENT do
       head :not_found
     end
     rescue_from Extractors::UnreadableFile do |error|

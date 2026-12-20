@@ -39,8 +39,8 @@ RSpec.describe "Browse", :library_roots, type: :system do
   it "sorts the library grid inside its frame" do
     select "Recently added", from: "Sort by"
     expect(page).to have_current_path(/sort=added/)
-    expect(page).to have_css(".sr-book__title", text: "Therese", match: :first)
-    expect(page.all(".sr-book__title").map(&:text).first).to eq("Therese")
+    # One retrying assertion on the order: the old cards also contain "Therese" until the frame swaps.
+    expect(find("#library_books")).to have_text(/Therese.*La Faute.*La Fortune/m)
   end
 
   it "reaches the main sections from the navigation" do
