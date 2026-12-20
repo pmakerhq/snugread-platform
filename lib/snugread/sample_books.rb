@@ -81,14 +81,15 @@ module Snugread
     # info dictionary body with raw PDF syntax ("" = empty dictionary); `encrypted` adds a standard
     # security handler whose user password is unknown, so readers cannot open it.
     # `outline` is a list of [title, page] bookmarks.
-    def pdf(path, title:, author: "Unknown", pages: 3, info: nil, encrypted: false, outline: [])
+    # text: false leaves the pages without a text layer, like a scanned comic.
+    def pdf(path, title:, author: "Unknown", pages: 3, info: nil, encrypted: false, outline: [], text: true)
       path = prepare(path)
       outlines_id = 4 + (pages * 2)
       objects = [ "<< /Type /Catalog /Pages 2 0 R#{" /Outlines #{outlines_id} 0 R" if outline.any?} >>",
                   "<< /Type /Pages /Kids [#{(0...pages).map { |i| "#{4 + (i * 2)} 0 R" }.join(' ')}] /Count #{pages} >>",
                   "<< #{info || "/Title (#{pdf_escape(title)}) /Author (#{pdf_escape(author)})"} >>" ]
       pages.times do |i|
-        stream = "BT /F1 24 Tf 72 700 Td (#{pdf_escape(title)} - page #{i + 1}) Tj ET"
+        stream = text ? "BT /F1 24 Tf 72 700 Td (#{pdf_escape(title)} - page #{i + 1}) Tj ET" : "0 0 1 rg 72 72 468 648 re f"
         objects << "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents #{5 + (i * 2)} 0 R " \
                    "/Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> >>"
         objects << "<< /Length #{stream.bytesize} >>\nstream\n#{stream}\nendstream"
@@ -118,10 +119,11 @@ module Snugread
       path
     end
 
-    def cbz(path, title: "Sample Comic", number: 1, pages: 3, **)
+    # comic_info: false writes pages only, like most scanned comics.
+    def cbz(path, title: "Sample Comic", number: 1, pages: 3, comic_info: true, **)
       path = prepare(path)
       Zip::OutputStream.open(path.to_s) do |zip|
-        comic_entries(title, number, pages).each do |name, bytes|
+        comic_entries(title, number, pages).drop(comic_info ? 0 : 1).each do |name, bytes|
           zip.put_next_entry(entry(name, Zip::Entry::STORED))
           zip.write bytes
         end

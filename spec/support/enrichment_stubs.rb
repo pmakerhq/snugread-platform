@@ -2,7 +2,7 @@
 module EnrichmentStubs
   ISBN = "9780141439518".freeze
 
-  def enrichment_fixture(name) = File.read(Rails.root.join("spec/fixtures/files/enrichment/#{name}.json"))
+  def enrichment_fixture(name, ext = "json") = File.read(Rails.root.join("spec/fixtures/files/enrichment/#{name}.#{ext}"))
 
   def png(width: 120, height: 180)
     Vips::Image.black(width, height).new_from_image([ 90, 120, 200 ]).write_to_buffer(".png")
@@ -23,6 +23,10 @@ module EnrichmentStubs
 
   def stub_google_books(fixture = "google_books_isbn")
     stub_request(:get, "https://www.googleapis.com/books/v1/volumes").with(query: hash_including("q")).to_return(body: enrichment_fixture(fixture))
+  end
+
+  def stub_bnf(fixture = "bnf_empty")
+    stub_request(:get, "https://catalogue.bnf.fr/api/SRU").with(query: hash_including("query")).to_return(body: enrichment_fixture(fixture, "xml"))
   end
 end
 

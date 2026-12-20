@@ -9,6 +9,7 @@ fr:
       looking_up: Recherche en cours…
       nothing_found: Rien trouvé
       source:
+        bnf: depuis le catalogue de la BnF
         google_books: depuis Google Books
         open_library: depuis Open Library
     enrichments:

@@ -118,8 +118,22 @@ RSpec.describe BookOrganizeJob, :library_roots do
       expect { book.update!(language: "en") }.not_to have_enqueued_job(described_class)
     end
 
-    it "enqueues after analysis of a managed book" do
+    it "enqueues after analysis of a managed book when enrichment is off or already done" do
       stub_const("Extractors::Epub", double(call: Extractors::Result.new(title: "Extracted")))
+      stub_const("ENV", ENV.to_hash.merge("SNUGREAD_AUTO_ENRICH" => "false"))
+      expect { BookAnalysisJob.perform_now(book) }.to have_enqueued_job(described_class)
+    end
+
+    it "waits for enrichment instead, which organizes once done, found or not" do
+      stub_const("Extractors::Epub", double(call: Extractors::Result.new(title: "Extracted")))
+      expect { BookAnalysisJob.perform_now(book) }.not_to have_enqueued_job(described_class)
+      expect(book.reload.activity).to eq("enriching")
+
+      allow(Enrichment::Run).to receive(:call).and_return(0)
+      expect { MetadataEnrichmentJob.perform_now(book.id) }.to have_enqueued_job(described_class).with(book)
+      expect(book.reload.activity).to be_nil
+
+      book.update!(enriched_at: Time.current)
       expect { BookAnalysisJob.perform_now(book) }.to have_enqueued_job(described_class)
     end
 

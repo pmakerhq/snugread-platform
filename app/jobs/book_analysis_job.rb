@@ -17,13 +17,17 @@ class BookAnalysisJob < ApplicationJob
     result = Extractors.for(book.format)&.call(book.absolute_path)
     book.track(:extracting_cover) if result&.cover
     book.assign_metadata(result, source: "file") if result
+    count_words(book) # before the path: an image-only PDF is named like a comic
     book.assign_metadata(path_inference(book), source: "path")
-    count_words(book)
-    book.update!(status: :ready, activity: nil, error_message: nil, analyzed_at: Time.current)
+    enrich = Enrichment.auto? && book.enriched_at.nil?
+    book.update!(status: :ready, activity: (:enriching if enrich), error_message: nil, analyzed_at: Time.current)
     ComicPageHashJob.perform_later(book.id) if book.format.in?(%w[ cbz cbr ])
-    BookOrganizeJob.perform_later(book) if book.library.managed?
-    # Opt-in: no book data leaves the server unless the admin enabled it.
-    MetadataEnrichmentJob.perform_later(book.id) if ENV["SNUGREAD_AUTO_ENRICH"] == "true" && book.enriched_at.nil?
+    # Enrichment organizes the file once done, so a book never lands in "Unknown Author" first.
+    if enrich
+      MetadataEnrichmentJob.perform_later(book.id)
+    elsif book.library.managed?
+      BookOrganizeJob.perform_later(book)
+    end
     DuplicateDetectionJob.perform_later(book.id)
   rescue *TRANSIENT_ERRORS
     book.track(nil) # back to queued while retry_on waits
@@ -38,11 +42,21 @@ class BookAnalysisJob < ApplicationJob
     book.analyzing = false
   end
 
+  # Books analyzed before file names like "Series - Title" were understood: title and nothing else
+  # from the path. Re-analyzed once, on upgrade (idempotent: the analysis fixes what it reads).
+  def self.reanalyze_path_only_books
+    Book.browsable.where("json_extract(metadata_sources, '$.authors') IS NULL OR format = 'pdf'").in_batches(of: 500) do |batch|
+      ActiveJob.perform_all_later(batch.map { new(_1) })
+    end
+  end
+
   private
 
   # A path position without a path series would mix two sources: keep it only if the series is not file/user.
   def path_inference(book)
-    inferred = Books::PathInference.call(book.relative_path)
+    inferred = Books::PathInference.call(book.relative_path, comic: book.comic_like?,
+      known_series: ->(name) { Series.exists?(normalized_name: Series.normalize(name)) },
+      known_author: ->(name) { Author.exists?(normalized_name: Author.normalize(name)) })
     return inferred if %w[file user].exclude?(book.metadata_sources["series"]) && book.locked_fields.exclude?("series")
 
     inferred.with(series: nil, series_position: nil)

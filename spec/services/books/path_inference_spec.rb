@@ -49,8 +49,16 @@ RSpec.describe Books::PathInference do
     [ "03 - Title.epub", nil, nil, "03 - Title" ],
     [ "Comics/Publisher/Series/2019/05 - Title.cbz", "2019", 5, "Title" ],
     [ "Author Name/Some Book.epub", nil, nil, "Some Book" ],
-    [ "Author Name/Title (1999)/Title - Author Name.epub", nil, nil, "Title" ],
-    [ "Author Name/Title 2 (1999)/Title 2 - Author Name.epub", nil, nil, "Title 2" ],
+    [ "Series - 03.cbz", "Series", 3, "Series - 03" ],
+    [ "Title - 2001.epub", nil, nil, "Title - 2001" ],
+    [ "Ariol - Les trois baudets.epub", nil, nil, "Ariol - Les trois baudets" ],
+    [ "Ariol/Ariol - Les trois baudets.cbz", "Ariol", nil, "Les trois baudets" ],
+    [ "Ariol - T04 - Les trois baudets.cbz", "Ariol", 4, "Les trois baudets" ],
+    [ "Ariol T04 - Les trois baudets.cbz", "Ariol", 4, "Les trois baudets" ],
+    [ "Ariol #4 - Les trois baudets.cbz", "Ariol", 4, "Les trois baudets" ],
+    [ "Ariol 04 - Les trois baudets.cbz", "Ariol", 4, "Les trois baudets" ],
+    [ "Unknown Author/Title (1999)/Title - Unknown Author.epub", nil, nil, "Title" ],
+    [ "Unknown Author/Ariol - Le canard cale (2020)/Ariol - Le canard cale - Unknown Author.pdf", nil, nil, "Ariol - Le canard cale" ],
     [ "", nil, nil, nil ]
   ]
 
@@ -62,11 +70,61 @@ RSpec.describe Books::PathInference do
     end
   end
 
+  it "reads the author from the organizer's standalone layout" do
+    expect(described_class.call("Author Name/Title (1999)/Title - Author Name.epub"))
+      .to have_attributes(title: "Title", series: nil, authors: [ { name: "Author Name", sort_name: nil, role: "author" } ])
+    expect(described_class.call("Author Name/Title 2 (1999)/Title 2 - Author Name.epub")).to have_attributes(title: "Title 2")
+  end
+
+  describe "comics and known names" do
+    def names(result) = result.authors.pluck(:name)
+
+    # [path, series, position, title, authors]
+    [
+      [ "Ariol - Les trois baudets.cbz", "Ariol", nil, "Les trois baudets", [] ],
+      [ "Ariol - Un petit âne comme vous et moi.cbr", "Ariol", nil, "Un petit âne comme vous et moi", [] ],
+      [ "Ariol - Une jolie vache.cbz", "Ariol", nil, "Une jolie vache", [] ],
+      [ "Unknown Author/Ariol - Les trois baudets/Ariol - Les trois baudets - Unknown Author.cbz", "Ariol", nil, "Les trois baudets", [] ],
+      [ "Unknown Author/Ariol - Le canard cale (2020)/Ariol - Le canard cale - Unknown Author.pdf", "Ariol", nil, "Le canard cale", [] ],
+      [ "Tiny Heroes - The Big Day.cbz", "Tiny Heroes", nil, "The Big Day", [] ],
+      [ "2001 - A Space Odyssey.cbz", nil, nil, "2001 - A Space Odyssey", [] ]
+    ].each do |path, series, position, title, authors|
+      it "reads #{path.inspect} as a comic" do
+        result = described_class.call(path, comic: true)
+        expect(result).to have_attributes(series:, series_position: position, title:)
+        expect(names(result)).to eq(authors)
+      end
+    end
+
+    it "resolves an ambiguous \"A - B\" to the series or author the library knows" do
+      series = ->(name) { name == "Les Misérables" }
+      authors = ->(name) { %w[ Zola Hugo ].include?(name) }
+
+      expect(described_class.call("Les Misérables - Fantine.epub", known_series: series)).to have_attributes(series: "Les Misérables", title: "Fantine")
+      found = described_class.call("Zola - Germinal.epub", known_author: authors)
+      expect([ found.series, found.title, names(found) ]).to eq([ nil, "Germinal", [ "Zola" ] ])
+      found = described_class.call("Notre-Dame de Paris - Hugo.epub", known_author: authors)
+      expect([ found.series, found.title, names(found) ]).to eq([ nil, "Notre-Dame de Paris", [ "Hugo" ] ])
+      found = described_class.call("Hugo - Les Contemplations.cbz", comic: true, known_author: authors)
+      expect([ found.series, found.title, names(found) ]).to eq([ nil, "Les Contemplations", [ "Hugo" ] ])
+    end
+
+    it "takes the top folder as author only when the library knows it" do
+      known = ->(name) { name == "Emmanuel Guibert" }
+
+      found = described_class.call("Emmanuel Guibert/Ariol/03 - Les trois baudets.cbz", known_author: known)
+      expect([ found.series, found.series_position, found.title, names(found) ]).to eq([ "Ariol", 3, "Les trois baudets", [ "Emmanuel Guibert" ] ])
+      expect(names(described_class.call("Comics/Ariol/03 - Les trois baudets.cbz", known_author: known))).to eq([])
+    end
+  end
+
   it "round-trips BookLayout.relative_path" do
     {
       { format: "epub", title: "The Gate", author: "Bastien Roy", series: "Chronicles of Vale", series_position: 2 } => [ "Chronicles of Vale", 2, "The Gate" ],
       { format: "cbz", title: "Issue", series: "Tiny Heroes", series_position: 7 } => [ "Tiny Heroes", 7, "Tiny Heroes #007" ],
-      { format: "epub", title: "Solo Book", author: "Ann Writer", year: 1999 } => [ nil, nil, "Solo Book" ]
+      { format: "epub", title: "Solo Book", author: "Ann Writer", year: 1999 } => [ nil, nil, "Solo Book" ],
+      { format: "cbz", title: "Les trois baudets", series: "Ariol" } => [ "Ariol", nil, "Les trois baudets" ],
+      { format: "pdf", title: "Le canard calé", year: 2020 } => [ nil, nil, "Le canard calé" ]
     }.each do |args, (series, position, title)|
       path = BookLayout.relative_path(**args)
       expect(described_class.call(path)).to have_attributes(series:, series_position: position, title:), path

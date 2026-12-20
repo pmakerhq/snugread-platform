@@ -5,7 +5,7 @@ module Enrichment
   # every redirect (max 3, https only), 10 s timeouts, one request per provider every
   # Enrichment.min_interval seconds. Cover redirects of Open Library end on archive.org.
   module Http
-    ALLOWED_HOSTS = %w[ openlibrary.org covers.openlibrary.org www.googleapis.com books.google.com archive.org ].freeze
+    ALLOWED_HOSTS = %w[ openlibrary.org covers.openlibrary.org www.googleapis.com books.google.com archive.org catalogue.bnf.fr ].freeze
     ALLOWED_SUFFIXES = %w[ .archive.org ].freeze
     MAX_REDIRECTS = 3
     # The app has no release number yet.
@@ -25,6 +25,11 @@ module Enrichment
         JSON.parse(body) if body
       rescue JSON::ParserError
         nil
+      end
+
+      # Response body as text (XML APIs), or nil on 404 / other client errors.
+      def text(url, provider:)
+        get(url, provider:, accept: "application/xml")&.force_encoding("UTF-8")&.scrub
       end
 
       # Raw bytes (nil when missing or larger than max_bytes).

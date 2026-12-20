@@ -1,4 +1,4 @@
-# Completes missing book metadata from public sources (Open Library, Google Books). Clients are
+# Completes missing book metadata from public sources (Open Library, Google Books, BnF catalogue). Clients are
 # pure: they return an Extractors::Result (or nil) and never touch the database; Enrichment::Run
 # decides what is applied. The only network code lives in Enrichment::Http.
 module Enrichment
@@ -29,6 +29,9 @@ module Enrichment
   }.freeze
 
   module_function
+
+  # Automatic pass after each analysis: on unless SNUGREAD_AUTO_ENRICH=false.
+  def auto? = ENV["SNUGREAD_AUTO_ENRICH"].to_s.downcase != "false"
 
   # "/languages/eng", "eng" (MARC) or "en" => "en"; unknown 3-letter codes are kept.
   def language(code)

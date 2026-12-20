@@ -33,6 +33,11 @@ RSpec.describe Books::LiveUpdates do
       expect(described_class.activity).not_to be_active
     end
 
+    it "leaves the metadata lookup out: only the book pills show it" do
+      create(:book, library:, status: :ready, analyzed_at: Time.current, activity: "enriching")
+      expect(described_class.activity).not_to be_active
+    end
+
     it "counts the finished and failed books of the current batch" do
       create(:book, library:, status: :ready, analyzed_at: 1.day.ago, updated_at: 1.day.ago)
       create_list(:book, 2, library:, status: :pending)

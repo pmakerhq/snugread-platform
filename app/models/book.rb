@@ -16,6 +16,7 @@
 #  file_mtime                :datetime         not null
 #  file_size                 :bigint           not null
 #  format                    :string           not null
+#  image_only                :boolean          default(FALSE), not null
 #  isbn                      :string
 #  language                  :string
 #  locked_fields             :json             not null
@@ -95,9 +96,9 @@ class Book < ApplicationRecord
   # What open pages show: the pill, the title and authors lines, the cover.
   LIVE_COLUMNS = %w[ status activity title removed_at analyzed_at ].freeze
   # Steps of the background work, shown in the status pill; nil when nothing runs.
-  ACTIVITIES = %w[ analyzing extracting_cover organizing ].freeze
+  ACTIVITIES = %w[ analyzing extracting_cover enriching organizing ].freeze
 
-  ENRICHMENT_SOURCES = %w[ open_library google_books ].freeze
+  ENRICHMENT_SOURCES = %w[ open_library google_books bnf ].freeze
 
   SORTS = {
     "title" => "books.sort_title COLLATE NOCASE, books.id",
@@ -145,7 +146,7 @@ class Book < ApplicationRecord
   scope :long, -> { where(estimated_reading_minutes: (LONG_MINUTES + 1)..) }
 
   # Also when still unknown, so the backfill fills books whose counts predate this column.
-  before_save :compute_reading_time, if: -> { estimated_reading_minutes.nil? || will_save_change_to_page_count? || will_save_change_to_word_count? || will_save_change_to_format? }
+  before_save :compute_reading_time, if: -> { estimated_reading_minutes.nil? || will_save_change_to_page_count? || will_save_change_to_word_count? || will_save_change_to_format? || will_save_change_to_image_only? }
 
   validates :cover, content_type: %w[ image/jpeg image/png image/webp image/gif ]
   validates :relative_path, :file_size, :file_mtime, :checksum, presence: true
@@ -195,6 +196,9 @@ class Book < ApplicationRecord
 
   def comic? = format_cbz? || format_cbr?
 
+  # Comic archives and scanned comics saved as PDF (no text layer): read, named and timed like comics.
+  def comic_like? = comic? || (format_pdf? && image_only?)
+
   # Position without a useless ".0": 2 or 1.5.
   def series_position_label = series_position&.to_s("F")&.delete_suffix(".0")
 
@@ -240,7 +244,7 @@ class Book < ApplicationRecord
   # Arguments for BookLayout.relative_path.
   def layout_attributes
     { format: format, title: title.presence || File.basename(relative_path, ".*"), author: authors.first&.name, series: series&.name,
-      series_position: series_position, year: published_on&.year }
+      series_position: series_position, year: published_on&.year, comic: comic_like? }
   end
 
   # Readable, translated reason for a failed analysis. error_message holds either an i18n key

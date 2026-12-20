@@ -16,6 +16,7 @@ require "rails_helper"
 #  file_mtime                :datetime         not null
 #  file_size                 :bigint           not null
 #  format                    :string           not null
+#  image_only                :boolean          default(FALSE), not null
 #  isbn                      :string
 #  language                  :string
 #  locked_fields             :json             not null
