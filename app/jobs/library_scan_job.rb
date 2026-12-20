@@ -4,7 +4,7 @@ require "digest"
 # Keeps the books table aligned with the files of one library: new files become books, changed
 # files are re-analyzed, moved files keep their identity, vanished files are marked missing.
 class LibraryScanJob < ApplicationJob
-  queue_as :default
+  queue_as :analysis
   limits_concurrency to: 1, key: ->(library) { library.id }, group: "library_files", on_conflict: :discard
 
   class UnreadableLibrary < StandardError; end

@@ -10,12 +10,13 @@ module Books
 
     module_function
 
-    def each_chunk(book, &block)
-      return enum_for(:each_chunk, book) unless block
+    # edges: only the first and last `edges` pages of a PDF are read (other formats yield every chunk).
+    def each_chunk(book, edges: nil, &block)
+      return enum_for(:each_chunk, book, edges:) unless block
 
       case book.format
       when "epub" then epub(book.absolute_path, &block)
-      when "pdf" then pdf(book.absolute_path, &block)
+      when "pdf" then pdf(book.absolute_path, edges:, &block)
       when "mobi", "azw3" then mobi(book.absolute_path, &block)
       end
     rescue Errno::ENOENT, Errno::EACCES
@@ -69,13 +70,15 @@ module Books
 
     # A broken cross-reference table stops pdf-reader at open: Poppler's pdftotext rebuilds it
     # (see Extractors::Pdf) and separates pages with form feeds.
-    def pdf(path, &block)
+    def pdf(path, edges: nil, &block)
       reader = begin
         PDF::Reader.new(path)
       rescue PDF::Reader::MalformedPDFError
         return pdftotext(path, &block)
       end
-      reader.pages.each { |page| (text = Extractors.clean(page.text)) && yield(text) }
+      count = reader.page_count
+      numbers = edges ? ((1..[ edges, count ].min).to_a | ([ count - edges + 1, 1 ].max..count).to_a) : 1..count
+      numbers.each { |number| (text = Extractors.clean(reader.page(number).text)) && yield(text) }
     end
 
     def pdftotext(path)

@@ -7,7 +7,7 @@ require "tmpdir"
 # The status pill shows "Repairing" while it runs; the outcome is a toast for admins, in the
 # locale of the admin who asked.
 class PdfRepairJob < ApplicationJob
-  queue_as :default
+  queue_as :analysis
   limits_concurrency to: 1, key: ->(book, _locale = nil) { book.library_id }, group: "library_files"
 
   discard_on ActiveJob::DeserializationError
@@ -22,6 +22,8 @@ class PdfRepairJob < ApplicationJob
     book.update!(status: :pending, error_message: nil, activity: nil)
     BookAnalysisJob.perform_later(book)
     toast(book, :success, locale)
+  rescue *LOCK_ERRORS
+    raise
   rescue StandardError => e
     Rails.logger.warn("PdfRepairJob: book #{book.id}: #{e.class}: #{e.message}")
     book.track(nil)

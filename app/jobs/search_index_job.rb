@@ -9,9 +9,6 @@ class SearchIndexJob < ApplicationJob
   # Body text kept per book (characters); the rest stays searchable by metadata only.
   MAX_BODY_CHARS = 2_000_000
 
-  # Rails surfaces a locked SQLite database as ActiveRecord::StatementTimeout.
-  retry_on ActiveRecord::StatementTimeout, SQLite3::BusyException, wait: :polynomially_longer, attempts: 5
-
   # A destroyed or non browsable book loses its row; nothing else to do.
   def perform(book_id)
     book = Book.find_by(id: book_id)

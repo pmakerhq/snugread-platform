@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Measures how responsive a running instance stays while it imports a folder of books.
+# Not run in CI. Uploads every file of FOLDER two at a time (like the upload page) and, meanwhile,
+# times a page load and a small write every half second until the background jobs are done.
+#
+#   script/perf/import_latency URL EMAIL PASSWORD LIBRARY_ID FOLDER
+#
+# CONTAINER=name also reports the "database is locked" lines the container logged meanwhile and waits
+# for its job queue to drain (sqlite3 inside the image); otherwise probing stops SETTLE seconds
+# (default 300) after the last upload. Synthetic books: script/perf/generate_books.
+set -euo pipefail
+URL=${1:?URL}; EMAIL=${2:?EMAIL}; PASSWORD=${3:?PASSWORD}; LIBRARY=${4:?LIBRARY_ID}; FOLDER=${5:?FOLDER}
+OUT=$(mktemp -d); JAR=$OUT/cookies
+UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36"
+csrf() { sed -n 's/.*name="csrf-token" content="\([^"]*\)".*/\1/p' | head -1; }
+since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+TOKEN=$(curl -sS -A "$UA" -c "$JAR" "$URL/session/new" | csrf)
+curl -sS -A "$UA" -b "$JAR" -c "$JAR" -o /dev/null "$URL/session" -H "X-CSRF-Token: $TOKEN" \
+  --data-urlencode "email_address=$EMAIL" --data-urlencode "password=$PASSWORD"
+TOKEN=$(curl -sS -A "$UA" -b "$JAR" -L "$URL/libraries/$LIBRARY/uploads/new" | csrf)
+[ -n "$TOKEN" ] || { echo "Sign-in failed or library $LIBRARY is not a managed library" >&2; exit 1; }
+
+START=$(date +%s)
+probe() { # name, then curl arguments
+  local name=$1; shift
+  until [ -f "$OUT/stop" ]; do
+    echo "$name $(curl -sS -A "$UA" -b "$JAR" -o /dev/null -m 60 -w '%{http_code} %{time_total}' "$@")" >> "$OUT/probes"
+    sleep 0.5
+  done
+}
+probe page -L "$URL/" &
+probe write -X PATCH -H "X-CSRF-Token: $TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"reader_settings":{"font_size":100}}' "$URL/reader_settings" &
+
+upload() { # waits out the upload rate limit (429) like a patient user
+  local code
+  while code=$(curl -sS -A "$UA" -b "$JAR" -o /dev/null -w '%{http_code}' -H "X-CSRF-Token: $TOKEN" \
+                 -H "Accept: application/json" -F "files[]=@$1" "$URL/libraries/$LIBRARY/uploads"); [ "$code" = 429 ]; do sleep 5; done
+  echo "$code"
+}
+export -f upload; export UA JAR TOKEN URL LIBRARY
+find "$FOLDER" -maxdepth 1 -type f \( -name '*.epub' -o -name '*.pdf' -o -name '*.cbz' -o -name '*.cbr' -o -name '*.mobi' -o -name '*.azw3' \) -print0 |
+  xargs -0 -P 2 -I{} bash -c 'upload "$1"' _ {} >> "$OUT/uploads"
+echo "Uploaded $(wc -l < "$OUT/uploads" | tr -d ' ') files in $(( $(date +%s) - START ))s: $(sort "$OUT/uploads" | uniq -c | tr -s ' \n' ' ')"
+
+if [ -n "${CONTAINER:-}" ]; then
+  queue="select (select count(*) from solid_queue_ready_executions) + (select count(*) from solid_queue_claimed_executions)
+         + (select count(*) from solid_queue_blocked_executions)
+         + (select count(*) from solid_queue_scheduled_executions where scheduled_at < datetime('now', '+2 minutes'))"
+  sleep 10
+  until [ "$(docker exec "$CONTAINER" sqlite3 storage/production_queue.sqlite3 "$queue")" = "0" ]; do sleep 10; done
+else
+  sleep "${SETTLE:-300}"
+fi
+touch "$OUT/stop"; wait
+echo "Jobs done after $(( $(date +%s) - START ))s"
+
+ruby -e '
+  rows = File.readlines(ARGV[0]).map(&:split)
+  rows.group_by(&:first).each do |name, list|
+    times = list.map { _1[2].to_f }.sort
+    errors = list.count { _1[1] !~ /\A[23]/ }
+    printf("%-6s n=%d p50=%.3fs p95=%.3fs max=%.3fs over_1s=%d errors=%d\n", name, times.size,
+           times[times.size / 2], times[(times.size * 0.95).ceil - 1], times.last, times.count { _1 > 1 }, errors)
+  end' "$OUT/probes"
+if [ -n "${CONTAINER:-}" ]; then
+  echo "database is locked: $(docker logs --since "$since" "$CONTAINER" 2>&1 | grep -c 'database is locked' || true)"
+fi
+rm -rf "$OUT"

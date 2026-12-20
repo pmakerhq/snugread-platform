@@ -44,7 +44,7 @@ module Identification
   def text_chunks(book)
     first = []
     last = []
-    Books::TextExtractor.each_chunk(book) do |text|
+    Books::TextExtractor.each_chunk(book, edges: TEXT_CHUNKS) do |text|
       next first << text if first.size < TEXT_CHUNKS
 
       last << text
