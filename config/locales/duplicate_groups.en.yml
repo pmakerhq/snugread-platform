@@ -5,8 +5,21 @@ en:
     of: Duplicate of %{title}
   duplicate_group_component:
     choose: Choose the book to keep
+    cover_missing: No cover
+    cover_present: Has a cover
     details: Details
-    format: Format and size
+    differs: Differs
+    fields:
+      cover: Cover
+      format: Format
+      language: Language
+      length: Length
+      library: Library
+      path: Path
+      publisher: Publisher
+      series: Series
+      size: Size
+      year: Year
     ignore: Not duplicates
     ignored: Not duplicates
     keep: Keep
@@ -15,14 +28,14 @@ en:
     kinds:
       same_book: Same book
       same_file: Same file
-    library: Library
     no_author: Unknown author
-    path: Path
+    not_set: Not set
     reasons:
       isbn: Same ISBN (%{isbn})
       same_file: Identical file contents
       title: Same title, author and series position
     reopen: Reopen
+    series_position: "%{series}, book %{position}"
   duplicate_groups:
     empty:
       last_run: Last detection run %{date}.

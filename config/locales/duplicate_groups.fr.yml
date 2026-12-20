@@ -5,8 +5,21 @@ fr:
     of: Doublon de %{title}
   duplicate_group_component:
     choose: Choisissez le livre à garder
+    cover_missing: Pas de couverture
+    cover_present: Avec couverture
     details: Détails
-    format: Format et taille
+    differs: Diffère
+    fields:
+      cover: Couverture
+      format: Format
+      language: Langue
+      length: Longueur
+      library: Bibliothèque
+      path: Chemin
+      publisher: Éditeur
+      series: Série
+      size: Taille
+      year: Année
     ignore: Pas des doublons
     ignored: Pas des doublons
     keep: Garder
@@ -15,14 +28,14 @@ fr:
     kinds:
       same_book: Même livre
       same_file: Même fichier
-    library: Bibliothèque
     no_author: Auteur inconnu
-    path: Chemin
+    not_set: Non renseigné
     reasons:
       isbn: Même ISBN (%{isbn})
       same_file: Contenu de fichier identique
       title: Même titre, même auteur et même position dans la série
     reopen: Rouvrir
+    series_position: "%{series}, tome %{position}"
   duplicate_groups:
     empty:
       last_run: Dernière détection le %{date}.
