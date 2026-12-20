@@ -1,7 +1,7 @@
 class BooksController < ApplicationController
   RELATED_LIMIT = 6
 
-  before_action :require_admin_action, only: %i[ edit update ]
+  before_action :require_admin_action, only: %i[ edit update destroy ]
   before_action :set_book, except: %i[ index edit update ]
   before_action :set_editable_book, only: %i[ edit update ]
 
@@ -35,6 +35,14 @@ class BooksController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  # Moves the file to the trash; the book row stays so a restore brings its reading data back.
+  def destroy
+    Trash.move!(@book, by: Current.user)
+    redirect_to library_path(@book.library.slug), notice: t(".trashed", title: @book.title.presence || @book.relative_path)
+  rescue Trash::Refused, FileBackups::Error, SystemCallError => e
+    redirect_to @book, alert: e.message
   end
 
   # Turbo Frame content for the lazy "More in this series" / "More by this author" sections.

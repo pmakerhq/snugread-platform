@@ -1,0 +1,71 @@
+---
+fr:
+  admin:
+    trash:
+      destroy:
+        deleted: "« %{title} » supprimé définitivement"
+      index:
+        actions: Actions
+        book: Livre
+        by: par %{name}
+        count:
+          one: "%{count} livre · %{size}"
+          other: "%{count} livres · %{size}"
+          zero: La corbeille est vide
+        delete: Supprimer définitivement
+        delete_body: Le fichier, ainsi que la progression de lecture, les signets et les notes du livre, sont supprimés. Impossible de revenir en arrière.
+        delete_book: Supprimer définitivement %{title}
+        delete_submit: Supprimer définitivement
+        delete_title: Supprimer définitivement « %{title} »
+        empty_text: Les livres supprimés attendent ici avant de disparaître pour de bon.
+        empty_title: La corbeille est vide
+        intro: Restaurer remet un livre dans sa bibliothèque avec sa progression de lecture. Les fichiers sont supprimés définitivement après %{days} jours.
+        keep: Garder dans la corbeille
+        pages: Pages
+        path: Chemin d’origine
+        removed: Supprimé
+        restore: Restaurer
+        restore_book: Restaurer %{title}
+        size: Taille
+        title: Corbeille
+      nav: Corbeille
+      restore:
+        restored: "« %{title} » restauré dans %{path}"
+  books:
+    destroy:
+      trashed: "« %{title} » placé dans la corbeille"
+    trash_action:
+      body: Le fichier part dans la corbeille. Un admin peut l’en restaurer pendant %{days} jours, avec la progression de lecture, les signets et les notes de chacun. Ensuite, il est supprimé définitivement.
+      keep: Garder le livre
+      read_only: 'Bibliothèque en lecture seule : supprimez le fichier de son dossier pour retirer ce livre.'
+      submit: Mettre à la corbeille
+      title: Supprimer « %{title} »
+      trigger: Supprimer
+  duplicate_group_component:
+    keep_only:
+      cancel: Annuler
+      read_only:
+        one: 'Cet exemplaire reste en place (bibliothèque en lecture seule) :'
+        other: 'Ces exemplaires restent en place (bibliothèque en lecture seule) :'
+      restore: Un admin peut les restaurer depuis la corbeille pendant %{days} jours.
+      submit:
+        one: Supprimer %{count} exemplaire
+        other: Supprimer %{count} exemplaires
+      title: Garder seulement « %{title} »
+      trashed:
+        one: 'Cet exemplaire part dans la corbeille :'
+        other: 'Ces exemplaires partent dans la corbeille :'
+      trigger: Garder seulement celui-ci
+  duplicate_groups:
+    keep_only:
+      skipped:
+        one: "%{count} exemplaire d’une bibliothèque en lecture seule est resté en place."
+        other: "%{count} exemplaires d’une bibliothèque en lecture seule sont restés en place."
+      trashed:
+        one: "%{title} gardé, %{count} exemplaire placé dans la corbeille."
+        other: "%{title} gardé, %{count} exemplaires placés dans la corbeille."
+  trash:
+    errors:
+      file_gone: Le fichier n’est plus dans la corbeille.
+      no_library: Aucune bibliothèque modifiable ne contient plus ce chemin.
+      read_only: 'Cette bibliothèque est en lecture seule : supprimez plutôt le fichier du dossier.'

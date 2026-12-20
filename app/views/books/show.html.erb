@@ -85,6 +85,7 @@
       <%= render(Sr::ButtonComponent.new(variant: :secondary, href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("browse.download") } %>
       <% if Current.user.admin? %>
         <div aria-live="polite"><%= render "books/enrichment", book: @book %></div>
+        <%= render "books/trash_action", book: @book %>
       <% end %>
     </div>
 

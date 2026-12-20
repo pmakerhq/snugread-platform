@@ -1,0 +1,18 @@
+<%# Admins only. A read-only library keeps its files: the action is explained, not offered. %>
+<% title = book.title.presence || File.basename(book.relative_path) %>
+<% if book.library.writable? %>
+  <%= render Sr::ModalComponent.new(title: t("books.trash_action.title", title: title), id: "trash-book") do |modal| %>
+    <% modal.with_trigger do %>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "trash", data: { action: "dialog#open" })) { t("books.trash_action.trigger") } %>
+    <% end %>
+    <p><%= t("books.trash_action.body", days: Trash.days) %></p>
+    <% modal.with_footer do %>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }, autofocus: true)) { t("books.trash_action.keep") } %>
+      <%= button_to book_path(book), method: :delete, class: "sr-btn sr-btn--danger", form: { class: "contents" } do %>
+        <%= sr_icon "trash" %><%= t("books.trash_action.submit") %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <p class="sr-muted flex items-center gap-2 text-body-sm"><%= sr_icon "lock-closed", small: true %><%= t("books.trash_action.read_only") %></p>
+<% end %>

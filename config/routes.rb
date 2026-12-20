@@ -69,6 +69,7 @@ Rails.application.routes.draw do
   resources :duplicates, only: %i[ index show ], controller: "duplicate_groups", as: :duplicate_groups do
     member do
       patch :keep
+      patch :keep_only
       patch :ignore
       patch :reopen
     end
@@ -80,6 +81,9 @@ Rails.application.routes.draw do
       post :retry, on: :member
     end
     resource :settings, only: %i[ show update ]
+    resources :trash, only: %i[ index destroy ] do
+      post :restore, on: :member
+    end
     resources :libraries do
       resource :rescan, only: :create, module: :libraries
     end
@@ -105,7 +109,7 @@ Rails.application.routes.draw do
   end
   resources :saved_filters, only: %i[ index show create update destroy ]
   resources :shelves, only: :show
-  resources :books, only: %i[ index show edit update ] do
+  resources :books, only: %i[ index show edit update destroy ] do
     resource :enrichment, only: :create, module: :books
     get :download, on: :member
     get :related, on: :member

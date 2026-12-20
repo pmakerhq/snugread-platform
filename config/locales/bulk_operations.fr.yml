@@ -58,7 +58,6 @@ fr:
       gone: Ce livre n’existe plus.
       not_allowed: Vous n’avez plus le droit d’exécuter cette action.
       not_available: Ce livre n’est pas disponible.
-      read_only: 'Cette bibliothèque est en lecture seule : supprimez plutôt le fichier du dossier.'
     language:
       help: Les livres gardent cette langue lors des nouvelles analyses.
       label: Langue
@@ -75,8 +74,8 @@ fr:
         one: Retirer %{count} livre
         other: Retirer %{count} livres
       summary:
-        one: "%{count} livre sera retiré de la bibliothèque. Son fichier est déplacé dans la zone de sauvegarde, pas supprimé. Sa progression de lecture, ses signets et ses entrées de collection sont supprimés."
-        other: "%{count} livres seront retirés de la bibliothèque. Leurs fichiers sont déplacés dans la zone de sauvegarde, pas supprimés. Leur progression de lecture, leurs signets et leurs entrées de collection sont supprimés."
+        one: "%{count} livre sera placé dans la corbeille. Un admin peut l’en restaurer, avec sa progression de lecture, ses signets et ses entrées de collection, jusqu’à ce que la corbeille soit vidée."
+        other: "%{count} livres seront placés dans la corbeille. Un admin peut les en restaurer, avec leur progression de lecture, leurs signets et leurs entrées de collection, jusqu’à ce que la corbeille soit vidée."
       title: Retirer de la bibliothèque
       trigger: Retirer
     series:

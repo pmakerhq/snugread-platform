@@ -58,7 +58,6 @@ en:
       gone: This book no longer exists.
       not_allowed: You are no longer allowed to run this action.
       not_available: This book is not available.
-      read_only: 'This library is read-only: remove the file from the folder instead.'
     language:
       help: Books keep this language when files are rescanned.
       label: Language
@@ -75,8 +74,8 @@ en:
         one: Remove %{count} book
         other: Remove %{count} books
       summary:
-        one: "%{count} book will be removed from the library. Its file is moved to the backup area, not deleted. Reading progress, bookmarks and collection entries for it are deleted."
-        other: "%{count} books will be removed from the library. Their files are moved to the backup area, not deleted. Reading progress, bookmarks and collection entries for them are deleted."
+        one: "%{count} book will be moved to the trash. An admin can restore it from there, with its reading progress, bookmarks and collection entries, until the trash is emptied."
+        other: "%{count} books will be moved to the trash. An admin can restore them from there, with their reading progress, bookmarks and collection entries, until the trash is emptied."
       title: Remove from library
       trigger: Remove
     series:
