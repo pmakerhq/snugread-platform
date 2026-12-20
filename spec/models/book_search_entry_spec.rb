@@ -32,11 +32,20 @@ RSpec.describe BookSearchEntry do
     book = create(:book, library: library, title: "T")
     index(book, body: "intro <script>alert(1)</script> whale <b>end</b>")
 
-    html = described_class.highlight(search("whale").first.snippet)
+    html = described_class.highlight(described_class.snippets([ book.id ], Search::Query.new("whale").to_fts)[book.id])
 
     expect(html).to include("<mark>whale</mark>").and include("&lt;script&gt;")
     expect(html).to include("&lt;b&gt;")
     expect(html).not_to include("<script>")
+  end
+
+  it "gives snippets for the asked books only" do
+    shown, other = create_list(:book, 2, library: library)
+    index(shown, body: "a whale here")
+    index(other, body: "a whale there")
+
+    expect(described_class.snippets([ shown.id ], Search::Query.new("whale").to_fts).keys).to eq([ shown.id ])
+    expect(described_class.snippets([], "whale")).to eq({})
   end
 
   it "matches a prefix on the last term" do

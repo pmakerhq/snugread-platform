@@ -20,7 +20,8 @@ class BookFilter
 
   # Static SQL only, %<dir>s is replaced by "ASC" or "DESC" from DIRECTIONS.
   ORDERS = {
-    "title" => "books.sort_title COLLATE NOCASE %<dir>s, books.id %<dir>s",
+    # lower() orders like COLLATE NOCASE and matches the index_books_on_*title_order indexes.
+    "title" => "lower(books.sort_title) %<dir>s, books.id %<dir>s",
     "author" => "#{AUTHOR_NAME} %<dir>s, books.sort_title, books.id",
     "series" => "#{SERIES_NAME} %<dir>s, #{VOLUME_ORDER}",
     "added" => "books.created_at %<dir>s, books.id %<dir>s",

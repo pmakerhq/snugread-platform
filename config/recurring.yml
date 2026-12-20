@@ -28,6 +28,12 @@ production:
   purge_trash:
     command: "Trash.purge!"
     schedule: every day at 4:30am
+  # Query planner statistics: without them a 10,000-book library gets slow plans (the authors page took
+  # 40 ms instead of 4). 0x10002 checks every table and only analyzes the ones that never were or changed
+  # a lot, with limited sampling: nearly free when nothing changed.
+  optimize_database:
+    command: "ActiveRecord::Base.connection.execute('PRAGMA optimize=0x10002')"
+    schedule: every hour at minute 40
 
 development:
   rescan_libraries:

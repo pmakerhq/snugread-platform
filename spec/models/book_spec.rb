@@ -42,19 +42,20 @@ require "rails_helper"
 #
 # Indexes
 #
-#  index_books_on_checksum                                  (checksum)
-#  index_books_on_duplicate_key                             (duplicate_key)
-#  index_books_on_estimated_reading_minutes                 (estimated_reading_minutes)
-#  index_books_on_isbn                                      (isbn)
-#  index_books_on_library_id                                (library_id)
-#  index_books_on_library_id_and_created_at                 (library_id,created_at)
-#  index_books_on_library_id_and_relative_path              (library_id,relative_path) UNIQUE
-#  index_books_on_library_id_and_removed_at_and_sort_title  (library_id,removed_at,sort_title)
-#  index_books_on_series_id                                 (series_id)
-#  index_books_on_series_id_and_series_position             (series_id,series_position)
-#  index_books_on_status                                    (status)
-#  index_books_on_status_and_library_id                     (status,library_id)
-#  index_books_on_updated_at_and_id                         (updated_at,id)
+#  index_books_on_checksum                       (checksum)
+#  index_books_on_duplicate_key                  (duplicate_key)
+#  index_books_on_estimated_reading_minutes      (estimated_reading_minutes)
+#  index_books_on_isbn                           (isbn)
+#  index_books_on_library_and_title_order        (library_id, removed_at, lower(sort_title), id)
+#  index_books_on_library_id                     (library_id)
+#  index_books_on_library_id_and_created_at      (library_id,created_at)
+#  index_books_on_library_id_and_relative_path   (library_id,relative_path) UNIQUE
+#  index_books_on_series_id                      (series_id)
+#  index_books_on_series_id_and_series_position  (series_id,series_position)
+#  index_books_on_status                         (status)
+#  index_books_on_status_and_library_id          (status,library_id)
+#  index_books_on_title_order                    (removed_at, lower(sort_title), id)
+#  index_books_on_updated_at_and_id              (updated_at,id)
 #
 # Foreign Keys
 #
@@ -232,6 +233,20 @@ RSpec.describe Book, :library_roots do
       expect(described_class.sorted_by("added")).to eq([ second, first ])
       expect(described_class.sorted_by("author")).to eq([ first, second ])
       expect(described_class.sorted_by("nonsense")).to eq([ second, first ])
+    end
+
+    it "sorts by title case-insensitively, reading the page from the title order index" do
+      library = create(:library)
+      upper = create(:book, library: library, sort_title: "Beta")
+      lower = create(:book, library: library, sort_title: "alpha")
+      grid = library.books.listable.sorted_by("title").limit(48)
+      plan = ->(relation) { described_class.connection.select_rows("EXPLAIN QUERY PLAN #{relation.to_sql}").map(&:last).join(" ") }
+
+      expect(grid).to eq([ lower, upper ])
+      all_books = BookFilter.new.to_relation(create(:user)).limit(48)
+      expect(plan.(grid)).to include("index_books_on_library_and_title_order")
+      expect(plan.(all_books)).to include("index_books_on_title_order")
+      expect([ plan.(grid), plan.(all_books) ]).to all(satisfy { !_1.include?("TEMP B-TREE") })
     end
 
     it "formats the series position" do

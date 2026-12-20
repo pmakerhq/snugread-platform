@@ -12,7 +12,7 @@
     <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
       <ul class="mt-2" aria-label="<%= t(".results") %>">
         <% @books.each do |book| %>
-          <%= render SearchResultComponent.new(book: book, selectable: true) %>
+          <%= render SearchResultComponent.new(book: book, snippet: @snippets[book.id], selectable: true) %>
         <% end %>
       </ul>
     <% end %>
