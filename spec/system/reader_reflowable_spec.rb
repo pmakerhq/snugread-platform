@@ -27,6 +27,16 @@ RSpec.describe "Reflowable reader", :library_roots, type: :system do
 
   def percent = find("[data-reader-target='percent']").text.to_i
 
+  # Uncaught exceptions and console errors of the page, collected from the next visit on.
+  def page_errors
+    errors = []
+    page.driver.with_playwright_page do |browser_page|
+      browser_page.on("pageerror", ->(error) { errors << error.message })
+      browser_page.on("console", ->(message) { errors << message.text if message.type == "error" })
+    end
+    errors
+  end
+
   before { sign_in }
 
   {
@@ -35,6 +45,7 @@ RSpec.describe "Reflowable reader", :library_roots, type: :system do
     "azw3" => { path: "emma.azw3", options: { chapters: 3 } }
   }.each do |format, setup|
     it "opens a #{format} book, turns a page with the arrow key and jumps to a chapter from the table of contents" do # rubocop:disable RSpec/ExampleLength
+      errors = page_errors
       open_reader(book_for(setup[:path], format: format, **setup[:options]))
       expect(page).to have_no_css("[data-reader-target='error']:not([hidden])")
       expect(page).to have_css("[data-reader-target='bar'][aria-valuenow]")
@@ -53,6 +64,7 @@ RSpec.describe "Reflowable reader", :library_roots, type: :system do
 
       click_button "Table of contents"
       expect(page).to have_css("dialog.sr-drawer button[aria-current='location']", text: "Chapter 3")
+      expect(errors).to be_empty
     end
   end
 

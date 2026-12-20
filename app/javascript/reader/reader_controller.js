@@ -74,6 +74,17 @@ export default class extends Controller {
     this.dispatch("open", { detail: { view } })
 
     const { renderer } = view
+    // foliate-js race (paginator.js, pinned SHA and upstream HEAD alike): the paginator re-renders on every
+    // resize, its first one included, even while a section's iframe is still loading, and columnize()
+    // throws on that half-parsed document. MOBI sections load fast enough to hit it on open. Skipping the
+    // render is safe: the section renders itself with the current size once loaded.
+    if (renderer.localName === "foliate-paginator") {
+      const render = renderer.render.bind(renderer)
+      renderer.render = () => {
+        const [content] = renderer.getContents()
+        if (!content || content.doc?.body) render()
+      }
+    }
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) renderer.setAttribute("animated", "")
     renderer.setAttribute("max-column-count", "1")
     this.applySettings()
