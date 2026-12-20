@@ -12,9 +12,11 @@ RSpec.describe PdfRepairJob, :backup_root, :library_roots, skip: (Open3.capture2
   def toast(text) = have_broadcasted_to("activity:admin").with { |data| expect(data).to include("toasts").and include(text) }
 
   it "rewrites the file with qpdf so pdf-reader opens it, then analyzes it again" do
-    expect { described_class.perform_now(book, "fr") }.to have_enqueued_job(BookAnalysisJob).with(book)
-      .and toast("réparé")
-
+    allow(Rails.logger).to receive(:warn).and_call_original
+    expect { described_class.perform_now(book, "fr") }.to toast("réparé")
+    # Any failure is logged: the message says why.
+    expect(Rails.logger).not_to have_received(:warn).with(/PdfRepairJob/)
+    expect(BookAnalysisJob).to have_been_enqueued.with(book)
     expect(PDF::Reader.new(path.to_s).page_count).to eq(2)
     expect(book.reload).to have_attributes(status: "pending", error_message: nil, activity: nil,
                                            checksum: Digest::SHA256.file(path).hexdigest, file_size: path.size)
