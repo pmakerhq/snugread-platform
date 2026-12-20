@@ -104,4 +104,12 @@ RSpec.describe MetadataEnrichmentJob, :library_roots do
       expect { BookAnalysisJob.perform_now(book) }.not_to have_enqueued_job(described_class)
     end
   end
+
+  it "looks up again, once on upgrade, the books named after their file and without ISBN" do
+    path_only = create(:book, status: "ready", isbn: nil).tap { _1.assign_metadata(Extractors::Result.new(title: "asterix12"), source: "path") }
+    create(:book, status: "ready", isbn: nil).assign_metadata(Extractors::Result.new(title: "Emma"), source: "file")
+    create(:book, status: "ready", isbn: EnrichmentStubs::ISBN)
+
+    expect { described_class.identify_unidentified_books }.to have_enqueued_job(described_class).with(path_only.id).exactly(:once)
+  end
 end

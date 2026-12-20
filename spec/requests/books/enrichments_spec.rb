@@ -24,6 +24,12 @@ RSpec.describe "Book enrichment", :library_roots do
       expect(response.body).to include("Find missing metadata").and include("from Open Library")
     end
 
+    it "shows how the ISBN was identified" do
+      book.update!(isbn: "9780141439518", metadata_sources: { "isbn" => "isbn_barcode" })
+      get book_path(book)
+      expect(response.body).to include("read from the barcode")
+    end
+
     it "is rate limited" do
       11.times { post book_enrichment_path(book) }
       expect(response).to have_http_status(:too_many_requests)

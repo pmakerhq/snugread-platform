@@ -1,11 +1,12 @@
 # Persists an Extractors::Result on a book, field by field, with source precedence:
-# user (locked) > file > open_library / google_books / bnf > path. A lower source never overwrites a field
+# user (locked) > file (and an ISBN identified from the file or its cover) > open_library / google_books / bnf > path. A lower source never overwrites a field
 # set by a higher one, a source may refresh its own values, fields listed in locked_fields are never
 # touched, and only the "user" source can clear a field.
 module BookMetadata
   extend ActiveSupport::Concern
 
-  SOURCE_RANKS = { "user" => 4, "file" => 3, "open_library" => 2, "google_books" => 2, "bnf" => 2, "path" => 1 }.freeze
+  SOURCE_RANKS = { "user" => 4, "file" => 3, "open_library" => 2, "google_books" => 2, "bnf" => 2, "path" => 1,
+                   "isbn_text" => 3, "isbn_barcode" => 3, "ocr" => 3, "cover_match" => 3 }.freeze
   SCALAR_FIELDS = %w[title language publisher published_on isbn description page_count series_position].freeze
 
   # Fields written by the last assign_metadata (callers decide what to enqueue from it).

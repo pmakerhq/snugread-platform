@@ -39,6 +39,16 @@ class MetadataEnrichmentJob < ApplicationJob
     Book.where(activity: "enriching").update_all(activity: nil)
   end
 
+  # Books imported before they were identified from their own pages and cover: no ISBN and a title from the
+  # file name, or none. Looked up once more, on upgrade (idempotent: a found ISBN is kept, a lookup
+  # only fills blanks).
+  def self.identify_unidentified_books
+    return unless Enrichment.auto?
+
+    Book.browsable.where(isbn: nil).where("json_extract(metadata_sources, '$.title') IS NULL OR json_extract(metadata_sources, '$.title') = 'path'")
+        .in_batches(of: 500) { |batch| ActiveJob.perform_all_later(batch.ids.map { new(_1) }) }
+  end
+
   # Done, found or not: the automatic pass must not loop and the page must leave "Looking up…".
   def finish(book, completed)
     book.update!(enriched_at: Time.current, activity: nil)

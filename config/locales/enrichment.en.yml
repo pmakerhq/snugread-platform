@@ -10,7 +10,11 @@ en:
       nothing_found: Nothing found
       source:
         bnf: from the BnF catalogue
+        cover_match: matched by its cover
         google_books: from Google Books
+        isbn_barcode: read from the barcode
+        isbn_text: found in the book's text
+        ocr: read by text recognition
         open_library: from Open Library
     enrichments:
       create:
