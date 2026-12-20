@@ -18,4 +18,9 @@ RSpec.describe Extractors do
     expect(error.message).to eq("The book is protected by DRM and cannot be read.")
     expect(error.translate(locale: :fr)).to include("DRM")
   end
+
+  it "keeps the document title out of the plain text of a chapter" do
+    html = "<html><head><title>Chapter 1</title></head><body><h1>Chapter 1</h1><p>A light in the fog.</p></body></html>"
+    expect(described_class.plain_text(html)).to eq("Chapter 1\nA light in the fog.")
+  end
 end

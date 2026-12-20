@@ -1,5 +1,5 @@
 <%# locals: (filter: nil) %>
 <div class="mt-2 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start lg:gap-10">
   <%= render "shelves/nav", filter: filter %>
-  <div class="mt-6 min-w-0 lg:mt-0"><%= yield %></div>
+  <div class="mt-6 min-w-0 border-t border-line pt-6 lg:mt-0 lg:border-0 lg:pt-0"><%= yield %></div>
 </div>

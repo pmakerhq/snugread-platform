@@ -24,6 +24,17 @@ RSpec.describe "My books", :library_roots, type: :request do # rubocop:disable R
     expect(response.body).not_to include("Heroicon: Failed") # every header icon exists in the bundled set
   end
 
+  it "shows each book's own reading progress and links only the compiled stylesheet" do
+    create(:reading_progress, user:, book: late, percentage: 0.42)
+    create(:reading_progress, user: create(:user), book: early, percentage: 0.9)
+
+    get my_books_path(status: "reading")
+
+    expect(response.body).to include("Reading, 42%", "width:42%")
+    expect(response.body).not_to include("90%")
+    expect(response.body).not_to include("application.tailwind")
+  end
+
   it "defaults to Reading and shows an empty state per tab" do
     get my_books_path
     expect(response.body).to include("Late")

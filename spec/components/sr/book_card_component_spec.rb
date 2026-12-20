@@ -30,6 +30,28 @@ RSpec.describe Sr::BookCardComponent, :library_roots, type: :component do
     expect(page).to have_css(".sr-book__position", text: "1.5")
   end
 
+  it "shows the reading progress as a cover bar and a percentage while reading" do
+    user = create(:user)
+    read_status = create(:read_status, user:, book:, status: :reading)
+    allow(Current).to receive(:user).and_return(user)
+
+    render_inline(described_class.new(book: book, read_status:, percentage: 0.42))
+
+    expect(page).to have_css(".sr-book__bar > span[style='width:42%']")
+    expect(page).to have_css(".sr-pill", text: "Reading, 42%")
+  end
+
+  it "shows no progress bar once the book is read" do
+    user = create(:user)
+    read_status = create(:read_status, user:, book:, status: :read)
+    allow(Current).to receive(:user).and_return(user)
+
+    render_inline(described_class.new(book: book, read_status:, percentage: 1.0))
+
+    expect(page).to have_no_css(".sr-book__bar")
+    expect(page).to have_css(".sr-pill", text: "Read")
+  end
+
   it "shows a Queued pill for pending books and the library when asked" do
     book.update!(status: "pending")
 

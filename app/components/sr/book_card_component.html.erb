@@ -7,11 +7,14 @@
           <span class="sr-sr-only"><%= t("browse.series_position_short") %></span><%= @book.series_position_label %>
         </span>
       <% end %>
+      <% if reading_bar? %>
+        <span class="sr-book__bar" aria-hidden="true"><span style="width:<%= (@percentage * 100).round %>%"></span></span>
+      <% end %>
     <% end %>
     <span class="sr-book__title" title="<%= title %>"><%= title %></span>
     <% if author_line.present? %><span class="sr-book__author"><%= author_line %></span><% end %>
     <%= render BookLengthComponent.new(book: @book) %>
-    <% if Current.user && !@book.failed? %><%= render Sr::ReadStatusBadgeComponent.new(book: @book, read_status: @read_status) %><% end %>
+    <% if Current.user && !@book.failed? %><%= render Sr::ReadStatusBadgeComponent.new(book: @book, read_status: @read_status, percentage: @percentage) %><% end %>
     <% if @book.live_state != :ready %>
       <span class="self-start"><%= render Sr::StatusPillComponent.new(status: @book.live_state) %></span>
     <% end %>
