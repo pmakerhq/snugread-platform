@@ -153,6 +153,13 @@
     .tree { margin: 0; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; font-size: 14px; line-height: 24px; overflow-x: auto; }
     .tree .d { color: var(--ink-muted); }
 
+    .pipeline { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 12px; counter-reset: step; }
+    .pipeline li { counter-increment: step; padding: 16px 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; font-size: 15px; line-height: 22px; }
+    .pipeline li::before { content: counter(step, decimal-leading-zero); display: block; font: 400 14px/20px var(--mono); color: var(--accent-ink); }
+    .pipeline strong { display: block; margin-top: 8px; font-size: 16px; }
+    .pipeline span { display: block; margin-top: 4px; color: var(--ink-muted); }
+    @media (max-width: 560px) { .pipeline { grid-template-columns: minmax(0, 1fr); } }
+
     .reading { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: 24px; margin-top: 48px; align-items: end; }
     .reading .pair { display: grid; grid-template-columns: 1fr; gap: 24px; }
     @media (max-width: 900px) { .reading { grid-template-columns: minmax(0, 1fr); } .reading .narrow { max-width: 280px; } }
@@ -311,9 +318,9 @@
       <div class="row">
         <ul class="points">
           <li><strong>Extracted from the file</strong><span>Title, authors, series and number, language, publisher, date, ISBN, description, subjects and cover, from EPUB OPF, PDF info, ComicInfo.xml and MOBI or AZW3 headers. When the file is silent, the series comes from the path.</span></li>
-          <li><strong>Optional enrichment</strong><span>Fill the gaps from Open Library or Google Books by ISBN or title and author. Your own edits are never overwritten.</span></li>
-          <li><strong>Edit and write back</strong><span>Edit one book or a whole selection. In a writable folder the changes go into the EPUB itself, after the original is backed up.</span></li>
-          <li><strong>Repair and duplicates</strong><span>EPUB repair fixes encoding, broken NCX links and missing languages. Duplicates are found by checksum, ISBN or title and author, then flagged, never deleted. Comics get a check for repeated pages such as scanner credits.</span></li>
+          <li><strong>Optional enrichment</strong><span>Fill the gaps from Open Library, Google Books or the BnF catalogue by ISBN or title and author. Your own edits are never overwritten.</span></li>
+          <li><strong>Edit and write back</strong><span>Edit one book or a whole selection. In a writable folder the changes go into the file itself, EPUB, CBZ or PDF, after the original is backed up.</span></li>
+          <li><strong>Repair and duplicates</strong><span>EPUB repair fixes encoding, broken NCX links and missing languages. Damaged PDFs still import, with a Try to repair button. Duplicates are found by checksum, ISBN or title and author, then flagged, never deleted. Comics get a check for repeated pages such as scanner credits.</span></li>
         </ul>
         <figure class="shot">
           <div class="frame">
@@ -328,9 +335,56 @@
       </div>
     </section>
 
-    <section class="wrap chapter" id="reading" aria-labelledby="reader">
+    <section class="wrap chapter" id="identification" aria-labelledby="identify">
       <div class="head">
         <span class="num" aria-hidden="true">04</span>
+        <h2 id="identify">Correct metadata, organized automatically</h2>
+        <p>A scanned comic named <code>scan_0042.cbz</code> or a PDF whose author is a converter still finds its real title, author and series, and its place in the folder tree. Each step runs only when the previous ones leave a gap.</p>
+      </div>
+      <ol class="pipeline" aria-label="How a book gets its metadata">
+        <li><strong>The file</strong><span>Title, authors, series, ISBN and cover read from the book. Converter and placeholder names are dropped.</span></li>
+        <li><strong>Local identification</strong><span>An ISBN in the text, the back-cover barcode, or text recognition on scanned pages. On your server.</span></li>
+        <li><strong>Catalogues</strong><span>Open Library, Google Books and the BnF fill the gaps. A matching cover picks the edition.</span></li>
+        <li><strong>Optional AI</strong><span>Off by default. A vision model names what is left, and the catalogues check its answer.</span></li>
+        <li><strong>Review queue</strong><span>Unconfirmed answers wait for you: accept, edit or reject.</span></li>
+        <li><strong>Written into the file</strong><span>EPUB, ComicInfo.xml in CBZ, PDF info, after a backup.</span></li>
+        <li><strong>Organized</strong><span>In managed and writable folders, the file moves to its author, series and title folder.</span></li>
+      </ol>
+      <div class="row">
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/verified-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/verified-light.webp" width="1000" height="1239" loading="lazy"
+                   alt="The Time Machine by H. G. Wells with a Verified pill, and its change history: title, authors and publisher edited by an admin, with a button to restore the file from the backup taken before it was rewritten.">
+            </picture>
+          </div>
+          <figcaption>A verified book, its change history and a restore</figcaption>
+        </figure>
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/review-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/review-light.webp" width="1600" height="1075" loading="lazy"
+                   alt="The review queue: a book named mbydck_whale_scan with an AI suggestion confirmed from Open Library. A table compares current and suggested values, Moby-Dick by Herman Melville, and the file path it would move to, with Accept, Edit and Reject buttons.">
+            </picture>
+          </div>
+          <figcaption>The review queue: current and suggested values, and where the file will go</figcaption>
+        </figure>
+      </div>
+      <ul class="points row cols">
+        <li><strong>Local first</strong><span>Barcodes and scanned pages are read by tools inside the container. Catalogue lookups send only the title, authors, series and ISBN, and can be turned off.</span></li>
+        <li><strong>AI that sees only pictures</strong><span>With AI on, SnugRead sends at most four images it renders itself, the file path and the current metadata. Never the file, never its text. With Ollama, nothing leaves your network; Claude Haiku is the other option.</span></li>
+        <li><strong>Review at keyboard speed</strong><span>Keys <code>j</code> and <code>k</code> move between books, <code>a</code> accepts, <code>r</code> rejects. Accept a whole selection after a preview of every rename, or run Identify with AI on a selection to fill the queue.</span></li>
+        <li><strong>Verified, with a history</strong><span>A book is verified once its title and authors are confirmed, written into the file and the file is in its place. Every change is recorded, and a rewritten file can be restored from its backup.</span></li>
+        <li><strong>Never stalls</strong><span>A catalogue that answers too many requests is skipped for a while, and the others still complete the book.</span></li>
+        <li><strong>Damaged files handled</strong><span>Damaged PDFs import through Poppler and can be repaired with qpdf after a backup. A book that fails to import is never moved.</span></li>
+      </ul>
+    </section>
+
+    <section class="wrap chapter" id="reading" aria-labelledby="reader">
+      <div class="head">
+        <span class="num" aria-hidden="true">05</span>
         <h2 id="reader">A reader that remembers your place</h2>
         <p>Open any book in the browser, nothing to install. Close the laptop, pick up the phone, and the book opens where you stopped.</p>
       </div>
@@ -378,7 +432,7 @@
 
     <section class="wrap chapter" aria-labelledby="organize">
       <div class="head">
-        <span class="num" aria-hidden="true">05</span>
+        <span class="num" aria-hidden="true">06</span>
         <h2 id="organize">Find any book in a few keystrokes</h2>
         <p>Browse the way you think about your books, or search inside them.</p>
       </div>
@@ -394,7 +448,7 @@
 
     <section class="wrap chapter" aria-labelledby="stats">
       <div class="head">
-        <span class="num" aria-hidden="true">06</span>
+        <span class="num" aria-hidden="true">07</span>
         <h2 id="stats">See how you read</h2>
         <p>Books finished, time read, pages read and your current streak, by week, month, year or all time. Export it all as CSV.</p>
       </div>
@@ -418,7 +472,7 @@
 
     <section class="wrap chapter" aria-labelledby="people">
       <div class="head">
-        <span class="num" aria-hidden="true">07</span>
+        <span class="num" aria-hidden="true">08</span>
         <h2 id="people">One library for the whole household</h2>
         <p>Everyone shares the books. Everything personal stays personal.</p>
       </div>
@@ -432,7 +486,7 @@
 
     <section class="wrap chapter" aria-labelledby="api">
       <div class="head">
-        <span class="num" aria-hidden="true">08</span>
+        <span class="num" aria-hidden="true">09</span>
         <h2 id="api">A REST API with real documentation</h2>
         <p>Build your own client or script your library. Tokens are created in your account, stored hashed and revocable at any time.</p>
       </div>
@@ -455,7 +509,7 @@ curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
 
     <section class="wrap chapter" id="self-hosting" aria-labelledby="hosting">
       <div class="head">
-        <span class="num" aria-hidden="true">09</span>
+        <span class="num" aria-hidden="true">10</span>
         <h2 id="hosting">One container, one volume</h2>
         <p>SnugRead is built to run on a small home server and to stay out of your way once it does.</p>
       </div>
@@ -471,7 +525,7 @@ curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
 
     <section class="wrap chapter" aria-labelledby="a11y">
       <div class="head">
-        <span class="num" aria-hidden="true">10</span>
+        <span class="num" aria-hidden="true">11</span>
         <h2 id="a11y">Comfortable for every reader</h2>
         <p>Accessibility is part of the design system, not an afterthought.</p>
       </div>

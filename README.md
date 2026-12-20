@@ -17,10 +17,30 @@
   folders (a NAS share, an existing collection) are mounted read-only by default. Books stay plain files
   on disk, usable by other tools.
 - **Import**: folder watcher plus hourly rescan, background analysis with live status pills and a header
-  indicator, duplicate detection, a page listing problem files, EPUB repair.
+  indicator, duplicate detection, a page listing problem files, EPUB repair. Damaged PDFs whose index
+  pdf-reader cannot follow still import through Poppler, with a warning and a **Try to repair** button
+  (qpdf, original backed up first). A failed book is never moved, and converter or placeholder names
+  ("PDF Converter", "Unknown"...) found in files are never kept as authors or titles.
 - **Metadata**: title, authors, series, language, publisher, ISBN, description, subjects and cover
-  extracted from the files, series inferred from paths, enrichment from public sources (can be turned off),
-  editing one book at a time or in bulk, write-back into EPUB files when the folder is writable.
+  extracted from the files, series inferred from paths, editing one book at a time or in bulk.
+- **Identification**: books without an ISBN are identified on your server first, from an ISBN printed in
+  the text, the back-cover barcode (`zbarimg`) or scanned pages (`tesseract` OCR). Online catalogues
+  (Open Library, Google Books, the BnF) then fill the gaps, and a cover comparison can pick the right
+  edition. A provider that is rate limited is skipped for a while; the others still complete the book.
+  All online lookups can be turned off.
+- **Optional AI identification** (off by default): when everything else leaves a book without a reliable
+  title, author or series, a vision model reads its cover and first pages, through a local
+  [Ollama](https://ollama.com) server or Claude Haiku. Its answer is checked against the catalogues; what
+  they do not confirm waits in a review queue. See [Privacy](#privacy).
+- **Review and verified books**: a review queue (`/review`, admins) shows current and suggested values side
+  by side with the file's new path, to accept, edit or reject one at a time (keyboard `j`, `k`, `a`, `r`) or
+  in bulk after a preview of every rename. "Identify with AI" runs on a selection and only fills the queue.
+  A book is marked **Verified** once its title and authors are confirmed, written into the file and the file
+  sits at its place in the folder tree. Every metadata change is recorded in the book's history, and a file
+  can be restored from the backup taken before it was rewritten.
+- **Write-back**: in writable folders your edits, and optionally the values confirmed by a catalogue, are
+  written into the files: the EPUB package, `ComicInfo.xml` in CBZ, the PDF Info dictionary. CBR is never
+  rewritten. Values suggested by AI alone are never written.
 - **Organization**: series, authors, collections, ordered reading lists, read status (to read, reading,
   read), saved filters and smart shelves.
 - **Search**: full-text search across book content and metadata (SQLite FTS5).
@@ -71,6 +91,22 @@ docker compose up -d
 Migrations run automatically on start. Pin a release tag instead of `latest` if you prefer controlled
 upgrades, and take a [backup](#backups) first.
 
+Some migrations also queue background work once, so existing libraries benefit from new import rules
+without a manual step. Upgrading from 0.2.1 or earlier, for example:
+
+- books stuck on "Looking up metadata" behind a rate-limited provider are released;
+- PDFs that failed as malformed are analyzed again, and authors or titles that were really tool names are
+  removed, then those books are analyzed and looked up again;
+- books still named after their file and without ISBN are looked up once more (local identification
+  first), unless `SNUGREAD_AUTO_ENRICH=false`;
+- new tables and columns hold the admin settings, the review queue and the change history. AI
+  identification and writing corrections into files stay off until an admin turns them on under
+  **Settings**.
+
+In managed and writable libraries, books that end up better identified are then moved to their place in
+the folder tree. Expect some background activity, and requests to the online catalogues, after the first
+start.
+
 ### Reverse proxy and HTTPS
 
 SnugRead is an installable PWA. Browsers only register the service worker and offer "Install" over HTTPS
@@ -108,6 +144,23 @@ to it. All are optional.
 | `JOB_CONCURRENCY` | `1` | Number of Solid Queue worker processes. |
 | `RAILS_MAX_THREADS` | `3` | Threads per process (web server and database pool). |
 | `WEB_CONCURRENCY` | `1` | Number of web server worker processes. |
+
+### Privacy
+
+Everything runs on your server unless you enable a feature that needs a remote service.
+
+- **Barcode, OCR and cover matching** of local identification read the files on your server. Cover
+  matching compares your cover with the covers of editions returned by the Google Books lookup.
+- **Catalogue lookups** (on unless `SNUGREAD_AUTO_ENRICH=false`, also run by "Find missing metadata"):
+  the title, authors, series and ISBN of a book are sent to Open Library, Google Books and the BnF.
+  No file and no text from the book.
+- **AI identification** (off by default, an admin turns it on under **Settings** once a backend is
+  configured): for each book it identifies, SnugRead sends at most four images it renders itself (the
+  cover, plus the first pages of comics and PDFs; JPEG, at most 1024 px, metadata stripped), the file's
+  path in the library and the book's current metadata. Never the file, never any text from it. With
+  `OLLAMA_URL` those go to your own Ollama server and nothing leaves your network. With
+  `ANTHROPIC_API_KEY` they go to Anthropic. Only books that local identification and the catalogues
+  could not name are sent.
 
 ### Email
 
@@ -200,7 +253,8 @@ Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn, p
 `qpdf` (PDF repair) and `libarchive-tools` for image and PDF processing. Optional: `zbar` (`zbarimg`) and
 `tesseract` with its French and English data identify books without ISBN offline, from the back-cover barcode
 and scanned pages (`brew install zbar tesseract tesseract-lang`, or `apt install zbar-tools tesseract-ocr-fra`);
-a missing tool only skips its step. The Docker image ships them.
+a missing tool only skips its step. The Docker image ships them; together they add about 64 MB to it
+(uncompressed), so a self-built image can drop them if you do not need identification from scans.
 
 ```sh
 bin/setup      # install dependencies, prepare the database, start the server
