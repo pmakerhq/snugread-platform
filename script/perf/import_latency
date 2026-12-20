@@ -64,5 +64,7 @@ ruby -e '
     printf("%-6s n=%d p50=%.3fs p95=%.3fs max=%.3fs over_1s=%d errors=%d\n", name, times.size,
            times[times.size / 2], times[(times.size * 0.95).ceil - 1], times.last, times.count { _1 > 1 }, errors)
   end' "$OUT/probes"
-[ -n "${CONTAINER:-}" ] && echo "database is locked: $(docker logs --since "$since" "$CONTAINER" 2>&1 | grep -c 'database is locked' || true)"
+if [ -n "${CONTAINER:-}" ]; then
+  echo "database is locked: $(docker logs --since "$since" "$CONTAINER" 2>&1 | grep -c 'database is locked' || true)"
+fi
 rm -rf "$OUT"
