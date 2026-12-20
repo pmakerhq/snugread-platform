@@ -1,0 +1,22 @@
+<nav class="<%= nav_class %>" aria-label="<%= t("shared.account_nav") %>">
+  <span class="text-body-sm text-ink-muted px-2"><%= t("shared.signed_in_as", email: Current.user.email_address) %></span>
+  <%= link_to account_api_tokens_path, class: link_class do %><%= sr_icon "key" %><%= t("shared.api_tokens") %><% end %>
+  <% if upload_library %>
+    <%= link_to new_library_upload_path(upload_library), class: link_class do %><%= sr_icon "arrow-up-tray" %><%= t("uploads.nav") %><% end %>
+  <% end %>
+  <% if Current.user.admin? %>
+    <%= link_to admin_libraries_path, class: link_class do %><%= sr_icon "book-open" %><%= t("libraries.nav") %><% end %>
+    <%= link_to problem_files_path, class: link_class do %>
+      <%= sr_icon "exclamation-triangle" %><%= t("problem_files.nav") %><% if problem_count.positive? %> <span class="sr-pill sr-pill--count sr-pill--danger"><%= problem_count %><span class="sr-sr-only"> <%= t("problem_files.nav_count", count: problem_count) %></span></span><% end %>
+    <% end %>
+    <%= link_to duplicate_groups_path, class: link_class do %>
+      <%= sr_icon "document-duplicate" %><%= t("duplicate_groups.nav") %><% if duplicate_count.positive? %> <span class="sr-pill sr-pill--count sr-pill--warning"><%= duplicate_count %><span class="sr-sr-only"> <%= t("duplicate_groups.nav_count", count: duplicate_count) %></span></span><% end %>
+    <% end %>
+    <%= link_to admin_users_path, class: link_class do %><%= sr_icon "users" %><%= t("shared.admin") %><% end %>
+  <% end %>
+  <%= link_to stats_path, class: link_class do %><%= sr_icon "chart-bar" %><%= t("stats.nav") %><% end %>
+  <%= link_to edit_account_path, class: link_class do %><%= sr_icon "user-circle" %><%= t("shared.account") %><% end %>
+  <%= button_to session_path, method: :delete, class: "sr-btn sr-btn--secondary" do %>
+    <%= sr_icon "arrow-right-on-rectangle" %><%= t("shared.sign_out") %>
+  <% end %>
+</nav>

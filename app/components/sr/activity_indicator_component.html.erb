@@ -3,7 +3,7 @@
   <% if activity.active? %>
     <button type="button" class="sr-btn sr-btn--ghost" popovertarget="activity_popover" aria-haspopup="true">
       <%= sr_icon "arrow-path", class: "sr-icon motion-safe:animate-spin" %>
-      <%= t("sr.activity_indicator_component.summary", done: activity.done, total: activity.total) %>
+      <span class="max-sm:sr-only"><%= t("sr.activity_indicator_component.summary", done: activity.done, total: activity.total) %></span>
       <% if activity.failed.positive? %>
         <span class="sr-pill sr-pill--count sr-pill--danger"><%= activity.failed %><span class="sr-sr-only"> <%= t("sr.activity_indicator_component.failed", count: activity.failed) %></span></span>
       <% end %>
