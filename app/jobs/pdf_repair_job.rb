@@ -1,4 +1,5 @@
 require "open3"
+require "tmpdir"
 
 # Rewrites a PDF whose cross-reference table is broken (Book#repairable_pdf?) with qpdf, which
 # rebuilds the table. The original is backed up first (FileBackups.protect!, the repair history)
@@ -42,11 +43,20 @@ class PdfRepairJob < ApplicationJob
     raise Failed, "file changed since the last scan" unless File.file?(path) && FileBackups.sha256(path) == book.checksum
 
     backup = FileBackups.protect!(path, reason: "repair", details: { tool: "qpdf" }) do |temp|
-      _out, err, status = Extractors::Pdf.run("qpdf", "--object-streams=preserve", path, temp, timeout: QPDF_TIMEOUT)
-      # Exit code 3: written with warnings, the expected outcome for a rebuilt table.
-      raise Failed, "qpdf exited #{status&.exitstatus.inspect}: #{err.to_s.lines.last.to_s.strip.presence || 'not installed'}" unless status && [ 0, 3 ].include?(status.exitstatus)
+      # qpdf works on copies named *.pdf in the system temp folder: distribution AppArmor profiles
+      # (Ubuntu) only let it read and write such files under /tmp, /mnt, /media and home folders.
+      Dir.mktmpdir("snugread-qpdf") do |dir|
+        input, output = File.join(dir, "in.pdf"), File.join(dir, "out.pdf")
+        FileUtils.cp(path, input)
+        _out, err, status = Extractors::Pdf.run("qpdf", "--object-streams=preserve", input, output, timeout: QPDF_TIMEOUT)
+        # Exit code 3: written with warnings, the expected outcome for a rebuilt table.
+        unless status && [ 0, 3 ].include?(status.exitstatus)
+          raise Failed, "qpdf exited #{status&.exitstatus.inspect}: #{err.to_s.lines.last.to_s.strip.presence || 'not installed'}"
+        end
 
-      PDF::Reader.new(temp).page_count
+        PDF::Reader.new(output).page_count
+        FileUtils.cp(output, temp)
+      end
     end
     backup.update!(book: book)
     stat = File.stat(path)
