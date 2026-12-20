@@ -15,6 +15,8 @@ class BookOrganizeJob < ApplicationJob
     wanted = BookLayout.relative_path(**book.layout_attributes)
     return if already_there?(book.relative_path, wanted)
 
+    book.track(:organizing)
+
     root = Library.resolve(book.library.path)
     source = book.absolute_path
     raise Errno::ENOENT, source unless File.file?(source)
@@ -29,6 +31,8 @@ class BookOrganizeJob < ApplicationJob
       raise
     end
     remove_empty_directories(File.dirname(source), root)
+  ensure
+    book.track(nil) if book.activity.present?
   end
 
   private

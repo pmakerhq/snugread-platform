@@ -4,7 +4,7 @@
   <td><%= book.format.upcase %></td>
   <td class="sr-table__num"><%= number_to_human_size(book.file_size) %></td>
   <td>
-    <p class="m-0"><%= book.error_reason %></p>
+    <p class="m-0 flex flex-wrap items-center gap-2"><%= render Sr::StatusPillComponent.new(status: :failed) %><%= book.error_reason %></p>
     <% if book.error_message.present? %>
       <details class="sr-table__details">
         <summary><%= t("problem_file_row_component.details") %></summary>

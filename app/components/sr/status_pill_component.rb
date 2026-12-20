@@ -1,12 +1,19 @@
 module Sr
-  # Icon and word in a tinted pill. Only the states the app shows today.
+  # Icon and word in a tinted pill. A busy state spins its icon, unless the user prefers reduced motion.
   class StatusPillComponent < ApplicationComponent
     STATUSES = {
       analyzing: [ "info", "arrow-path" ],
       finished: [ "success", "check-circle" ],
       failed: [ "danger", "exclamation-circle" ],
-      not_started: [ nil, "bookmark" ]
+      not_started: [ nil, "bookmark" ],
+      # Per book, from Book#live_state.
+      queued: [ nil, "clock" ],
+      extracting_cover: [ "info", "photo" ],
+      organizing: [ "info", "folder-open" ],
+      ready: [ "success", "check-circle" ]
     }.freeze
+
+    BUSY = %i[ analyzing extracting_cover organizing ].freeze
 
     def initialize(status:, label: nil)
       raise ArgumentError, "unknown status #{status}" unless STATUSES.key?(status.to_sym)
@@ -18,7 +25,7 @@ module Sr
     def call
       tone, icon = STATUSES.fetch(@status)
       tag.span(class: class_names("sr-pill", ("sr-pill--#{tone}" if tone))) do
-        safe_join([ sr_icon(icon, small: true), @label || t("sr.status_pill.#{@status}") ])
+        safe_join([ sr_icon(icon, small: true, class: class_names("sr-icon", "sr-icon--sm", "motion-safe:animate-spin": BUSY.include?(@status))), @label || t("sr.status_pill.#{@status}") ])
       end
     end
   end

@@ -1,5 +1,6 @@
 <% content_for :title, "#{t("books.index.title")} · #{t("app_name")}" %>
 <% content_for :wide, true %>
+<%= render "shared/live_books" %>
 
 <%= render layout: "shelves/frame", locals: { filter: @filter } do %>
   <h1 class="font-display text-display-lg"><%= t("books.index.title") %></h1>

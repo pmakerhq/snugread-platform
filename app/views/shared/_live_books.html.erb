@@ -1,0 +1,3 @@
+<%# Book lists morph in place when books arrive or change state (Books::LiveUpdates), keeping scroll and focus. %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from Books::LiveUpdates::STREAM %>

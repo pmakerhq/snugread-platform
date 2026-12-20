@@ -136,6 +136,7 @@ class LibraryScanJob < ApplicationJob
       ids = Book.insert_all(rows, returning: %w[ id status ]).rows
       pending = Book.where(id: ids.select { |_, status| status == "pending" }.map(&:first))
       ActiveJob.perform_all_later(pending.map { |book| BookAnalysisJob.new(book) })
+      Books::LiveUpdates.notify # insert_all skips callbacks
     end
 
     def mark_missing
@@ -147,5 +148,6 @@ class LibraryScanJob < ApplicationJob
         return
       end
       Book.where(id: gone).update_all(status: "missing", removed_at: Time.current, updated_at: Time.current)
+      Books::LiveUpdates.notify
     end
 end

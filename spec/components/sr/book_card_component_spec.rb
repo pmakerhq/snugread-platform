@@ -30,12 +30,12 @@ RSpec.describe Sr::BookCardComponent, :library_roots, type: :component do
     expect(page).to have_css(".sr-book__position", text: "1.5")
   end
 
-  it "shows a Processing badge for pending books and the library when asked" do
+  it "shows a Queued pill for pending books and the library when asked" do
     book.update!(status: "pending")
 
     render_inline(described_class.new(book: book, show_library: true))
 
-    expect(page).to have_css(".sr-pill", text: "Processing")
+    expect(page).to have_css(".sr-pill", text: "Queued")
     expect(page).to have_css(".sr-book__author", text: library.name)
   end
 end
