@@ -16,6 +16,18 @@ module Enrichment
   class TemporaryError < Error; end
   # A URL outside the host allowlist: never fetched, never retried.
   class BlockedHost < Error; end
+  # No provider could be asked (all cooling down or failing): worth a new lookup at retry_at.
+  class Unavailable < Error
+    attr_reader :retry_at
+
+    def initialize(retry_at)
+      super("every provider is cooling down")
+      @retry_at = retry_at
+    end
+  end
+
+  # A provider that answered 429 or failed is left alone this long (Retry-After wins for a 429).
+  COOLDOWNS = { RateLimited => 15.minutes, TemporaryError => 5.minutes }.freeze
 
   # Minimum seconds between two outgoing requests to the same provider.
   mattr_accessor :min_interval, default: 1.0
@@ -29,6 +41,17 @@ module Enrichment
   }.freeze
 
   module_function
+
+  # Time until which a provider is skipped by every lookup, or nil. Kept in Rails.cache (Solid Cache):
+  # one 429 stops all books from asking that provider again until it has cooled down.
+  def cooling_until(source) = Rails.cache.read([ "enrichment/cooldown", source ])
+
+  def cool_down(source, error)
+    seconds = (error.retry_after if error.is_a?(RateLimited)) || COOLDOWNS.fetch(error.class)
+    deadline = seconds.to_i.clamp(1, 1.day.to_i).seconds.from_now
+    Rails.cache.write([ "enrichment/cooldown", source ], deadline, expires_at: deadline)
+    deadline
+  end
 
   # Automatic pass after each analysis: on unless SNUGREAD_AUTO_ENRICH=false.
   def auto? = ENV["SNUGREAD_AUTO_ENRICH"].to_s.downcase != "false"

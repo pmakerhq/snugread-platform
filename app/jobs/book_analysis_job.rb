@@ -36,6 +36,12 @@ class BookAnalysisJob < ApplicationJob
     # Stable i18n key, translated at display time by Book#error_reason.
     book.update!(status: :failed, activity: nil, error_message: "extractors.errors.#{e.key}", analyzed_at: Time.current)
   rescue StandardError => e
+    # Organized while it was read: analyzed again at its new path, never marked failed for it.
+    if e.is_a?(Errno::ENOENT) && book.moved? && executions < 3
+      book.track(nil)
+      return retry_job(wait: 5.seconds)
+    end
+
     book.update!(status: :failed, activity: nil, error_message: "#{e.class}: #{e.message}".truncate(500), analyzed_at: Time.current)
   ensure
     result&.cover&.fetch(:io)&.close

@@ -22,6 +22,11 @@ class ComicPageHashJob < ApplicationJob
       book.comic_pages.delete_all
       ComicPage.insert_all(rows.map { _1.merge(book_id: book.id, created_at: now, updated_at: now) }) if rows.any?
     end
+  rescue Errno::ENOENT => e
+    # Organized while it was read: hashed again at its new path. A vanished file is left to the scan.
+    return retry_job(wait: 5.seconds) if book.moved? && executions < 3
+
+    Rails.logger.warn("ComicPageHashJob: book #{book_id} skipped: #{e.message}")
   end
 
   private

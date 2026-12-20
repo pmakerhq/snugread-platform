@@ -1,35 +1,42 @@
 # Completes a book's blank metadata from public sources (Enrichment::Run). One lookup at a time
-# instance-wide; rate limits and outages are retried, never marking the book as failed. Organizes
-# the file of a managed library once done, found or not: the analysis leaves that to this job.
+# instance-wide. A rate-limited provider cools down and is skipped (Enrichment.cool_down); the job
+# finishes with what the others found. Only when no provider could be asked is the book looked up
+# again, once its earliest cooldown ends, for at most ROUNDS more times; meanwhile it shows as ready.
+# Organizes the file of a managed library once done, found or not: the analysis leaves that to this job.
 class MetadataEnrichmentJob < ApplicationJob
   queue_as :enrichment
   limits_concurrency to: 1, key: "metadata_enrichment"
 
-  ATTEMPTS = 5
+  ROUNDS = 3
 
-  retry_on Enrichment::RateLimited, Enrichment::TemporaryError, wait: :polynomially_longer, attempts: ATTEMPTS do |job, error|
-    Rails.logger.warn("Metadata enrichment gave up for book #{job.arguments.first}: #{error.message}")
-    if (book = Book.find_by(id: job.arguments.first))
-      job.finish(book, 0)
-    end
-  end
   discard_on ActiveRecord::RecordNotFound
 
-  def perform(book_id)
+  def perform(book_id, round = 0)
+    return if superseded?(book_id, round)
+
+    Rails.cache.write(token_key(book_id), job_id, expires_in: 1.day)
     book = Book.find(book_id)
     book.track(:enriching)
     finish(book, Enrichment::Run.call(book))
-  rescue Enrichment::RateLimited => e
-    # Retry-After beats the default backoff.
-    raise unless e.retry_after && executions < ATTEMPTS
-
-    retry_job(wait: e.retry_after.clamp(1, 1.hour), error: e)
-  rescue Enrichment::TemporaryError, ActiveRecord::RecordNotFound
+  rescue Enrichment::Unavailable => e
+    if round < ROUNDS
+      later(book, e.retry_at, round + 1)
+    else
+      Rails.logger.warn("Metadata enrichment gave up for book #{book_id}: #{e.message}")
+      finish(book, 0)
+    end
+  rescue ActiveRecord::RecordNotFound
     raise
   rescue StandardError => e
     # Never leaves the book stuck on "Looking up…" nor unorganized.
     Rails.logger.error("Metadata enrichment failed for book #{book_id}: #{e.class}: #{e.message}")
     finish(book, 0) if book
+  end
+
+  # Books left on "Looking up…" while their job waited out a rate limit, before providers cooled down
+  # one by one. Their pending jobs run with the new behaviour; the step shows again once they start.
+  def self.release_stalled_books
+    Book.where(activity: "enriching").update_all(activity: nil)
   end
 
   # Done, found or not: the automatic pass must not loop and the page must leave "Looking up…".
@@ -38,6 +45,23 @@ class MetadataEnrichmentJob < ApplicationJob
     broadcast(book, completed)
     BookOrganizeJob.perform_later(book) if book.library.managed?
   end
+
+  private
+
+  # One waiting lookup per book: a newer job for the same book (a click, a re-analysis) supersedes it.
+  def later(book, retry_at, round)
+    job = self.class.set(wait_until: [ retry_at, 1.minute.from_now ].max).perform_later(book.id, round)
+    Rails.cache.write(token_key(book.id), job.job_id, expires_in: 1.day)
+    book.track(nil)
+    broadcast(book, nil)
+  end
+
+  def superseded?(book_id, round)
+    token = Rails.cache.read(token_key(book_id)) if round.positive?
+    token.present? && token != job_id
+  end
+
+  def token_key(book_id) = [ "enrichment/job", book_id ]
 
   def broadcast(book, completed)
     Turbo::StreamsChannel.broadcast_replace_to [ book, :metadata ], target: ActionView::RecordIdentifier.dom_id(book, :enrichment),

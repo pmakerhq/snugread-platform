@@ -36,6 +36,33 @@ RSpec.describe BookAnalysisJob, :library_roots do
     expect(book.reload.title).to eq("Extracted")
   end
 
+  describe "a file organized elsewhere" do
+    let(:book) { create(:book, library: create(:library), title: "Organized", relative_path: "o.epub").tap { File.write(_1.absolute_path, "x") } }
+
+    it "reads the file at the path the book has when the job runs" do
+      stub_const("Extractors::Epub", Class.new { def self.call(path) = Extractors::Result.new(publisher: File.basename(path)) })
+      described_class.perform_later(book)
+      BookOrganizeJob.perform_now(book)
+
+      perform_enqueued_jobs(only: described_class)
+
+      expect(book.reload).to have_attributes(status: "ready", publisher: File.basename(book.relative_path))
+    end
+
+    it "analyzes again when the file moves while it is read, never marking the book failed" do
+      moving = Class.new do
+        def self.call(path)
+          BookOrganizeJob.perform_now(Book.find_by!(relative_path: File.basename(path)))
+          File.read(path)
+        end
+      end
+      stub_const("Extractors::Epub", moving)
+
+      expect { described_class.perform_now(book) }.to have_enqueued_job(described_class).with(book)
+      expect(book.reload).to have_attributes(status: "pending", activity: nil)
+    end
+  end
+
   it "marks the book failed with the message when the extractor raises" do
     stub_const("Extractors::Epub", Class.new { def self.call(_path) = raise("bad zip") })
 

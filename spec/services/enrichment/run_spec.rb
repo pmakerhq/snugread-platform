@@ -59,11 +59,40 @@ RSpec.describe Enrichment::Run, :library_roots do
     expect(other.reload.description).to be_nil
   end
 
-  it "keeps what one provider found when the other is rate limited, then raises for the retry" do
-    stub_request(:get, /googleapis/).to_return(status: 429)
+  describe "rate limits and outages" do
+    before { allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new) }
 
-    expect { described_class.call(book) }.to raise_error(Enrichment::RateLimited)
-    expect(book.reload.title).to eq("Pride and Prejudice")
+    it "applies what the other providers found when one is rate limited, and cools that one down" do
+      stub_request(:get, /googleapis/).to_return(status: 429)
+
+      expect(described_class.call(book)).to be_positive
+      expect(book.reload.title).to eq("Pride and Prejudice")
+      expect(Enrichment.cooling_until("google_books")).to be_within(5.seconds).of(15.minutes.from_now)
+    end
+
+    it "honours Retry-After and skips a cooling provider without a request" do
+      stub_request(:get, /googleapis/).to_return(status: 429, headers: { "Retry-After" => "120" })
+      described_class.call(book)
+      expect(Enrichment.cooling_until("google_books")).to be_within(5.seconds).of(2.minutes.from_now)
+
+      WebMock.reset_executed_requests!
+      described_class.call(create(:book, library: book.library, isbn: EnrichmentStubs::ISBN))
+      expect(a_request(:get, /googleapis/)).not_to have_been_made
+      expect(a_request(:get, /openlibrary\.org/)).to have_been_made.at_least_once
+    end
+
+    it "raises Unavailable with the earliest cooldown end when no provider could be asked" do
+      stub_request(:get, /openlibrary\.org/).to_return(status: 429, headers: { "Retry-After" => "600" })
+      stub_request(:get, /googleapis/).to_return(status: 429, headers: { "Retry-After" => "60" })
+      stub_request(:get, /catalogue\.bnf\.fr/).to_return(status: 503)
+
+      expect { described_class.call(book) }.to raise_error(Enrichment::Unavailable) { expect(_1.retry_at).to be_within(5.seconds).of(1.minute.from_now) }
+      expect(book.reload.publisher).to be_nil
+
+      WebMock.reset_executed_requests!
+      expect { described_class.call(book) }.to raise_error(Enrichment::Unavailable)
+      expect(a_request(:any, /.*/)).not_to have_been_made
+    end
   end
 
   describe "comics without ISBN or author" do

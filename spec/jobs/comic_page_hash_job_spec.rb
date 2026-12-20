@@ -100,4 +100,42 @@ RSpec.describe ComicPageHashJob, :library_roots do
     book = comic("h.cbz", pages(1, 2))
     expect { BookAnalysisJob.perform_now(book) }.to have_enqueued_job(described_class).with(book.id)
   end
+
+  describe "a file organized elsewhere" do
+    include ActiveJob::TestHelper
+
+    let(:book) { comic("i.cbz", pages(1, 2)).tap { _1.update!(title: "Le coq sportif") } }
+
+    def organize! = BookOrganizeJob.perform_now(book)
+
+    it "hashes the file at the path the book has when the job runs" do
+      described_class.perform_later(book.id)
+      organize!
+      expect(book.reload.relative_path).not_to eq("i.cbz")
+
+      perform_enqueued_jobs(only: described_class)
+
+      expect(book.comic_pages.count).to eq(2)
+    end
+
+    it "hashes again at the new path when the file moves while it is read, and never fails" do
+      allow(Extractors::ComicArchive).to receive(:for).and_wrap_original do |original, path|
+        organize! if path.end_with?("i.cbz")
+        original.call(path)
+      end
+
+      expect { described_class.perform_now(book.id) }.to have_enqueued_job(described_class).with(book.id)
+      perform_enqueued_jobs(only: described_class)
+
+      expect(book.comic_pages.count).to eq(2)
+    end
+
+    it "skips a file that vanished" do
+      allow(Extractors::ComicArchive).to receive(:for).and_wrap_original { |original, path| File.delete(path) && original.call(path) }
+      allow(Rails.logger).to receive(:warn)
+
+      expect { described_class.perform_now(book.id) }.not_to have_enqueued_job(described_class)
+      expect(Rails.logger).to have_received(:warn).with(/skipped/)
+    end
+  end
 end
