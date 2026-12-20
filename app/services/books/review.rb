@@ -19,7 +19,7 @@ module Books
       book.write_back_requested = true if kept.any?
       book.update!(ai_suggestion: nil, locked_fields: book.locked_fields | kept,
                    metadata_sources: book.metadata_sources.merge(kept.index_with("user")))
-      Verification.refresh(book)
+      BookVerificationJob.perform_later(book)
       true
     end
 
@@ -35,7 +35,7 @@ module Books
           book.update!(ai_suggestion: nil, metadata_sources: sources)
         end
       end
-      Verification.refresh(book)
+      BookVerificationJob.perform_later(book)
     end
 
     # The edit form with the suggested values in place of the current ones; the form itself.

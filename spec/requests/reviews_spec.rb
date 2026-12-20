@@ -32,7 +32,8 @@ RSpec.describe "Review queue", :backup_root, :library_roots do
     end
 
     it "accepts: the values become the admin's, the file is written and organized" do
-      expect { patch accept_review_path(book), as: :turbo_stream }.to have_enqueued_job(MetadataWriteBackJob).with(book)
+      expect { patch accept_review_path(book), as: :turbo_stream }
+        .to have_enqueued_job(MetadataWriteBackJob).with(book).and have_enqueued_job(BookVerificationJob).with(book)
 
       book.reload
       expect(book).to have_attributes(title: "Les trois baudets", ai_suggestion: nil)
@@ -43,7 +44,7 @@ RSpec.describe "Review queue", :backup_root, :library_roots do
     end
 
     it "rejects: the suggestion and the values the AI set alone go" do
-      patch reject_review_path(book)
+      expect { patch reject_review_path(book) }.to have_enqueued_job(BookVerificationJob).with(book)
 
       expect(response).to redirect_to(reviews_path)
       book.reload

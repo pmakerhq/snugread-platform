@@ -39,8 +39,13 @@
   .sr-btn--danger:hover { background: var(--danger); filter: brightness(0.9); }
   .sr-btn--block { width: 100%; }
   .sr-btn:disabled, .sr-btn[aria-disabled="true"] { background: var(--sunk); color: var(--ink-subtle); border-color: transparent; cursor: not-allowed; transform: none; box-shadow: none; filter: none; }
-  .sr-btn[aria-busy="true"] { cursor: progress; }
-  .sr-btn[aria-busy="true"]::before, form[aria-busy="true"] .sr-btn[type="submit"]::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: sr-spin 0.8s linear infinite; }
+  /* Busy: the arrow-path spinner takes the leading icon's place; without one, the side padding gives up its room so the width holds. */
+  .sr-btn[aria-busy="true"] { color: var(--ink-muted); cursor: progress; }
+  .sr-btn__spinner { display: none; }
+  .sr-btn[aria-busy="true"] > .sr-btn__spinner { display: block; animation: sr-spin 0.8s linear infinite; }
+  .sr-btn[aria-busy="true"] > .sr-btn__spinner + .sr-icon { display: none; }
+  .sr-btn[aria-busy="true"]:not(:has(> .sr-icon:not(.sr-btn__spinner))) { padding-inline: 6px; }
+  .sr-btn--ghost[aria-busy="true"]:not(:has(> .sr-icon:not(.sr-btn__spinner))) { padding-inline: 0; }
 
   /* ---------- Icon button ---------- */
   .sr-icon-btn {
@@ -477,7 +482,7 @@
   .sr-spin { animation-duration: 2.4s; }
   .sr-modal[open], .sr-toast, .sr-drawer[open], .sr-drawer[closing] { animation: none; }
   .sr-skel { animation: none; }
-  .sr-btn[aria-busy="true"]::before { animation-duration: 2.4s; }
+  .sr-btn[aria-busy="true"] > .sr-btn__spinner { animation: none; }
 }
 @keyframes sr-sheet-up { from { transform: translateY(100%); } }
 @keyframes sr-sheet-down { to { transform: translateY(100%); } }
