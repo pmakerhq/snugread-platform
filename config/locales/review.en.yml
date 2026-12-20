@@ -1,0 +1,113 @@
+---
+en:
+  book_history_component:
+    after: After
+    before: Before
+    blank: Not set
+    field: Field
+    restore: Restore the file from %{date}
+    restore_confirm: The file goes back to how it was before SnugRead wrote these changes into it. The current file is backed up first.
+    restore_help: Every change SnugRead wrote into the file was backed up first. Restoring puts the file back and reads its metadata again.
+    show:
+      one: Show %{count} change
+      other: Show the last %{count} changes
+    source: Source
+    sources:
+      file: read from the file
+      path: guessed from the file name
+      user: edited by an admin
+    title: Change history
+    when: When
+  books:
+    file_restores:
+      create:
+        failed: 'The file could not be restored: %{error}'
+        restored: File restored. Its metadata is being read again.
+      missing: The backup or the book file is missing.
+      read_only: This library is read-only, so SnugRead never changes its files.
+  bulk_operations:
+    actions:
+      identify: Identify with AI
+    errors:
+      ai_off: AI identification is turned off in Settings.
+      ai_unavailable: The AI did not answer. Try again in a few minutes.
+      no_answer: The AI could not tell which book this is.
+    identify:
+      help: Only images of the cover and first pages, the file name and the current metadata are sent, never the file itself.
+      submit: Identify books
+      text: SnugRead asks the AI which book each one is. Nothing changes yet. Every answer goes to the review queue with the new metadata and the place the file would move to, for you to accept or reject.
+      title: Identify with AI
+      trigger: Identify
+    summary:
+      progress: "%{done} of %{total} done"
+      progress_label: Progress
+      review: Open the review queue
+  review_card_component:
+    accept: Accept
+    caption: Current and suggested metadata for %{title}
+    changes: Changes
+    confidence:
+      high: AI is sure
+      low: AI is unsure
+      medium: AI thinks so
+    confirmed_by: Confirmed %{source}
+    current: Current
+    edit: Edit
+    field: Field
+    fields:
+      authors: Authors
+      description: Description
+      isbn: ISBN
+      language: Language
+      path: File
+      published_on: Published
+      publisher: Publisher
+      series: Series
+      series_position: Number
+      tags: Subjects
+      title: Title
+    not_set: Not set
+    reject: Reject
+    select: Select
+    stays: Stays where it is (read-only library)
+    suggested: Suggested
+    unconfirmed: Not confirmed by a catalogue
+  review_filter:
+    all: All books
+    label: Metadata
+    needs_review: Needs review
+    verified: Verified
+  reviews:
+    accept:
+      accepted: "%{title} updated. Its file is being updated and organized."
+      refused: These values could not be saved. Use Edit to fix them.
+    accept_all:
+      accepted:
+        one: "%{count} book updated."
+        other: "%{count} books updated."
+    book:
+      open_queue: Open the review queue
+    empty:
+      text: AI suggestions that no catalogue confirmed wait here, and the answers of "Identify with AI".
+      title: Nothing to review
+    index:
+      bulk:
+        cancel: Cancel
+        stays: The file stays where it is.
+        submit: Accept selected
+        text: Checked books take the suggested metadata and their files move as listed below. Uncheck a book to leave it out.
+        title: Accept the selected suggestions
+        trigger: Accept selected
+      intro: Answers of the AI identification, beside each book's current metadata and the place its file would move to. Accepting writes the values into the file and organizes it.
+      shortcuts: 'Keyboard: j and k move between books, a accepts, r rejects.'
+      title: Review queue
+    nav: Review queue
+    nav_count:
+      one: "%{count} book to review"
+      other: "%{count} books to review"
+    reject:
+      rejected: Suggestion for %{title} rejected.
+  sr:
+    status_pill:
+      needs_review: Needs review
+      verified: Verified

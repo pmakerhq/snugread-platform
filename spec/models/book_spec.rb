@@ -6,6 +6,7 @@ require "rails_helper"
 #
 #  id                        :integer          not null, primary key
 #  activity                  :string
+#  ai_suggestion             :json
 #  analyzed_at               :datetime
 #  checksum                  :string(64)       not null
 #  description               :text
@@ -32,6 +33,7 @@ require "rails_helper"
 #  sort_title                :string
 #  status                    :string           default("pending"), not null
 #  title                     :string
+#  verified_at               :datetime
 #  word_count                :integer
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
@@ -181,6 +183,19 @@ RSpec.describe Book, :library_roots do
     it "bumps updated_at when a cover is attached" do
       book.cover.attach(io: StringIO.new(EpubBuilder::PNG), filename: "cover.png", content_type: "image/png")
       expect(book.reload.updated_at).to be > 1.hour.ago
+    end
+  end
+
+  describe "review state" do
+    it "needs review when the title or authors are a guess or an AI suggestion waits, the same in SQL" do
+      confirmed = create(:book, library: library, status: "ready", metadata_sources: { "title" => "bnf", "authors" => "file" })
+      guessed = create(:book, library: library, status: "ready", metadata_sources: { "title" => "path", "authors" => "bnf" })
+      suggested = create(:book, library: library, status: "ready", metadata_sources: confirmed.metadata_sources, ai_suggestion: { "title" => "X" })
+      no_author = create(:book, library: library, status: "ready", metadata_sources: { "title" => "file" })
+      create(:book, library: library, status: "failed")
+
+      expect(described_class.needs_review).to contain_exactly(guessed, suggested, no_author)
+      expect([ confirmed, guessed, suggested, no_author ].select(&:needs_review?)).to contain_exactly(guessed, suggested, no_author)
     end
   end
 

@@ -27,7 +27,7 @@
 #  user_id  (user_id => users.id) ON DELETE => cascade
 #
 class BulkOperation < ApplicationRecord
-  ACTIONS = %w[ set_series set_authors add_author set_language add_tags remove_tags add_to_collection remove_from_library ].freeze
+  ACTIONS = %w[ set_series set_authors add_author set_language add_tags remove_tags identify add_to_collection remove_from_library ].freeze
   # Every action but filing books into one's own collections changes the shared library.
   ADMIN_ACTIONS = (ACTIONS - %w[ add_to_collection ]).freeze
   MAX_BOOKS = 100

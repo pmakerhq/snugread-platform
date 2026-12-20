@@ -4,10 +4,12 @@ class BookFormComponent < ApplicationComponent
   # Fields shown with a lock: form attribute => the name kept in Book#locked_fields.
   LOCK_NAMES = { tag_list: "tags", series_name: "series" }.freeze
 
-  def initialize(book:, form:, cover_errors: [])
+  # from_review: the form was prefilled from an AI suggestion; saving it answers the review.
+  def initialize(book:, form:, cover_errors: [], from_review: false)
     @book = book
     @form = form
     @cover_errors = cover_errors
+    @from_review = from_review
   end
 
   private

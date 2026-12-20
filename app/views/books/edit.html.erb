@@ -7,4 +7,4 @@
 </nav>
 <h1 class="mt-2 font-display text-display-lg"><%= t(".title") %></h1>
 
-<%= render BookFormComponent.new(book: @book, form: @form, cover_errors: @cover_errors || []) %>
+<%= render BookFormComponent.new(book: @book, form: @form, cover_errors: @cover_errors || [], from_review: @from_review) %>

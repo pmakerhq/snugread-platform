@@ -1,0 +1,113 @@
+---
+fr:
+  book_history_component:
+    after: Après
+    before: Avant
+    blank: Vide
+    field: Champ
+    restore: Restaurer le fichier du %{date}
+    restore_confirm: Le fichier redevient tel qu’il était avant que SnugRead y écrive ces changements. Le fichier actuel est sauvegardé d’abord.
+    restore_help: Chaque changement que SnugRead a écrit dans le fichier a été sauvegardé avant. Restaurer remet le fichier en place et relit ses métadonnées.
+    show:
+      one: Afficher %{count} changement
+      other: Afficher les %{count} derniers changements
+    source: Source
+    sources:
+      file: lu dans le fichier
+      path: déduit du nom du fichier
+      user: modifié par un admin
+    title: Historique des changements
+    when: Quand
+  books:
+    file_restores:
+      create:
+        failed: 'Le fichier n’a pas pu être restauré : %{error}'
+        restored: Fichier restauré. Ses métadonnées sont relues.
+      missing: La sauvegarde ou le fichier du livre est introuvable.
+      read_only: Cette bibliothèque est en lecture seule, SnugRead ne modifie donc jamais ses fichiers.
+  bulk_operations:
+    actions:
+      identify: Identifier avec l’IA
+    errors:
+      ai_off: L’identification par IA est désactivée dans les réglages.
+      ai_unavailable: L’IA n’a pas répondu. Réessayez dans quelques minutes.
+      no_answer: L’IA n’a pas reconnu ce livre.
+    identify:
+      help: Seules des images de la couverture et des premières pages, le nom du fichier et les métadonnées actuelles sont envoyés, jamais le fichier lui-même.
+      submit: Identifier les livres
+      text: SnugRead demande à l’IA de quel livre il s’agit. Rien ne change encore. Chaque réponse va dans la file de relecture avec les nouvelles métadonnées et l’emplacement où irait le fichier, pour que vous l’acceptiez ou la refusiez.
+      title: Identifier avec l’IA
+      trigger: Identifier
+    summary:
+      progress: "%{done} sur %{total} traités"
+      progress_label: Progression
+      review: Ouvrir la file de relecture
+  review_card_component:
+    accept: Accepter
+    caption: Métadonnées actuelles et suggérées pour %{title}
+    changes: Change
+    confidence:
+      high: L’IA est sûre
+      low: L’IA hésite
+      medium: L’IA le pense
+    confirmed_by: Confirmé %{source}
+    current: Actuel
+    edit: Modifier
+    field: Champ
+    fields:
+      authors: Auteurs
+      description: Description
+      isbn: ISBN
+      language: Langue
+      path: Fichier
+      published_on: Publication
+      publisher: Éditeur
+      series: Série
+      series_position: Numéro
+      tags: Sujets
+      title: Titre
+    not_set: Vide
+    reject: Refuser
+    select: Sélectionner
+    stays: Reste en place (bibliothèque en lecture seule)
+    suggested: Suggéré
+    unconfirmed: Non confirmé par un catalogue
+  review_filter:
+    all: Tous les livres
+    label: Métadonnées
+    needs_review: À relire
+    verified: Vérifiés
+  reviews:
+    accept:
+      accepted: "%{title} mis à jour. Son fichier est mis à jour et rangé."
+      refused: Ces valeurs n’ont pas pu être enregistrées. Utilisez Modifier pour les corriger.
+    accept_all:
+      accepted:
+        one: "%{count} livre mis à jour."
+        other: "%{count} livres mis à jour."
+    book:
+      open_queue: Ouvrir la file de relecture
+    empty:
+      text: Les suggestions de l’IA qu’aucun catalogue n’a confirmées attendent ici, ainsi que les réponses de « Identifier avec l’IA ».
+      title: Rien à relire
+    index:
+      bulk:
+        cancel: Annuler
+        stays: Le fichier reste en place.
+        submit: Accepter la sélection
+        text: Les livres cochés prennent les métadonnées suggérées et leurs fichiers sont déplacés comme indiqué ci-dessous. Décochez un livre pour l’écarter.
+        title: Accepter les suggestions sélectionnées
+        trigger: Accepter la sélection
+      intro: Les réponses de l’identification par IA, à côté des métadonnées actuelles de chaque livre et de l’emplacement où irait son fichier. Accepter écrit les valeurs dans le fichier et le range.
+      shortcuts: 'Clavier : j et k pour passer d’un livre à l’autre, a pour accepter, r pour refuser.'
+      title: File de relecture
+    nav: File de relecture
+    nav_count:
+      one: "%{count} livre à relire"
+      other: "%{count} livres à relire"
+    reject:
+      rejected: Suggestion pour %{title} refusée.
+  sr:
+    status_pill:
+      needs_review: À relire
+      verified: Vérifié

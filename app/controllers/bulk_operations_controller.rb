@@ -4,7 +4,7 @@ class BulkOperationsController < ApplicationController
   # Form fields each action reads; anything else is dropped.
   PARAMS = { "set_series" => %w[ series_name number ], "set_authors" => %w[ authors ], "add_author" => %w[ authors ],
              "set_language" => %w[ language ], "add_tags" => %w[ tags ], "remove_tags" => %w[ tags ],
-             "add_to_collection" => %w[ collection_id ], "remove_from_library" => [] }.freeze
+             "identify" => [], "add_to_collection" => %w[ collection_id ], "remove_from_library" => [] }.freeze
 
   rate_limit to: 20, within: 1.minute, by: -> { Current.user.id }, only: :create
 

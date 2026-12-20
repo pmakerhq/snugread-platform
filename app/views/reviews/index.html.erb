@@ -1,0 +1,47 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+  <div>
+    <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+    <p class="sr-muted mt-1 max-w-prose"><%= t(".intro") %></p>
+  </div>
+  <% if @books.any? %>
+    <%= render Sr::ModalComponent.new(title: t(".bulk.title"), id: "review_bulk_modal") do |modal| %>
+      <% modal.with_trigger do %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "check-circle", data: { action: "dialog#open" })) { t(".bulk.trigger") } %>
+      <% end %>
+      <p><%= t(".bulk.text") %></p>
+      <ul class="mt-4 grid gap-3">
+        <% @books.each do |book| %>
+          <% path = ReviewCardComponent.new(book: book).new_path %>
+          <li class="grid gap-1">
+            <span class="font-semibold"><%= book.ai_suggestion["title"].presence || book.title %></span>
+            <% if path && path != book.relative_path %>
+              <span class="font-mono text-mono-sm wrap-anywhere text-ink-muted"><%= book.relative_path %></span>
+              <span class="flex items-start gap-2 font-mono text-mono-sm wrap-anywhere"><%= sr_icon "arrow-right", small: true %><%= path %></span>
+            <% else %>
+              <span class="text-body-sm text-ink-muted"><%= t(".bulk.stays") %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+      <% modal.with_footer do %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t(".bulk.cancel") } %>
+        <%= render(Sr::ButtonComponent.new(type: :submit, form: "review_bulk", icon: "check")) { t(".bulk.submit") } %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @pagy.count.zero? %>
+  <%= render "empty" %>
+<% else %>
+  <p class="sr-help mt-4"><%= t(".shortcuts") %></p>
+  <%= form_with url: accept_all_reviews_path, method: :patch, id: "review_bulk", data: { turbo: false } do %><% end %>
+  <div id="review_list" class="mt-6 grid gap-6" data-controller="review-queue" data-action="keydown@document->review-queue#keydown">
+    <% @books.each do |book| %>
+      <%= render ReviewCardComponent.new(book: book) %>
+    <% end %>
+  </div>
+  <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+<% end %>

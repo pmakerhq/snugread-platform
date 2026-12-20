@@ -53,6 +53,7 @@ class MetadataEnrichmentJob < ApplicationJob
   def finish(book, completed)
     book.update!(enriched_at: Time.current, activity: nil)
     broadcast(book, completed)
+    Books::Verification.refresh(book)
     # Corrections reach the file before it is organized (both jobs run one at a time per library).
     MetadataWriteBackJob.perform_later(book) if Setting.write_corrections? && book.library.writable? && MetadataWriteBackJob.writer(book)
     BookOrganizeJob.perform_later(book) if book.library.managed?

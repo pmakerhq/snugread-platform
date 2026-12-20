@@ -20,10 +20,14 @@ module AiIdentificationStubs
   end
 
   def stub_claude(answer = ai_answer, stop_reason: "end_turn", text: answer.to_json, status: 200, headers: {})
-    body = { id: "msg_test", type: "message", role: "assistant", model: "claude-haiku-5-5", stop_reason:, stop_sequence: nil,
-             content: [ { type: "text", text: } ], usage: { input_tokens: 4200, output_tokens: 90 } }
-    body = { type: "error", error: { type: "rate_limit_error", message: "slow down" } } if status == 429
-    stub_request(:post, ANTHROPIC_URL).to_return(status:, body: body.to_json, headers: { "Content-Type" => "application/json" }.merge(headers))
+    body = status == 429 ? { type: "error", error: { type: "rate_limit_error", message: "slow down" } }.to_json : claude_body(answer, stop_reason:, text:)
+    stub_request(:post, ANTHROPIC_URL).to_return(status:, body:, headers: { "Content-Type" => "application/json" }.merge(headers))
+  end
+
+  # A Messages API reply carrying the answer as JSON text.
+  def claude_body(answer, stop_reason: "end_turn", text: answer.to_json)
+    { id: "msg_test", type: "message", role: "assistant", model: "claude-haiku-5-5", stop_reason:, stop_sequence: nil,
+      content: [ { type: "text", text: } ], usage: { input_tokens: 4200, output_tokens: 90 } }.to_json
   end
 
   def stub_ollama(answer = ai_answer, status: 200, done_reason: "stop")

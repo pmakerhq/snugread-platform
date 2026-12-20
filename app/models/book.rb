@@ -6,6 +6,7 @@
 #
 #  id                        :integer          not null, primary key
 #  activity                  :string
+#  ai_suggestion             :json
 #  analyzed_at               :datetime
 #  checksum                  :string(64)       not null
 #  description               :text
@@ -32,6 +33,7 @@
 #  sort_title                :string
 #  status                    :string           default("pending"), not null
 #  title                     :string
+#  verified_at               :datetime
 #  word_count                :integer
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null
@@ -78,6 +80,7 @@ class Book < ApplicationRecord
   has_many :reading_list_items, dependent: :delete_all
   has_many :read_statuses, dependent: :delete_all
   has_many :annotations, dependent: :destroy
+  has_many :book_changes, -> { order(created_at: :desc, id: :desc) }, dependent: :delete_all
 
   # Covers live on the disposable `images` service, regenerable from the book file.
   has_one_attached :cover do |attachable|
@@ -103,6 +106,10 @@ class Book < ApplicationRecord
   ENRICHMENT_SOURCES = %w[ open_library google_books bnf ].freeze
   # How an ISBN was identified (Identification, Enrichment::CoverMatch): the source of the isbn field.
   IDENTIFICATION_SOURCES = %w[ isbn_text isbn_barcode ocr cover_match ].freeze
+  # Values a catalogue, the file's own ISBN or an admin vouches for (Books::Verification).
+  CONFIRMED_SOURCES = (ENRICHMENT_SOURCES + IDENTIFICATION_SOURCES + %w[ user ]).freeze
+  # A title or authors from these sources, or none at all, needs a look (the "Needs review" filter).
+  GUESSED_SOURCES = [ nil, "path", "ai" ].freeze
 
   SORTS = {
     "title" => "books.sort_title COLLATE NOCASE, books.id",
@@ -115,6 +122,14 @@ class Book < ApplicationRecord
   scope :present, -> { where.not(status: "missing") }
   scope :browsable, -> { ready.where(removed_at: nil) }
   scope :problem_files, -> { failed.where(removed_at: nil) }
+  scope :verified, -> { where.not(verified_at: nil) }
+  # The review queue: AI suggestions waiting for an admin.
+  scope :awaiting_review, -> { where.not(ai_suggestion: nil).where(removed_at: nil).where.not(status: %w[ failed missing ]) }
+  # Same rule as #needs_review?, in SQL.
+  scope :needs_review, lambda {
+    guessed = "COALESCE(json_extract(books.metadata_sources, '$.%s'), '') IN ('', 'path', 'ai')"
+    where.not(status: "failed").where("books.ai_suggestion IS NOT NULL OR #{format(guessed, 'title')} OR #{format(guessed, 'authors')}")
+  }
 
   before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
   after_update_commit :detect_duplicates_later, if: -> { saved_changes.keys.intersect?(%w[ checksum isbn duplicate_key removed_at ]) }
@@ -232,6 +247,13 @@ class Book < ApplicationRecord
 
   # A failed or missing book has no readable file to move.
   def organizable? = library.writable? && !failed? && !missing?
+
+  # An AI suggestion waits in the review queue, or the title or authors are a guess.
+  def needs_review?
+    !failed? && (ai_suggestion.present? || %w[ title authors ].any? { GUESSED_SOURCES.include?(metadata_sources[_1].presence) })
+  end
+
+  def verified? = verified_at.present?
 
   # True when the file was organized elsewhere after this record was loaded.
   def moved? = Book.where(id:).where.not(relative_path:).exists?

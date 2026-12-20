@@ -12,7 +12,10 @@ module Sr
       enriching: [ "info", "cloud-arrow-down" ],
       organizing: [ "info", "folder-open" ],
       repairing: [ "info", "arrow-path" ],
-      ready: [ "success", "check-circle" ]
+      ready: [ "success", "check-circle" ],
+      # Books::Verification and Book#needs_review?.
+      verified: [ "success", "check-badge" ],
+      needs_review: [ "warning", "eye" ]
     }.freeze
 
     BUSY = %i[ analyzing extracting_cover enriching organizing repairing ].freeze

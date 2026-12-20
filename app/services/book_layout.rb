@@ -12,6 +12,13 @@ module BookLayout
 
   module_function
 
+  # Whether a file at `current` is where `wanted` puts it: the same path, or the wanted path with the
+  # collision suffix BookOrganizeJob adds when the place was taken (" (2)").
+  def at?(current, wanted)
+    ext = File.extname(wanted)
+    current == wanted || current.match?(/\A#{Regexp.escape(wanted.delete_suffix(ext))} \(\d+\)#{Regexp.escape(ext)}\z/)
+  end
+
   # comic: lays out an image-only PDF like a CBZ.
   def relative_path(format:, title:, author: nil, series: nil, series_position: nil, year: nil, comic: false)
     ext = format.to_s.downcase

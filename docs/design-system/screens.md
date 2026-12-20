@@ -27,6 +27,8 @@ Canvas: https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4 (board name in bracket
 | Duplicates | `ScreenDuplicates` | dark | Group list with review state, "4 of 12 groups reviewed", two candidates side by side with a radio to keep one, differing fields marked with an icon and a word, Merge, Not duplicates, Skip; Delete file only for a managed copy. |
 | Problem files | `ScreenProblems` | light | Tabs by reason with counts, rows with reason pill, library, path, detected at, Retry, Ignore, Copy folder path; one row expanded with technical details in mono. |
 | Collections and reading lists | `ScreenCollections` | light | Collection cards with cover mosaics; an open reading list with drag items, one being dragged, Move up and Move down buttons, share toggle. |
+| Review queue | `ScreenDuplicates` pattern | light, dark | One card per AI suggestion: cover thumbnail, a Field / Current / Suggested table with a "Changes" pill on rows that differ, a File row from the current path to the path it would move to (or "Stays where it is" for read-only libraries), confidence and "Confirmed by ..." or "Not confirmed" pills, Accept, Edit, Reject and a Select checkbox. Keyboard: j/k move between cards, a accepts, r rejects. "Accept selected" opens a modal listing each rename before it runs. |
+| Change history | Book page section | light, dark | Collapsed `<details>` table: when, field, before, after, source; one "Restore the file from ..." button per backup taken before SnugRead wrote into the file. Admins only. |
 | Saved filters | `ScreenSavedFilters` | light | Filter list, builder rows joined by "and", match all or any, live count, preview shelf, Save filter modal open. |
 
 ## Read, stats, onboarding

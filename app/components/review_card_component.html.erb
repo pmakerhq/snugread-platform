@@ -1,0 +1,57 @@
+<section id="<%= helpers.dom_id(book, :review) %>" aria-labelledby="<%= helpers.dom_id(book, :review_heading) %>" tabindex="-1"
+         data-review-queue-target="card" class="grid gap-4 rounded-xl bg-surface p-4 shadow-sm sm:p-6">
+  <header class="flex flex-wrap items-start gap-4">
+    <span class="sr-row__thumb shrink-0"><%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: "40px") %></span>
+    <div class="grid min-w-0 flex-1 gap-2">
+      <h2 id="<%= helpers.dom_id(book, :review_heading) %>" class="font-display text-display-xs wrap-anywhere"><%= link_to title, helpers.book_path(book), class: "sr-link" %></h2>
+      <p class="flex flex-wrap items-center gap-2"><%= confirmation %><%= confidence %></p>
+    </div>
+    <label class="sr-check max-sm:basis-full">
+      <%= check_box_tag "book_ids[]", book.id, true, form: "review_bulk", id: helpers.dom_id(book, :review_select) %>
+      <span><%= t("review_card_component.select") %><span class="sr-sr-only"> <%= title %></span></span>
+    </label>
+  </header>
+
+  <div class="sr-table-wrap max-h-none">
+    <table class="sr-table min-w-0">
+      <caption class="sr-sr-only"><%= t("review_card_component.caption", title: title) %></caption>
+      <thead>
+        <tr>
+          <th scope="col"><%= t("review_card_component.field") %></th>
+          <th scope="col"><%= t("review_card_component.current") %></th>
+          <th scope="col"><%= t("review_card_component.suggested") %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.each do |field, current, suggested| %>
+          <tr>
+            <th scope="row"><%= t("review_card_component.fields.#{field}") %></th>
+            <td><%= current.presence || t("review_card_component.not_set") %></td>
+            <td><span class="flex flex-wrap items-center gap-2"><%= suggested %><%= changes_tag if differs?(current, suggested) %></span></td>
+          </tr>
+        <% end %>
+        <tr>
+          <th scope="row"><%= t("review_card_component.fields.path") %></th>
+          <td class="sr-table__path"><%= book.relative_path %></td>
+          <td class="sr-table__path">
+            <% if (path = new_path) %>
+              <span class="flex flex-wrap items-center gap-2"><span><%= path %></span><%= changes_tag if path != book.relative_path %></span>
+            <% else %>
+              <span class="font-sans text-ink-muted"><%= t("review_card_component.stays") %></span>
+            <% end %>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="flex flex-wrap gap-3">
+    <%= button_to helpers.accept_review_path(book), method: :patch, class: "sr-btn", data: { review_key: "a" }, "aria-keyshortcuts": "a" do %>
+      <%= helpers.sr_icon "check" %><%= t("review_card_component.accept") %>
+    <% end %>
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: helpers.edit_book_path(book, suggestion: 1), icon: "pencil-square")) { t("review_card_component.edit") } %>
+    <%= button_to helpers.reject_review_path(book), method: :patch, class: "sr-btn sr-btn--secondary", data: { review_key: "r" }, "aria-keyshortcuts": "r" do %>
+      <%= helpers.sr_icon "x-mark" %><%= t("review_card_component.reject") %>
+    <% end %>
+  </div>
+</section>

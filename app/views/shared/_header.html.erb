@@ -1,5 +1,5 @@
 <% nav_locals = { upload_library: Library.managed.order(:name).first } %>
-<% nav_locals.merge!(problem_count: Book.problem_files.count, duplicate_count: DuplicateGroup.resolution_open.count) if Current.user.admin? %>
+<% nav_locals.merge!(problem_count: Book.problem_files.count, duplicate_count: DuplicateGroup.resolution_open.count, review_count: Book.awaiting_review.count) if Current.user.admin? %>
 <%# One row. Below lg: brand, search, activity, and a menu button opening the navigation in a bottom sheet.
     From lg the account menu replaces the account links of the sheet; from 1440px, where the French labels fit too, the browse tabs replace the sheet. %>
 <header class="border-b border-line bg-surface">

@@ -51,3 +51,6 @@ application.register("bulk-selection", BulkSelectionController)
 
 import NavMenuController from "./nav_menu_controller"
 application.register("nav-menu", NavMenuController)
+
+import ReviewQueueController from "./review_queue_controller"
+application.register("review-queue", ReviewQueueController)

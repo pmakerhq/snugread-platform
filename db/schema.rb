@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_160001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_170001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -87,6 +87,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_160001) do
     t.index ["book_id"], name: "index_book_authors_on_book_id"
   end
 
+  create_table "book_changes", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.integer "file_backup_id"
+    t.string "field", null: false
+    t.text "old_value"
+    t.text "new_value"
+    t.string "source", null: false
+    t.datetime "created_at", null: false
+    t.index ["book_id", "created_at"], name: "index_book_changes_on_book_id_and_created_at"
+    t.index ["file_backup_id"], name: "index_book_changes_on_file_backup_id"
+  end
+
   create_table "book_tags", force: :cascade do |t|
     t.integer "book_id", null: false
     t.integer "tag_id", null: false
@@ -141,6 +153,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_160001) do
     t.string "activity"
     t.boolean "image_only", default: false, null: false
     t.datetime "identified_at"
+    t.json "ai_suggestion"
+    t.datetime "verified_at"
     t.index ["checksum"], name: "index_books_on_checksum"
     t.index ["duplicate_key"], name: "index_books_on_duplicate_key"
     t.index ["estimated_reading_minutes"], name: "index_books_on_estimated_reading_minutes"
@@ -401,6 +415,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_160001) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "book_authors", "authors"
   add_foreign_key "book_authors", "books"
+  add_foreign_key "book_changes", "books", on_delete: :cascade
+  add_foreign_key "book_changes", "file_backups", on_delete: :nullify
   add_foreign_key "book_tags", "books"
   add_foreign_key "book_tags", "tags"
   add_foreign_key "bookmarks", "books", on_delete: :cascade

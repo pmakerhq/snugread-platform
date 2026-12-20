@@ -16,8 +16,8 @@ module Pdf
 
     def self.fields_for(book) = book.write_back_fields & FIELDS
 
-    def self.pending(path, book)
-      wanted = fields_for(book)
+    def self.pending(path, book, fields: fields_for(book))
+      wanted = fields
       result = Extractors::Pdf.call(path)
       differing = Epub::MetadataWriter.mismatches(result, book, wanted - %w[ tags ])
       differing << "tags" if wanted.include?("tags") && result.subjects.map { Tag.normalize(_1) }.to_set != book.tags.reload.map(&:normalized_name).to_set

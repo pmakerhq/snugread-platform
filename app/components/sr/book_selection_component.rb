@@ -10,6 +10,9 @@ module Sr
 
     def admin? = @user.admin?
 
+    # "Identify with AI": admins, once AI identification is on.
+    def identify? = admin? && Setting.ai_identification?
+
     def collections = @collections ||= @user.collections.order(Arel.sql("name COLLATE NOCASE, id")).to_a
 
     # Series names offered as suggestions in the "set series" dialog.
@@ -41,7 +44,8 @@ module Sr
 
     # The actions offered in the phone "More" menu, in the bar's order; each opens the dialog of the same name.
     def actions
-      all = { series: "queue-list", authors: "user", language: "language", tags: "tag", collection: "folder-plus", remove: "trash" }
+      all = { series: "queue-list", authors: "user", language: "language", tags: "tag", identify: "sparkles", collection: "folder-plus", remove: "trash" }
+      all.delete(:identify) unless identify?
       admin? ? all : all.slice(:collection)
     end
 

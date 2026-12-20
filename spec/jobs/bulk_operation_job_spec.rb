@@ -236,4 +236,40 @@ RSpec.describe BulkOperationJob, :backup_root, :library_roots do
     expect(operation.reload).to be_failed
     expect(operation.finished_at).to be_present
   end
+
+  describe "identify" do
+    before do
+      allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+      stub_request(:get, %r{openlibrary\.org}).to_return(body: { docs: [] }.to_json)
+      stub_request(:get, %r{googleapis\.com}).to_return(body: { totalItems: 0 }.to_json)
+      stub_bnf
+      use_ai_backend(:claude)
+    end
+
+    it "is a dry run: answers wait in the review queue, failures are listed, the summary moves book by book" do
+      stub_request(:post, AiIdentificationStubs::ANTHROPIC_URL)
+        .to_return({ status: 200, headers: { "Content-Type" => "application/json" }, body: claude_body(ai_answer("title" => "Emma", "authors" => [ "Jane Austen" ])) },
+                   { status: 200, headers: { "Content-Type" => "application/json" }, body: claude_body(nil, stop_reason: "refusal") })
+
+      allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to).and_call_original
+      operation = run("identify", [ emma, persuasion ])
+      # Start, each book, finish.
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with([ admin, :bulk_operations ], any_args).exactly(4).times
+
+      expect(operation).to have_attributes(status: "completed", succeeded_count: 1, failed_count: 1)
+      expect(operation.failures.sole).to include("title" => "Persuasion", "error" => "The AI could not tell which book this is.")
+      expect(emma.reload.ai_suggestion).to include("title" => "Emma", "authors" => [ "Jane Austen" ])
+      expect(emma.title).to eq("Emma")
+      expect(BookOrganizeJob).not_to have_been_enqueued
+    end
+
+    it "refuses every book when AI identification is off" do
+      Setting.instance.update!(ai_identification: false)
+
+      operation = run("identify", [ emma ])
+
+      expect(operation.failures.sole["error"]).to eq("AI identification is turned off in Settings.")
+      expect(a_request(:post, AiIdentificationStubs::ANTHROPIC_URL)).not_to have_been_made
+    end
+  end
 end
