@@ -55,7 +55,7 @@ RSpec.describe "First run", :library_roots, type: :system do
     expect(page).to have_no_link("Admin")
   end
 
-  it "resumes the wizard at the library step after signing out mid-way, and stays closed to others once finished" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+  it "resumes the wizard at the exact step after signing out mid-way, and stays closed to others once finished" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
     visit "/"
     click_button "Continue"
     fill_in "Email address", with: "admin@example.com"
@@ -79,7 +79,26 @@ RSpec.describe "First run", :library_roots, type: :system do
     fill_in "Name", with: "Novels"
     choose "Managed"
     click_button "Create library"
+    expect(page).to have_content("Step 4 of 5")
+
+    visit root_path
+    click_button "Sign out"
+    visit new_session_path
+    fill_in "Email address", with: "admin@example.com"
+    fill_in "Password", with: "correct horse battery"
+    click_button "Sign in"
+    expect(page).to have_current_path(setup_path(:import))
     click_button "Continue"
+    expect(page).to have_content("Step 5 of 5")
+
+    visit root_path
+    click_button "Sign out"
+    visit new_session_path
+    fill_in "Email address", with: "admin@example.com"
+    fill_in "Password", with: "correct horse battery"
+    click_button "Sign in"
+    expect(page).to have_current_path(setup_path(:done))
+    expect(page).to have_content("Step 5 of 5")
     click_button "Open my library"
     expect(page).to have_css("h1", text: "Novels")
 

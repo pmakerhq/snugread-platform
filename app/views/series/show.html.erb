@@ -3,7 +3,7 @@
 
 <p><%= link_to t("browse.back_to", name: t("browse.nav.series")), series_index_path, class: "sr-link" %></p>
 <h1 class="mt-2 font-display text-display-lg"><%= @series.name %></h1>
-<p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @books.size) %></p>
+<p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @pagy.count) %></p>
 
 <%= render "shared/status_filter_form", url: series_path(@series) %>
 <% if @books.empty? %><p class="mt-8 text-ink-muted"><%= t("read_status.filter.no_match") %></p><% end %>
@@ -14,6 +14,8 @@
   <% end %>
 </div>
 
-<% if @books.any? { _1.format.in?(%w[ cbz cbr ]) } %>
+<div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+
+<% if @comic %>
   <%= turbo_frame_tag "duplicated_pages", src: duplicated_pages_series_path(@series), loading: :lazy, class: "mt-14 block" %>
 <% end %>

@@ -1,6 +1,7 @@
 module Setup
-  # First-run wizard. Its state is derived, never stored: the admin account decides whether it is
-  # open at all, the first library decides which steps are left, so a reload or a restart resumes.
+  # First-run wizard. Its state lives in the database, so a reload, a restart or a sign-out resumes:
+  # the admin account decides whether it is open at all, the first library decides which steps are
+  # left, and the wizard library's setup_step (import, done; nil once finished) says where it stopped.
   class StepsController < ApplicationController
     include Wicked::Wizard
     rescue_from Wicked::Wizard::InvalidStepError, with: :render_not_found
@@ -19,7 +20,7 @@ module Setup
     helper_method :setup_library
 
     def index
-      redirect_to setup_path(reachable_steps.first)
+      redirect_to setup_path(setup_library&.setup_step || reachable_steps.first)
     end
 
     def show
@@ -52,8 +53,8 @@ module Setup
 
       def update_library
         @library = Library.new(params.expect(library: %i[ name kind path ]))
+        @library.setup_step = "import"
         if @library.save
-          session[:setup_library_id] = @library.id
           redirect_to setup_path(:import)
         else
           render :library, status: :unprocessable_entity
@@ -61,17 +62,18 @@ module Setup
       end
 
       def update_import
+        setup_library.update!(setup_step: "done")
         redirect_to setup_path(:done)
       end
 
       def update_done
         library = setup_library
-        session.delete(:setup_library_id)
+        library.update!(setup_step: nil)
         redirect_to admin_library_path(library)
       end
 
       def setup_library
-        @setup_library ||= Library.find_by(id: session[:setup_library_id])
+        @setup_library ||= Library.in_setup.first
       end
 
       def reachable_steps

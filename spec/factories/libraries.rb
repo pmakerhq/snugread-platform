@@ -7,6 +7,7 @@
 #  last_scanned_at :datetime
 #  name            :string           not null
 #  path            :string           not null
+#  setup_step      :string
 #  slug            :string           not null
 #  writable        :boolean          default(FALSE), not null
 #  created_at      :datetime         not null

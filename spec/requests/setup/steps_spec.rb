@@ -113,6 +113,25 @@ RSpec.describe "Setup wizard", :library_roots do
       expect(response).to have_http_status(:not_found)
     end
 
+    it "resumes at the import step after signing out and back in, then at done" do # rubocop:disable RSpec/ExampleLength
+      put setup_path(:library), params: { library: { name: "Novels", kind: "managed" } }
+      delete session_path
+      post session_path, params: { email_address: "root@example.com", password: "correct horse battery" }
+      follow_redirect!
+      expect(response).to redirect_to(setup_path(:import))
+      put setup_path(:import)
+      delete session_path
+      post session_path, params: { email_address: "root@example.com", password: "correct horse battery" }
+      follow_redirect!
+      expect(response).to redirect_to(setup_path(:done))
+      put setup_path(:done)
+      delete session_path
+      post session_path, params: { email_address: "root@example.com", password: "correct horse battery" }
+      expect(response).to redirect_to(root_path)
+      get setup_path(:done)
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "validates an external path against the allowed roots" do
       put setup_path(:library), params: { library: { name: "Elsewhere", kind: "external", path: "/etc" } }
       expect(response).to have_http_status(:unprocessable_content)

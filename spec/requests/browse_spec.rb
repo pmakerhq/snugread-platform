@@ -140,6 +140,20 @@ RSpec.describe "Browse", :library_roots, type: :request do
         expect(response.body.index("Alpha Cycle")).to be < response.body.index("Les Rougon")
       end
 
+      it "paginates the volumes by 48, keeping the status filter" do
+        (1..50).each { |i| add_book("Vol #{i}", series: series, position: i) }
+
+        get series_path(series)
+        expect(response.body.scan("sr-book__title").size).to eq(48)
+        expect(response.body).to include("50 books").and include("page=2")
+
+        get series_path(series, status: "none", page: 2)
+        expect(response.body.scan("sr-book__title").size).to eq(2)
+
+        get series_path(series, page: 5)
+        expect(response).to redirect_to(series_path(series, page: 2))
+      end
+
       it "orders volumes with fractional positions and unnumbered last" do
         add_book("Zeta", series: series)
         add_book("Second", series: series, position: 2)
@@ -183,6 +197,30 @@ RSpec.describe "Browse", :library_roots, type: :request do
 
         expect(response.body).to include("Emile Zola").and include("2 books")
         expect(response.body).not_to include("Nobody")
+      end
+
+      it "paginates the books by 48, keeping the status filter, and sends a page past the end to the last page" do
+        create_list(:book, 50, library: library, status: "ready", title: "Some book").each { |book| book.book_authors.create!(author: author, position: 0) }
+
+        get author_path(author)
+        expect(response.body.scan("sr-book__title").size).to eq(48)
+        expect(response.body).to include("50 books").and include("page=2")
+
+        get author_path(author, status: "none", page: 2)
+        expect(response.body.scan("sr-book__title").size).to eq(2)
+
+        get author_path(author, status: "none", page: 9)
+        expect(response).to redirect_to(author_path(author, status: "none", page: 2))
+      end
+
+      it "keeps series groups in order across pages" do
+        first = Series.create!(name: "Alpha")
+        (1..48).each { |i| add_book("A#{i}", author: author, series: first, position: i) }
+        add_book("Alone", author: author)
+
+        get author_path(author, page: 2)
+        expect(response.body).to include("Alone")
+        expect(response.body).not_to include(">A1<")
       end
 
       it "groups books by series in volume order, then standalone books" do
