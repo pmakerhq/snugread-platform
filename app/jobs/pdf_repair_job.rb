@@ -44,7 +44,7 @@ class PdfRepairJob < ApplicationJob
     backup = FileBackups.protect!(path, reason: "repair", details: { tool: "qpdf" }) do |temp|
       _out, err, status = Extractors::Pdf.run("qpdf", "--object-streams=preserve", path, temp, timeout: QPDF_TIMEOUT)
       # Exit code 3: written with warnings, the expected outcome for a rebuilt table.
-      raise Failed, "qpdf: #{err.to_s.strip.truncate(300).presence || 'not installed'}" unless status && [ 0, 3 ].include?(status.exitstatus)
+      raise Failed, "qpdf exited #{status&.exitstatus.inspect}: #{err.to_s.lines.last.to_s.strip.presence || 'not installed'}" unless status && [ 0, 3 ].include?(status.exitstatus)
 
       PDF::Reader.new(temp).page_count
     end
