@@ -85,6 +85,13 @@
       </section>
     <% end %>
 
+    <% if @annotations&.any? %>
+      <section aria-labelledby="annotations-heading" class="flex max-w-prose flex-col gap-2">
+        <h2 class="sr-h3" id="annotations-heading"><%= t("annotations.section_title") %></h2>
+        <%= render Annotations::ListComponent.new(book: @book, annotations: @annotations) %>
+      </section>
+    <% end %>
+
     <% if @book.tags.any? %>
       <section aria-labelledby="subjects-heading" class="flex flex-col gap-2">
         <h2 class="sr-h3" id="subjects-heading"><%= t("browse.subjects") %></h2>

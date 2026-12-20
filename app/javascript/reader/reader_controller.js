@@ -71,6 +71,7 @@ export default class extends Controller {
     this.view = view
     this.stageTarget.append(view)
     await view.open(file)
+    this.dispatch("open", { detail: { view } })
 
     const { renderer } = view
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) renderer.setAttribute("animated", "")
@@ -191,6 +192,8 @@ export default class extends Controller {
   keydown(event) {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
     if (!this.view || this.element.querySelector("dialog[open]")) return
+    // Arrow keys and Home/End edit text in the note field.
+    if (event.target.closest?.("input, textarea, select")) return
     if (event.target.closest?.("button, a, input, select, textarea") && [ " ", "Enter" ].includes(event.key)) return
 
     const actions = {

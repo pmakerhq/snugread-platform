@@ -17,6 +17,8 @@ class ReadersController < ApplicationController
     policy.frame_ancestors :none
   end
 
+  CFI_PARAM = /\Aepubcfi\([\w\/:!,\[\]\-.~^%=;]{1,2000}\)\z/
+
   before_action :set_book
 
   def show
@@ -26,7 +28,9 @@ class ReadersController < ApplicationController
     @bookmarks = Current.user.bookmarks.where(book: @book).in_reading_order.to_a
     # A bookmark deep link opens there instead of at the saved position (404 for another user's bookmark).
     @opened_bookmark = Current.user.bookmarks.where(book: @book).find(params[:bookmark]) if params[:bookmark].present?
-    @resume_locator = @opened_bookmark&.locator || @progress&.locator || {}
+    # A highlight link opens the book at its place, ahead of the saved position.
+    cfi_locator = params[:cfi].to_s.match?(CFI_PARAM) ? { "locations" => { "cfi" => params[:cfi] } } : nil
+    @resume_locator = @opened_bookmark&.locator || cfi_locator || @progress&.locator || {}
     @resume_percentage = @opened_bookmark ? @opened_bookmark.locator.dig("locations", "totalProgression").to_f : @progress&.percentage.to_f
     if @book.format_pdf?
       # PDF.js runs its parser in a worker loaded from this origin (blob: kept for its fallbacks).

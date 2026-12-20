@@ -175,6 +175,7 @@ ignore_unused:
   - "users.roles.*"
   - "uploads.results.*"
   - "activerecord.*"
+  - "annotations.colors.*"
   - "activemodel.*"
   - "book_form.roles.*"
   - "user_status.*"

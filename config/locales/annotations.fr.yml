@@ -1,0 +1,41 @@
+---
+fr:
+  activerecord:
+    errors:
+      models:
+        annotation:
+          attributes:
+            book:
+              not_reflowable: ne permet pas les surlignages (seuls EPUB, MOBI et AZW3 le permettent)
+            locator:
+              missing_range: doit contenir une plage CFI
+              not_an_object: doit être un objet
+              too_large: est trop volumineux (10 Ko maximum)
+  annotations:
+    colors:
+      blue: bleu
+      green: vert
+      pink: rose
+      yellow: jaune
+    delete: Supprimer le surlignage
+    empty: Aucun surlignage pour l'instant. Sélectionnez du texte pour le surligner.
+    export: Exporter (Markdown)
+    highlight_label: Surlignage %{color}
+    markdown:
+      color: Couleur
+      note: Note
+    not_found: Emplacement introuvable dans cette version du livre
+    note: Note
+    panel:
+      close: Fermer les surlignages
+      open: Surlignages
+      title: Surlignages
+    popover:
+      add_note: Ajouter une note
+      cancel: Annuler
+      colors: Couleur du surlignage
+      edit_note: Modifier la note
+      error: Le surlignage n'a pas pu être enregistré.
+      label: Surlignage
+      save: Enregistrer la note
+    section_title: Surlignages

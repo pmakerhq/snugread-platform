@@ -465,3 +465,32 @@
 @media (prefers-reduced-motion: reduce) {
   .sr-sheet[open], .sr-sheet[closing] { animation: none; }
 }
+
+/* ---------- Highlights (reader annotations) ---------- */
+@layer components {
+  /* One set for every theme: mid-tone hues read on paper, night green and sepia. Fills are drawn at 30% with a solid underline. */
+  .sr-hl--yellow { --hl: var(--hl-yellow); }
+  .sr-hl--green { --hl: var(--hl-green); }
+  .sr-hl--blue { --hl: var(--hl-blue); }
+  .sr-hl--pink { --hl: var(--hl-pink); }
+
+  .sr-hl-popover { position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); box-sizing: border-box; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); }
+  .sr-hl-popover__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .sr-hl-popover__colors { display: flex; gap: 2px; }
+  .sr-hl-popover__note { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .sr-hl-popover__note[hidden] { display: none; }
+  .sr-hl-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: transparent; cursor: pointer; }
+  .sr-hl-swatch::before { content: ""; position: absolute; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--hl); }
+  .sr-hl-swatch .sr-icon { position: relative; visibility: hidden; color: var(--surface); }
+  .sr-hl-swatch[aria-pressed="true"] .sr-icon { visibility: visible; }
+  .sr-hl-swatch[aria-pressed="true"] { color: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
+  .sr-hl-swatch:hover::before { filter: brightness(0.9); }
+
+  .sr-annot { display: flex; align-items: flex-start; gap: 4px; border-bottom: 1px solid var(--line); }
+  .sr-annot__link { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 12px; border-radius: var(--radius-md); color: inherit; text-decoration: none; }
+  .sr-annot__link:hover { background: var(--hover); }
+  .sr-annot__meta { display: flex; align-items: center; gap: 6px; font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+  .sr-annot__dot { width: 12px; height: 12px; flex: none; border-radius: var(--radius-full); background: var(--hl); }
+  .sr-annot__quote { margin: 0; padding-left: 12px; border-left: 4px solid var(--hl); overflow-wrap: anywhere; }
+  .sr-annot__note { color: var(--ink-muted); overflow-wrap: anywhere; white-space: pre-line; }
+}

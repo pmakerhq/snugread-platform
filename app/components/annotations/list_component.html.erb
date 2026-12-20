@@ -1,0 +1,14 @@
+<turbo-frame id="annotations_list" class="block">
+  <% if annotations.empty? %>
+    <p class="sr-muted m-0 p-3" data-annotations-empty><%= t("annotations.empty") %></p>
+  <% else %>
+    <ol class="m-0 flex list-none flex-col p-0">
+      <% annotations.each do |annotation| %>
+        <%= render Annotations::ItemComponent.new(annotation: annotation, panel: panel?) %>
+      <% end %>
+    </ol>
+    <div class="<%= panel? ? "p-3" : "mt-4" %>">
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, href: book_annotations_path(book, format: :md), icon: "arrow-down-tray", data: { turbo: false })) { t("annotations.export") } %>
+    </div>
+  <% end %>
+</turbo-frame>

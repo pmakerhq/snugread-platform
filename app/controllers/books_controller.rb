@@ -14,6 +14,7 @@ class BooksController < ApplicationController
   def show
     @progress = Current.user.reading_progresses.find_by(book: @book)
     @bookmarks = Current.user.bookmarks.where(book: @book).in_reading_order.to_a
+    @annotations = Current.user.annotations.where(book: @book).in_reading_order.includes(:book)
   end
 
   def edit
