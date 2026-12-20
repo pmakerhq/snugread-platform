@@ -61,7 +61,7 @@ en:
       external_description: An existing folder mounted into the container. Read-only by default.
       kind_help: The type and the folder cannot be changed after creation.
       managed_description: A folder SnugRead creates in its own storage. Receives uploads.
-      no_roots: External libraries are disabled, no folder is mounted. Set SNUGREAD_EXTERNAL_ROOTS and mount a folder.
+      no_roots: External folders are off because none is mounted. Mount a folder and list it in SNUGREAD_EXTERNAL_ROOTS.
       path_help: Absolute path inside one of the allowed folders, %{roots}.
       writable: Allow SnugRead to change files in this folder
       writable_help: Off by default. The folder must also be writable by the container.

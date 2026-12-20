@@ -11,3 +11,5 @@ Self-hosted woff2 files (Latin subset), all under the SIL Open Font License 1.1.
 | `opendyslexic-400.woff2` | OpenDyslexic | https://github.com/antijingoist/opendyslexic |
 
 Files come from the matching `@fontsource/*` npm packages, which repackage the upstream releases without changes to the glyphs.
+
+`public/fonts/` holds copies of `young-serif-400`, `atkinson-hyperlegible-next-400` and `-600` for the static error pages (`public/4xx.html`, `public/500.html`), which load without the asset pipeline. Keep them in sync when a file here changes.

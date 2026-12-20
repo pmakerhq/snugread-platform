@@ -41,6 +41,7 @@ en:
         invitation_intro: "%{email} was invited. Share this link so they can choose a password."
         invitation_link: Invitation link
         invitation_title: Invitation link
+        jobs: Background jobs
         new: New user
         status: Status
         title: Users

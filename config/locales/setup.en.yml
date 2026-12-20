@@ -7,7 +7,7 @@ en:
       welcome: Welcome
     steps:
       done:
-        intro: You can change these choices at any time from your account page.
+        intro: Change the language from your account page, and the reading theme and font from the display settings in the reader.
         submit: Start reading
         title: You are all set
       preferences:

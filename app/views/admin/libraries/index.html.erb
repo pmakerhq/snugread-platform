@@ -18,28 +18,28 @@
     <%= render(Sr::ButtonComponent.new(href: new_admin_library_path, icon: "plus")) { t(".create") } %>
   </div>
 <% else %>
-  <div class="mt-8 overflow-x-auto rounded-xl bg-surface shadow-sm">
-    <table class="w-full min-w-[48rem] text-left">
+  <div class="sr-table-wrap mt-8">
+    <table class="sr-table">
       <caption class="sr-sr-only"><%= t(".title") %></caption>
-      <thead class="border-b border-line text-label text-ink-muted">
-        <tr>
-          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:name) %></th>
-          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:kind) %></th>
-          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:path) %></th>
-          <th scope="col" class="px-4 py-3"><%= t(".access") %></th>
-          <th scope="col" class="px-4 py-3"><%= Library.human_attribute_name(:last_scanned_at) %></th>
-          <th scope="col" class="relative px-4 py-3"><span class="sr-sr-only"><%= t(".actions") %></span></th>
+      <thead>
+        <tr class="*:whitespace-nowrap">
+          <th scope="col"><%= Library.human_attribute_name(:name) %></th>
+          <th scope="col"><%= Library.human_attribute_name(:kind) %></th>
+          <th scope="col"><%= Library.human_attribute_name(:path) %></th>
+          <th scope="col"><%= t(".access") %></th>
+          <th scope="col"><%= Library.human_attribute_name(:last_scanned_at) %></th>
+          <th scope="col"><span class="sr-sr-only"><%= t(".actions") %></span></th>
         </tr>
       </thead>
       <tbody>
         <% @libraries.each do |library| %>
-          <tr class="border-b border-line last:border-0">
-            <th scope="row" class="px-4 py-2 font-normal"><%= link_to library.name, admin_library_path(library), class: "sr-link" %></th>
-            <td class="px-4 py-2"><%= render LibraryKindBadgeComponent.new(library: library) %></td>
-            <td class="px-4 py-2 font-mono text-body-sm break-all"><%= library.path %></td>
-            <td class="px-4 py-2"><%= library.writable? ? t("libraries.writable") : t("libraries.read_only") %></td>
-            <td class="px-4 py-2 tabular-nums"><%= library.last_scanned_at ? l(library.last_scanned_at, format: :short) : t(".never") %></td>
-            <td class="px-4 py-2">
+          <tr class="*:align-middle">
+            <th scope="row"><%= link_to library.name, admin_library_path(library), class: "sr-link inline-flex min-h-11 items-center" %></th>
+            <td><%= render LibraryKindBadgeComponent.new(library: library) %></td>
+            <td class="sr-table__path"><%= library.path %></td>
+            <td><%= library.writable? ? t("libraries.writable") : t("libraries.read_only") %></td>
+            <td class="whitespace-nowrap tabular-nums"><%= library.last_scanned_at ? l(library.last_scanned_at, format: :short) : t(".never") %></td>
+            <td class="sr-table__actions">
               <div class="flex justify-end gap-2">
                 <%= button_to admin_library_rescan_path(library), class: "sr-btn sr-btn--quiet", form: { class: "contents" }, "aria-label": t("admin.libraries.rescan.library", name: library.name), data: { turbo_submits_with: t("admin.libraries.rescan.submitting") } do %><%= sr_icon "arrow-path" %><%= t("admin.libraries.rescan.label") %><% end %>
                 <%= render(Sr::ButtonComponent.new(variant: :quiet, href: edit_admin_library_path(library), icon: "pencil-square", "aria-label": t(".edit_library", name: library.name))) { t(".edit") } %>

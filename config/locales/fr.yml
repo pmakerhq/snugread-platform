@@ -41,6 +41,7 @@ fr:
         invitation_intro: "%{email} est invité·e. Partagez ce lien pour qu'elle choisisse un mot de passe."
         invitation_link: Lien d'invitation
         invitation_title: Lien d'invitation
+        jobs: Tâches de fond
         new: Nouvel utilisateur
         status: Statut
         title: Utilisateurs

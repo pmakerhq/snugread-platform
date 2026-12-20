@@ -8,15 +8,12 @@
   <% if library.new_record? %>
     <fieldset class="grid gap-3" aria-describedby="library_kind_help">
       <legend class="sr-label"><%= Library.human_attribute_name(:kind) %></legend>
-      <div class="grid gap-3 sm:grid-cols-2">
-        <% %w[ managed external ].each do |kind| %>
-          <% disabled = kind == "external" && roots.empty? %>
-          <label class="flex min-h-11 cursor-pointer gap-3 rounded-lg border-2 border-line-strong p-4 has-[:checked]:border-accent has-[:checked]:bg-accent-soft has-[:disabled]:cursor-not-allowed has-[:disabled]:text-ink-subtle has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus">
-            <%= form.radio_button :kind, kind, disabled: disabled, class: "mt-1 accent-accent", data: { library_form_target: "kind", action: "library-form#toggle" } %>
-            <span class="grid gap-1">
-              <span class="font-semibold"><%= t("library_kinds.#{kind}") %></span>
-              <span class="text-body-sm text-ink-muted"><%= t("libraries.form.#{kind}_description") %></span>
-            </span>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <% { "managed" => "arrow-up-tray", "external" => "folder" }.each do |kind, icon| %>
+          <label class="sr-radio-card">
+            <%= form.radio_button :kind, kind, disabled: kind == "external" && roots.empty?, data: { library_form_target: "kind", action: "library-form#toggle" } %>
+            <span class="sr-radio-card__title"><%= sr_icon icon %><%= t("library_kinds.#{kind}") %></span>
+            <span class="sr-radio-card__body"><%= t("libraries.form.#{kind}_description") %></span>
           </label>
         <% end %>
       </div>

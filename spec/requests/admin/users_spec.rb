@@ -12,6 +12,15 @@ RSpec.describe "Admin users" do
       expect(response.body).to include("member@example.com")
     end
 
+    it "links to the jobs dashboard only when its credentials are set" do
+      get admin_users_path
+      expect(response.body).not_to include('href="/jobs"')
+
+      stub_const("ENV", ENV.to_h.merge("MISSION_CONTROL_USER" => "ops", "MISSION_CONTROL_PASSWORD" => "secret"))
+      get admin_users_path
+      expect(response.body).to include('href="/jobs"')
+    end
+
     it "creates an invited user and shows a single-use link" do
       expect { post admin_users_path, params: { user: { email_address: "New@Example.com", role: "member" } } }.to change(User, :count).by(1)
       expect(response).to redirect_to(admin_users_path)

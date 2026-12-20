@@ -47,7 +47,7 @@ When not to use:
 | Done | `success-soft` disc with a check, label in `ink`, success rule behind it, "done" for screen readers | `.sr-step--done` |
 | Current | `accent` disc with a dot, label 600 weight | `aria-current="step"` |
 | Upcoming | Empty 2px ring in `line-strong`, label `ink-muted` | default |
-| Mobile (under 640px) | Only the current label stays visible; "Step 2 of 5" above the list names the position | media query |
+| Mobile (under 640px) | Only the current label stays visible; "Step 2 of 5" above the list names the position; gaps tighten to 8px and a long current label wraps so the row never scrolls | media query |
 
 ## Accessibility
 
