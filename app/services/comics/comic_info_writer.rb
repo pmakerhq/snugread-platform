@@ -8,7 +8,7 @@ module Comics
   class ComicInfoWriter
     FIELDS = %w[ title authors series series_position language publisher published_on description tags isbn ].freeze
     ELEMENTS = Extractors::ComicArchive::CREATORS.invert.merge("author" => "Writer").freeze
-    SIMPLE = { "title" => "Title", "series" => "Series", "language" => "LanguageISO", "publisher" => "Publisher",
+    SIMPLE = { "title" => "Title", "language" => "LanguageISO", "publisher" => "Publisher",
                "description" => "Summary", "isbn" => "GTIN" }.freeze
 
     def self.fields_for(book) = book.write_back_fields & FIELDS
@@ -46,6 +46,7 @@ module Comics
 
     def apply(fields)
       SIMPLE.each { |field, element| set(element, @book.public_send(field)) if fields.include?(field) }
+      set("Series", @book.series&.name) if fields.include?("series")
       set("Number", @book.series_position_label) if fields.include?("series_position")
       write_authors if fields.include?("authors")
       write_date if fields.include?("published_on")
