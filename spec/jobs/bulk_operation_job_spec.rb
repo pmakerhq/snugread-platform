@@ -163,7 +163,7 @@ RSpec.describe BulkOperationJob, :backup_root, :library_roots do
   end
 
   describe "removing from the library" do
-    it "moves the file to the backup area and destroys the book with its user data" do
+    it "moves the file to the trash and keeps the book row with its user data" do
       collection = create(:collection, user: admin)
       collection.add(emma)
       path = emma.absolute_path
@@ -171,13 +171,13 @@ RSpec.describe BulkOperationJob, :backup_root, :library_roots do
       operation = run("remove_from_library", emma)
 
       expect(operation.succeeded_count).to eq(1)
-      expect(Book.exists?(emma.id)).to be false
+      expect(emma.reload.removed_at).to be_present
       expect(File.exist?(path)).to be false
       backup = FileBackup.last
       expect(backup.reason).to eq("removed")
-      expect(backup.details).to include("book_id" => emma.id, "title" => "Emma")
+      expect(backup.details).to include("book_id" => emma.id, "title" => "Emma", "removed_by_id" => admin.id)
       expect(File.read(backup.backup_path)).to eq("content of Emma")
-      expect(CollectionBook.count).to eq(0)
+      expect(CollectionBook.count).to eq(1)
     end
 
     it "refuses books of a read-only external library and leaves the file" do

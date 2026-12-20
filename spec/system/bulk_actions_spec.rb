@@ -66,8 +66,8 @@ RSpec.describe "Bulk actions", :library_roots, type: :system do
     within(".sr-bulkbar") { click_button "Remove" }
 
     within("dialog[open]") do
-      expect(page).to have_content("1 book will be removed from the library")
-      expect(page).to have_content("moved to the backup area, not deleted")
+      expect(page).to have_content("1 book will be moved to the trash")
+      expect(page).to have_content("An admin can restore it from there")
       expect(page).to have_button("Remove 1 book")
     end
     page.send_keys(:escape)

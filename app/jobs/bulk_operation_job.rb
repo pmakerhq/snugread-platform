@@ -99,16 +99,10 @@ class BulkOperationJob < ApplicationJob
       raise Refused, I18n.t("bulk_operations.errors.ai_unavailable")
     end
 
-    # The file is moved to the backup area, never deleted. A read-only library keeps its file: the
-    # next scan would import it again.
     def remove(book)
-      unless book.missing?
-        raise Refused, I18n.t("bulk_operations.errors.read_only") unless book.library.writable?
-
-        path = book.absolute_path
-        FileBackups.stash!(path, reason: "removed", details: { book_id: book.id, title: book.title }) if File.file?(path)
-      end
-      book.destroy!
+      Trash.move!(book, by: operation.user)
+    rescue Trash::Refused => e
+      raise Refused, e.message
     end
 
     def organize?(book)

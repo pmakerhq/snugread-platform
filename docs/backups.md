@@ -44,7 +44,11 @@ bin/rails snugread:backup:db
 
 SnugRead copies a file to `files/` before changing its content (metadata write-back, EPUB
 repair) and aborts the change if the copy fails. Moving or renaming a file creates no backup.
-Removing a book moves its file into the same area instead of deleting it.
+Deleting a book moves its file into the same area: that is the trash (Admin, Trash). The book
+row stays, so restoring it from the trash brings back its reading progress, bookmarks and
+notes; it goes back to its original path, or to its layout path with a " (n)" suffix when
+that one is taken. Trash entries older than `SNUGREAD_TRASH_DAYS` days (default `30`) are
+deleted for good every day at 4:30am, along with the book row.
 
 ```sh
 bin/rails "snugread:backup:list_files[20]"     # id, date, reason, original path

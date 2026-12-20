@@ -171,6 +171,7 @@ to it. All are optional.
 | `SNUGREAD_IMAGES_PATH` | `/rails/storage/images` | Covers and thumbnails (disposable). |
 | `SNUGREAD_BACKUP_PATH` | `/rails/storage/backups` | Backup root for database snapshots and original files. |
 | `SNUGREAD_DB_BACKUP_KEEP` | `14` | Number of daily database snapshots to keep. |
+| `SNUGREAD_TRASH_DAYS` | `30` | Days a deleted book stays in the trash before its file is deleted for good. |
 | `SNUGREAD_MAX_UPLOAD_SIZE` | `524288000` | Largest book file accepted by the web upload, in bytes (500 MB). If you set Thruster's `MAX_REQUEST_BODY`, keep it at least as large. |
 | `SNUGREAD_COMIC_CACHE_MAX_MB` | `2048` | Size cap of the extracted comic pages cache. |
 | `SNUGREAD_WATCH` | `true` | Set to `false` to disable the folder watcher. |

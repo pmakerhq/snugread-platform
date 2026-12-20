@@ -1,0 +1,80 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<div>
+  <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+  <p class="sr-muted mt-1"><%= t(".count", count: @pagy.count, size: number_to_human_size(@size)) %></p>
+  <p class="mt-2 max-w-prose"><%= t(".intro", days: Trash.days) %></p>
+</div>
+
+<% if @pagy.count.zero? %>
+  <%= render Sr::EmptyStateComponent.new(title: t(".empty_title"), text: t(".empty_text"), art: :lamp, class: "mt-8") %>
+<% else %>
+  <div class="sr-table-wrap mt-6" role="region" tabindex="0" aria-label="<%= t(".title") %>">
+    <table class="sr-table">
+      <caption class="sr-sr-only"><%= t(".title") %></caption>
+      <thead>
+        <tr>
+          <th scope="col"><%= t(".book") %></th>
+          <th scope="col"><%= t(".path") %></th>
+          <th scope="col"><%= t(".removed") %></th>
+          <th scope="col" class="sr-table__num"><%= t(".size") %></th>
+          <th scope="col"><span class="sr-sr-only"><%= t(".actions") %></span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @entries.each do |entry| %>
+          <% title = title_for(entry) %>
+          <% remover = @removers[entry.details["removed_by_id"]] %>
+          <tr id="<%= dom_id(entry) %>">
+            <td>
+              <div class="flex items-center gap-3">
+                <% if entry.book&.cover&.attached? %>
+                  <span class="w-10 shrink-0"><%= render Sr::CoverComponent.new(book: entry.book, variants: %i[ thumb ], sizes: "40px") %></span>
+                <% end %>
+                <span class="font-semibold"><%= title %></span>
+              </div>
+            </td>
+            <td>
+              <% if entry.book %>
+                <span class="sr-muted block text-body-sm"><%= entry.book.library.name %></span>
+                <span class="font-mono text-body-sm"><%= sr_path(entry.book.relative_path) %></span>
+              <% else %>
+                <span class="font-mono text-body-sm"><%= sr_path(entry.original_path) %></span>
+              <% end %>
+            </td>
+            <td>
+              <time datetime="<%= entry.created_at.iso8601 %>"><%= l(entry.created_at, format: :long) %></time>
+              <% if remover %><span class="sr-muted block text-body-sm"><%= t(".by", name: remover.email_address) %></span><% end %>
+            </td>
+            <td class="sr-table__num"><%= number_to_human_size(entry.file_size) %></td>
+            <td class="sr-table__actions">
+              <div class="flex flex-wrap justify-end gap-2">
+                <%= button_to restore_admin_trash_path(entry), class: "sr-btn sr-btn--secondary", "aria-label": t(".restore_book", title: title) do %>
+                  <%= sr_icon "arrow-uturn-left" %><%= t(".restore") %>
+                <% end %>
+                <%# The cell is right-aligned and nowrap: the dialog must not inherit that. %>
+                <div class="contents whitespace-normal text-start">
+                <%= render Sr::ModalComponent.new(title: t(".delete_title", title: title), id: dom_id(entry, :delete)) do |modal| %>
+                  <% modal.with_trigger do %>
+                    <%= render(Sr::ButtonComponent.new(variant: :danger, icon: "trash", "aria-label": t(".delete_book", title: title), data: { action: "dialog#open" })) { t(".delete") } %>
+                  <% end %>
+                  <p><%= t(".delete_body") %></p>
+                  <% modal.with_footer do %>
+                    <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" }, autofocus: true)) { t(".keep") } %>
+                    <%= button_to admin_trash_path(entry), method: :delete, class: "sr-btn sr-btn--danger", form: { class: "contents" } do %>
+                      <%= sr_icon "trash" %><%= t(".delete_submit") %>
+                    <% end %>
+                  <% end %>
+                <% end %>
+                </div>
+              </div>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <% if @pagy.last > 1 %>
+    <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
+  <% end %>
+<% end %>

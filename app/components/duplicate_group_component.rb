@@ -15,6 +15,9 @@ class DuplicateGroupComponent < ApplicationComponent
     def kept?(book) = group.resolution_kept? && group.kept_book_id == book.id
     def duplicate?(book) = group.resolution_kept? && !kept?(book)
     def title_for(book) = book.title.presence || File.basename(book.relative_path)
+    # Other members "Keep only this one" moves to the trash, and those a read-only library keeps.
+    def trashable(book) = members.select { it.id != book.id && it.library.writable? }
+    def read_only_others(book) = members.select { it.id != book.id && !it.library.writable? }
 
     # Fields that are not the same in every member, marked "Differs" on each card.
     def differs?(field)

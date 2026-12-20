@@ -25,6 +25,9 @@ production:
   comic_cache_cleanup:
     class: ComicCacheCleanupJob
     schedule: every day at 4am
+  purge_trash:
+    command: "Trash.purge!"
+    schedule: every day at 4:30am
 
 development:
   rescan_libraries:

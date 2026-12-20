@@ -34,6 +34,29 @@
         22
       ],
       "note": "Target built by BookUpload#claim from BookLayout-sanitized components and checked with real-path containment inside the library root; never from the raw client file name."
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "0dc444a3199c6925a8268e402cdb49ae44f134dc44724cf00b5e2e0e26fa3faf",
+      "check_name": "FileAccess",
+      "message": "Model attribute used in file name",
+      "file": "app/services/trash.rb",
+      "line": 58,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "FileUtils.mkdir_p(Pathname((backup.book.library or Library.all.find do\n Library.inside?(Pathname(backup.original_path), Pathname(it.path))\n end).path).join(free_path((backup.book.library or Library.all.find do\n Library.inside?(Pathname(backup.original_path), Pathname(it.path))\n end), backup.book, (backup.book.relative_path or Pathname(backup.original_path).relative_path_from(Pathname((backup.book.library or Library.all.find do\n Library.inside?(Pathname(backup.original_path), Pathname(it.path))\n end).path)).to_s))).dirname)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Trash",
+        "method": "restore!"
+      },
+      "user_input": "Library.inside?(Pathname(backup.original_path), Pathname(it.path))",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "Trash#restore!: the relative path is the book's own relative_path (or the stashed original path made relative to its library), rejected if absolute or containing '..', and the target folder is checked with real-path containment inside the library before the move."
     }
   ],
   "brakeman_version": "8.1.1"

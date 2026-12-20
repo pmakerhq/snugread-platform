@@ -46,7 +46,7 @@ fr:
     ignore:
       ignored: Marqué comme n'étant pas des doublons
     index:
-      intro: Choisissez le livre à garder dans chaque groupe. Rien n'est jamais supprimé.
+      intro: Choisissez le livre à garder dans chaque groupe. Rien n'est supprimé, sauf si vous choisissez « Garder seulement celui-ci », qui place les autres exemplaires dans la corbeille.
       pages: Pages
       title: Doublons
     keep:

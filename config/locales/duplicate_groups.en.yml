@@ -46,7 +46,7 @@ en:
     ignore:
       ignored: Marked as not duplicates
     index:
-      intro: Pick the book to keep in each group. Nothing is ever deleted.
+      intro: Pick the book to keep in each group. Nothing is deleted unless you choose “Keep only this one”, which moves the other copies to the trash.
       pages: Pages
       title: Duplicates
     keep:

@@ -1,0 +1,71 @@
+---
+en:
+  admin:
+    trash:
+      destroy:
+        deleted: "“%{title}” deleted for good"
+      index:
+        actions: Actions
+        book: Book
+        by: by %{name}
+        count:
+          one: "%{count} book · %{size}"
+          other: "%{count} books · %{size}"
+          zero: The trash is empty
+        delete: Delete permanently
+        delete_body: The file and the book’s reading progress, bookmarks and notes are deleted. This cannot be undone.
+        delete_book: Delete %{title} permanently
+        delete_submit: Delete permanently
+        delete_title: Delete “%{title}” permanently
+        empty_text: Books you delete wait here before they are gone for good.
+        empty_title: Nothing in the trash
+        intro: Restore puts a book back in its library with its reading progress. Files are deleted for good after %{days} days.
+        keep: Keep in trash
+        pages: Pages
+        path: Original path
+        removed: Deleted
+        restore: Restore
+        restore_book: Restore %{title}
+        size: Size
+        title: Trash
+      nav: Trash
+      restore:
+        restored: "“%{title}” restored to %{path}"
+  books:
+    destroy:
+      trashed: "“%{title}” moved to the trash"
+    trash_action:
+      body: The file moves to the trash. An admin can restore it from there for %{days} days, with everyone’s reading progress, bookmarks and notes. After that it is deleted for good.
+      keep: Keep book
+      read_only: 'Read-only library: delete the file from its folder to remove this book.'
+      submit: Move to trash
+      title: Delete “%{title}”
+      trigger: Delete
+  duplicate_group_component:
+    keep_only:
+      cancel: Cancel
+      read_only:
+        one: 'This copy stays in place (read-only library):'
+        other: 'These copies stay in place (read-only library):'
+      restore: An admin can restore them from the trash for %{days} days.
+      submit:
+        one: Move %{count} copy to trash
+        other: Move %{count} copies to trash
+      title: Keep only “%{title}”
+      trashed:
+        one: 'This copy moves to the trash:'
+        other: 'These copies move to the trash:'
+      trigger: Keep only this one
+  duplicate_groups:
+    keep_only:
+      skipped:
+        one: "%{count} copy in a read-only library stayed in place."
+        other: "%{count} copies in a read-only library stayed in place."
+      trashed:
+        one: Keeping %{title}, %{count} copy moved to the trash.
+        other: Keeping %{title}, %{count} copies moved to the trash.
+  trash:
+    errors:
+      file_gone: The file is no longer in the trash.
+      no_library: No writable library holds this path any more.
+      read_only: 'This library is read-only: remove the file from the folder instead.'
