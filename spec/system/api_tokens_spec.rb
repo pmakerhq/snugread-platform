@@ -9,6 +9,7 @@ RSpec.describe "API tokens", type: :system do
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
 
+    open_account_menu
     click_link "API tokens"
     expect(page).to have_content("No tokens yet")
     fill_in "Name", with: "Backup script"

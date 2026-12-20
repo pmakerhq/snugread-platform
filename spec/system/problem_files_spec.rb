@@ -9,7 +9,7 @@ RSpec.describe "Problem files", :library_roots, type: :system do
     fill_in "Email address", with: admin.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
-    page.has_content?("Signed in as")
+    page.has_button?("account_menu_button")
 
     visit problem_files_path
     expect(page).to have_content("Could not read this file").and have_content("novels/broken.epub")

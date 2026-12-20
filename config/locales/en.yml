@@ -84,8 +84,10 @@ en:
       title: Sign in
     rate_limited: Too many attempts. Try again later.
   shared:
+    account_menu: Account
     account_nav: Account
     admin: Admin
+    admin_group: Administration
     cancel: Cancel
     dismiss: Dismiss
     errors_title:
@@ -97,6 +99,7 @@ en:
       title: Menu
     sign_out: Sign out
     signed_in_as: Signed in as %{email}
+    signed_in_as_label: Signed in as
     skip_to_content: Skip to content
   user_status:
     active: Active

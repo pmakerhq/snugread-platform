@@ -10,6 +10,23 @@ RSpec.configure do |config|
   config.include AuthenticationHelpers, type: :request
 end
 
+# From lg the account and admin links sit in the header account menu.
+module AccountMenuHelpers
+  def open_account_menu
+    find_button("account_menu_button").click
+    find("#account_menu", visible: true)
+  end
+
+  def sign_out
+    open_account_menu
+    click_button "Sign out"
+  end
+end
+
+RSpec.configure do |config|
+  config.include AccountMenuHelpers, type: :system
+end
+
 RSpec.configure do |config|
   config.include ActiveSupport::Testing::TimeHelpers
 end

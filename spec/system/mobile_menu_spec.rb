@@ -7,7 +7,7 @@ RSpec.describe "Phone navigation menu", type: :system do
     fill_in "Email address", with: user.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
-    find_button("Sign out") # signed in: wait before resizing
+    find_button("account_menu_button") # signed in: wait before resizing
     page.current_window.resize_to(390, 844)
   end
 

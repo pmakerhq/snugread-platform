@@ -16,7 +16,7 @@ RSpec.describe "EPUB repair", :backup_root, :library_roots, type: :system do
     fill_in "Email address", with: user.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
-    page.has_content?("Signed in as")
+    page.has_button?("account_menu_button")
   end
 
   it "checks an EPUB in place, queues the repair and reports it" do

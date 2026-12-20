@@ -34,6 +34,9 @@ application.register("reorder", ReorderController)
 import DetailsMenuController from "./details_menu_controller"
 application.register("details-menu", DetailsMenuController)
 
+import MenuController from "./menu_controller"
+application.register("menu", MenuController)
+
 import AutofocusController from "./autofocus_controller"
 application.register("autofocus", AutofocusController)
 

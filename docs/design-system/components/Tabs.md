@@ -62,6 +62,7 @@ Slots:
 | Loading | The target Turbo Frame gets `aria-busy`; the selected tab moves at once | `turbo-frame[aria-busy]` |
 | Error | Not applicable | |
 | Selected | `raised` pill, `ink` label, `elevation-sm` | `aria-selected="true"` or `aria-current="page"` |
+| Compact | 12px side padding instead of 18px, same 44px height; used by the app header browse tabs, where the row is shared with search and the account menu | `.sr-tabs--compact` |
 
 ## Stimulus and Turbo
 

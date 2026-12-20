@@ -22,7 +22,8 @@ RSpec.describe "User onboarding", type: :system do
 
     expect(page).to have_content("You are all set")
     click_button "Start reading"
-    expect(page).to have_content("Signed in as #{user.email_address}")
+    open_account_menu
+    within("#account_menu") { expect(page).to have_content(user.email_address) }
     expect(user.reload).to have_attributes(theme: "sepia", font: "sans_serif")
     visit onboarding_path(:welcome)
     expect(page).to have_content("Page not found")
@@ -32,7 +33,8 @@ RSpec.describe "User onboarding", type: :system do
     sign_in
     click_button "Continue"
     click_button "Skip"
-    expect(page).to have_content("Signed in as #{user.email_address}")
+    open_account_menu
+    within("#account_menu") { expect(page).to have_content(user.email_address) }
     expect(user.reload).to be_onboarded
   end
 end

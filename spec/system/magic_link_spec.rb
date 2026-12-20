@@ -12,8 +12,9 @@ RSpec.describe "Magic link sign-in" do
     expect(page).to have_content("a sign-in link is on its way")
 
     visit magic_link_token_path(user.generate_token_for(:magic_link))
-    expect(page).to have_no_content("Signed in as")
+    expect(page).to have_no_button("account_menu_button")
     click_button "Sign in as reader@example.com"
-    expect(page).to have_content("Signed in as reader@example.com")
+    open_account_menu
+    within("#account_menu") { expect(page).to have_content("reader@example.com") }
   end
 end

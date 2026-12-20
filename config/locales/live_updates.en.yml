@@ -9,6 +9,7 @@ en:
       label: Background work
       problem_files: Open problem files
       running: In progress
+      short: "%{done}/%{total}"
       summary: Analyzing %{done} of %{total} books
       working: Books are being analyzed
     status_pill:

@@ -28,7 +28,7 @@ Slots:
 - `with_trigger`: the button (usually `Sr::ButtonComponent` or `Sr::IconButtonComponent`); the component adds `popovertarget`, `aria-haspopup="menu"` and `aria-expanded`.
 - `with_item(label:, icon: nil, href: nil, method: nil, danger: false, disabled: false, checked: nil, role: :menuitem)`: `role` is `:menuitem`, `:menuitemradio` or `:menuitemcheckbox`; `checked:` renders `aria-checked`.
 - `with_separator`.
-- `with_group_label(text:)`: a small `ink-muted` heading (no class in components.css yet, see notes).
+- `with_group_label(text:)`: a small `ink-muted` heading, `.sr-menu__label`.
 
 ## Markup
 
@@ -61,8 +61,18 @@ Slots:
 ## Stimulus and Turbo
 
 - Native `popover` plus `popovertarget` gives opening, closing, Escape and light dismiss for free. A `menu` controller adds what the platform does not: focus the first item on open, Arrow keys, Home, End and type-ahead, `aria-expanded` sync on `toggle` events, and return focus to the trigger.
-- Positioning: CSS anchor positioning where supported, else the controller sets `top` and `left` from the trigger's rect (see notes, components.css has no placement rule yet).
+- Positioning: CSS anchor positioning. `.sr-menu[popover]` opens below the trigger towards the inline end; `.sr-menu--end` opens towards the inline start, for a trigger at the end of a row. Give the trigger `anchor-name` and the menu the matching `position-anchor`.
 - Items that change data are `button_to` forms (Turbo handles PATCH and DELETE); the response is a Turbo Stream (replace the card, append a Toast). Destructive items open a Modal.
+
+## Account menu
+
+The app header from `lg` groups the account and admin links in a menu opened by an account button
+(`app/views/shared/_header.html.erb`, `menu` Stimulus controller).
+
+- Trigger: `sr-btn sr-btn--ghost` with a `.sr-avatar` (the user's initial on `accent-soft`, `aria-hidden`), the word "Account" (visually hidden below `2xl`, where the row is tight) and a chevron. `aria-haspopup="menu"`, `aria-expanded`, `aria-controls`.
+- Menu: `.sr-menu.sr-menu--end`, `role="menu"` labelled by the trigger. A `.sr-menu__head` (`role="none"`) shows the avatar and "Signed in as" with the email address: the email never shows in the header row itself.
+- Order: Upload books, Statistics, API tokens, Account; a separator; admins only, a `role="group"` under an "Administration" `.sr-menu__label` (Manage libraries, Problem files and Duplicates with their count pills, Admin); a separator; Sign out last.
+- Below `lg` the same links (`shared/_account_nav`) render as nav items in the menu bottom sheet.
 
 ## Accessibility
 

@@ -11,7 +11,7 @@ RSpec.describe "Duplicates", :library_roots, type: :system do
     fill_in "Email address", with: admin.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
-    page.has_content?("Signed in as")
+    open_account_menu
     click_link "Duplicates", match: :first
   end
 

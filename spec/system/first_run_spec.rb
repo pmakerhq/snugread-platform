@@ -42,7 +42,7 @@ RSpec.describe "First run", :library_roots, type: :system do
     click_button "Create user"
 
     invitation = find_field("Invitation link").value
-    click_button "Sign out"
+    sign_out
 
     visit invitation
     fill_in "Password", with: "a brand new password"
@@ -51,7 +51,8 @@ RSpec.describe "First run", :library_roots, type: :system do
 
     expect(page).to have_content("Welcome to SnugRead")
     click_button "Skip"
-    expect(page).to have_content("Signed in as member@example.com")
+    open_account_menu
+    within("#account_menu") { expect(page).to have_content("member@example.com") }
     expect(page).to have_no_link("Admin")
   end
 
@@ -65,7 +66,7 @@ RSpec.describe "First run", :library_roots, type: :system do
     expect(page).to have_content("Step 3 of 5")
 
     visit root_path
-    click_button "Sign out"
+    sign_out
     visit setup_path(:library)
     expect(page).to have_content("Page not found")
 
@@ -82,7 +83,7 @@ RSpec.describe "First run", :library_roots, type: :system do
     expect(page).to have_content("Step 4 of 5")
 
     visit root_path
-    click_button "Sign out"
+    sign_out
     visit new_session_path
     fill_in "Email address", with: "admin@example.com"
     fill_in "Password", with: "correct horse battery"
@@ -92,7 +93,7 @@ RSpec.describe "First run", :library_roots, type: :system do
     expect(page).to have_content("Step 5 of 5")
 
     visit root_path
-    click_button "Sign out"
+    sign_out
     visit new_session_path
     fill_in "Email address", with: "admin@example.com"
     fill_in "Password", with: "correct horse battery"
@@ -102,7 +103,7 @@ RSpec.describe "First run", :library_roots, type: :system do
     click_button "Open my library"
     expect(page).to have_css("h1", text: "Novels")
 
-    click_button "Sign out"
+    sign_out
     visit setup_path(:admin_account)
     expect(page).to have_content("Page not found")
   end

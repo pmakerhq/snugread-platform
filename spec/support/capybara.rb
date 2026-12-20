@@ -11,5 +11,6 @@ Capybara.default_max_wait_time = 5
 Capybara.enable_aria_label = true
 
 RSpec.configure do |config|
-  config.before(:each, type: :system) { driven_by :playwright }
+  # Wide enough for the header browse tabs (from 1440px).
+  config.before(:each, type: :system) { driven_by :playwright, screen_size: [ 1440, 900 ] }
 end
