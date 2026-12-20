@@ -55,4 +55,22 @@ RSpec.describe "Live updates", :library_roots, type: :system do
       expect(page).to have_no_css("#activity_indicator button")
     end
   end
+
+  it "keeps the checked books when a live refresh morphs the page" do # rubocop:disable RSpec/ExampleLength
+    create(:book, library:, title: "Second", sort_title: "Second", status: :ready, relative_path: "second.epub")
+    sign_in
+    visit library_path(library.slug)
+    check "Select Already here"
+    check "Select Second"
+    expect(page).to have_css("[role=status]", text: "2 books selected")
+
+    create(:book, library:, title: "Third", sort_title: "Third", status: :ready, relative_path: "third.epub")
+    Turbo::StreamsChannel.broadcast_refresh_to(Books::LiveUpdates::STREAM)
+
+    expect(page).to have_css(".sr-book", count: 3)
+    expect(page).to have_checked_field("Select Already here")
+    expect(page).to have_checked_field("Select Second")
+    expect(page).to have_no_checked_field("Select Third")
+    expect(page).to have_css("[role=status]", text: "2 books selected")
+  end
 end

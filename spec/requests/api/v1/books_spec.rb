@@ -168,6 +168,20 @@ RSpec.describe "API v1 books", :library_roots do
       expect(seen).to eq(([ book, other ] + extra).map(&:id).sort)
     end
 
+    it "pages through books whose updated_at has sub-millisecond precision exactly once" do
+      extra = create_list(:book, 4, library: library, status: "ready")
+      ([ book, other ] + extra).each_with_index { |record, index| record.update_columns(updated_at: Time.zone.parse("2026-01-01 12:00:00") + Rational(index * 111_111 + 1, 1_000_000)) }
+      seen = []
+      cursor = nil
+      loop do
+        get "/api/v1/books", params: { per_page: 2, cursor: cursor }.compact, headers: headers
+        seen += response.parsed_body["data"].pluck("id")
+        cursor = response.parsed_body.dig("meta", "next_cursor")
+        break unless cursor
+      end
+      expect(seen).to eq(([ book, other ] + extra).map(&:id))
+    end
+
     it "clamps per_page" do
       get "/api/v1/books", params: { per_page: 0 }, headers: headers
       expect(response.parsed_body.dig("meta", "per_page")).to eq(1)

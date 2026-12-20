@@ -1,4 +1,4 @@
-<div class="relative" data-controller="checkbox-select-all bulk-selection" data-action="change->bulk-selection#update" <%= tag.attributes(data: values) %>>
+<div class="relative" data-controller="checkbox-select-all bulk-selection" data-action="change->bulk-selection#update turbo:morph@document->bulk-selection#restore" <%= tag.attributes(data: values) %>>
   <div class="mb-4 flex flex-wrap items-center gap-x-6">
     <label class="sr-check">
       <input type="checkbox" data-checkbox-select-all-target="checkboxAll">

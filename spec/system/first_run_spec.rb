@@ -55,6 +55,39 @@ RSpec.describe "First run", :library_roots, type: :system do
     expect(page).to have_no_link("Admin")
   end
 
+  it "resumes the wizard at the library step after signing out mid-way, and stays closed to others once finished" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    visit "/"
+    click_button "Continue"
+    fill_in "Email address", with: "admin@example.com"
+    fill_in "Password", with: "correct horse battery"
+    fill_in "Confirm password", with: "correct horse battery"
+    click_button "Create account"
+    expect(page).to have_content("Step 3 of 5")
+
+    visit root_path
+    click_button "Sign out"
+    visit setup_path(:library)
+    expect(page).to have_content("Page not found")
+
+    visit new_session_path
+    fill_in "Email address", with: "admin@example.com"
+    fill_in "Password", with: "correct horse battery"
+    click_button "Sign in"
+    expect(page).to have_current_path(setup_path(:library))
+    expect(page).to have_content("Step 3 of 5")
+
+    fill_in "Name", with: "Novels"
+    choose "Managed"
+    click_button "Create library"
+    click_button "Continue"
+    click_button "Open my library"
+    expect(page).to have_css("h1", text: "Novels")
+
+    click_button "Sign out"
+    visit setup_path(:admin_account)
+    expect(page).to have_content("Page not found")
+  end
+
   it "shows the scan of an external library and lets the user continue" do # rubocop:disable RSpec/ExampleLength
     external_root.join("shelf").mkpath
     sample_books.epub(external_root.join("shelf/first.epub"), title: "First Light", author: "Jane Doe")

@@ -79,7 +79,9 @@ module Api
           cursor = params[:cursor].presence
           raise InvalidCursor if cursor && !Pagy::Keyset.decode(cursor).is_a?(Array)
 
-          @pagy = Pagy::Keyset.new(scope, limit: per_page, page: cursor)
+          # Cursor times keep their microseconds: the default JSON precision is 3 digits, which makes the last row of a page come back on the next one.
+          @pagy = Pagy::Keyset.new(scope, limit: per_page, page: cursor,
+                                          pre_serialize: ->(attributes) { attributes.transform_values! { _1.respond_to?(:utc) ? _1.utc.iso8601(6) : _1 } })
           @pagy.records
         end
 

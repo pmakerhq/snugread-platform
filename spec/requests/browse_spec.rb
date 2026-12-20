@@ -87,6 +87,16 @@ RSpec.describe "Browse", :library_roots, type: :request do
         expect(response.body.scan("sr-book__title").size).to eq(2)
       end
 
+      it "sends a page past the end to the last page, keeping the other params" do
+        create_list(:book, 50, library: library, status: "ready", title: "Some book")
+
+        get library_path(library.slug, sort: "added", page: 99)
+        expect(response).to redirect_to(library_path(library.slug, sort: "added", page: 2))
+
+        get books_path(sort: "title", direction: "desc", page: 7)
+        expect(response).to redirect_to(books_path(sort: "title", direction: "desc", page: 2))
+      end
+
       it "shows the empty state, with a rescan button for admins only" do
         get library_path(library.slug)
         expect(response.body).to include("No books yet")
