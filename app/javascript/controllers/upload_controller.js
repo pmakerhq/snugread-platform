@@ -58,7 +58,15 @@ export default class extends Controller {
   }
 
   next() {
-    while (this.running < 2 && this.queue.length > 0) this.send(this.queue.shift())
+    while (!this.paused && this.running < 2 && this.queue.length > 0) this.send(this.queue.shift())
+  }
+
+  // The server limits uploads per minute (429): the file waits its turn again instead of failing.
+  retryLater(entry) {
+    this.queue.unshift(entry)
+    if (this.paused) return
+    this.paused = true
+    setTimeout(() => { this.paused = false; this.next() }, 5000)
   }
 
   send({ file, item }) {
@@ -73,6 +81,7 @@ export default class extends Controller {
       if (event.lengthComputable) this.progress(item, Math.round((event.loaded / event.total) * 100))
     }
     xhr.onload = () => {
+      if (xhr.status === 429) return this.retryLater({ file, item })
       let body = {}
       try { body = JSON.parse(xhr.responseText) } catch { /* not JSON: network error text below */ }
       const state = { created: "done", duplicate: "duplicate" }[body.status] || "error"

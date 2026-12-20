@@ -30,4 +30,19 @@ RSpec.describe "Uploads", :library_roots, type: :system do
     expect(page).to have_css(".sr-upload--duplicate", text: "Already in Novels: first")
     expect(library.books.count).to eq(2)
   end
+
+  it "waits out the upload rate limit instead of failing the file" do
+    limited = true
+    allow_any_instance_of(UploadsController).to receive(:create).and_wrap_original do |original, *args| # rubocop:disable RSpec/AnyInstance
+      next original.call(*args) unless limited
+
+      limited = false
+      original.receiver.head :too_many_requests
+    end
+    visit new_library_upload_path(library)
+    attach_file "files[]", dir.join("first.epub").to_s, make_visible: true
+
+    expect(page).to have_css(".sr-upload--done", text: "first.epub", wait: 15)
+    expect(library.books.count).to eq(1)
+  end
 end
