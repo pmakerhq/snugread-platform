@@ -49,7 +49,6 @@ gem "anthropic", "~> 2.23"
 
 gem "active_storage_validations"
 gem "litestream"
-gem "mission_control-jobs"
 # File watching for libraries (LibraryWatcher)
 gem "listen", ">= 3.10"
 gem "heroicon"

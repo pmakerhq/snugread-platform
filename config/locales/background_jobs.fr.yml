@@ -7,7 +7,6 @@ fr:
         one: "%{count} tâche en échec"
         other: "%{count} tâches en échec"
       show:
-        advanced: Avancé
         attention: À traiter
         attention_kinds:
           duplicates: Doublons à résoudre

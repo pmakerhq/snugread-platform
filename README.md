@@ -111,8 +111,8 @@ without a manual step. Upgrading from 0.2.1 or earlier, for example:
 
 Upgrading from 0.3.0 or earlier:
 
-- `MISSION_CONTROL_USER` and `MISSION_CONTROL_PASSWORD` are gone. The background jobs dashboard (`/jobs`)
-  now opens with an admin session, from **Advanced** on the **Background activity** page; remove both
+- `MISSION_CONTROL_USER` and `MISSION_CONTROL_PASSWORD` are gone, and so is the `/jobs` dashboard:
+  background jobs are followed, retried and discarded from the **Background activity** page. Remove both
   variables from your environment.
 - `SNUGREAD_HOST` and `SNUGREAD_PROTOCOL` are deprecated: replace them with `SNUGREAD_URL`, e.g.
   `SNUGREAD_URL=https://books.example.com`. They still work for links in emails, with a warning in the

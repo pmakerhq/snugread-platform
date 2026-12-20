@@ -148,7 +148,7 @@ Community project: ship a Docker image anyone can deploy on their own instance.
   Active Storage + `active_storage_validations`, `image_processing` for variants;
   file checksum (SHA-256) to detect duplicates.
 - Pagination: `pagy`.
-- Jobs: `mission_control-jobs` to monitor Solid Queue.
+- Jobs: Solid Queue, monitored from the admin Activity page.
 - Front: `view_component`; `wicked` for multi-step wizards (onboarding).
 - Icons: Heroicons only, through the `heroicon` gem (check it ships Heroicons v2 and
   supports Rails 8; otherwise use the maintained `heroicons` gem). No other icon set,

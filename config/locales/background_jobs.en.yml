@@ -7,7 +7,6 @@ en:
         one: "%{count} failed job"
         other: "%{count} failed jobs"
       show:
-        advanced: Advanced
         attention: Needs your attention
         attention_kinds:
           duplicates: Duplicates to resolve

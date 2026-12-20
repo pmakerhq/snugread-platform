@@ -20,7 +20,6 @@ RSpec.describe "Admin activity", :library_roots do
       expect(response.body).to include("Metadata services cooling down until")
       expect(response.body).to include("The file is missing").and include("Retry Organizing files · Astérix tome 36")
       expect(response.body).to include("Looking for duplicates")
-      expect(response.body).to include('href="/jobs"')
     end
 
     it "shows what needs attention" do
@@ -56,12 +55,6 @@ RSpec.describe "Admin activity", :library_roots do
       expect(response).to redirect_to(admin_activity_path)
       expect(SolidQueue::Job.exists?(job.id)).to be(false)
     end
-
-    # The dashboard itself needs the Solid Queue adapter, which tests replace: its guard is what matters here.
-    it "guards the jobs dashboard with the admin session instead of a password" do
-      expect(MissionControl::Jobs::ApplicationController.superclass).to eq(Admin::BaseController)
-      expect(MissionControl::Jobs.http_basic_auth_enabled).to be(false)
-    end
   end
 
   context "when signed in as a member" do
@@ -73,7 +66,7 @@ RSpec.describe "Admin activity", :library_roots do
       expect(response.body).not_to include("need your attention")
     end
 
-    it "hides the page, its actions and the jobs dashboard" do
+    it "hides the page and its actions" do
       job = solid_queue_job(SearchIndexJob.new(book.id), :failed)
 
       get admin_activity_path
@@ -83,14 +76,12 @@ RSpec.describe "Admin activity", :library_roots do
       delete admin_failed_job_path(job.id)
       expect(response).to have_http_status(:not_found)
       expect(job.reload.failed_execution).to be_present
-      get "/jobs"
-      expect(response).to have_http_status(:not_found)
     end
   end
 
-  it "asks a visitor to sign in before the jobs dashboard" do
-    create(:user, :admin)
+  it "no longer serves the jobs dashboard" do
+    sign_in_as(create(:user, :admin))
     get "/jobs"
-    expect(response).to redirect_to("http://www.example.com/session/new")
+    expect(response).to have_http_status(:not_found)
   end
 end
