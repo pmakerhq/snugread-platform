@@ -3,116 +3,509 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SnugRead — Simple self-hosted e-book library</title>
-  <meta name="description" content="SnugRead is a simple, self-hosted e-book library. Your whole library, available and synced on every device, reading progress included.">
-  <meta property="og:title" content="SnugRead">
-  <meta property="og:description" content="A simple, self-hosted e-book library.">
-  <meta property="og:url" content="https://snugread.com">
+  <title>SnugRead · Self-hosted e-book library with a web reader</title>
+  <meta name="description" content="SnugRead is a self-hosted e-book library with a web reader. It reads EPUB, MOBI, AZW3, PDF, CBZ and CBR in the browser, keeps your books as plain files and syncs your place across devices. One Docker image, AGPL-3.0.">
+  <link rel="canonical" href="https://snugread.com/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F2ED" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E1C18" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SnugRead">
+  <meta property="og:title" content="SnugRead · Self-hosted e-book library with a web reader">
+  <meta property="og:description" content="Your books as plain files on your own server, read in any browser, your place synced on every device.">
+  <meta property="og:url" content="https://snugread.com/">
   <meta property="og:image" content="https://snugread.com/social.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SnugRead logo: a bookmark ribbon shaped like a hearth">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/young-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next-400.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     /* Hearth by night: values copied from design/tokens.json (the site has no build step). */
     @font-face { font-family: "Young Serif"; src: url("fonts/young-serif-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
     @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson-hyperlegible-next-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
     @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson-hyperlegible-next-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
     @font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("fonts/atkinson-hyperlegible-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
     :root {
       color-scheme: light dark;
       --paper: #F5F2ED; --surface: #FDFCFA; --sunk: #ECE7E0; --ink: #241C17; --ink-muted: #6B5F56;
       --line: rgba(36,28,23,0.12); --line-strong: #8E847C;
-      --accent: #C2331A; --accent-hover: #9E2712; --on-accent: #FDFCFA; --focus: #C2331A;
+      --accent: #C2331A; --accent-hover: #9E2712; --on-accent: #FDFCFA; --accent-soft: #F9DED6; --accent-ink: #8F2412;
+      --focus: #C2331A; --shelf: #A07F5E;
+      --elevation-md: 0 1px 2px rgba(36,28,23,0.05), 0 8px 24px rgba(36,28,23,0.07);
+      --elevation-lg: 0 2px 4px rgba(36,28,23,0.06), 0 24px 48px rgba(36,28,23,0.12);
+      --display: "Young Serif", Georgia, serif;
+      --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+      --mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+      --ease: cubic-bezier(.2,.8,.2,1);
+      --gutter: clamp(20px, 5vw, 64px);
     }
     @media (prefers-color-scheme: dark) {
       :root {
         --paper: #0E1C18; --surface: #142621; --sunk: #10201C; --ink: #EEF3EA; --ink-muted: #A9BDB4;
         --line: rgba(238,243,234,0.10); --line-strong: #6F857C;
-        --accent: #FF7A5C; --accent-hover: #FF9A82; --on-accent: #10201C; --focus: #FF7A5C;
+        --accent: #FF7A5C; --accent-hover: #FF9A82; --on-accent: #10201C; --accent-soft: #23403A; --accent-ink: #FF8F75;
+        --focus: #FF7A5C; --shelf: #5B4330;
+        --elevation-md: 0 0 0 1px rgba(238,243,234,0.08), 0 8px 24px rgba(0,0,0,0.30);
+        --elevation-lg: 0 0 0 1px rgba(238,243,234,0.08), 0 24px 48px rgba(0,0,0,0.45);
       }
     }
+
     * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
     ::selection { background: var(--accent); color: var(--on-accent); }
-    body {
-      margin: 0; background: var(--paper); color: var(--ink);
-      font: 400 18px/28px "Atkinson Hyperlegible Next", system-ui, sans-serif;
-    }
-    main { max-width: 70ch; margin: 0 auto; padding: 64px 24px 48px; }
-    h1 { margin: 0 0 24px; line-height: 0; }
-    /* The lockup file carries its own clear space: pull it back so the mark lines up with the text. */
-    h1 img { height: 64px; width: auto; margin-left: -11px; }
-    h2 { font: 400 26px/32px "Young Serif", Georgia, serif; margin: 48px 0 16px; }
-    .tagline { font: 400 26px/34px "Young Serif", Georgia, serif; margin: 0 0 32px; text-wrap: balance; }
-    @media (max-width: 480px) { .tagline { font-size: 20px; line-height: 26px; } }
-    .status {
-      display: inline-block; font: 600 14px/20px "Atkinson Hyperlegible Next", system-ui, sans-serif;
-      padding: 4px 12px; background: var(--sunk); border-radius: 9999px;
-      color: var(--ink-muted); margin-bottom: 32px;
-    }
-    ul { padding-left: 1.2em; }
-    li { margin: 8px 0; }
-    li::marker { color: var(--accent); }
-    strong { font-weight: 600; }
-    pre {
-      background: var(--surface); color: var(--ink); padding: 16px; border: 1px solid var(--line);
-      border-radius: 12px; overflow-x: auto; font: 14px/20px "Atkinson Hyperlegible Mono", ui-monospace, monospace;
-    }
-    code { font-family: "Atkinson Hyperlegible Mono", ui-monospace, monospace; font-size: 0.9em; }
-    a { color: var(--accent); text-underline-offset: 3px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/28px var(--sans); }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
     a:hover { color: var(--accent-hover); }
-    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+    strong { font-weight: 600; }
+    code, pre { font-family: var(--mono); }
+    code { font-size: 0.875em; }
+    h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+    p { margin: 0; }
+
+    .skip { position: absolute; left: 16px; top: -100px; padding: 12px 16px; background: var(--surface); border-radius: 12px; z-index: 10; }
+    .skip:focus { top: 16px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Top bar */
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 24px; }
+    .top .brand { display: inline-flex; align-items: center; min-height: 44px; line-height: 0; }
+    /* The lockup file carries its own clear space: pull it back so the mark lines up with the text. */
+    .top .brand img { height: 48px; width: auto; margin-left: -8px; }
+    .top nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+    .top nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 9999px; color: var(--ink); text-decoration: none; font-weight: 600; font-size: 16px; }
+    .top nav a:hover { background: var(--sunk); color: var(--ink); }
+    @media (max-width: 720px) { .top nav li:not(:last-child) { display: none; } }
+
+    /* Buttons */
     .button {
-      display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px;
-      font: 600 16px/24px "Atkinson Hyperlegible Next", system-ui, sans-serif; text-decoration: none;
-      border-radius: 9999px; border: 1px solid var(--line-strong); color: var(--ink);
-      transition: background-color 120ms cubic-bezier(.2,.8,.2,1);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 24px;
+      font: 600 16px/1 var(--sans); text-decoration: none; border-radius: 9999px;
+      border: 1px solid var(--line-strong); color: var(--ink); background: transparent;
+      transition: background-color 120ms var(--ease), transform 120ms var(--ease);
     }
     .button:hover { background: var(--sunk); color: var(--ink); }
+    .button:active { transform: scale(.97); }
     .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-    .button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-    @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
-    footer {
-      margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line);
-      color: var(--ink-muted); font-size: 14px; line-height: 20px;
+    .button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+    .button svg { width: 20px; height: 20px; flex: none; }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-block: clamp(32px, 6vw, 72px) 0; }
+    .hero h1 { font-size: clamp(40px, 4.8vw, 64px); line-height: 1.06; letter-spacing: -0.01em; }
+    .hero .lead { margin-top: 24px; font-size: 20px; line-height: 30px; color: var(--ink-muted); max-width: 38ch; }
+    .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .quick { margin-top: 40px; max-width: 520px; }
+    .quick p { font-size: 15px; line-height: 22px; color: var(--ink-muted); margin-top: 12px; }
+    .term {
+      margin: 0; padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+      font-size: 14px; line-height: 24px; overflow-x: auto; color: var(--ink);
     }
-    footer a { display: inline-block; padding: 12px 0; }
+    .term .p { color: var(--ink-muted); user-select: none; }
+
+    .stage { position: relative; padding-bottom: 0; }
+    .stage .desk { border-radius: 16px; overflow: hidden; box-shadow: var(--elevation-lg); background: var(--surface); border: 1px solid var(--line); }
+    .stage .phone {
+      position: absolute; right: -8px; bottom: 10px; width: 30%; max-width: 230px;
+      border-radius: 28px; overflow: hidden; box-shadow: var(--elevation-lg); border: 6px solid var(--ink);
+    }
+    /* The wooden shelf from the app: covers stand on it, here the screenshots do. */
+    .shelf { position: relative; height: 14px; margin: -2px -16px 0; border-radius: 4px; background: var(--shelf); box-shadow: 0 10px 18px -10px rgba(36,28,23,0.5); }
+
+    .formats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-block: 40px 0; color: var(--ink-muted); font-size: 16px; }
+    .formats ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+    .formats li { font: 400 14px/20px var(--mono); padding: 6px 12px; border-radius: 9999px; background: var(--sunk); color: var(--ink); }
+
+    /* Chapters */
+    .chapter { padding-block: clamp(64px, 9vw, 120px) 0; }
+    .chapter + .chapter { border-top: 0; }
+    .head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 24px; max-width: 860px; }
+    .num { font: 400 15px/40px var(--mono); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+    .head h2 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.14; }
+    .head p { grid-column: 2; margin-top: 16px; font-size: 20px; line-height: 30px; color: var(--ink-muted); max-width: 60ch; }
+    @media (max-width: 640px) { .head { grid-template-columns: minmax(0, 1fr); } .head p { grid-column: 1; } .num { line-height: 28px; } }
+
+    .row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 5vw, 72px); align-items: start; margin-top: 48px; }
+    .row.flip { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+    .row.flip > :first-child { order: 2; }
+    .row.even { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 900px) { .row, .row.flip, .row.even { grid-template-columns: minmax(0, 1fr); } .row.flip > :first-child { order: 0; } }
+
+    .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+    .points li { padding-left: 20px; position: relative; max-width: 60ch; }
+    .points li::before { content: ""; position: absolute; left: 0; top: 11px; width: 8px; height: 8px; border-radius: 2px 4px 4px 2px; background: var(--accent); }
+    .points strong { display: block; }
+    .points span { color: var(--ink-muted); }
+    .cols { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+    @media (max-width: 720px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+    .points.row { margin-top: 48px; }
+
+    .shot { margin: 0; }
+    .shot .frame { border-radius: 16px; overflow: hidden; box-shadow: var(--elevation-md); border: 1px solid var(--line); background: var(--surface); }
+    .shot figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+
+    .tree { margin: 0; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; font-size: 14px; line-height: 24px; overflow-x: auto; }
+    .tree .d { color: var(--ink-muted); }
+
+    .reading { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 3fr); gap: 24px; margin-top: 48px; align-items: end; }
+    .reading .pair { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (max-width: 900px) { .reading { grid-template-columns: minmax(0, 1fr); } .reading .narrow { max-width: 280px; } }
+
+    .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 48px 0 0; border-top: 1px solid var(--line); }
+    @media (max-width: 900px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .facts { grid-template-columns: minmax(0, 1fr); } }
+    .facts div { padding: 20px 24px 24px 0; border-bottom: 1px solid var(--line); }
+    .facts dt { font-weight: 600; }
+    .facts dd { margin: 4px 0 0; color: var(--ink-muted); max-width: 40ch; }
+
+    .end { margin-top: clamp(80px, 10vw, 140px); padding-block: 56px; background: var(--sunk); }
+    .end .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; align-items: center; }
+    .end h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.15; }
+    .end p { margin-top: 12px; color: var(--ink-muted); max-width: 60ch; }
+    .end .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    @media (max-width: 800px) { .end .wrap { grid-template-columns: minmax(0, 1fr); } }
+
+    footer { padding-block: 32px 48px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+    footer ul { display: flex; flex-wrap: wrap; gap: 4px 20px; list-style: none; margin: 0; padding: 0; }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: minmax(0, 1fr); }
+      .hero .lead { max-width: none; }
+    }
+    @media (max-width: 480px) {
+      body { font-size: 17px; line-height: 26px; }
+      .hero .lead, .head p { font-size: 18px; line-height: 28px; }
+      .hero .actions .button { flex: 1 1 100%; }
+      .stage .phone { border-width: 4px; border-radius: 20px; right: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .button { transition: none; }
+      .button:active { transform: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <span class="status">Early stage · not ready for daily use yet</span>
-    <h1>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap top">
+    <a class="brand" href="/" aria-label="SnugRead home">
       <picture>
         <source srcset="lockup-dark.svg" media="(prefers-color-scheme: dark)">
-        <img src="lockup.svg" alt="SnugRead" width="211" height="64">
+        <img src="lockup.svg" alt="SnugRead" width="158" height="48">
       </picture>
-    </h1>
-    <p class="tagline">A simple, self-hosted e-book library. Your whole library, available and synced on every device, reading progress included.</p>
+    </a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="#reading">Reader</a></li>
+        <li><a href="#self-hosting">Self-hosting</a></li>
+        <li><a href="https://github.com/pmakerhq/snugread-platform">GitHub</a></li>
+      </ul>
+    </nav>
+  </header>
 
-    <div class="actions">
-      <a class="button primary" href="https://github.com/pmakerhq/snugread-platform">View on GitHub</a>
-      <a class="button" href="https://github.com/pmakerhq/snugread-platform#run-with-docker">Install with Docker</a>
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="pitch">
+      <div>
+        <h1 id="pitch">Your library, on your own server</h1>
+        <p class="lead">A simple, self-hosted e-book library with a web reader. Your place in every book follows you from laptop to phone, and the books stay plain files on your disk.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/pmakerhq/snugread-platform">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            View on GitHub
+          </a>
+          <a class="button" href="#self-hosting">How it runs</a>
+        </div>
+        <div class="quick">
+          <pre class="term" tabindex="0" aria-label="Install commands"><code><span class="p">$ </span>curl -O https://raw.githubusercontent.com/pmakerhq/snugread-platform/main/docker-compose.yml
+<span class="p">$ </span>docker compose up -d</code></pre>
+          <p>Then open <code>http://localhost:3000</code>: a setup wizard creates the admin account and your first library.</p>
+        </div>
+      </div>
+      <div class="stage">
+        <picture>
+          <source srcset="screenshots/library-dark.webp" media="(prefers-color-scheme: dark)">
+          <img class="desk" src="screenshots/library-light.webp" width="1600" height="1112" fetchpriority="high"
+               alt="A SnugRead library sorted by recently added: public-domain covers such as Frankenstein, Ozma of Oz and Pride and Prejudice, each with its author, page count, reading time and a read status pill.">
+        </picture>
+        <img class="phone" src="screenshots/mobile-reader-sepia.webp" width="780" height="1688"
+             alt="Pride and Prejudice open in the reader on a phone, in the sepia theme, 42% of the book read.">
+        <div class="shelf" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <div class="wrap formats">
+      <span>Reads in the browser:</span>
+      <ul aria-label="Supported formats">
+        <li>EPUB</li><li>MOBI</li><li>AZW3</li><li>PDF</li><li>CBZ</li><li>CBR</li>
+      </ul>
     </div>
 
-    <h2>Why SnugRead</h2>
-    <ul>
-      <li><strong>Simple.</strong> One container, one volume, nothing else to run.</li>
-      <li><strong>Yours.</strong> Runs on your own server; your books never leave it.</li>
-      <li><strong>Open source.</strong> AGPL-3.0, built in the open with the community.</li>
-    </ul>
+    <section class="wrap chapter" aria-labelledby="libraries">
+      <div class="head">
+        <span class="num" aria-hidden="true">01</span>
+        <h2 id="libraries">Your books stay plain files</h2>
+        <p>A library is a folder. SnugRead reads it, builds the catalogue around it and never hides your books in a database or an opaque store, so every other tool you use can still open them.</p>
+      </div>
+      <div class="row">
+        <ul class="points">
+          <li><strong>Managed and external folders</strong><span>Upload into a managed folder that SnugRead keeps in order, or mount an existing collection, such as a NAS share. External folders are read-only unless an admin enables writing for that library.</span></li>
+          <li><strong>Folder watching</strong><span>Additions, changes, moves and deletions are picked up on their own, with an hourly rescan as a safety net and a Rescan button when you want it now.</span></li>
+          <li><strong>Backups before any change</strong><span>Before SnugRead renames, moves or rewrites a file, the original is copied aside. Removing a library never deletes a file.</span></li>
+          <li><strong>Several libraries</strong><span>Keep novels, comics and manuals apart, each bound to its own folder.</span></li>
+        </ul>
+        <figure class="shot">
+          <pre class="tree" tabindex="0" aria-label="Example layout of a managed library folder"><code><span class="d">library/novels/</span>
+  <span class="d">Jane Austen/</span>
+    <span class="d">Emma (1815)/</span>Emma - Jane Austen.epub
+    <span class="d">Pride and Prejudice (1813)/</span>Pride and Prejudice - Jane Austen.epub
+  <span class="d">L. Frank Baum/Oz/</span>
+    Oz 01 - The Wonderful Wizard of Oz.epub
+    Oz 02 - The Marvelous Land of Oz.epub
+<span class="d">library/comics/</span>
+  <span class="d">Tiny Heroes/</span>
+    Tiny Heroes #001.cbz
+    Tiny Heroes #002.cbz</code></pre>
+          <figcaption>A managed folder on disk. Names are safe on every common filesystem, and files move when their metadata changes.</figcaption>
+        </figure>
+      </div>
+    </section>
 
-    <h2>Run it</h2>
-    <pre tabindex="0" aria-label="Install commands"><code>curl -O https://raw.githubusercontent.com/pmakerhq/snugread-platform/main/docker-compose.yml
-docker compose up -d</code></pre>
-    <p>Images for <code>linux/amd64</code> and <code>linux/arm64</code> are published on GitHub Container Registry.</p>
+    <section class="wrap chapter" aria-labelledby="import">
+      <div class="head">
+        <span class="num" aria-hidden="true">02</span>
+        <h2 id="import">Drop in a whole folder and watch it arrive</h2>
+        <p>Every new book shows up at once on every open page. Each one carries a status pill that moves from queued to analyzing, extracting cover, organizing and ready, without a reload.</p>
+      </div>
+      <div class="row flip">
+        <ul class="points">
+          <li><strong>Background analysis</strong><span>Every file is analyzed in a background job when it arrives and whenever it changes.</span></li>
+          <li><strong>Progress you can see</strong><span>A header indicator counts the work in progress and its failures. Status always pairs an icon with a word.</span></li>
+          <li><strong>Problem files, explained</strong><span>Unreadable or corrupted files are listed on their own page with the error and a Retry button.</span></li>
+        </ul>
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/import-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/import-light.webp" width="1600" height="1178" loading="lazy"
+                   alt="A library during an import: the header reads Analyzing 0 of 6 books, and the new books show Queued, Analyzing, Extracting cover and Organizing pills under their covers.">
+            </picture>
+          </div>
+          <figcaption>Six new books being analyzed, live</figcaption>
+        </figure>
+      </div>
+    </section>
 
-    <footer>
-      SnugRead · <a href="https://github.com/pmakerhq/snugread-platform/blob/main/LICENSE">AGPL-3.0</a> ·
-      <a href="https://github.com/pmakerhq/snugread-platform/blob/main/CONTRIBUTING.md">Contribute</a>
-    </footer>
+    <section class="wrap chapter" aria-labelledby="metadata">
+      <div class="head">
+        <span class="num" aria-hidden="true">03</span>
+        <h2 id="metadata">Metadata that matches the file</h2>
+        <p>Titles, authors, series and covers come from the books themselves. When you fix something, SnugRead can write it back into the EPUB so the file stays the source of truth.</p>
+      </div>
+      <div class="row">
+        <ul class="points">
+          <li><strong>Extracted from the file</strong><span>Title, authors, series and number, language, publisher, date, ISBN, description, subjects and cover, from EPUB OPF, PDF info, ComicInfo.xml and MOBI or AZW3 headers. When the file is silent, the series comes from the path.</span></li>
+          <li><strong>Optional enrichment</strong><span>Fill the gaps from Open Library or Google Books by ISBN or title and author. Your own edits are never overwritten.</span></li>
+          <li><strong>Edit and write back</strong><span>Edit one book or a whole selection. In a writable folder the changes go into the EPUB itself, after the original is backed up.</span></li>
+          <li><strong>Repair and duplicates</strong><span>EPUB repair fixes encoding, broken NCX links and missing languages. Duplicates are found by checksum, ISBN or title and author, then flagged, never deleted. Comics get a check for repeated pages such as scanner credits.</span></li>
+        </ul>
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/book-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/book-light.webp" width="1600" height="956" loading="lazy"
+                   alt="The page of Pride and Prejudice: cover, author, reading status, a Continue reading (42%) button, Edit, Download and Find missing metadata buttons, the description and a saved highlight with its note.">
+            </picture>
+          </div>
+          <figcaption>A book page with its status, progress, description and highlights</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap chapter" id="reading" aria-labelledby="reader">
+      <div class="head">
+        <span class="num" aria-hidden="true">04</span>
+        <h2 id="reader">A reader that remembers your place</h2>
+        <p>Open any book in the browser, nothing to install. Close the laptop, pick up the phone, and the book opens where you stopped.</p>
+      </div>
+      <div class="reading">
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/reader-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/reader-light.webp" width="1600" height="1000" loading="lazy"
+                   alt="Pride and Prejudice in the web reader, with the sentence Every park has its beauty and its prospects highlighted in yellow, and a progress bar at 42% of the book.">
+            </picture>
+          </div>
+          <figcaption>An EPUB with a highlight</figcaption>
+        </figure>
+        <figure class="shot narrow">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/mobile-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/mobile-light.webp" width="780" height="1688" loading="lazy"
+                   alt="The library on a phone: search field, menu button and two columns of covers.">
+            </picture>
+          </div>
+          <figcaption>The library on a phone</figcaption>
+        </figure>
+      </div>
+      <div class="row even">
+        <ul class="points">
+          <li><strong>Every format, one reader</strong><span>EPUB, MOBI, AZW3, PDF, CBZ and CBR, with page turns by arrow keys, Space, Page Up and Page Down, or a tap.</span></li>
+          <li><strong>Progress synced across devices</strong><span>Your position is stored as a Readium Locator and exposed by the API. The reader tells you when you continued from another device.</span></li>
+          <li><strong>Bookmarks, highlights and notes</strong><span>Four highlight colors with notes on reflowable books, listed on the book page and exportable as Markdown.</span></li>
+          <li><strong>Display your way</strong><span>Font, size, margins and a light, dark or sepia page. OpenDyslexic is one of the fonts.</span></li>
+        </ul>
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/comic-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/comic-light.webp" width="1600" height="1000" loading="lazy"
+                   alt="A Little Nemo in Slumberland page by Winsor McCay, public domain, open in the comic reader at page 30 of 421, with first, previous, next and last page controls.">
+            </picture>
+          </div>
+          <figcaption>The comic reader on a public-domain Little Nemo page</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap chapter" aria-labelledby="organize">
+      <div class="head">
+        <span class="num" aria-hidden="true">05</span>
+        <h2 id="organize">Find any book in a few keystrokes</h2>
+        <p>Browse the way you think about your books, or search inside them.</p>
+      </div>
+      <ul class="points cols row">
+        <li><strong>Series, authors and libraries</strong><span>Series in volume order, every author with their books, every library on its own shelf.</span></li>
+        <li><strong>Full-text search</strong><span>Search titles, authors and the text of the books themselves, powered by SQLite FTS5.</span></li>
+        <li><strong>Collections and reading lists</strong><span>Group books freely, or keep an ordered list of what comes next.</span></li>
+        <li><strong>Read status</strong><span>To read, reading, read: each person keeps their own.</span></li>
+        <li><strong>Smart shelves and saved filters</strong><span>No cover, Incomplete series and Recently added are built in. Save any filter as your own shelf.</span></li>
+        <li><strong>Bulk edit</strong><span>Select a page of books, then set their series, authors, language or tags, or file them into a collection, in one go.</span></li>
+      </ul>
+    </section>
+
+    <section class="wrap chapter" aria-labelledby="stats">
+      <div class="head">
+        <span class="num" aria-hidden="true">06</span>
+        <h2 id="stats">See how you read</h2>
+        <p>Books finished, time read, pages read and your current streak, by week, month, year or all time. Export it all as CSV.</p>
+      </div>
+      <div class="row flip">
+        <ul class="points">
+          <li><strong>Per person</strong><span>Statistics belong to each reader, like progress and highlights.</span></li>
+          <li><strong>Honest numbers</strong><span>Time read on several devices at once is added up, and the page says so.</span></li>
+        </ul>
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/stats-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/stats-light.webp" width="1600" height="1045" loading="lazy"
+                   alt="The statistics page for one month: time read, pages read and current streak cards above a bar chart of time read per day, with an Export CSV button.">
+            </picture>
+          </div>
+          <figcaption>A month of sample reading</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap chapter" aria-labelledby="people">
+      <div class="head">
+        <span class="num" aria-hidden="true">07</span>
+        <h2 id="people">One library for the whole household</h2>
+        <p>Everyone shares the books. Everything personal stays personal.</p>
+      </div>
+      <ul class="points cols row">
+        <li><strong>An admin and invited readers</strong><span>The first account on a fresh instance is the admin, who invites or creates the others.</span></li>
+        <li><strong>Each reader their own</strong><span>Progress, statuses, bookmarks, highlights, collections, reading lists, saved filters and statistics.</span></li>
+        <li><strong>Sign in your way</strong><span>Email and password, or a magic link sent by email.</span></li>
+        <li><strong>English and French</strong><span>A setup wizard for the instance and a short, skippable welcome for each new reader.</span></li>
+      </ul>
+    </section>
+
+    <section class="wrap chapter" aria-labelledby="api">
+      <div class="head">
+        <span class="num" aria-hidden="true">08</span>
+        <h2 id="api">A REST API with real documentation</h2>
+        <p>Build your own client or script your library. Tokens are created in your account, stored hashed and revocable at any time.</p>
+      </div>
+      <div class="row">
+        <ul class="points">
+          <li><strong>Books and files</strong><span>Paginated list, details, download and cover.</span></li>
+          <li><strong>Reading progress</strong><span>Read and write positions as Readium Locators.</span></li>
+          <li><strong>Incremental sync</strong><span><code>updated_since</code>, stable ordering and ETags, so clients fetch only what changed.</span></li>
+          <li><strong>OpenAPI docs</strong><span>Generated from the test suite and served by your instance at <code>/api-docs</code>.</span></li>
+        </ul>
+        <pre class="tree" tabindex="0" aria-label="Example API requests"><code><span class="d"># Books changed since a date</span>
+curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
+  "https://books.example.com/api/v1/books?updated_since=2026-12-01T00:00:00Z"
+
+<span class="d"># Where am I in this book?</span>
+curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
+  https://books.example.com/api/v1/books/54/progress</code></pre>
+      </div>
+    </section>
+
+    <section class="wrap chapter" id="self-hosting" aria-labelledby="hosting">
+      <div class="head">
+        <span class="num" aria-hidden="true">09</span>
+        <h2 id="hosting">One container, one volume</h2>
+        <p>SnugRead is built to run on a small home server and to stay out of your way once it does.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>One Docker image</dt><dd>For <code>linux/amd64</code> and <code>linux/arm64</code>, on GitHub Container Registry.</dd></div>
+        <div><dt>SQLite only</dt><dd>Database, jobs, cache and live updates all run on SQLite. No Postgres, no Redis.</dd></div>
+        <div><dt>One volume</dt><dd><code>/rails/storage</code> holds the databases, managed libraries, covers and backups.</dd></div>
+        <div><dt>Environment variables</dt><dd>All configuration lives there. Migrations run on start, a health check answers on <code>/up</code>.</dd></div>
+        <div><dt>Backups built in</dt><dd>Daily database snapshots, originals kept before any file change, optional continuous replication with Litestream.</dd></div>
+        <div><dt>Installable</dt><dd>Add SnugRead to your home screen as a progressive web app.</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap chapter" aria-labelledby="a11y">
+      <div class="head">
+        <span class="num" aria-hidden="true">10</span>
+        <h2 id="a11y">Comfortable for every reader</h2>
+        <p>Accessibility is part of the design system, not an afterthought.</p>
+      </div>
+      <ul class="points cols row">
+        <li><strong>WCAG 2.2 AA</strong><span>In the light, dark and sepia themes, with visible focus and 44px targets.</span></li>
+        <li><strong>Keyboard first</strong><span>Menus, lists and the reader work without a mouse.</span></li>
+        <li><strong>Never color alone</strong><span>Every state pairs an icon with a word.</span></li>
+        <li><strong>Calm motion</strong><span>Reduced motion is respected everywhere, page turns included.</span></li>
+      </ul>
+    </section>
+
+    <section class="end" aria-labelledby="start">
+      <div class="wrap">
+        <div>
+          <h2 id="start">Free software, yours to run</h2>
+          <p>SnugRead is licensed under the AGPL-3.0, so hosted forks stay open too. Read the code, open an issue or send a pull request.</p>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/pmakerhq/snugread-platform#quick-start">Install with Docker</a>
+          <a class="button" href="https://github.com/pmakerhq/snugread-platform/blob/main/CONTRIBUTING.md">Contribute</a>
+        </div>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <div class="wrap">
+      <span>SnugRead · sample books in the screenshots are public domain or generated</span>
+      <ul>
+        <li><a href="https://github.com/pmakerhq/snugread-platform">GitHub</a></li>
+        <li><a href="https://github.com/pmakerhq/snugread-platform/blob/main/LICENSE">AGPL-3.0</a></li>
+        <li><a href="https://github.com/pmakerhq/snugread-platform/blob/main/CONTRIBUTING.md">Contribute</a></li>
+      </ul>
+    </div>
+  </footer>
 </body>
 </html>
