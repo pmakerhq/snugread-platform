@@ -5,7 +5,6 @@
     <h1 class="font-display text-display-lg"><%= t("admin.activities.show.title") %></h1>
     <p class="sr-muted mt-1"><%= t("admin.activities.show.intro") %></p>
   </div>
-  <%= render(Sr::ButtonComponent.new(variant: :secondary, href: mission_control_jobs_path, icon: "wrench-screwdriver")) { t("admin.activities.show.advanced") } %>
 </div>
 
 <%# Reloaded every few seconds while the tab is visible; links and buttons inside act on the whole page. %>

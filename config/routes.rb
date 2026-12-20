@@ -8,7 +8,6 @@ Rails.application.routes.draw do
   resources :passwords, param: :token, only: %i[ new create edit update ]
   mount Rswag::Ui::Engine => "/api-docs"
   mount Rswag::Api::Engine => "/api-docs"
-  mount MissionControl::Jobs::Engine, at: "/jobs"
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
