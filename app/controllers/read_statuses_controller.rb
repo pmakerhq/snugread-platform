@@ -23,7 +23,7 @@ class ReadStatusesController < ApplicationController
         format.turbo_stream do
           render turbo_stream: [
             turbo_stream.replace(helpers.dom_id(@book, :read_status), Sr::ReadStatusControlComponent.new(book: @book, read_status:)),
-            turbo_stream.replace(helpers.dom_id(@book, :read_badge), Sr::ReadStatusBadgeComponent.new(book: @book, read_status:)),
+            turbo_stream.replace(helpers.dom_id(@book, :read_badge), Sr::ReadStatusBadgeComponent.new(book: @book, read_status:, percentage: Current.user.reading_progresses.find_by(book: @book)&.percentage)),
             turbo_stream.replace(helpers.dom_id(@book, :card_menu), Sr::ReadStatusMenuComponent.new(book: @book, read_status:))
           ]
         end

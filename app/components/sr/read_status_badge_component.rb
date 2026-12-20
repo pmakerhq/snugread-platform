@@ -4,9 +4,11 @@ module Sr
   class ReadStatusBadgeComponent < ApplicationComponent
     STYLES = { "to_read" => [ nil, "bookmark" ], "reading" => [ "reading", "book-open" ], "read" => [ "success", "check-circle" ] }.freeze
 
-    def initialize(book:, read_status:)
+    # percentage: the user's reading progress (0.0-1.0), shown as "Reading, 42%" while reading.
+    def initialize(book:, read_status:, percentage: nil)
       @book = book
       @read_status = read_status
+      @percentage = percentage
     end
 
     def call
@@ -17,8 +19,14 @@ module Sr
       def pill
         tone, icon = STYLES.fetch(@read_status.status)
         tag.span(class: class_names("sr-pill self-start", ("sr-pill--#{tone}" if tone))) do
-          safe_join([ sr_icon(icon, small: true), t("read_status.#{@read_status.status}") ])
+          safe_join([ sr_icon(icon, small: true), label ])
         end
+      end
+
+      def label
+        return t("read_status.#{@read_status.status}") unless @read_status.reading? && @percentage&.positive?
+
+        t("read_status.reading_percent", percent: helpers.number_to_percentage(@percentage * 100, precision: 0))
       end
   end
 end

@@ -9,6 +9,7 @@ module Sr
       @footer = footer
       @selectable = selectable
       @read_statuses = ReadStatus.for_books(Current.user, books)
+      @percentages = Current.user ? Current.user.reading_progresses.where(book_id: books.map(&:id)).pluck(:book_id, :percentage).to_h : {}
     end
 
     def call
@@ -17,7 +18,7 @@ module Sr
 
     private
       def item(book)
-        card = render(Sr::BookCardComponent.new(book:, show_library: @show_library, read_status: @read_statuses[book.id]))
+        card = render(Sr::BookCardComponent.new(book:, show_library: @show_library, read_status: @read_statuses[book.id], percentage: @percentages[book.id]))
         return card unless @footer || @selectable
 
         parts = [ (render(Sr::BookSelectCheckboxComponent.new(book:)) if @selectable), card, (@footer&.call(book)) ].compact

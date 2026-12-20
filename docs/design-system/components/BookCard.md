@@ -27,7 +27,7 @@ The cover also carries `.sr-book__position` (top right, a pill with the series v
 
 Slots: `badge` (optional, for example a duplicate pill rendered by the problem files page).
 
-Covers come from Active Storage variants: `Sr::CoverComponent` renders a lazy `<img>` with `srcset` thumb (200w, 1x) and medium (400w, 2x), `width`/`height` 2:3 and the `.sr-book__cover` aspect ratio, so nothing shifts while images load and the `cover-N` color is the placeholder. The variants `thumb` and `medium` are pre-generated when the cover is attached; the book page uses `medium` and `large`. The card image has an empty `alt` (the title below names the link); the book page image uses the title as `alt`. When there is no cover, the component renders `.sr-book__generated` on `var(--cover-N)`, N = `book.id % 6 + 1`.
+Covers come from Active Storage variants: `Sr::CoverComponent` renders a lazy `<img>` with `srcset` thumb (200w, 1x) and medium (400w, 2x), `width`/`height` 2:3 and the `.sr-book__cover` aspect ratio, so nothing shifts while images load and the `cover-N` color is the placeholder. The variants `thumb` and `medium` are pre-generated when the cover is attached; the book page uses `medium` and `large`. The card image has an empty `alt` (the title below names the link); the book page image uses the title as `alt`. When there is no cover, the component renders `.sr-book__generated` on `var(--cover-N)`, N = `book.id % 6 + 1`. The generated title starts below the series pill and, in select grids, below the checkbox, so neither hides it.
 
 ## Markup
 

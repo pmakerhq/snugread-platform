@@ -32,4 +32,5 @@ en:
     menu_label: Reading status for %{title}
     read: Read
     reading: Reading
+    reading_percent: Reading, %{percent}
     to_read: To read

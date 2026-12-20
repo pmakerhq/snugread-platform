@@ -279,6 +279,9 @@
   .sr-book-select { position: relative; }
   .sr-book-select__check { position: absolute; z-index: 3; top: 4px; left: 4px; justify-content: center; min-width: 44px; padding: 0; border-radius: var(--radius-full); background: var(--surface); box-shadow: var(--elevation-sm); }
   .sr-book-select:has(.sr-book-select__check input:checked) .sr-book__cover { outline: 3px solid var(--accent); outline-offset: 3px; }
+  /* The generated title starts below the overlays so it is never hidden: series pill (top right), select checkbox (top left). */
+  .sr-book__cover:has(.sr-book__position) .sr-book__generated { padding-top: 40px; }
+  .sr-book-select .sr-book__generated { padding-top: 56px; }
   .sr-row--selectable { grid-template-columns: 44px 40px minmax(0, 1fr) auto; }
   .sr-row--selectable:has(input:checked) { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
   .sr-row__check { justify-content: center; min-width: 44px; padding: 0; }

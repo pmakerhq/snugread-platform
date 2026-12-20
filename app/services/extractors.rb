@@ -40,10 +40,10 @@ module Extractors
 
   BLOCK_TAGS = "p,div,li,h1,h2,h3,h4,h5,h6,blockquote,tr".freeze
 
-  # HTML to plain text, paragraphs kept as newlines. Never returns markup.
+  # HTML to plain text, paragraphs kept as newlines. Never returns markup. The document <title> is not body text.
   def plain_text(html)
     fragment = Nokogiri::HTML5.fragment(html.to_s.scrub)
-    fragment.css("script,style").remove
+    fragment.css("script,style,title").remove
     fragment.css("br").each { _1.replace("\n") }
     fragment.css(BLOCK_TAGS).each { _1.add_next_sibling("\n") }
     fragment.text.gsub(/[ \t]+/, " ").gsub(/ *\n[ \n]*/, "\n").strip.presence
