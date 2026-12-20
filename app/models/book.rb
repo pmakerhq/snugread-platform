@@ -123,6 +123,8 @@ class Book < ApplicationRecord
 
   # What browse pages list: failed, missing and removed books stay out (the scanner owns those states).
   scope :browsable, -> { where(removed_at: nil, status: %w[pending ready]) }
+  # Library grids and the book page also list failed books, so a broken file shows its Failed pill.
+  scope :listable, -> { where(removed_at: nil, status: %w[pending ready failed]) }
   scope :with_card_data, -> { includes(:library, :series, :authors).with_attached_cover }
   # Whitelisted keys only: the values are static SQL.
   scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }

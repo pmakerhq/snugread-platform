@@ -17,12 +17,18 @@ RSpec.describe BookFilter do
                   estimated_reading_minutes: 400, series: saga, series_position: 1, created_at: 2.days.ago).book_authors.create!(author: dumas)
     create(:book, library: comics, title: "Emma", sort_title: "emma", language: "en", format: "cbz",
                   estimated_reading_minutes: 60, series: saga, series_position: 2, created_at: 1.day.ago)
-    create(:book, library: novels, title: "Hidden", sort_title: "hidden", status: "failed")
+    create(:book, library: novels, title: "Hidden", sort_title: "hidden", status: "missing")
     { "Les Misérables" => 900, "Le Comte" => 240, "Emma" => 60 }.each { |title, minutes| Book.find_by!(title: title).update_column(:estimated_reading_minutes, minutes) }
   end
 
   it "lists browsable books by title by default" do
     expect(titles(described_class.new)).to eq([ "Emma", "Le Comte", "Les Misérables" ])
+  end
+
+  it "lists failed books, which carry their Failed pill, unless a read status is asked" do
+    create(:book, library: novels, title: "Broken", sort_title: "broken", status: "failed")
+    expect(titles(described_class.new)).to eq([ "Broken", "Emma", "Le Comte", "Les Misérables" ])
+    expect(described_class.new(status: "none").to_relation(create(:user)).pluck(:title)).not_to include("Broken")
   end
 
   it "filters by the read status of the given user" do

@@ -63,6 +63,7 @@ Covers come from Active Storage variants: `Sr::CoverComponent` renders a lazy `<
 | Focus | Same opening plus a 3px `focus` ring 6px around the card | `.sr-book:focus-visible` |
 | Active | No press effect; navigation starts | n/a |
 | Disabled | Not used. A missing file shows a `danger` StatusPill in the `badge` slot instead | n/a |
+| Failed | "Failed" `danger` StatusPill (icon + word) under the author, no read status; the link opens the book page, which names the reason to admins | `Book#live_state` |
 | Loading | Replaced by Skeleton covers while the grid loads | Skeleton component |
 | Error | Cover image fails or is missing: generated cover on `cover-N` | server side fallback |
 | Reading | Progress bar on the cover bottom, "Reading, 42%" in `accent-ink` with an open book icon | `.sr-book__bar`, `.sr-book__status--reading` |

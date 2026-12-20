@@ -5,7 +5,7 @@
 
 <ul class="mt-6 grid gap-2" aria-label="<%= t("uploads.new.list") %>">
   <% @results.each do |name, result| %>
-    <%= render Sr::UploadItemComponent.new(state: { created: :done, duplicate: :duplicate, invalid: :error }.fetch(result.status), name: name, message: result.message) %>
+    <%= render Sr::UploadItemComponent.new(state: { created: :done, duplicate: :duplicate, invalid: :error }.fetch(result.status), name: name, message: result.message, href: (book_path(result.book) if result.book)) %>
   <% end %>
 </ul>
 

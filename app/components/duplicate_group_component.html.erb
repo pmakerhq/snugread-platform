@@ -16,7 +16,7 @@
       <legend class="sr-sr-only"><%= t("duplicate_group_component.choose") %></legend>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <% members.each do |book| %>
-          <article class="flex gap-4 rounded-lg border-2 border-line-strong p-4 <%= "border-success bg-success-soft" if kept?(book) %>">
+          <article class="flex gap-4 rounded-lg border-2 border-line-strong p-4 has-[:checked]:border-accent has-[:checked]:bg-accent-soft <%= "border-success bg-success-soft" if kept?(book) %>">
             <div class="sr-book__cover w-24 shrink-0 self-start">
               <% if book.cover.attached? %>
                 <%= image_tag book.cover.variant(:thumb), alt: "", class: "size-full object-cover", loading: "lazy" %>
@@ -30,13 +30,13 @@
               <dl class="text-body-sm text-ink-muted">
                 <div class="flex gap-1"><dt class="sr-sr-only"><%= t("duplicate_group_component.library") %></dt><dd><%= book.library.name %></dd></div>
                 <div class="flex gap-1"><dt class="sr-sr-only"><%= t("duplicate_group_component.format") %></dt><dd><%= book.format.upcase %> · <%= number_to_human_size(book.file_size) %></dd></div>
-                <div class="flex gap-1"><dt class="sr-sr-only"><%= t("duplicate_group_component.path") %></dt><dd class="break-all font-mono"><%= book.relative_path %></dd></div>
+                <div class="flex gap-1"><dt class="sr-sr-only"><%= t("duplicate_group_component.path") %></dt><dd class="font-mono wrap-anywhere"><%= book.relative_path %></dd></div>
               </dl>
               <% if duplicate?(book) %>
                 <p><%= render DuplicateBadgeComponent.new(kept_book: group.kept_book) %></p>
               <% elsif group.resolution_open? %>
-                <label class="mt-1 flex min-h-11 cursor-pointer items-center gap-2 font-semibold has-[:focus-visible]:outline has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-focus">
-                  <%= radio_button_tag :book_id, book.id, false, required: true, class: "accent-accent" %>
+                <label class="mt-1 flex min-h-11 cursor-pointer items-center gap-2 font-semibold">
+                  <%= radio_button_tag :book_id, book.id, false, required: true, class: "size-5 shrink-0 accent-accent" %>
                   <%= t("duplicate_group_component.keep_this") %>
                 </label>
               <% end %>

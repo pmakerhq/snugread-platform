@@ -25,7 +25,7 @@
       <%= sr_icon "arrow-path" %><%= t("book_form.cover.from_file") %>
     <% end %>
     <% if @book.cover.attached? %>
-      <%= helpers.button_to helpers.book_cover_path(@book), method: :delete, class: "sr-btn sr-btn--danger sr-btn--block", form: { data: { turbo_confirm: t("book_form.cover.remove_confirm") } } do %>
+      <%= helpers.button_to helpers.book_cover_path(@book), method: :delete, class: "sr-btn sr-btn--ghost sr-btn--block", form: { data: { turbo_confirm: t("book_form.cover.remove_confirm") } } do %>
         <%= sr_icon "trash" %><%= t("book_form.cover.remove") %>
       <% end %>
     <% end %>

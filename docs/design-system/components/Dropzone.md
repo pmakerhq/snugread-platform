@@ -27,6 +27,7 @@ A large drop target for uploading books into a managed library, with one UploadI
 | `state:` | `:uploading`, `:done`, `:duplicate`, `:error` | Drives icon, meta line and end action. |
 | `progress:` | 0 to 100 | Only for `:uploading`. |
 | `message:` | String | Error or duplicate explanation. |
+| `href:` | String | Book page of a done or duplicate file: an "Open the book" link under the meta line. |
 
 No slots: V1 items have no end action (no cancel, retry or review).
 
@@ -71,7 +72,7 @@ No slots: V1 items have no end action (no cancel, retry or review).
 ## Stimulus and Turbo
 
 - Book files never become Active Storage blobs (project rule), so no Active Storage direct upload. The form is a plain multipart form posting `files[]` to `library_uploads_path` (`UploadsController#create`), which validates content type and size and writes the file into the managed library folder (`BookUpload`).
-- The `upload` controller: `enter` and `leave` toggle `data-dragover` (state stays in the attribute); `drop` and `pick` send each file in its own `XMLHttpRequest` (two at a time, CSRF token from the meta tag) and move that item's `aria-valuenow` and fill width from `upload.onprogress`. The JSON answer (`created`, `duplicate`, `invalid`) sets the final state. Items are cloned from a `<template>` holding `Sr::UploadItemComponent` with all state icons.
+- The `upload` controller: `enter` and `leave` toggle `data-dragover` (state stays in the attribute); `drop` and `pick` send each file in its own `XMLHttpRequest` (two at a time, CSRF token from the meta tag) and move that item's `aria-valuenow` and fill width from `upload.onprogress`. The JSON answer (`created`, `duplicate`, `invalid`) sets the final state; its `book_id` reveals the item's hidden "Open the book" link. Items are cloned from a `<template>` holding `Sr::UploadItemComponent` with all state icons.
 - `beforeunload` warns while uploads are running. No cancel button and no Turbo Stream: analysis runs in the background and its result shows on the library, not on this page.
 - Without JavaScript the form submits all files in one request and the server renders the same items (`Sr::UploadItemComponent`) as a results page.
 

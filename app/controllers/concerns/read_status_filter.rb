@@ -7,6 +7,7 @@ module ReadStatusFilter
   private
     def filter_by_read_status(books)
       @status = params[:status].to_s.presence_in(FILTERS)
-      @status ? books.with_read_status(Current.user, @status) : books
+      # Failed books cannot be read, so they never match a read status.
+      @status ? books.merge(Book.browsable).with_read_status(Current.user, @status) : books
     end
 end

@@ -27,7 +27,7 @@
     <p class="sr-empty__text"><%= t(".empty_text") %></p>
   </div>
 <% else %>
-  <div class="sr-table-wrap mt-6">
+  <div class="sr-table-wrap mt-6" role="region" tabindex="0" aria-label="<%= t(".title") %>">
     <table class="sr-table">
       <caption class="sr-sr-only"><%= t(".title") %></caption>
       <thead>

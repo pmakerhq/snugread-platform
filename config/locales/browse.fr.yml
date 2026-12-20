@@ -3,6 +3,7 @@ fr:
   books:
     show:
       file_missing: Le fichier n'est plus sur le disque. Il sera signalé au prochain scan.
+      problem_files: Voir les fichiers en erreur
   browse:
     author:
       standalone: Livres indépendants
@@ -72,6 +73,7 @@ fr:
       label: Trier par
       title: Titre
     status:
+      failed: Échec
       pending: Analyse en cours
       ready: Prêt
     subjects: Sujets

@@ -106,7 +106,8 @@ class BookFilter
   def filtered? = to_params.except("sort", "direction").any?
 
   def to_relation(user = Current.user)
-    relation = Book.browsable
+    # Failed books show (with their Failed pill) unless a read status is asked: they cannot be read.
+    relation = status ? Book.browsable : Book.listable
     relation = relation.where(library_id: library_ids) if library_ids.any?
     relation = relation.where(id: BookAuthor.where(author_id: author_id).select(:book_id)) if author_id
     relation = relation.where(series_id: series_id) if series_id
