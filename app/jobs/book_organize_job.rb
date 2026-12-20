@@ -10,7 +10,8 @@ class BookOrganizeJob < ApplicationJob
   class UnsafePath < StandardError; end
 
   def perform(book)
-    return unless book.library.writable? && !book.missing? && book.title.present?
+    # A failed book keeps its path: its metadata was never read, "Unknown Author" would be a guess.
+    return unless book.organizable? && book.title.present?
 
     wanted = BookLayout.relative_path(**book.layout_attributes)
     return if already_there?(book.relative_path, wanted)

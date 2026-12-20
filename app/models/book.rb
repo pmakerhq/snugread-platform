@@ -96,7 +96,8 @@ class Book < ApplicationRecord
   # What open pages show: the pill, the title and authors lines, the cover.
   LIVE_COLUMNS = %w[ status activity title removed_at analyzed_at ].freeze
   # Steps of the background work, shown in the status pill; nil when nothing runs.
-  ACTIVITIES = %w[ analyzing extracting_cover enriching organizing ].freeze
+  ACTIVITIES = %w[ analyzing extracting_cover enriching organizing repairing ].freeze
+  PDF_MALFORMED = "extractors.errors.pdf_malformed".freeze
 
   ENRICHMENT_SOURCES = %w[ open_library google_books bnf ].freeze
 
@@ -204,6 +205,7 @@ class Book < ApplicationRecord
 
   # What the status pill shows: the running step, else the status.
   def live_state
+    return :repairing if activity == "repairing" # a failed book can be repaired
     return :failed if failed?
     return activity.to_sym if activity.present?
 
@@ -255,13 +257,19 @@ class Book < ApplicationRecord
   def error_reason
     return if error_message.blank?
 
-    key = error_message.strip
-    reason = I18n.t(key) if key.start_with?("extractors.errors.") && I18n.exists?(key)
+    reason = I18n.t(error_key) if error_key
     # A text still holding "%{...}" needs details the key alone cannot give.
     return reason if reason && !reason.include?("%{")
 
     I18n.t("books.errors.generic")
   end
+
+  # The i18n key held by error_message, nil for free text.
+  def error_key = error_message.to_s.strip.then { _1 if _1.start_with?("extractors.errors.") && I18n.exists?(_1) }
+
+  # A PDF whose cross-reference table is broken: imported through Poppler (ready, with the key as
+  # a warning) or not at all (failed). PdfRepairJob rewrites it with qpdf.
+  def repairable_pdf? = format_pdf? && error_message == PDF_MALFORMED && !missing? && removed_at.nil?
 
   # The book kept in place of this one when an admin resolved its duplicate group, if any.
   def kept_duplicate

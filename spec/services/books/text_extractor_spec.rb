@@ -20,6 +20,11 @@ RSpec.describe Books::TextExtractor, :library_roots do
     expect(described_class.each_chunk(book_for(path, "pdf")).to_a.join).to include("Zephyr - page 2")
   end
 
+  it "yields the text of a PDF with a broken cross-reference table through pdftotext", skip: (Open3.capture2e("pdftotext", "-v").last.nil? rescue "pdftotext is not installed") do
+    path = sample_books.pdf(Pathname(library.path).join("b.pdf"), title: "Zephyr", broken_xref: true)
+    expect(described_class.each_chunk(book_for(path, "pdf")).to_a).to eq([ "Zephyr - page 1", "Zephyr - page 2", "Zephyr - page 3" ])
+  end
+
   it "yields nothing for DRM protected EPUBs, comics, missing and corrupt files" do
     drm = build_epub(Pathname(library.path).join("drm.epub"), metadata: "<dc:title>X</dc:title>",
                      entries: { "META-INF/encryption.xml" => '<encryption><EncryptedData><CipherData><CipherReference URI="OEBPS/c.xhtml"/></CipherData></EncryptedData></encryption>' })

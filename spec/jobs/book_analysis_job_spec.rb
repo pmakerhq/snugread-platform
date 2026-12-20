@@ -129,6 +129,63 @@ RSpec.describe BookAnalysisJob, :library_roots do
       expect(book.cover).to be_attached if system("pdftoppm", "-v", out: File::NULL, err: File::NULL)
     end
 
+    it "imports a PDF with a broken cross-reference table as ready, keeping the warning for a repair" do
+      book = epub_book("papyrus.pdf", format: "pdf") do |path|
+        Snugread::SampleBooks.pdf(path, title: "Le Papyrus de Cesar", author: "Rene Goscinny", pages: 2, broken_xref: true)
+      end
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(status: "ready", title: "Le Papyrus de Cesar", page_count: 2, error_message: Book::PDF_MALFORMED)
+      expect(book.authors.map(&:name)).to eq([ "Rene Goscinny" ])
+      expect(book).to be_repairable_pdf
+    end
+
+    it "re-analyzes once the PDFs that failed on a broken cross-reference table" do
+      malformed = epub_book("old.pdf", format: "pdf") { |path| Snugread::SampleBooks.pdf(path, title: "Old", broken_xref: true) }
+      malformed.update!(status: :failed, error_message: Book::PDF_MALFORMED)
+      create(:book, library:, relative_path: "other.pdf", format: "pdf", status: :failed, error_message: "extractors.errors.pdf_encrypted")
+
+      expect { described_class.reanalyze_malformed_pdfs }.to have_enqueued_job(described_class).exactly(:once).with(malformed)
+      expect(malformed.reload).to be_pending
+      perform_enqueued_jobs(only: described_class)
+      expect(malformed.reload).to have_attributes(status: "ready", title: "Old")
+      expect { described_class.reanalyze_malformed_pdfs }.not_to have_enqueued_job(described_class)
+    end
+
+    describe "junk metadata stored before" do
+      let(:tool) { Author.for_name("CBZ and CBR to PDF Converter") }
+      let(:real) { Author.for_name("René Goscinny") }
+      let(:book) do
+        epub_book("Asterix - Le Papyrus de Cesar.pdf", format: "pdf") { |path| Snugread::SampleBooks.pdf(path, title: "x", text: false, info: "/Author (CBZ and CBR to PDF Converter)") }
+          .tap { _1.update!(status: :ready, title: "Untitled", enriched_at: 1.day.ago, metadata_sources: { "title" => "file", "authors" => "file" }) }
+          .tap { _1.book_authors.create!(author: tool, role: "author", position: 0) }
+      end
+      let(:mixed) do
+        create(:book, library:, relative_path: "mixed.pdf", format: "pdf", status: :ready, metadata_sources: { "authors" => "file" }).tap do |mixed|
+          mixed.book_authors.create!(author: tool, role: "author", position: 0)
+          mixed.book_authors.create!(author: real, role: "author", position: 1)
+        end
+      end
+
+      it "drops junk file authors and titles, deletes orphan authors and analyzes those books again" do
+        expect { described_class.drop_junk_file_metadata }.to have_enqueued_job(described_class).with(book).and have_enqueued_job(described_class).with(mixed)
+        expect(Author.exists?(tool.id)).to be false
+        expect(mixed.reload).to have_attributes(authors: [ real ], metadata_sources: { "authors" => "file" })
+        expect(book.reload).to have_attributes(status: "pending", enriched_at: nil, authors: [], metadata_sources: {})
+
+        described_class.perform_now(book)
+        expect(book.reload).to have_attributes(status: "ready", title: "Le Papyrus de Cesar", authors: [])
+        expect { described_class.drop_junk_file_metadata }.not_to have_enqueued_job(described_class)
+      end
+
+      it "never touches a value the user entered" do
+        edited = create(:book, library:, relative_path: "edited.pdf", format: "pdf", status: :ready, title: "Unknown", metadata_sources: { "title" => "user" })
+
+        expect { described_class.drop_junk_file_metadata }.not_to have_enqueued_job(described_class).with(edited)
+        expect(edited.reload.title).to eq("Unknown")
+      end
+    end
+
     it "names an image-only CBZ from its file name, then enrichment finds the authors and files it under its series" do
       book = epub_book("Ariol - Les trois baudets.cbz", format: "cbz") { |path| build_cbz(path) }
       create(:book, library:, relative_path: "other.epub").assign_metadata(Extractors::Result.new(series: "Ariol"), source: "file")

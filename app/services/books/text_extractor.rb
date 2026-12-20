@@ -67,8 +67,22 @@ module Books
       end
     end
 
-    def pdf(path)
-      PDF::Reader.new(path).pages.each { |page| (text = Extractors.clean(page.text)) && yield(text) }
+    # A broken cross-reference table stops pdf-reader at open: Poppler's pdftotext rebuilds it
+    # (see Extractors::Pdf) and separates pages with form feeds.
+    def pdf(path, &block)
+      reader = begin
+        PDF::Reader.new(path)
+      rescue PDF::Reader::MalformedPDFError
+        return pdftotext(path, &block)
+      end
+      reader.pages.each { |page| (text = Extractors.clean(page.text)) && yield(text) }
+    end
+
+    def pdftotext(path)
+      out, _err, status = Extractors::Pdf.run("pdftotext", "-enc", "UTF-8", path, "-", timeout: 120)
+      return unless status&.success?
+
+      out.force_encoding("UTF-8").scrub.split("\f").each { |page| (text = Extractors.clean(page)) && yield(text) }
     end
 
     def xml(zip, name)

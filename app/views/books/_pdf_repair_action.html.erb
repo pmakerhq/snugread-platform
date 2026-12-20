@@ -1,0 +1,11 @@
+<%# locals: (book:) %>
+<%# The repair action of a damaged PDF (Book#repairable_pdf?), or why there is none. %>
+<% if book.live_state == :repairing %>
+  <%= render Sr::StatusPillComponent.new(status: :repairing) %>
+<% elsif book.library.writable? %>
+  <%= button_to book_pdf_repair_path(book), class: "sr-btn sr-btn--secondary", form: { class: "inline" }, "aria-label": t("pdf_repairs.action.repair_file", path: book.relative_path) do %>
+    <%= sr_icon "wrench-screwdriver" %><%= t("pdf_repairs.action.repair") %>
+  <% end %>
+<% else %>
+  <span class="inline-flex max-w-prose items-start gap-2 whitespace-normal text-left text-sm text-ink-muted"><%= sr_icon "lock-closed", small: true %><%= t("pdf_repairs.action.read_only") %></span>
+<% end %>
