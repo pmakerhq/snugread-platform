@@ -19,6 +19,7 @@ class SeriesController < ApplicationController
     books = @series.books.browsable.with_card_data.in_series_order
     raise ActiveRecord::RecordNotFound unless books.exists?
 
-    @books = filter_by_read_status(books).to_a
+    @comic = books.exists?(format: %w[ cbz cbr ])
+    @pagy, @books = pagy(:offset, filter_by_read_status(books), limit: 48)
   end
 end

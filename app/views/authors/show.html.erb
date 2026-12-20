@@ -3,7 +3,7 @@
 
 <p><%= link_to t("browse.back_to", name: t("browse.nav.authors")), authors_path, class: "sr-link" %></p>
 <h1 class="mt-2 font-display text-display-lg"><%= @author.name %></h1>
-<p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @series_groups.sum { |_, books| books.size } + @standalone.size) %></p>
+<p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @pagy.count) %></p>
 
 <%= render "shared/status_filter_form", url: author_path(@author) %>
 <% if @series_groups.empty? && @standalone.empty? %><p class="mt-8 text-ink-muted"><%= t("read_status.filter.no_match") %></p><% end %>
@@ -23,3 +23,5 @@
     </section>
   <% end %>
 <% end %>
+
+<div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
