@@ -1,0 +1,27 @@
+<article class="sr-libcard" id="<%= helpers.dom_id(library, :card) %>">
+  <div class="sr-libcard__shelf">
+    <% books.each do |book| %><%= cover(book) %><% end %>
+    <% slots.each do |slot| %><%= slot %><% end %>
+    <span class="sr-shelf__plank sr-libcard__plank" aria-hidden="true"></span>
+  </div>
+  <div class="sr-libcard__body">
+    <h2 class="sr-h3"><a class="sr-libcard__link" href="<%= helpers.library_path(library.slug) %>"><%= library.name %></a></h2>
+    <p class="sr-libcard__counts"><%= separated(counts) %></p>
+    <% if details.any? %><p class="sr-libcard__meta"><%= separated(details) %></p><% end %>
+    <div class="sr-libcard__pills">
+      <%= render LibraryKindBadgeComponent.new(library: library) %>
+      <% unless library.writable? %>
+        <span class="sr-pill"><%= sr_icon "lock-closed", small: true %><%= t("libraries.read_only") %></span>
+      <% end %>
+      <% if stats.busy.positive? %>
+        <%= render Sr::StatusPillComponent.new(status: :analyzing, label: t("sr.library_card_component.importing", count: stats.busy)) %>
+      <% end %>
+      <% if admin? && stats.to_review.positive? %>
+        <a class="sr-libcard__action" href="<%= helpers.library_path(library.slug, review: "needs_review") %>"><%= render Sr::StatusPillComponent.new(status: :needs_review, label: t("sr.library_card_component.to_review", count: stats.to_review)) %></a>
+      <% end %>
+      <% if admin? && stats.problems.positive? %>
+        <a class="sr-libcard__action" href="<%= helpers.problem_files_path(library_id: library.id) %>"><%= render Sr::StatusPillComponent.new(status: :failed, label: t("sr.library_card_component.problems", count: stats.problems)) %></a>
+      <% end %>
+    </div>
+  </div>
+</article>

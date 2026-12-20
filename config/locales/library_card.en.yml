@@ -1,0 +1,21 @@
+---
+en:
+  sr:
+    library_card_component:
+      authors:
+        one: "%{count} author"
+        other: "%{count} authors"
+      empty: No books yet
+      importing:
+        one: Importing %{count} book
+        other: Importing %{count} books
+      last_added: Last added %{time} ago
+      problems:
+        one: "%{count} problem file"
+        other: "%{count} problem files"
+      series:
+        one: "%{count} series"
+        other: "%{count} series"
+      to_review:
+        one: "%{count} to review"
+        other: "%{count} to review"

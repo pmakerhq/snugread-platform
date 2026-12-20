@@ -1,0 +1,21 @@
+---
+fr:
+  sr:
+    library_card_component:
+      authors:
+        one: "%{count} auteur"
+        other: "%{count} auteurs"
+      empty: Aucun livre pour l'instant
+      importing:
+        one: Import de %{count} livre
+        other: Import de %{count} livres
+      last_added: Dernier ajout il y a %{time}
+      problems:
+        one: "%{count} fichier en erreur"
+        other: "%{count} fichiers en erreur"
+      series:
+        one: "%{count} série"
+        other: "%{count} séries"
+      to_review:
+        one: "%{count} à vérifier"
+        other: "%{count} à vérifier"
