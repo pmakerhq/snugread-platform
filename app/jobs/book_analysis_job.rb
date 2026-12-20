@@ -14,13 +14,15 @@ class BookAnalysisJob < ApplicationJob
 
     book.analyzing = true
     book.track(:analyzing)
-    result = Extractors.for(book.format)&.call(book.absolute_path)
+    result = Extractors.for(book.format)&.call(book.absolute_path)&.without_junk(filename: book.relative_path)
     book.track(:extracting_cover) if result&.cover
     book.assign_metadata(result, source: "file") if result
     count_words(book) # before the path: an image-only PDF is named like a comic
     book.assign_metadata(path_inference(book), source: "path")
     enrich = Enrichment.auto? && book.enriched_at.nil?
-    book.update!(status: :ready, activity: (:enriching if enrich), error_message: nil, analyzed_at: Time.current)
+    # A file read despite a defect stays ready and keeps the key as a warning (Book#repairable_pdf?).
+    warning = "extractors.errors.#{result.warning}" if result&.warning
+    book.update!(status: :ready, activity: (:enriching if enrich), error_message: warning, analyzed_at: Time.current)
     ComicPageHashJob.perform_later(book.id) if book.format.in?(%w[ cbz cbr ])
     # Enrichment organizes the file once done, so a book never lands in "Unknown Author" first.
     if enrich
@@ -54,6 +56,41 @@ class BookAnalysisJob < ApplicationJob
     Book.browsable.where("json_extract(metadata_sources, '$.authors') IS NULL OR format = 'pdf'").in_batches(of: 500) do |batch|
       ActiveJob.perform_all_later(batch.map { new(_1) })
     end
+  end
+
+  # PDFs that failed on a broken cross-reference table before the Poppler fallback existed.
+  # Re-analyzed once, on upgrade (idempotent: a still unreadable file fails again).
+  def self.reanalyze_malformed_pdfs
+    Book.problem_files.where(format: "pdf", error_message: Book::PDF_MALFORMED).in_batches(of: 500) do |batch|
+      books = batch.to_a
+      batch.update_all(status: "pending", updated_at: Time.current)
+      ActiveJob.perform_all_later(books.map { new(_1) })
+    end
+  end
+
+  # Authors and titles read from files before tool names and placeholders were rejected
+  # ("CBZ and CBR to PDF Converter", "Administrator"...). Only file values go: a user edit is never
+  # touched. The authors left without books are deleted, and the books are analyzed again: path
+  # metadata, enrichment, then organizing fill the gaps. Idempotent.
+  def self.drop_junk_file_metadata
+    orphan_candidates = []
+    books = Book.where(removed_at: nil).includes(book_authors: :author)
+      .where("json_extract(metadata_sources, '$.authors') = 'file' OR json_extract(metadata_sources, '$.title') = 'file'")
+    books = books.find_each.filter_map do |book|
+      sources = book.metadata_sources.dup
+      junk = sources["authors"] == "file" ? book.book_authors.select { Extractors.junk_author?(_1.author.name, filename: book.relative_path) } : []
+      junk_title = sources["title"] == "file" && Extractors.junk_title?(book.title, filename: book.relative_path)
+      next if junk.empty? && !junk_title
+
+      orphan_candidates.concat(junk.map(&:author_id))
+      BookAuthor.where(id: junk.map(&:id)).delete_all
+      sources.delete("authors") if junk.size == book.book_authors.size
+      sources.delete("title") if junk_title
+      book.update_columns(metadata_sources: sources, enriched_at: nil, status: "pending")
+      book
+    end
+    Author.where(id: orphan_candidates).where.missing(:book_authors).delete_all
+    ActiveJob.perform_all_later(books.map { new(_1) })
   end
 
   private

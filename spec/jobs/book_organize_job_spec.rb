@@ -22,6 +22,13 @@ RSpec.describe BookOrganizeJob, :library_roots do
     expect(Pathname(library.path)).to exist
   end
 
+  it "never moves a failed book: its metadata was never read" do
+    book.update!(status: :failed, error_message: Book::PDF_MALFORMED)
+
+    described_class.perform_now(book)
+    expect(book.reload.relative_path).to eq("inbox/file.epub")
+  end
+
   it "is idempotent" do
     described_class.perform_now(book)
     expect { described_class.perform_now(book.reload) }.not_to(change { book.reload.updated_at })

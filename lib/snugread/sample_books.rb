@@ -82,7 +82,9 @@ module Snugread
     # security handler whose user password is unknown, so readers cannot open it.
     # `outline` is a list of [title, page] bookmarks.
     # text: false leaves the pages without a text layer, like a scanned comic.
-    def pdf(path, title:, author: "Unknown", pages: 3, info: nil, encrypted: false, outline: [], text: true)
+    # broken_xref: startxref points past the real table, as in files rewritten by some tools. pdf-reader
+    # rejects it (MalformedPDFError); Poppler and qpdf rebuild the table.
+    def pdf(path, title:, author: "Unknown", pages: 3, info: nil, encrypted: false, outline: [], text: true, broken_xref: false)
       path = prepare(path)
       outlines_id = 4 + (pages * 2)
       objects = [ "<< /Type /Catalog /Pages 2 0 R#{" /Outlines #{outlines_id} 0 R" if outline.any?} >>",
@@ -114,7 +116,7 @@ module Snugread
       xref = out.bytesize
       out << "xref\n0 #{objects.size + 1}\n0000000000 65535 f \n"
       offsets.each { |o| out << format("%010d 00000 n \n", o) }
-      out << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R /Info 3 0 R#{encrypted ? " /Encrypt #{objects.size} 0 R /ID [<00> <00>]" : ""} >>\nstartxref\n#{xref}\n%%EOF\n"
+      out << "trailer\n<< /Size #{objects.size + 1} /Root 1 0 R /Info 3 0 R#{encrypted ? " /Encrypt #{objects.size} 0 R /ID [<00> <00>]" : ""} >>\nstartxref\n#{broken_xref ? out.bytesize + 4096 : xref}\n%%EOF\n"
       path.binwrite(out)
       path
     end

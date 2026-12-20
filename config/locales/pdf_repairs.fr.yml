@@ -1,0 +1,18 @@
+---
+fr:
+  books:
+    pdf_repairs:
+      create:
+        queued: Réparation en attente
+  pdf_repairs:
+    action:
+      read_only: 'Cette bibliothèque est en lecture seule : SnugRead ne modifie jamais ses fichiers. Réparez le fichier avec un outil PDF, puis relancez l''analyse de la bibliothèque.'
+      repair: Tenter de réparer
+      repair_file: Tenter de réparer %{path}
+    banner:
+      failed: La réparation réécrit le fichier avec qpdf, puis le relit. L'original est sauvegardé avant.
+      ready: SnugRead l'a lu avec un lecteur de secours, certaines informations peuvent manquer. La réparation réécrit le fichier avec qpdf ; l'original est sauvegardé avant.
+      ready_title: Ce fichier PDF est endommagé
+    toast:
+      failed: "%{title} n'a pas pu être réparé. Le fichier d'origine est intact."
+      repaired: "%{title} réparé, nouvelle lecture en cours"

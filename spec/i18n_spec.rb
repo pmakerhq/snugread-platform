@@ -19,6 +19,18 @@ RSpec.describe I18n do
     expect(i18n.non_normalized_paths).to be_empty, "Run `i18n-tasks normalize' to fix"
   end
 
+  # Failed books store "extractors.errors.<key>" and Book#error_reason translates it on display: a
+  # key missing in one locale shows the generic reason there instead of the real one.
+  it "translates every error key the extractors can store, in English and French" do
+    sources = Rails.root.glob("app/**/*.rb").map(&:read).join("\n")
+    keys = sources.scan(/(?:UnreadableFile|DrmProtected)\.new\(([^)]*)\)/).flatten.flat_map { _1.scan(/:([a-z_]+)/).flatten }
+    keys += [ "drm_protected" ] + sources.scan(/warning: :([a-z_]+)/).flatten
+    expect(keys).to include("pdf_malformed", "archive_unreadable", "missing_container")
+    keys.uniq.each do |key|
+      %i[ en fr ].each { |locale| expect(described_class.exists?("extractors.errors.#{key}", locale)).to be(true), "extractors.errors.#{key} is missing in #{locale}" }
+    end
+  end
+
   it "has consistent interpolations" do
     expect(inconsistent_interpolations).to be_empty, "Run `i18n-tasks check-consistent-interpolations' to show them"
   end

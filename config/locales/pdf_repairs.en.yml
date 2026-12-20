@@ -1,0 +1,18 @@
+---
+en:
+  books:
+    pdf_repairs:
+      create:
+        queued: Repair queued
+  pdf_repairs:
+    action:
+      read_only: 'This library is read-only: SnugRead never changes its files. Repair the file with a PDF tool, then rescan the library.'
+      repair: Try to repair
+      repair_file: Try to repair %{path}
+    banner:
+      failed: Repairing rewrites the file with qpdf, then reads it again. The original is backed up first.
+      ready: SnugRead read it with a fallback reader, so some details may be missing. Repairing rewrites the file with qpdf; the original is backed up first.
+      ready_title: This PDF file is damaged
+    toast:
+      failed: "%{title} could not be repaired. The original file is untouched."
+      repaired: "%{title} repaired, reading it again"

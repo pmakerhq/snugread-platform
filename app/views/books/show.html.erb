@@ -43,7 +43,16 @@
         <p><%= render Sr::StatusPillComponent.new(status: @book.live_state) %></p>
       <% end %>
       <%# Raw failure reasons can name server paths: admins only, members see the pill. %>
-      <% if @book.failed? && Current.user.admin? %>
+      <% if Current.user.admin? && @book.repairable_pdf? %>
+        <div class="sr-banner sr-banner--warning max-w-prose">
+          <%= sr_icon "exclamation-triangle" %>
+          <div class="sr-banner__body gap-3">
+            <p class="sr-banner__title"><%= @book.failed? ? @book.error_reason : t("pdf_repairs.banner.ready_title") %></p>
+            <p><%= @book.failed? ? t("pdf_repairs.banner.failed") : t("pdf_repairs.banner.ready") %></p>
+            <div class="flex flex-wrap items-center gap-3"><%= render "books/pdf_repair_action", book: @book %></div>
+          </div>
+        </div>
+      <% elsif @book.failed? && Current.user.admin? %>
         <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted">
           <span><%= @book.error_reason %></span>
           <%= link_to t("books.show.problem_files"), problem_files_path(library_id: @book.library_id), class: "sr-link" %>

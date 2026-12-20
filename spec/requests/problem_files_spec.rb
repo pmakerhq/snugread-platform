@@ -20,6 +20,16 @@ RSpec.describe "Problem files", :library_roots do
       expect(response.body).not_to include(library.path)
     end
 
+    it "translates a stored error key without showing the raw key, and offers a repair for a damaged PDF" do
+      pdf = create(:book, library: library, status: "failed", format: "pdf", relative_path: "papyrus.pdf", error_message: Book::PDF_MALFORMED)
+
+      get problem_files_path
+
+      expect(response.body).to include("The PDF is damaged").and include("Try to repair papyrus.pdf")
+      expect(response.body).to include(book_pdf_repair_path(pdf))
+      expect(response.body).not_to include(Book::PDF_MALFORMED)
+    end
+
     it "filters by library" do
       other = create(:book, library: create(:library), status: "failed", relative_path: "other.epub")
 

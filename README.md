@@ -193,8 +193,8 @@ the specs, is served at `/api-docs`.
 
 ## Development
 
-Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn, plus `libvips`, `poppler-utils`
-and `libarchive-tools` for image and PDF processing.
+Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn, plus `libvips`, `poppler-utils`,
+`qpdf` (PDF repair) and `libarchive-tools` for image and PDF processing.
 
 ```sh
 bin/setup      # install dependencies, prepare the database, start the server

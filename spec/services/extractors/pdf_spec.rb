@@ -68,6 +68,32 @@ RSpec.describe Extractors::Pdf do
       expect { described_class.call(path) }.to raise_error(Extractors::UnreadableFile) { |e| expect(e.key).to eq(:pdf_malformed) }
     end
 
+    describe "broken cross-reference table", skip: (Open3.capture2e("pdfinfo", "-v").last.nil? rescue "pdfinfo is not installed") do
+      let(:path) { sample_books.pdf(dir.join("rewritten.pdf"), title: "Le Papyrus de Cesar", author: "Rene Goscinny; Albert Uderzo", pages: 2, broken_xref: true) }
+
+      it "is rejected by pdf-reader the way real files are" do
+        expect { PDF::Reader.new(path.to_s) }.to raise_error(PDF::Reader::MalformedPDFError, /xref table not found/)
+      end
+
+      it "falls back to Poppler: info dictionary and page count, with the pdf_malformed warning" do
+        expect(described_class.call(path)).to have_attributes(
+          title: "Le Papyrus de Cesar", authors: [ a_hash_including(name: "Rene Goscinny"), a_hash_including(name: "Albert Uderzo") ],
+          page_count: 2, published_on: nil, warning: :pdf_malformed
+        )
+      end
+
+      it "reads subject and keywords, never the creation date" do
+        path = sample_books.pdf(dir.join("info.pdf"), title: "x", broken_xref: true,
+          info: "/Title #{hex16('Astérix')} /Subject (A tale.) /Keywords (sea, ships) /CreationDate (D:20010203120000+01'00')")
+        expect(described_class.call(path)).to have_attributes(title: "Astérix", description: "A tale.", subjects: %w[sea ships], published_on: nil)
+      end
+
+      it "raises pdf_malformed when Poppler cannot open it either" do
+        allow(Open3).to receive(:popen3).and_raise(Errno::ENOENT)
+        expect { described_class.call(path) }.to raise_error(Extractors::UnreadableFile) { |e| expect(e.key).to eq(:pdf_malformed) }
+      end
+    end
+
     it "raises UnreadableFile for a truncated PDF" do
       path = sample_books.pdf(dir.join("cut.pdf"), title: "Cut")
       path.binwrite(path.binread.byteslice(0, 120))

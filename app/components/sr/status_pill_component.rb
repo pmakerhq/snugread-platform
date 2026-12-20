@@ -11,10 +11,11 @@ module Sr
       extracting_cover: [ "info", "photo" ],
       enriching: [ "info", "cloud-arrow-down" ],
       organizing: [ "info", "folder-open" ],
+      repairing: [ "info", "arrow-path" ],
       ready: [ "success", "check-circle" ]
     }.freeze
 
-    BUSY = %i[ analyzing extracting_cover enriching organizing ].freeze
+    BUSY = %i[ analyzing extracting_cover enriching organizing repairing ].freeze
 
     def initialize(status:, label: nil)
       raise ArgumentError, "unknown status #{status}" unless STATUSES.key?(status.to_sym)
