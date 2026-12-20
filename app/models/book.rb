@@ -100,6 +100,8 @@ class Book < ApplicationRecord
   PDF_MALFORMED = "extractors.errors.pdf_malformed".freeze
 
   ENRICHMENT_SOURCES = %w[ open_library google_books bnf ].freeze
+  # How an ISBN was identified (Identification, Enrichment::CoverMatch): the source of the isbn field.
+  IDENTIFICATION_SOURCES = %w[ isbn_text isbn_barcode ocr cover_match ].freeze
 
   SORTS = {
     "title" => "books.sort_title COLLATE NOCASE, books.id",

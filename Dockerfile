@@ -16,7 +16,8 @@ WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libarchive-tools libjemalloc2 libvips poppler-utils qpdf sqlite3 && \
+    apt-get install --no-install-recommends -y curl libarchive-tools libjemalloc2 libvips poppler-utils qpdf sqlite3 \
+      tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra zbar-tools && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 

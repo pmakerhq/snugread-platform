@@ -23,6 +23,10 @@ FileUtils.chdir APP_ROOT do
   #   FileUtils.cp "config/database.yml.sample", "config/database.yml"
   # end
 
+  # Optional: books without ISBN are identified from their barcode (zbarimg) and scanned text (tesseract).
+  missing = %w[ zbarimg tesseract ].reject { system("command -v #{_1} > /dev/null") }
+  puts "\n== Optional: install zbar and tesseract (missing: #{missing.join(", ")}) to identify scanned books ==" if missing.any?
+
   puts "\n== Preparing database =="
   system! "bin/rails db:prepare"
   system! "bin/rails db:reset" if ARGV.include?("--reset")

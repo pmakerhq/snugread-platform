@@ -129,6 +129,57 @@ RSpec.describe Enrichment::Run, :library_roots do
     end
   end
 
+  describe "identification" do
+    let(:comic) do
+      create(:book, library: book.library, format: "cbz", relative_path: "scan.cbz", isbn: nil).tap do
+        _1.assign_metadata(Extractors::Result.new(title: "scan"), source: "path")
+      end
+    end
+
+    it "looks up the ISBN identified from the file, recorded with its evidence" do
+      allow(Identification).to receive(:call).and_return(Identification::Result.new(isbn: EnrichmentStubs::ISBN, evidence: "isbn_barcode", position: nil))
+
+      expect(described_class.call(comic)).to be_positive
+      expect(comic.reload).to have_attributes(isbn: EnrichmentStubs::ISBN, title: "Pride and Prejudice")
+      expect(comic.metadata_sources).to include("isbn" => "isbn_barcode", "title" => "open_library")
+    end
+
+    it "identifies a book by its cover when the lookups give no ISBN" do
+      allow(Identification).to receive(:call).and_return(nil)
+      attach_cover(comic)
+      comic.update!(metadata_sources: comic.metadata_sources.merge("cover" => "file"))
+      allow(Enrichment::CoverMatch).to receive(:call).with(kind_of(String), query: "scan", language: nil).and_return(EnrichmentStubs::ISBN)
+
+      described_class.call(comic)
+      expect(comic.reload).to have_attributes(isbn: EnrichmentStubs::ISBN, title: "Pride and Prejudice")
+      expect(comic.metadata_sources).to include("isbn" => "cover_match")
+    end
+
+    it "leaves tool names out of the cover search" do
+      allow(Identification).to receive(:call).and_return(nil)
+      comic.assign_metadata(Extractors::Result.new(series: "Astérix", authors: [ { name: "CBZ and CBR to PDF Converter", sort_name: nil, role: "author" } ]), source: "path")
+      attach_cover(comic)
+      comic.update!(metadata_sources: comic.metadata_sources.merge("cover" => "file"))
+      allow(Enrichment::CoverMatch).to receive(:call).and_return(nil)
+
+      described_class.call(comic)
+      expect(Enrichment::CoverMatch).to have_received(:call).with(kind_of(String), query: "Astérix scan", language: nil)
+    end
+
+    it "never identifies a book that has an ISBN, nor matches a cover that came from a lookup" do
+      allow(Identification).to receive(:call)
+      allow(Enrichment::CoverMatch).to receive(:call)
+      described_class.call(book)
+
+      attach_cover(comic)
+      comic.update!(metadata_sources: comic.metadata_sources.merge("cover" => "google_books"))
+      described_class.call(comic)
+
+      expect(Identification).to have_received(:call).once
+      expect(Enrichment::CoverMatch).not_to have_received(:call)
+    end
+  end
+
   it "does nothing for a book without ISBN, title or author" do
     expect(described_class.call(create(:book, library: book.library))).to eq(0)
     expect(a_request(:any, /.*/)).not_to have_been_made

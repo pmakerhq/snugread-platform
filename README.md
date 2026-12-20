@@ -194,7 +194,10 @@ the specs, is served at `/api-docs`.
 ## Development
 
 Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn, plus `libvips`, `poppler-utils`,
-`qpdf` (PDF repair) and `libarchive-tools` for image and PDF processing.
+`qpdf` (PDF repair) and `libarchive-tools` for image and PDF processing. Optional: `zbar` (`zbarimg`) and
+`tesseract` with its French and English data identify books without ISBN offline, from the back-cover barcode
+and scanned pages (`brew install zbar tesseract tesseract-lang`, or `apt install zbar-tools tesseract-ocr-fra`);
+a missing tool only skips its step. The Docker image ships them.
 
 ```sh
 bin/setup      # install dependencies, prepare the database, start the server

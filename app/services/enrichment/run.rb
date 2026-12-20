@@ -1,6 +1,8 @@
 module Enrichment
   # Completes the blank metadata of one book from Open Library, then Google Books, then the BnF. The book is
-  # always re-read first. A rate-limited or failing provider never holds the others back: what the rest
+  # always re-read first. A book without ISBN is first identified offline from its own pages (Identification),
+  # then, when the lookups still give no ISBN, by its cover (CoverMatch): a found ISBN is recorded with its
+  # evidence as source and drives an exact lookup. A rate-limited or failing provider never holds the others back: what the rest
   # found is applied, and Unavailable is raised only when no provider could be asked. Values are written through Book#assign_metadata with the provider as
   # source, so user-locked and file-read fields are never replaced. Returns how many fields changed.
   class Run
@@ -15,12 +17,15 @@ module Enrichment
 
     def call
       before = snapshot
+      @book.analyzing = true
+      identify
       results = lookups
+      if @book.isbn.blank? && results.values.none?(&:isbn) && (isbn = cover_match)
+        record(isbn, "cover_match")
+        results = lookups
+      end
       # Nobody could be asked: the job tries again once a provider has cooled down.
       raise Unavailable, @retry_at if @retry_at && !@asked
-      return 0 if results.empty?
-
-      @book.analyzing = true
       merge(results).each { |source, fields| @book.assign_metadata(Extractors::Result.new(**fields), source:) if fields.any? }
       before.zip(snapshot).count { _1 != _2 }
     ensure
@@ -28,11 +33,45 @@ module Enrichment
     end
 
     private
+      # The ISBN printed in, or scanned from, the file. Kept a day per file version: a lookup retried after
+      # a cooldown does not scan the pages again.
+      def identify
+        return if @book.isbn.present? || @book.locked_fields.include?("isbn")
+
+        found = Rails.cache.fetch([ "identification", @book.id, @book.checksum ], expires_in: 1.day) { Identification.call(@book)&.to_h }
+        return unless found
+
+        @hint = found[:position]
+        record(found[:isbn], found[:evidence]) if found[:isbn]
+      end
+
+      def record(isbn, evidence)
+        @book.assign_metadata(Extractors::Result.new(isbn:), source: evidence)
+      end
+
+      # Only the book's own cover (read from the file) can identify it.
+      def cover_match
+        return unless @book.cover.attached? && %w[ file user ].include?(@book.metadata_sources["cover"])
+        return if @book.locked_fields.include?("isbn") || Enrichment.cooling_until(CoverMatch::SOURCE)
+
+        # Tool names and placeholders left by an older import never reach the query.
+        title = @book.title unless Extractors.junk_title?(@book.title, filename: @book.relative_path)
+        query = [ @book.series&.name, title, author_name, (@hint if @book.series_position.nil?) ].compact.uniq.join(" ")
+        CoverMatch.call(@book.cover.download, query:, language: @book.language) if query.present?
+      rescue RateLimited, TemporaryError => e
+        Rails.logger.info("Enrichment: cover match cooling down: #{e.message}")
+        @retry_at = [ @retry_at, Enrichment.cool_down(CoverMatch::SOURCE, e) ].compact.min
+        nil
+      end
+
+      # First author that is a person: tool names left by an older import are never searched.
+      def author_name = @book.authors.map(&:name).find { !Extractors.junk_author?(_1, filename: @book.relative_path) }
+
       # { "open_library" => Result, ... } for the providers that found the book.
       def lookups
         clients = PROVIDERS.transform_values(&:new)
         isbn = Extractors::Isbn.normalize(@book.isbn)
-        author = @book.authors.first&.name
+        author = author_name
         # A comic without author is looked up by series and title (the BnF only).
         series = @book.series&.name if @book.comic_like?
         return {} unless isbn || (@book.title.present? && (author || series))
