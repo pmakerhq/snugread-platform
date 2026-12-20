@@ -3,6 +3,7 @@
 # Table name: books
 #
 #  id                        :integer          not null, primary key
+#  activity                  :string
 #  analyzed_at               :datetime
 #  checksum                  :string(64)       not null
 #  description               :text

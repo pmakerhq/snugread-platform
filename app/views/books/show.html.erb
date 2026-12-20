@@ -39,8 +39,8 @@
         <p><%= render DuplicateBadgeComponent.new(kept_book: kept, href: book_path(kept)) %></p>
       <% end %>
       <%= render Sr::ReadStatusBadgeComponent.new(book: @book, read_status: read_status) %>
-      <% if @book.pending? %>
-        <p><span class="sr-pill sr-pill--info"><%= sr_icon "arrow-path", small: true %><%= t("browse.processing") %></span></p>
+      <% if @book.live_state != :ready %>
+        <p><%= render Sr::StatusPillComponent.new(status: @book.live_state) %></p>
       <% end %>
     </div>
 

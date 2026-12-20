@@ -5,6 +5,7 @@
 # Table name: books
 #
 #  id                        :integer          not null, primary key
+#  activity                  :string
 #  analyzed_at               :datetime
 #  checksum                  :string(64)       not null
 #  description               :text
@@ -91,6 +92,11 @@ class Book < ApplicationRecord
                     "cbr" => "application/vnd.comicbook-rar", "mobi" => "application/x-mobipocket-ebook",
                     "azw3" => "application/vnd.amazon.ebook" }.freeze
 
+  # What open pages show: the pill, the title and authors lines, the cover.
+  LIVE_COLUMNS = %w[ status activity title removed_at analyzed_at ].freeze
+  # Steps of the background work, shown in the status pill; nil when nothing runs.
+  ACTIVITIES = %w[ analyzing extracting_cover organizing ].freeze
+
   ENRICHMENT_SOURCES = %w[ open_library google_books ].freeze
 
   SORTS = {
@@ -108,8 +114,11 @@ class Book < ApplicationRecord
   before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
   after_update_commit :detect_duplicates_later, if: -> { saved_changes.keys.intersect?(%w[ checksum isbn duplicate_key removed_at ]) }
   after_update_commit :broadcast_library_refresh, if: :saved_change_to_status?
+  after_create_commit { Books::LiveUpdates.notify }
+  after_update_commit(if: -> { saved_changes.keys.intersect?(LIVE_COLUMNS) }) { Books::LiveUpdates.notify }
+  after_destroy_commit { Books::LiveUpdates.notify }
   # Open book pages morph to the new metadata and cover, whoever changed them (a rescan, an edit).
-  after_update_commit -> { broadcast_refresh_to([ self, :metadata ]) }, if: -> { saved_change_to_analyzed_at? || saved_change_to_metadata_sources? }
+  after_update_commit -> { broadcast_refresh_to([ self, :metadata ]) }, if: -> { saved_change_to_analyzed_at? || saved_change_to_metadata_sources? || saved_change_to_status? }
   after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }
 
   # What browse pages list: failed, missing and removed books stay out (the scanner owns those states).
@@ -186,6 +195,20 @@ class Book < ApplicationRecord
 
   # Position without a useless ".0": 2 or 1.5.
   def series_position_label = series_position&.to_s("F")&.delete_suffix(".0")
+
+  # What the status pill shows: the running step, else the status.
+  def live_state
+    return :failed if failed?
+    return activity.to_sym if activity.present?
+
+    pending? ? :queued : :ready
+  end
+
+  # Records the step a job is on without touching updated_at, and tells open pages.
+  def track(step)
+    update_columns(activity: step&.to_s)
+    Books::LiveUpdates.notify
+  end
 
   def browsable? = ready? && removed_at.nil?
 

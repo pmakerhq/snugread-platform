@@ -51,7 +51,6 @@ en:
       next: Next
       page: Page %{page} of %{pages}
       previous: Previous
-    processing: Processing
     read: Read
     roles:
       ann: annotator

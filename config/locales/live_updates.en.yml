@@ -1,0 +1,18 @@
+---
+en:
+  sr:
+    activity_indicator_component:
+      failed:
+        one: failed
+        other: failed
+      failures: Failed
+      label: Background work
+      problem_files: Open problem files
+      running: In progress
+      summary: Analyzing %{done} of %{total} books
+      working: Books are being analyzed
+    status_pill:
+      extracting_cover: Extracting cover
+      organizing: Organizing
+      queued: Queued
+      ready: Ready

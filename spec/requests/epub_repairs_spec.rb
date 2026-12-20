@@ -9,7 +9,7 @@ RSpec.describe "EpubRepairs", :library_roots do
 
     it "lists repairs with a status word, filtered by status and library" do
       create(:epub_repair, book: book, status: "repaired", fixes: [ { code: "missing_language", entry: "OEBPS/content.opf", detail: "added" } ])
-      other = create(:book, title: "Persuasion")
+      other = create(:book, title: "Persuasion", status: "ready")
       create(:epub_repair, book: other, status: "failed")
 
       get epub_repairs_path

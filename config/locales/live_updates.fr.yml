@@ -1,0 +1,18 @@
+---
+fr:
+  sr:
+    activity_indicator_component:
+      failed:
+        one: échec
+        other: échecs
+      failures: En échec
+      label: Travaux en arrière-plan
+      problem_files: Ouvrir les fichiers à problème
+      running: En cours
+      summary: Analyse de %{done} livres sur %{total}
+      working: Des livres sont en cours d'analyse
+    status_pill:
+      extracting_cover: Extraction de la couverture
+      organizing: Rangement
+      queued: En attente
+      ready: Prêt

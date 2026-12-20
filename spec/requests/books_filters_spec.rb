@@ -3,10 +3,10 @@ require "rails_helper"
 RSpec.describe "Book filters, saved filters and shelves", :library_roots, type: :request do
   let(:user) { create(:user) }
   let(:other_user) { create(:user) }
-  let(:french) { create(:book, title: "Emma", sort_title: "emma", language: "fr", format: "epub") }
+  let(:french) { create(:book, title: "Emma", sort_title: "emma", language: "fr", format: "epub", status: "ready") }
 
   before do
-    create(:book, title: "Zorro", sort_title: "zorro", language: "en", format: "pdf")
+    create(:book, title: "Zorro", sort_title: "zorro", language: "en", format: "pdf", status: "ready")
     french
   end
 

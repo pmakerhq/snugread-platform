@@ -46,7 +46,7 @@ RSpec.describe "Browse", :library_roots, type: :request do
     end
 
     describe "library page" do
-      it "lists browsable books only, with a Processing badge for pending ones" do
+      it "lists browsable books only, with a Queued pill for pending ones" do
         add_book("Emma")
         add_book("Pending Book", status: "pending")
         add_book("Failed Book", status: "failed")
@@ -55,7 +55,7 @@ RSpec.describe "Browse", :library_roots, type: :request do
 
         get library_path(library.slug)
 
-        expect(response.body).to include("Emma").and include("Pending Book").and include("Processing")
+        expect(response.body).to include("Emma").and include("Pending Book").and include("Queued")
         expect(response.body).not_to include("Failed Book", "Missing Book", "Removed Book")
       end
 

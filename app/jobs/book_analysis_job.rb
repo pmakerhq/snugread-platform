@@ -13,23 +13,26 @@ class BookAnalysisJob < ApplicationJob
     return if book.missing?
 
     book.analyzing = true
+    book.track(:analyzing)
     result = Extractors.for(book.format)&.call(book.absolute_path)
+    book.track(:extracting_cover) if result&.cover
     book.assign_metadata(result, source: "file") if result
     book.assign_metadata(path_inference(book), source: "path")
     count_words(book)
-    book.update!(status: :ready, error_message: nil, analyzed_at: Time.current)
+    book.update!(status: :ready, activity: nil, error_message: nil, analyzed_at: Time.current)
     ComicPageHashJob.perform_later(book.id) if book.format.in?(%w[ cbz cbr ])
     BookOrganizeJob.perform_later(book) if book.library.managed?
     # Opt-in: no book data leaves the server unless the admin enabled it.
     MetadataEnrichmentJob.perform_later(book.id) if ENV["SNUGREAD_AUTO_ENRICH"] == "true" && book.enriched_at.nil?
     DuplicateDetectionJob.perform_later(book.id)
   rescue *TRANSIENT_ERRORS
+    book.track(nil) # back to queued while retry_on waits
     raise
   rescue Extractors::UnreadableFile => e
     # Stable i18n key, translated at display time by Book#error_reason.
-    book.update!(status: :failed, error_message: "extractors.errors.#{e.key}", analyzed_at: Time.current)
+    book.update!(status: :failed, activity: nil, error_message: "extractors.errors.#{e.key}", analyzed_at: Time.current)
   rescue StandardError => e
-    book.update!(status: :failed, error_message: "#{e.class}: #{e.message}".truncate(500), analyzed_at: Time.current)
+    book.update!(status: :failed, activity: nil, error_message: "#{e.class}: #{e.message}".truncate(500), analyzed_at: Time.current)
   ensure
     result&.cover&.fetch(:io)&.close
     book.analyzing = false

@@ -51,7 +51,6 @@ fr:
       next: Suivant
       page: Page %{page} sur %{pages}
       previous: Précédent
-    processing: Analyse en cours
     read: Lire
     roles:
       ann: annotateur
