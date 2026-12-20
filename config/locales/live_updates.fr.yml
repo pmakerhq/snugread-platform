@@ -12,6 +12,7 @@ fr:
       summary: Analyse de %{done} livres sur %{total}
       working: Des livres sont en cours d'analyse
     status_pill:
+      enriching: Recherche des métadonnées
       extracting_cover: Extraction de la couverture
       organizing: Rangement
       queued: En attente

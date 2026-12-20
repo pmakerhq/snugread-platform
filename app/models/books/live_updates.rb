@@ -19,9 +19,10 @@ module Books
         LiveUpdatesJob.set(wait: WINDOW).perform_later
       end
 
-      # Books still waiting or being worked on, and how many of that batch are already done.
+      # Books still waiting or being worked on, and how many of that batch are already done. The
+      # metadata lookup is left to the book pills: rate limits can stretch it over hours.
       def activity
-        busy = Book.where(removed_at: nil).where("books.status = 'pending' OR books.activity IS NOT NULL")
+        busy = Book.where(removed_at: nil).where("books.status = 'pending' OR (books.activity IS NOT NULL AND books.activity != 'enriching')")
         total_busy = busy.count
         return Activity.new(total: 0, done: 0, failed: 0, running: [], failures: []) if total_busy.zero?
 

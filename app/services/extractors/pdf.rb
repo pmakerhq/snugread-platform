@@ -28,8 +28,7 @@ module Extractors
         authors: split(text(info[:Author]), /;/).map { { name: SortName.display_person(_1), sort_name: SortName.person(_1), role: "author" } },
         description: text(info[:Subject], junk: false),
         subjects: split(text(info[:Keywords], junk: false), /[,;]/).uniq(&:downcase),
-        # Low confidence: the creation date is rarely the publication date.
-        published_on: creation_date(info[:CreationDate]),
+        # No published_on: CreationDate is when the file (often a scan) was made, not the book.
         page_count: reader.page_count,
         cover: render_cover
       )
@@ -59,17 +58,6 @@ module Extractors
         utf8 = bytes.dup.force_encoding("UTF-8")
         utf8.valid_encoding? ? utf8 : bytes.force_encoding("Windows-1252").encode("UTF-8", invalid: :replace, undef: :replace)
       end
-    end
-
-    # "D:20010101120000+01'00'", "D:2001" => Date; junk, years before 1900 and future dates => nil.
-    def creation_date(raw)
-      year, month, day = decode(raw).match(/\A\s*(?:D:)?(\d{4})(\d{2})?(\d{2})?/)&.captures&.map { _1&.to_i }
-      return unless year && year >= 1900
-
-      date = Date.new(year, month || 1, day || 1)
-      date unless date > Date.current
-    rescue Date::Error
-      nil
     end
 
     def render_cover

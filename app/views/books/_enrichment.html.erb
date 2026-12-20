@@ -1,5 +1,5 @@
 <%# Status and action of the "Find missing metadata" button. Replaced in place by the controller and by the job's broadcast. %>
-<% queued = local_assigns[:queued] %>
+<% queued = local_assigns[:queued] || book.activity == "enriching" %>
 <% completed = local_assigns[:completed] %>
 <div id="<%= dom_id(book, :enrichment) %>" class="flex flex-wrap items-center gap-3">
   <% if queued %>

@@ -12,13 +12,14 @@ module BookLayout
 
   module_function
 
-  def relative_path(format:, title:, author: nil, series: nil, series_position: nil, year: nil)
+  # comic: lays out an image-only PDF like a CBZ.
+  def relative_path(format:, title:, author: nil, series: nil, series_position: nil, year: nil, comic: false)
     ext = format.to_s.downcase
     title = title.presence || "Unknown"
     author = author.presence || UNKNOWN_AUTHOR
     series = series.presence
 
-    if series && COMIC_FORMATS.include?(ext)
+    if series && (comic || COMIC_FORMATS.include?(ext))
       comic_path(series, series_position, title, ext)
     elsif series
       File.join(sanitize(author), sanitize(series), sanitize("#{series_label(series, series_position, title, pad: 2)}.#{ext}"))

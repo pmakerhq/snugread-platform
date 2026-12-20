@@ -12,6 +12,7 @@ en:
       summary: Analyzing %{done} of %{total} books
       working: Books are being analyzed
     status_pill:
+      enriching: Looking up metadata
       extracting_cover: Extracting cover
       organizing: Organizing
       queued: Queued

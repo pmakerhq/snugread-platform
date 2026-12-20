@@ -9,6 +9,7 @@ en:
       looking_up: Looking up…
       nothing_found: Nothing found
       source:
+        bnf: from the BnF catalogue
         google_books: from Google Books
         open_library: from Open Library
     enrichments:

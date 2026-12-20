@@ -4,6 +4,7 @@ module Books
   module ReadingTime
     WORDS_PER_MINUTE = 250
     COMIC_SECONDS_PER_PAGE = 15
+    # Text PDFs only: a scanned comic saved as PDF (image_only) reads at the comic rate.
     PDF_MINUTES_PER_PAGE = 2
     # Characters per minute for languages written without spaces; word_count then stores chars / 2.
     CHARACTERS_PER_MINUTE = 500
@@ -15,7 +16,7 @@ module Books
     def minutes_for(book)
       if book.word_count
         (book.word_count / WORDS_PER_MINUTE.to_f).ceil
-      elsif book.format_pdf? && book.page_count
+      elsif book.format_pdf? && !book.image_only? && book.page_count
         book.page_count * PDF_MINUTES_PER_PAGE
       elsif book.page_count
         (book.page_count * COMIC_SECONDS_PER_PAGE / 60.0).ceil

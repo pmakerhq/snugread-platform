@@ -17,6 +17,10 @@ RSpec.describe Books::ReadingTime do
     expect(minutes(format: "pdf", page_count: 10)).to eq(20)
   end
 
+  it "times an image-only PDF like a comic" do
+    expect(minutes(format: "pdf", page_count: 127, image_only: true)).to eq(32)
+  end
+
   it "prefers the word count over the page count" do
     expect(minutes(format: "pdf", page_count: 10, word_count: 500)).to eq(2)
   end

@@ -44,14 +44,26 @@ RSpec.describe MetadataEnrichmentJob, :library_roots do
     expect(book.reload).to have_attributes(status: "pending", enriched_at: be_present)
   end
 
+  it "shows the enriching step while it runs, and clears it after an unexpected error" do
+    allow(Enrichment::Run).to receive(:call) do
+      expect(book.reload.activity).to eq("enriching")
+      raise Enrichment::BlockedHost, "nope"
+    end
+    allow(Rails.logger).to receive(:error)
+
+    expect { described_class.perform_now(book.id) }.not_to raise_error
+    expect(book.reload).to have_attributes(activity: nil, enriched_at: be_present)
+  end
+
   describe "automatic pass" do
-    it "is only enqueued by the analysis when SNUGREAD_AUTO_ENRICH=true and the book was never enriched" do
+    it "is enqueued by the analysis unless SNUGREAD_AUTO_ENRICH=false, once per book" do
       allow(Extractors).to receive(:for).and_return(nil)
+      expect { BookAnalysisJob.perform_now(book) }.to have_enqueued_job(described_class).with(book.id)
+
+      stub_const("ENV", ENV.to_hash.merge("SNUGREAD_AUTO_ENRICH" => "false"))
       expect { BookAnalysisJob.perform_now(book) }.not_to have_enqueued_job(described_class)
 
       stub_const("ENV", ENV.to_hash.merge("SNUGREAD_AUTO_ENRICH" => "true"))
-      expect { BookAnalysisJob.perform_now(book) }.to have_enqueued_job(described_class).with(book.id)
-
       book.update!(enriched_at: Time.current)
       expect { BookAnalysisJob.perform_now(book) }.not_to have_enqueued_job(described_class)
     end

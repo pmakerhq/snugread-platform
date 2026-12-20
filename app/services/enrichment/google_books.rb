@@ -12,8 +12,10 @@ module Enrichment
       from_volume(volume, cover:)
     end
 
-    # Result of the first volume whose title and one author match exactly, or nil.
-    def search(title:, author:, cover: true)
+    # Result of the first volume whose title and one author match exactly, or nil (always without author).
+    def search(title:, author:, series: nil, cover: true)
+      return unless author
+
       volume = items(%(intitle:"#{title}" inauthor:"#{author}")).find do
         info = _1["volumeInfo"].to_h
         Matcher.match?(title:, author:, found_title: info["title"], found_authors: info["authors"])

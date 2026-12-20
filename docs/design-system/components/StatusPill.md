@@ -51,6 +51,7 @@ Status to look: `reading` uses `.sr-pill--reading` with book-open; `finished` `-
 | Active | None | |
 | Disabled | Not applicable | |
 | Loading | `analyzing` (info tone, refresh icon); the icon does not spin | `.sr-pill--info` |
+| Book steps | `Book#live_state`: `queued` (clock), `extracting_cover` (photo), `enriching` "Looking up metadata" (cloud-arrow-down), `organizing` (folder-open), all info tone | `.sr-pill--info` |
 | Error | `danger-soft` background, `danger` text and icon | `.sr-pill--danger` |
 | Success, reading, warning | `success-soft`, `accent-soft` or `warning-soft` background with matching text | `.sr-pill--success`, `--reading`, `--warning` |
 | Count | 2px by 8px padding, tabular numbers | `.sr-pill--count` |

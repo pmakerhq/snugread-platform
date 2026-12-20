@@ -9,11 +9,12 @@ module Sr
       # Per book, from Book#live_state.
       queued: [ nil, "clock" ],
       extracting_cover: [ "info", "photo" ],
+      enriching: [ "info", "cloud-arrow-down" ],
       organizing: [ "info", "folder-open" ],
       ready: [ "success", "check-circle" ]
     }.freeze
 
-    BUSY = %i[ analyzing extracting_cover organizing ].freeze
+    BUSY = %i[ analyzing extracting_cover enriching organizing ].freeze
 
     def initialize(status:, label: nil)
       raise ArgumentError, "unknown status #{status}" unless STATUSES.key?(status.to_sym)

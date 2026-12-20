@@ -27,6 +27,12 @@ services:
       SMTP_ENABLE_STARTTLS: ${SMTP_ENABLE_STARTTLS:-}
       MAILER_FROM: ${MAILER_FROM:-}
       SNUGREAD_HOST: ${SNUGREAD_HOST:-}
+      # Missing metadata (authors, publisher, cover...) is looked up after each import from Open Library,
+      # Google Books and the BnF catalogue: the title, author, series and ISBN of each book are sent to them.
+      # Set to false to keep everything on this server (admins can still click "Find missing metadata").
+      SNUGREAD_AUTO_ENRICH: ${SNUGREAD_AUTO_ENRICH:-}
+      # Optional: a Google Books API key; the shared keyless quota is often exhausted.
+      GOOGLE_BOOKS_API_KEY: ${GOOGLE_BOOKS_API_KEY:-}
       SNUGREAD_PROTOCOL: ${SNUGREAD_PROTOCOL:-}
 
 volumes:

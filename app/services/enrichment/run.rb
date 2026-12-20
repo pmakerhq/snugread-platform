@@ -1,10 +1,10 @@
 module Enrichment
-  # Completes the blank metadata of one book from Open Library, then Google Books. The book is
+  # Completes the blank metadata of one book from Open Library, then Google Books, then the BnF. The book is
   # always re-read first. Values are written through Book#assign_metadata with the provider as
   # source, so user-locked and file-read fields are never replaced. Returns how many fields changed.
   class Run
     FIELDS = %i[ title authors publisher published_on description language isbn cover ].freeze
-    PROVIDERS = { "open_library" => OpenLibrary, "google_books" => GoogleBooks }.freeze
+    PROVIDERS = { "open_library" => OpenLibrary, "google_books" => GoogleBooks, "bnf" => Bnf }.freeze
 
     def self.call(book) = new(book).call
 
@@ -21,7 +21,6 @@ module Enrichment
       @book.analyzing = true
       merge(results).each { |source, fields| @book.assign_metadata(Extractors::Result.new(**fields), source:) if fields.any? }
       changed = before.zip(snapshot).count { _1 != _2 }
-      BookOrganizeJob.perform_later(@book) if changed.positive? && @book.library.managed?
       # What one provider found is kept; the job retries the provider that was rate limited or down.
       raise @error if @error
       changed
@@ -35,12 +34,14 @@ module Enrichment
         clients = PROVIDERS.transform_values(&:new)
         isbn = Extractors::Isbn.normalize(@book.isbn)
         author = @book.authors.first&.name
-        return {} unless isbn || (@book.title.present? && author)
+        # A comic without author is looked up by series and title (the BnF only).
+        series = @book.series&.name if @book.comic_like?
+        return {} unless isbn || (@book.title.present? && (author || series))
 
         cover = cover_wanted?
         clients.each_with_object({}) do |(source, client), found|
           begin
-            result = isbn ? client.lookup(isbn:, cover:) : client.search(title: @book.title, author:, cover:)
+            result = isbn ? client.lookup(isbn:, cover:) : client.search(title: @book.title, author:, series:, cover:)
           rescue RateLimited, TemporaryError => e
             @error ||= e
             next

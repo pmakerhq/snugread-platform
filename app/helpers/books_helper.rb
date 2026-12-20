@@ -6,6 +6,7 @@ module BooksHelper
 
     # i18n-tasks-use t("books.enrichment.source.open_library")
     # i18n-tasks-use t("books.enrichment.source.google_books")
+    # i18n-tasks-use t("books.enrichment.source.bnf")
     tag.span(t("books.enrichment.source.#{source}"), class: "block text-sm text-ink-muted")
   end
 

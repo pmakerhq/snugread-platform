@@ -8,6 +8,7 @@ RSpec.describe Enrichment::Run, :library_roots do
     stub_open_library_cover("https://covers\.openlibrary\.org/b/isbn/#{EnrichmentStubs::ISBN}-L.jpg?default=false")
     stub_google_books
     stub_request(:get, "https://books.google.com/books/content").with(query: hash_including("zoom" => "1")).to_return(body: png)
+    stub_bnf
   end
 
   it "fills a book with only an ISBN: Open Library first, Google Books for the rest" do
@@ -63,6 +64,40 @@ RSpec.describe Enrichment::Run, :library_roots do
 
     expect { described_class.call(book) }.to raise_error(Enrichment::RateLimited)
     expect(book.reload.title).to eq("Pride and Prejudice")
+  end
+
+  describe "comics without ISBN or author" do
+    let(:comic) do
+      create(:book, library: book.library, format: "cbz", relative_path: "Ariol - Les trois baudets.cbz", isbn: nil).tap do
+        _1.assign_metadata(Extractors::Result.new(title: "Les trois baudets", series: "Ariol"), source: "path")
+      end
+    end
+
+    it "asks the BnF only, by series and title, and fills authors and publisher" do
+      stub_bnf("bnf_ariol")
+
+      expect(described_class.call(comic)).to be_positive
+
+      expect(comic.reload.authors.map(&:name)).to eq([ "Emmanuel Guibert", "Marc Boutavant" ])
+      expect(comic).to have_attributes(title: "Les trois baudets", publisher: "BD kids", language: "fr", isbn: "9782747044622")
+      expect(comic.metadata_sources).to include("authors" => "bnf", "series" => "path")
+      expect(a_request(:get, /openlibrary|googleapis/)).not_to have_been_made
+    end
+
+    it "applies nothing when the BnF title differs" do
+      stub_bnf("bnf_ariol")
+      comic.assign_metadata(Extractors::Result.new(title: "Une jolie vache"), source: "path")
+
+      expect(described_class.call(comic)).to eq(0)
+      expect(comic.reload.authors).to be_empty
+    end
+
+    it "is skipped for a book that is not a comic" do
+      comic.update!(format: "epub")
+
+      expect(described_class.call(comic)).to eq(0)
+      expect(a_request(:any, /.*/)).not_to have_been_made
+    end
   end
 
   it "does nothing for a book without ISBN, title or author" do

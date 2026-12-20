@@ -1,6 +1,8 @@
 require "rails_helper"
 
 RSpec.describe BookAnalysisJob, :library_roots do
+  include ActiveJob::TestHelper
+
   let(:book) { create(:book, library: create(:library)) }
 
   it "marks a book ready when no extractor exists" do
@@ -98,6 +100,46 @@ RSpec.describe BookAnalysisJob, :library_roots do
       expect(book).to have_attributes(title: "Field Guide", page_count: 5)
       expect(book.authors.map(&:name)).to eq([ "Ada Marlowe" ])
       expect(book.cover).to be_attached if system("pdftoppm", "-v", out: File::NULL, err: File::NULL)
+    end
+
+    it "names an image-only CBZ from its file name, then enrichment finds the authors and files it under its series" do
+      book = epub_book("Ariol - Les trois baudets.cbz", format: "cbz") { |path| build_cbz(path) }
+      create(:book, library:, relative_path: "other.epub").assign_metadata(Extractors::Result.new(series: "Ariol"), source: "file")
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(title: "Les trois baudets", series_position: nil, activity: "enriching")
+      expect(book.series.name).to eq("Ariol")
+      expect(book.relative_path).to eq("Ariol - Les trois baudets.cbz")
+
+      stub_bnf("bnf_ariol")
+      perform_enqueued_jobs(only: [ MetadataEnrichmentJob, BookOrganizeJob ]) { MetadataEnrichmentJob.perform_now(book.id) }
+      expect(book.reload.authors.map(&:name)).to eq([ "Emmanuel Guibert", "Marc Boutavant" ])
+      expect(book.relative_path).to eq("Ariol/Ariol - Les trois baudets.cbz")
+      expect(File).to exist(book.absolute_path)
+    end
+
+    it "times and names an image-only PDF like a comic and ignores its creation date" do
+      book = epub_book("Ariol - Ce nigaud d agneau.pdf", format: "pdf") do |path|
+        Snugread::SampleBooks.pdf(path, title: "x", pages: 127, text: false, info: "/Producer (iLovePDF) /CreationDate (D:20200101000000Z)")
+      end
+
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(image_only: true, page_count: 127, estimated_reading_minutes: 32, published_on: nil, title: "Ce nigaud d agneau")
+      expect(book.series.name).to eq("Ariol")
+      expect(book).to be_comic_like
+    end
+
+    it "repairs books analyzed before: series from the organizer's old name, no PDF creation date" do
+      path = "Unknown Author/Ariol - Le canard cale (2020)/Ariol - Le canard cale - Unknown Author.pdf"
+      book = epub_book(path, format: "pdf") { |file| Snugread::SampleBooks.pdf(file, title: "x", pages: 4, text: false, info: "/Producer (iLovePDF)") }
+      book.update!(status: :ready, published_on: Date.new(2020, 1, 1), title: "Ariol - Le canard cale",
+                   metadata_sources: { "title" => "path", "published_on" => "file" })
+      create(:book, library:, relative_path: "done.epub", status: :ready, metadata_sources: { "authors" => "file" })
+
+      expect { described_class.reanalyze_path_only_books }.to have_enqueued_job(described_class).exactly(:once).and have_enqueued_job(described_class).with(book)
+      described_class.perform_now(book)
+      expect(book.reload).to have_attributes(title: "Le canard cale", image_only: true)
+      expect(book.series.name).to eq("Ariol")
     end
 
     it "keeps the book ready without a cover when pdftoppm is missing" do

@@ -21,16 +21,9 @@ RSpec.describe Extractors::Pdf do
     )
   end
 
-  it "reads subject, keywords and a low-confidence creation date" do
+  it "reads subject and keywords, never the creation date as publication date" do
     result = extract(info: "/Subject (A tale.) /Keywords (sea, ships; Sea) /CreationDate (D:20010203120000+01'00')")
-    expect(result).to have_attributes(description: "A tale.", subjects: %w[sea ships], published_on: Date.new(2001, 2, 3))
-  end
-
-  it "parses year-only dates and ignores garbage, ancient and future dates" do
-    expect(extract(info: "/CreationDate (D:2001)").published_on).to eq(Date.new(2001, 1, 1))
-    expect(extract(info: "/CreationDate (garbage)").published_on).to be_nil
-    expect(extract(info: "/CreationDate (D:18990101000000Z)").published_on).to be_nil
-    expect(extract(info: "/CreationDate (D:#{Date.current.year + 2}0101000000Z)").published_on).to be_nil
+    expect(result).to have_attributes(description: "A tale.", subjects: %w[sea ships], published_on: nil)
   end
 
   it "returns a blank result for an empty info dictionary" do

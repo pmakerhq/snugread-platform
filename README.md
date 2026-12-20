@@ -19,7 +19,7 @@
 - **Import**: folder watcher plus hourly rescan, background analysis with live status pills and a header
   indicator, duplicate detection, a page listing problem files, EPUB repair.
 - **Metadata**: title, authors, series, language, publisher, ISBN, description, subjects and cover
-  extracted from the files, series inferred from paths, optional enrichment from public sources,
+  extracted from the files, series inferred from paths, enrichment from public sources (can be turned off),
   editing one book at a time or in bulk, write-back into EPUB files when the folder is writable.
 - **Organization**: series, authors, collections, ordered reading lists, read status (to read, reading,
   read), saved filters and smart shelves.
@@ -94,8 +94,8 @@ to it. All are optional.
 | `SNUGREAD_COMIC_CACHE_MAX_MB` | `2048` | Size cap of the extracted comic pages cache. |
 | `SNUGREAD_WATCH` | `true` | Set to `false` to disable the folder watcher. |
 | `SNUGREAD_WATCH_POLLING` | `false` | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
-| `SNUGREAD_AUTO_ENRICH` | `false` | Set to `true` to complete missing metadata (description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org) and [Google Books](https://books.google.com). By default nothing leaves your server unless an admin clicks "Find missing metadata" on a book page. Either way the title, author and ISBN of the book are sent to these two services. |
-| `GOOGLE_BOOKS_API_KEY` | none | Google Books API key, for a higher request quota. |
+| `SNUGREAD_AUTO_ENRICH` | `true` | Completes missing metadata (authors, description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org), [Google Books](https://books.google.com) and the [BnF catalogue](https://catalogue.bnf.fr) (strong on French books and comics). Comics without author are looked up by series and title. Files of managed libraries are organized once the lookup is done. The title, author, series and ISBN of each book are sent to these services: set to `false` to keep everything on your server; admins can still click "Find missing metadata" on a book page. |
+| `GOOGLE_BOOKS_API_KEY` | none | Google Books API key. Recommended with automatic enrichment: the shared keyless quota is often exhausted. |
 | `MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD` | none | HTTP basic auth for the background jobs dashboard at `/jobs`. Access is denied unless both are set. |
 | `LITESTREAM_REPLICA_BUCKET` | none | Enables continuous SQLite replication to this S3 bucket. |
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | none | Credentials for the replica bucket. |

@@ -15,8 +15,10 @@ module Enrichment
       nil
     end
 
-    # Result for the first of 5 candidates whose title and one author match exactly, or nil.
-    def search(title:, author:, cover: true)
+    # Result for the first of 5 candidates whose title and one author match exactly, or nil (always without author).
+    def search(title:, author:, series: nil, cover: true)
+      return unless author
+
       query = URI.encode_www_form(title:, author:, limit: 5, fields: "key,title,author_name,isbn,first_publish_year,language,cover_i")
       docs = Http.json("#{HOST}/search.json?#{query}", provider: SOURCE)&.dig("docs") || []
       doc = docs.find { Matcher.match?(title:, author:, found_title: _1["title"], found_authors: _1["author_name"]) } or return
