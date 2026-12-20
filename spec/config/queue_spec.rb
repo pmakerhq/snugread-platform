@@ -8,7 +8,7 @@ RSpec.describe "config/queue.yml" do # rubocop:disable RSpec/DescribeClass
   it "polls the queue of every job" do
     Rails.application.eager_load!
     # Active Storage and Action Mailer jobs use the default queue unless configured otherwise.
-    queues = (ApplicationJob.descendants + [ Turbo::Streams::BroadcastStreamJob ]).map { _1.new.queue_name } +
+    queues = (ApplicationJob.descendants + [ Turbo::Streams::BroadcastStreamJob, SolidQueue::RecurringJob ]).map { _1.new.queue_name } +
              [ *ActiveStorage.queues.values, Rails.application.config.action_mailer.deliver_later_queue_name ].map { (_1 || "default").to_s }
 
     expect(queues.uniq - polled).to be_empty
