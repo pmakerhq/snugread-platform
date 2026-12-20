@@ -11,7 +11,8 @@ module Trash
 
   module_function
 
-  def days = ENV.fetch("SNUGREAD_TRASH_DAYS", 30).to_i
+  # Never below one day: an empty or zero value must not purge the trash at once.
+  def days = [ ENV["SNUGREAD_TRASH_DAYS"].presence&.to_i || 30, 1 ].max
 
   # Every removed file not restored yet.
   def all = FileBackup.where(reason: "removed", restored_at: nil)
