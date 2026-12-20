@@ -100,6 +100,16 @@ RSpec.describe MetadataWriteBackJob, :backup_root, :library_roots do
     expect { run(comic.reload) }.not_to change(FileBackup, :count)
   end
 
+  it "writes the series name and number into a CBZ" do
+    comic = on_disk("Ariol 03.cbz") { build_cbz(_1, info: comic_info("<Title>Bisbille fait mouche</Title>")) }
+    comic.update!(series: Series.for_name("Ariol"), series_position: 3, locked_fields: %w[ series series_position ])
+
+    expect { run(comic) }.to change(FileBackup, :count).by(1)
+
+    result = Extractors::Cbz.call(Pathname(library.path).join("Ariol 03.cbz"))
+    expect(result).to have_attributes(series: "Ariol", series_position: 3)
+  end
+
   it "creates the ComicInfo.xml of a CBZ that has none" do
     comic = on_disk("plain.cbz") { build_cbz(_1) }
     comic.update!(title: "Edited", locked_fields: [ "title" ])
