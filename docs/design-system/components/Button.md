@@ -26,7 +26,7 @@ When not to use:
 | `icon:` | Lucide icon name, rendered before the label | `nil` |
 | `block:` | `true` adds `.sr-btn--block` (full width) | `false` |
 | `disabled:` | `true` sets `disabled` (button) or `aria-disabled="true"` (link) | `false` |
-| `busy:` | `true` sets `aria-busy="true"` and `disabled` | `false` |
+| `busy:` | `true` sets `aria-busy="true"` and `disabled`, and renders the spinner | `false` |
 | `**html_options` | Passed to the root element (data attributes, `form:`) | |
 
 Content: the label. No slots.
@@ -44,7 +44,10 @@ Content: the label. No slots.
 <button type="button" class="sr-btn sr-btn--secondary">Add to collection</button>
 <a class="sr-btn sr-btn--quiet" href="/books/42/edit">Edit metadata</a>
 <button type="button" class="sr-btn sr-btn--danger">Delete 3 books</button>
-<button type="submit" class="sr-btn" disabled aria-busy="true">Importing</button>
+<button type="submit" class="sr-btn" disabled aria-busy="true">
+  <svg class="sr-icon sr-btn__spinner" viewBox="0 0 24 24" aria-hidden="true">...</svg>
+  <svg class="sr-icon" viewBox="0 0 24 24" aria-hidden="true">...</svg>Accept
+</button>
 ```
 
 ## States
@@ -56,13 +59,15 @@ Content: the label. No slots.
 | Focus | 3px `focus` outline, 3px offset | `:focus-visible` (from `.sr-app`) |
 | Active | Scales to 0.97 for `duration-fast`; none under reduced motion | `:active` |
 | Disabled | `sunk` fill, `ink-subtle` text, no border, not-allowed cursor | `disabled` or `aria-disabled="true"` |
-| Loading | Disabled look plus a 16px spinner before the label; the label names the running action ("Importing") | `aria-busy="true"` (keep `disabled` too) |
+| Busy | Disabled look with `ink-muted` text (AA on `sunk` in light, dark and sepia) and a `progress` cursor. The Heroicons `arrow-path` icon (20px, `.sr-btn__spinner`) turns in place of the leading icon; the label stays. Without a leading icon the side padding shrinks by the spinner's room, so the width never changes. Under reduced motion the icon stands still | `aria-busy="true"` (keep `disabled` too) |
 | Error | Not a button state. Errors go to the field or a Toast | |
 
 ## Stimulus and Turbo
 
-- No controller. A submit button inside a Turbo form is disabled by Turbo during the request; add `data-turbo-submits-with="Importing"` to swap the label.
-- Turbo puts `aria-busy` on the `<form>`, not the button, so the spinner does not show on its own. Either set `aria-busy` on the submitter from a `turbo:submit-start` listener, or extend the CSS selector (see the components.css notes).
+- No controller, nothing per button. Every Turbo form submission is busy on its own: Turbo disables the submitter, and the global `turbo:submit-start` / `turbo:submit-end` listeners in `app/javascript/application.js` set `aria-busy="true"` on that button only (not its siblings) and put the layouts' `#sr_spinner` template (the `arrow-path` icon) first in it. This covers `Sr::ButtonComponent`, `button_to` and raw `<button class="sr-btn">`, including a submitter outside its form (`form:` attribute).
+- `data-turbo-submits-with` still swaps the label when the running action reads better ("Rescanning"); the spinner is added after the swap.
+- Render `busy: true` only for work the server already knows is running when the page is drawn.
+- Actions whose work takes long (file writes, network lookups) run in a job; the request only records the intent, so the busy state lasts as long as one round trip.
 - Destructive buttons open a Modal; do not rely on the browser `confirm()` from `data-turbo-confirm` unless `Turbo.config.forms.confirm` is wired to the Modal.
 - `button_to` for actions that change data (POST, PATCH, DELETE), never a GET link.
 
@@ -71,7 +76,7 @@ Content: the label. No slots.
 - Real `<button>` for actions, `<a href>` for navigation. Never a `div` with a click handler.
 - Minimum 44px high; the label is the accessible name. Icons are `aria-hidden="true"`.
 - A disabled link uses `aria-disabled="true"` and no `href`.
-- While busy, keep the label meaningful; screen readers get the new label through the button text.
+- While busy, keep the label meaningful; screen readers get `aria-busy` and the label through the button text. The spinner is `aria-hidden="true"`.
 - Labels name the action, in sentence case, without a trailing period.
 
 ## Don't

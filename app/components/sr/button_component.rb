@@ -28,7 +28,7 @@ module Sr
       end
 
       def content_with_icon
-        safe_join([ (sr_icon(@icon) if @icon), content ])
+        safe_join([ (sr_icon("arrow-path", class: "sr-icon sr-btn__spinner") if @busy && !@href), (sr_icon(@icon) if @icon), content ])
       end
   end
 end

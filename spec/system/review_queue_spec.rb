@@ -29,4 +29,22 @@ RSpec.describe "Review queue", :backup_root, :library_roots, type: :system do
     expect(page).to have_content("Nothing to review")
     expect(persuasion.reload).to have_attributes(title: "persuasion", ai_suggestion: nil)
   end
+
+  it "shows the clicked button busy, with a spinner, until the server answers" do
+    gate = Queue.new
+    allow(Books::Review).to receive(:accept).and_wrap_original { |original, *args| gate.pop && original.call(*args) }
+    card = "##{ActionView::RecordIdentifier.dom_id(emma, :review)}"
+
+    within(card) { click_button "Accept" }
+
+    within(card) do
+      expect(page).to have_css("button[aria-busy='true'][disabled]", text: "Accept")
+      expect(page).to have_css("button[aria-busy='true'] > svg.sr-btn__spinner", visible: :visible)
+      expect(page).to have_no_css("button[aria-busy='true'] > svg.sr-btn__spinner + svg", visible: :visible)
+      expect(page).to have_button("Reject", disabled: false)
+    end
+
+    gate << true
+    expect(page).to have_no_css(card)
+  end
 end
