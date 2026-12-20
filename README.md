@@ -112,10 +112,48 @@ In managed and writable libraries, books that end up better identified are then 
 the folder tree. Expect some background activity, and requests to the online catalogues, after the first
 start.
 
-### Reverse proxy and HTTPS
+### Run on your own domain
+
+Out of the box SnugRead answers on any address over plain HTTP, which is what you want on
+`localhost:3000`. To serve it on your own domain, set its public address:
+
+```sh
+SNUGREAD_URL=https://books.example.com
+```
+
+That address then rules everywhere: links in emails, the default email sender
+(`noreply@books.example.com`), the API documentation and live updates. Requests for any other host are
+refused (except `localhost` and `127.0.0.1`, and the `/up` healthcheck); add more names with
+`SNUGREAD_EXTRA_HOSTS`. With an `https://` address, SnugRead trusts the proxy in front of it to terminate
+TLS: it sends `Strict-Transport-Security` and marks cookies secure.
 
 SnugRead is an installable PWA. Browsers only register the service worker and offer "Install" over HTTPS
 (or on `localhost`), so put the container behind a TLS reverse proxy.
+
+**With the bundled Caddy.** `docker-compose.yml` ships an optional [Caddy](https://caddyserver.com)
+service that gets and renews the certificate automatically, using the [`Caddyfile`](Caddyfile) next to it.
+Point the domain's DNS at your server, open ports 80 and 443, then:
+
+```sh
+echo "SNUGREAD_URL=https://books.example.com" >> .env
+docker compose --profile caddy up -d
+```
+
+**With your own proxy** (nginx, Traefik, a tunnel...), forward to the container's port and keep the
+original `Host` header; also send `X-Forwarded-Proto` and `X-Forwarded-For`. For nginx:
+
+```nginx
+location / {
+  proxy_pass http://127.0.0.1:3000;
+  proxy_set_header Host $host;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  client_max_body_size 500m;
+}
+```
+
+Traefik and Caddy forward these headers by default. If the proxy rewrites `Host`, SnugRead answers
+`403 Forbidden`: add that name to `SNUGREAD_EXTRA_HOSTS` or fix the proxy.
 
 ## Configuration
 
@@ -124,6 +162,8 @@ to it. All are optional.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `SNUGREAD_URL` | none | Public address, e.g. `https://books.example.com` (scheme, host and optional port, no path). Used for links in emails, the default sender and the API documentation; requests for other hosts are then refused, and an `https` address turns on HSTS and secure cookies. See [Run on your own domain](#run-on-your-own-domain). Required when `SMTP_ADDRESS` is set. |
+| `SNUGREAD_EXTRA_HOSTS` | none | Comma-separated extra host names to answer for when `SNUGREAD_URL` is set, e.g. `nas.local`. |
 | `SNUGREAD_PORT` | `3000` | Host port used by `docker-compose.yml`. |
 | `SECRET_KEY_BASE` | generated | Generated and stored in the volume on first boot. Set one with `openssl rand -hex 64` to manage it yourself. |
 | `SNUGREAD_LIBRARY_ROOT` | `/rails/storage/library` | Folder holding managed libraries. |
@@ -142,8 +182,7 @@ to it. All are optional.
 | `ANTHROPIC_API_KEY` | none | Optional, for AI identification with Claude Haiku (Anthropic). **Privacy:** for each book it identifies, SnugRead sends Anthropic up to four images it renders itself (the cover, and the first pages of comics and PDFs, at most 1024 px), the file name and the current metadata. Never the file, never its text. |
 | `LITESTREAM_REPLICA_BUCKET` | none | Enables continuous SQLite replication to this S3 bucket. |
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | none | Credentials for the replica bucket. |
-| `SNUGREAD_HOST` | none | Public host used in email links and in the API documentation, e.g. `books.example.com`. Required when `SMTP_ADDRESS` is set. |
-| `SNUGREAD_PROTOCOL` | `https` | Protocol used in email links. |
+| `SNUGREAD_HOST` / `SNUGREAD_PROTOCOL` | none / `https` | Deprecated, use `SNUGREAD_URL`. Still used for links when `SNUGREAD_URL` is not set, without restricting hosts or enforcing HTTPS. |
 | `RAILS_LOG_LEVEL` | `info` | Log level. |
 | `JOB_CONCURRENCY` | `1` | Number of Solid Queue worker processes. |
 | `RAILS_MAX_THREADS` | `3` | Threads per process (web server and database pool). |
@@ -178,9 +217,8 @@ Email is optional. Without `SMTP_ADDRESS`, the sign-in link, "Forgot your passwo
 | `SMTP_USERNAME` / `SMTP_PASSWORD` | Usually | SMTP credentials. |
 | `SMTP_AUTHENTICATION` | No | `plain` (default), `login` or `cram_md5`. |
 | `SMTP_ENABLE_STARTTLS` | No | Default `true`. |
-| `MAILER_FROM` | Recommended | Sender, e.g. `SnugRead <noreply@books.example.com>`. |
-| `SNUGREAD_HOST` | With SMTP | Public host used in email links, e.g. `books.example.com`. The app refuses to boot without it when `SMTP_ADDRESS` is set. |
-| `SNUGREAD_PROTOCOL` | No | Default `https`. |
+| `SNUGREAD_URL` | With SMTP | Public address used in email links, e.g. `https://books.example.com`. The app refuses to boot without it (or the deprecated `SNUGREAD_HOST`) when `SMTP_ADDRESS` is set. |
+| `MAILER_FROM` | No | Sender. Default `SnugRead <noreply@` + the host of `SNUGREAD_URL` + `>`. |
 
 Sample for a transactional relay:
 
@@ -188,12 +226,8 @@ Sample for a transactional relay:
 SMTP_ADDRESS: smtp.example.com
 SMTP_USERNAME: apikey
 SMTP_PASSWORD: change-me
-MAILER_FROM: SnugRead <noreply@books.example.com>
-SNUGREAD_HOST: books.example.com
+SNUGREAD_URL: https://books.example.com
 ```
-
-SnugRead is an installable PWA. Browsers only register the service worker and offer
-"Install" over HTTPS (or on `localhost`), so put the container behind a TLS reverse proxy.
 
 ## Libraries
 

@@ -43,5 +43,24 @@ RSpec.describe "Admin settings" do
       expect(Setting.instance).to have_attributes(ai_identification: true, write_corrections: true)
       expect(Setting.ai_identification?).to be(true)
     end
+
+    describe "public address" do
+      after { Snugread::PublicUrl.current = nil }
+
+      it "asks for SNUGREAD_URL when it is not set" do
+        get admin_settings_path
+        expect(response.body).to include("Public address", "Set SNUGREAD_URL")
+      end
+
+      it "shows the configured address and warns when the page is reached on another host" do
+        Snugread::PublicUrl.current = Snugread::PublicUrl.from_env("SNUGREAD_URL" => "https://books.example.test")
+        get admin_settings_path
+        expect(response.body).to include("https://books.example.test", "Different address")
+
+        get admin_settings_path, headers: { "Host" => "books.example.test" }
+        expect(response.body).to include("https://books.example.test")
+        expect(response.body).not_to include("Different address")
+      end
+    end
   end
 end

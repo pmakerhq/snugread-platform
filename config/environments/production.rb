@@ -27,15 +27,6 @@ Rails.application.configure do
   # Thruster serves book downloads from disk when the app answers with X-Sendfile.
   config.action_dispatch.x_sendfile_header = "X-Sendfile"
 
-  # Assume all access to the app is happening through a SSL-terminating reverse proxy.
-  # config.assume_ssl = true
-
-  # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
-  # config.force_ssl = true
-
-  # Skip http-to-https redirect for the default health check endpoint.
-  # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
-
   # Log to STDOUT with the current request id as a default log tag.
   config.log_tags = [ :request_id ]
   config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
@@ -56,11 +47,22 @@ Rails.application.configure do
   config.active_job.queue_adapter = :solid_queue
   config.solid_queue.connects_to = { database: { writing: :queue } }
 
+  # Public address (SNUGREAD_URL, or the deprecated SNUGREAD_HOST): links in emails and jobs, and with
+  # SNUGREAD_URL also allowed hosts, HTTPS and Action Cable origins. Unset, any host is served over plain HTTP.
+  public_url = Snugread::PublicUrl.current = Snugread::PublicUrl.from_env
+  if public_url
+    public_url.apply_to(config)
+    warn "SNUGREAD_HOST is deprecated, set SNUGREAD_URL=#{public_url} instead." unless public_url.enforced?
+    Rails.application.routes.default_url_options = public_url.url_options
+  else
+    config.action_mailer.default_url_options = { host: "localhost", protocol: "https" }
+  end
+
   # Outgoing email is optional and configured through environment variables only.
-  # Links in emails need the public host, so SMTP without SNUGREAD_HOST is a boot error.
+  # Links in emails need the public address, so SMTP without it is a boot error.
   if ENV["SMTP_ADDRESS"].present?
-    if ENV["SNUGREAD_HOST"].blank?
-      raise "SNUGREAD_HOST is required when SMTP_ADDRESS is set: links in emails would point to the wrong place."
+    if public_url.nil?
+      raise "SNUGREAD_URL is required when SMTP_ADDRESS is set: links in emails would point to the wrong place."
     end
 
     config.action_mailer.raise_delivery_errors = true
@@ -74,12 +76,6 @@ Rails.application.configure do
     }
   end
 
-  # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = {
-    host: ENV["SNUGREAD_HOST"].presence || "localhost",
-    protocol: ENV["SNUGREAD_PROTOCOL"].presence || "https"
-  }
-
   # Enable locale fallbacks for I18n (makes lookups for any locale fall back to
   # the I18n.default_locale when a translation cannot be found).
   config.i18n.fallbacks = true
@@ -89,13 +85,4 @@ Rails.application.configure do
 
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
-
-  # Enable DNS rebinding protection and other `Host` header attacks.
-  # config.hosts = [
-  #   "example.com",     # Allow requests from example.com
-  #   /.*\.example\.com/ # Allow requests from subdomains like `www.example.com`
-  # ]
-  #
-  # Skip DNS rebinding protection for the default health check endpoint.
-  # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
 end

@@ -1,5 +1,6 @@
 <% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
 <% backend = AiIdentification.backend %>
+<% public_url = Snugread::PublicUrl.current %>
 
 <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
 
@@ -42,6 +43,25 @@
       <%= Setting.human_attribute_name(:write_corrections) %>
     </label>
     <p class="sr-help" id="write_corrections_help"><%= t(".write.help") %></p>
+  </section>
+
+  <section class="grid gap-3" aria-labelledby="public_url_heading">
+    <h2 class="sr-h3" id="public_url_heading"><%= t(".public_url.heading") %></h2>
+    <% if public_url %>
+      <p><code id="public_url"><%= public_url %></code></p>
+      <p class="sr-help"><%= public_url.enforced? ? t(".public_url.help") : t(".public_url.deprecated") %></p>
+      <% if request.host != public_url.host %>
+        <div class="sr-banner sr-banner--warning" id="public_url_mismatch">
+          <%= sr_icon "exclamation-triangle" %>
+          <div class="sr-banner__body">
+            <p class="sr-banner__title"><%= t(".public_url.mismatch_title") %></p>
+            <p><%= t(".public_url.mismatch", host: request.host, expected: public_url.host) %></p>
+          </div>
+        </div>
+      <% end %>
+    <% else %>
+      <p class="sr-help" id="public_url"><%= t(".public_url.unset") %></p>
+    <% end %>
   </section>
 
   <div>
