@@ -265,7 +265,8 @@
           <li><strong>Managed and external folders</strong><span>Upload into a managed folder that SnugRead keeps in order, or mount an existing collection, such as a NAS share. External folders are read-only unless an admin enables writing for that library.</span></li>
           <li><strong>Folder watching</strong><span>Additions, changes, moves and deletions are picked up on their own, with an hourly rescan as a safety net and a Rescan button when you want it now.</span></li>
           <li><strong>Backups before any change</strong><span>Before SnugRead renames, moves or rewrites a file, the original is copied aside. Removing a library never deletes a file.</span></li>
-          <li><strong>Several libraries</strong><span>Keep novels, comics and manuals apart, each bound to its own folder.</span></li>
+          <li><strong>Several libraries</strong><span>Keep novels, comics and manuals apart, each bound to its own folder and shown as a card with a shelf of its covers.</span></li>
+          <li><strong>A trash, not a shredder</strong><span>A deleted book waits in the trash for 30 days with its progress, highlights and lists, ready to restore. Then its file is deleted for good.</span></li>
         </ul>
         <figure class="shot">
           <pre class="tree" tabindex="0" aria-label="Example layout of a managed library folder"><code><span class="d">library/novels/</span>
@@ -296,6 +297,7 @@
           <li><strong>Progress you can see</strong><span>A header indicator counts the work in progress and its failures. Status always pairs an icon with a word.</span></li>
           <li><strong>Problem files, explained</strong><span>Unreadable or corrupted files are listed on their own page with the error and a Retry button.</span></li>
           <li><strong>Background activity</strong><span>Admins see what runs, waits, failed and just finished, in plain words, and a badge counts what needs a look.</span></li>
+          <li><strong>Large imports stay smooth</strong><span>Heavy analysis runs in worker processes of its own, at low priority, so pages stay fast while thousands of books arrive. Measured on a 10,000-book library.</span></li>
         </ul>
         <figure class="shot">
           <div class="frame">
@@ -321,7 +323,7 @@
           <li><strong>Extracted from the file</strong><span>Title, authors, series and number, language, publisher, date, ISBN, description, subjects and cover, from EPUB OPF, PDF info, ComicInfo.xml and MOBI or AZW3 headers. When the file is silent, the series comes from the path.</span></li>
           <li><strong>Optional enrichment</strong><span>Fill the gaps from Open Library, Google Books or the BnF catalogue by ISBN or title and author. Your own edits are never overwritten.</span></li>
           <li><strong>Edit and write back</strong><span>Edit one book or a whole selection. In a writable folder the changes go into the file itself, EPUB, CBZ or PDF, after the original is backed up.</span></li>
-          <li><strong>Repair and duplicates</strong><span>EPUB repair fixes encoding, broken NCX links and missing languages. Damaged PDFs still import, with a Try to repair button. Duplicates are found by checksum, ISBN or title and author, then flagged, never deleted. Comics get a check for repeated pages such as scanner credits.</span></li>
+          <li><strong>Repair and duplicates</strong><span>EPUB repair fixes encoding, broken NCX links and missing languages. Damaged PDFs still import, with a Try to repair button. Duplicates are found by checksum, ISBN or title and author, then flagged; Keep only this one moves the other copies to the trash. Comics get a check for repeated pages such as scanner credits.</span></li>
         </ul>
         <figure class="shot">
           <div class="frame">
@@ -520,7 +522,7 @@ curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
         <div><dt>One volume</dt><dd><code>/rails/storage</code> holds the databases, managed libraries, covers and backups.</dd></div>
         <div><dt>Environment variables</dt><dd>All configuration lives there. Migrations run on start, a health check answers on <code>/up</code>.</dd></div>
         <div><dt>Backups built in</dt><dd>Daily database snapshots, originals kept before any file change, optional continuous replication with Litestream.</dd></div>
-        <div><dt>Installable</dt><dd>Add SnugRead to your home screen as a progressive web app.</dd></div>
+        <div><dt>Your own domain</dt><dd>Set <code>SNUGREAD_URL</code> and the bundled Caddy gets and renews the HTTPS certificate. Then add SnugRead to your home screen as a progressive web app.</dd></div>
       </dl>
     </section>
 

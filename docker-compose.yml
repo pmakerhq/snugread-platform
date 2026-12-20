@@ -16,7 +16,6 @@ services:
       SNUGREAD_EXTRA_HOSTS: ${SNUGREAD_EXTRA_HOSTS:-}
       # Optional: a secret is generated and stored in the volume on first boot.
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-}
-      # Background jobs dashboard at /jobs (access denied unless both are set).
       # Optional: continuous SQLite backups to an S3 bucket with Litestream.
       LITESTREAM_REPLICA_BUCKET: ${LITESTREAM_REPLICA_BUCKET:-}
       LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:-}
