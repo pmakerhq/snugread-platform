@@ -76,7 +76,7 @@ RSpec.describe "Collections", :library_roots, type: :request do
 
     it "shows the empty collection state" do
       get collection_path(collection)
-      expect(response.body).to include("This collection is empty")
+      expect(response.body).to include("This collection is empty").and include("Browse all books")
     end
 
     describe "adding and removing books" do

@@ -35,6 +35,7 @@ en:
       submit: Create collection
       title: New collection
     show:
+      browse: Browse all books
       delete: Delete
       delete_confirm: Delete the collection "%{name}"? Its books stay in your library.
       edit: Edit

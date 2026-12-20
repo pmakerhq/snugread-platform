@@ -2,7 +2,9 @@
 
 <div class="flex flex-wrap items-end justify-between gap-4">
   <h1 class="font-display text-display-lg"><%= t("stats.nav") %></h1>
-  <%= render(Sr::ButtonComponent.new(variant: :secondary, href: stats_path(format: :csv), icon: "arrow-down-tray", data: { turbo: false })) { t(".export") } %>
+  <% unless @stats.empty? %>
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: stats_path(format: :csv), icon: "arrow-down-tray", data: { turbo: false })) { t(".export") } %>
+  <% end %>
 </div>
 
 <% if @stats.empty? %>

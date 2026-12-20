@@ -15,59 +15,86 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <style>
+    /* Hearth by night: values copied from design/tokens.json (the site has no build step). */
+    @font-face { font-family: "Young Serif"; src: url("fonts/young-serif-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson-hyperlegible-next-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Atkinson Hyperlegible Next"; src: url("fonts/atkinson-hyperlegible-next-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+    @font-face { font-family: "Atkinson Hyperlegible Mono"; src: url("fonts/atkinson-hyperlegible-mono-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
     :root {
-      --bg: #f7f3ec; --fg: #2b2622; --muted: #6f655c; --accent: #b4532a;
-      --card: #fffdf9; --border: #e4dccf; --code-bg: #2b2622; --code-fg: #f7f3ec;
+      color-scheme: light dark;
+      --paper: #F5F2ED; --surface: #FDFCFA; --sunk: #ECE7E0; --ink: #241C17; --ink-muted: #6B5F56;
+      --line: rgba(36,28,23,0.12); --line-strong: #8E847C;
+      --accent: #C2331A; --accent-hover: #9E2712; --on-accent: #FDFCFA; --focus: #C2331A;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #1c1917; --fg: #ede6dc; --muted: #a39789; --accent: #e07a4b;
-        --card: #24201d; --border: #3a332d; --code-bg: #0f0d0c; --code-fg: #ede6dc;
+        --paper: #0E1C18; --surface: #142621; --sunk: #10201C; --ink: #EEF3EA; --ink-muted: #A9BDB4;
+        --line: rgba(238,243,234,0.10); --line-strong: #6F857C;
+        --accent: #FF7A5C; --accent-hover: #FF9A82; --on-accent: #10201C; --focus: #FF7A5C;
       }
     }
     * { box-sizing: border-box; }
+    ::selection { background: var(--accent); color: var(--on-accent); }
     body {
-      margin: 0; background: var(--bg); color: var(--fg);
-      font: 17px/1.6 Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      margin: 0; background: var(--paper); color: var(--ink);
+      font: 400 18px/28px "Atkinson Hyperlegible Next", system-ui, sans-serif;
     }
-    main { max-width: 680px; margin: 0 auto; padding: 72px 24px 48px; }
-    h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.01em; }
-    h2 { font-size: 1.15rem; margin: 48px 0 12px; }
-    .tagline { font-size: 1.25rem; color: var(--muted); margin: 0 0 32px; }
+    main { max-width: 70ch; margin: 0 auto; padding: 64px 24px 48px; }
+    h1 { margin: 0 0 24px; line-height: 0; }
+    /* The lockup file carries its own clear space: pull it back so the mark lines up with the text. */
+    h1 img { height: 64px; width: auto; margin-left: -11px; }
+    h2 { font: 400 26px/32px "Young Serif", Georgia, serif; margin: 48px 0 16px; }
+    .tagline { font: 400 26px/34px "Young Serif", Georgia, serif; margin: 0 0 32px; text-wrap: balance; }
+    @media (max-width: 480px) { .tagline { font-size: 20px; line-height: 26px; } }
     .status {
-      display: inline-block; font: 600 0.8rem/1 system-ui, sans-serif;
-      padding: 6px 10px; border: 1px solid var(--border); border-radius: 999px;
-      color: var(--muted); margin-bottom: 24px;
+      display: inline-block; font: 600 14px/20px "Atkinson Hyperlegible Next", system-ui, sans-serif;
+      padding: 4px 12px; background: var(--sunk); border-radius: 9999px;
+      color: var(--ink-muted); margin-bottom: 32px;
     }
     ul { padding-left: 1.2em; }
-    li { margin: 6px 0; }
+    li { margin: 8px 0; }
+    li::marker { color: var(--accent); }
+    strong { font-weight: 600; }
     pre {
-      background: var(--code-bg); color: var(--code-fg); padding: 16px 18px;
-      border-radius: 8px; overflow-x: auto; font: 14px/1.5 ui-monospace, Menlo, monospace;
+      background: var(--surface); color: var(--ink); padding: 16px; border: 1px solid var(--line);
+      border-radius: 12px; overflow-x: auto; font: 14px/20px "Atkinson Hyperlegible Mono", ui-monospace, monospace;
     }
-    a { color: var(--accent); }
-    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    code { font-family: "Atkinson Hyperlegible Mono", ui-monospace, monospace; font-size: 0.9em; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: var(--accent-hover); }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
     .button {
-      font: 600 0.95rem/1 system-ui, sans-serif; text-decoration: none;
-      padding: 12px 18px; border-radius: 8px; border: 1px solid var(--accent);
+      display: inline-flex; align-items: center; min-height: 44px; padding: 10px 20px;
+      font: 600 16px/24px "Atkinson Hyperlegible Next", system-ui, sans-serif; text-decoration: none;
+      border-radius: 9999px; border: 1px solid var(--line-strong); color: var(--ink);
+      transition: background-color 120ms cubic-bezier(.2,.8,.2,1);
     }
-    .button.primary { background: var(--accent); color: var(--bg); }
-    .button:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px; }
+    .button:hover { background: var(--sunk); color: var(--ink); }
+    .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    @media (prefers-reduced-motion: reduce) { .button { transition: none; } }
     footer {
-      margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border);
-      color: var(--muted); font: 0.85rem/1.5 system-ui, sans-serif;
+      margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line);
+      color: var(--ink-muted); font-size: 14px; line-height: 20px;
     }
+    footer a { display: inline-block; padding: 12px 0; }
   </style>
 </head>
 <body>
   <main>
     <span class="status">Early stage · not ready for daily use yet</span>
-    <h1>SnugRead</h1>
+    <h1>
+      <picture>
+        <source srcset="lockup-dark.svg" media="(prefers-color-scheme: dark)">
+        <img src="lockup.svg" alt="SnugRead" width="211" height="64">
+      </picture>
+    </h1>
     <p class="tagline">A simple, self-hosted e-book library. Your whole library, available and synced on every device, reading progress included.</p>
 
     <div class="actions">
       <a class="button primary" href="https://github.com/pmakerhq/snugread-platform">View on GitHub</a>
-      <a class="button" href="https://github.com/pmakerhq/snugread-platform#run-with-docker">Install</a>
+      <a class="button" href="https://github.com/pmakerhq/snugread-platform#run-with-docker">Install with Docker</a>
     </div>
 
     <h2>Why SnugRead</h2>
@@ -78,7 +105,7 @@
     </ul>
 
     <h2>Run it</h2>
-    <pre><code>curl -O https://raw.githubusercontent.com/pmakerhq/snugread-platform/main/docker-compose.yml
+    <pre tabindex="0" aria-label="Install commands"><code>curl -O https://raw.githubusercontent.com/pmakerhq/snugread-platform/main/docker-compose.yml
 docker compose up -d</code></pre>
     <p>Images for <code>linux/amd64</code> and <code>linux/arm64</code> are published on GitHub Container Registry.</p>
 
