@@ -45,3 +45,6 @@ application.register("dialog", Dialog)
 
 import BulkSelectionController from "./bulk_selection_controller"
 application.register("bulk-selection", BulkSelectionController)
+
+import NavMenuController from "./nav_menu_controller"
+application.register("nav-menu", NavMenuController)

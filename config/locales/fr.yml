@@ -91,6 +91,10 @@ fr:
     errors_title:
       one: "%{count} erreur à corriger"
       other: "%{count} erreurs à corriger"
+    menu:
+      close: Fermer le menu
+      open: Ouvrir le menu
+      title: Menu
     sign_out: Se déconnecter
     signed_in_as: Connecté en tant que %{email}
     skip_to_content: Aller au contenu

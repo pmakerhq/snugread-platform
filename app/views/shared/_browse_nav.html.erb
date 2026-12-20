@@ -1,0 +1,9 @@
+<nav class="<%= nav_class %>" aria-label="<%= t("browse.nav.label") %>">
+  <%= link_to t("browse.nav.libraries"), libraries_path, class: link_class, "aria-current": ("page" if controller_name == "libraries" || controller_name == "home" || (controller_name == "books" && action_name != "index")) %>
+  <%= link_to t("shelves.nav.all_books"), books_path, class: link_class, "aria-current": ("page" if %w[ books shelves saved_filters ].include?(controller_name) && (controller_name != "books" || action_name == "index")) %>
+  <%= link_to t("browse.nav.series"), series_index_path, class: link_class, "aria-current": ("page" if controller_name == "series") %>
+  <%= link_to t("browse.nav.authors"), authors_path, class: link_class, "aria-current": ("page" if controller_name == "authors") %>
+  <%= link_to t("collections.nav"), collections_path, class: link_class, "aria-current": ("page" if controller_name == "collections") %>
+  <%= link_to t("reading_lists.nav"), reading_lists_path, class: link_class, "aria-current": ("page" if controller_name.start_with?("reading_list")) %>
+  <%= link_to t("browse.nav.my_books"), my_books_path, class: link_class, "aria-current": ("page" if controller_name == "my_books") %>
+</nav>

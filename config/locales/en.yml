@@ -91,6 +91,10 @@ en:
     errors_title:
       one: "%{count} error needs your attention"
       other: "%{count} errors need your attention"
+    menu:
+      close: Close menu
+      open: Open menu
+      title: Menu
     sign_out: Sign out
     signed_in_as: Signed in as %{email}
     skip_to_content: Skip to content
