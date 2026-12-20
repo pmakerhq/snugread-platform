@@ -27,6 +27,11 @@ RSpec.describe "Duplicates", :library_roots, type: :system do
     expect(page).to have_css(".sr-pill--warning", text: "Duplicate")
   end
 
+  it "marks the fields that differ between the copies" do
+    expect(page).to have_css("dd", text: /PDF\s*Differs/).and have_css("dd", text: /EPUB\s*Differs/)
+    expect(page).to have_no_css("h3 + .sr-pill", text: "Differs")
+  end
+
   it "brings a dismissed group back when reopened" do
     click_button "Not duplicates"
     expect(page).to have_content("No duplicates found")

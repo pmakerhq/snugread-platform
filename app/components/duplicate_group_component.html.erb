@@ -25,12 +25,15 @@
               <% end %>
             </div>
             <div class="grid min-w-0 content-start gap-1">
-              <h3 class="font-semibold"><%= title_for(book) %></h3>
-              <p class="text-body-sm text-ink-muted"><%= book.authors.map(&:name).to_sentence.presence || t("duplicate_group_component.no_author") %></p>
-              <dl class="text-body-sm text-ink-muted">
-                <div class="flex gap-1"><dt class="sr-sr-only"><%= t("duplicate_group_component.library") %></dt><dd><%= book.library.name %></dd></div>
-                <div class="flex gap-1"><dt class="sr-sr-only"><%= t("duplicate_group_component.format") %></dt><dd><%= book.format.upcase %> · <%= number_to_human_size(book.file_size) %></dd></div>
-                <div class="flex gap-1"><dt class="sr-sr-only"><%= t("duplicate_group_component.path") %></dt><dd class="font-mono wrap-anywhere"><%= book.relative_path %></dd></div>
+              <div class="flex flex-wrap items-center gap-2"><h3 class="font-semibold"><%= title_for(book) %></h3><%= differs_tag if differs?(:title) %></div>
+              <p class="flex flex-wrap items-center gap-2 text-body-sm text-ink-muted"><%= book.authors.map(&:name).to_sentence.presence || t("duplicate_group_component.no_author") %><%= differs_tag if differs?(:authors) %></p>
+              <dl class="grid gap-1 text-body-sm text-ink-muted">
+                <% rows(book).each do |field, value, mono| %>
+                  <div class="grid gap-0.5">
+                    <dt class="font-semibold"><%= t("duplicate_group_component.fields.#{field}") %></dt>
+                    <dd class="<%= class_names("flex min-w-0 flex-wrap items-center gap-2", "font-mono wrap-anywhere": mono) %>"><%= value.presence || t("duplicate_group_component.not_set") %><%= differs_tag if differs?(field) %></dd>
+                  </div>
+                <% end %>
               </dl>
               <% if duplicate?(book) %>
                 <p><%= render DuplicateBadgeComponent.new(kept_book: group.kept_book) %></p>
