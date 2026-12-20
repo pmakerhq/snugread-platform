@@ -1,6 +1,6 @@
 <turbo-frame id="bookmarks">
   <% if @bookmarks.empty? %>
-    <p class="m-0 px-3 py-6 text-center text-ink-muted"><%= t("bookmarks.empty") %></p>
+    <p class="m-0 p-3 text-ink-muted"><%= t("bookmarks.empty") %></p>
   <% else %>
     <ul class="m-0 flex list-none flex-col gap-1 p-0" aria-label="<%= t("bookmarks.list_label") %>">
       <% @bookmarks.each do |bookmark| %>

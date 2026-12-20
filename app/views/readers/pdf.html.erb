@@ -30,7 +30,7 @@
       <span class="sr-pill sr-pill--warning" role="status" data-reading-progress-target="error" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reading_progress.not_saved") %></span>
       <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass-minus", label: t("reader.pdf.zoom_out"), disabled: true, data: { reader_pdf_target: "zoomOut", action: "reader-pdf#zoomOut" }) %>
       <label for="pdf-zoom" class="sr-sr-only"><%= t("reader.pdf.zoom") %></label>
-      <select id="pdf-zoom" class="sr-select w-32" disabled data-reader-pdf-target="zoom" data-action="change->reader-pdf#setZoom">
+      <select id="pdf-zoom" class="sr-select w-auto" disabled data-reader-pdf-target="zoom" data-action="change->reader-pdf#setZoom">
         <option value="page-fit"><%= t("reader.pdf.fit_page") %></option>
         <option value="page-width"><%= t("reader.pdf.fit_width") %></option>
         <% [ 50, 75, 100, 125, 150, 200, 300, 400 ].each do |percent| %>

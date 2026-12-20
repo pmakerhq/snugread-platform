@@ -62,8 +62,11 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
     find(".sr-comic__stage").send_keys(:right)
     expect(page).to have_css(".sr-comic__counter", text: "2 / 6")
 
-    urls = page.evaluate_script("performance.getEntriesByType('resource').map(e => new URL(e.name).pathname)")
-    expect(urls).to include(match(%r{/pages/1\z}), match(%r{/pages/3\z}), match(%r{/pages/4\z}))
+    # Resource timing lists a request only once its response has ended: wait for the preloads to land.
+    page.document.synchronize(5) do
+      urls = page.evaluate_script("performance.getEntriesByType('resource').map(e => new URL(e.name).pathname)")
+      raise Capybara::ExpectationNotMet, "pages not preloaded: #{urls}" unless %w[1 3 4].all? { |n| urls.any? { |url| url.end_with?("/pages/#{n}") } }
+    end
   end
 
   it "scrolls continuously, remembers the mode and reports each page" do # rubocop:disable RSpec/ExampleLength

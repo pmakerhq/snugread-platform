@@ -43,6 +43,13 @@ RSpec.describe "Reader", :library_roots, type: :request do
       expect(response.body).to include(book_reader_path(book))
     end
 
+    it "links only the compiled stylesheet, never the Tailwind sources or the PDF viewer styles" do
+      get book_reader_path(add_book("emma.epub", format: "epub"))
+
+      expect(response.body).to include("/assets/application-")
+      expect(response.body).not_to match(%r{/assets/(application\.tailwind|snugread/|pdf_reader)})
+    end
+
     it "embeds the saved locator and shows the notice when it comes from another device" do
       book = add_book("emma.epub", format: "epub")
       progress = create(:reading_progress, user: user, book: book, device_name: "Pixel 8")

@@ -65,4 +65,18 @@ RSpec.describe "Reader display settings", :library_roots, type: :system do
     expect(page).to have_css("html[data-theme='sepia']")
     Timeout.timeout(5) { sleep 0.1 until user.reload.reader_settings.values_at("theme", "font") == [ "sepia", "dyslexic" ] }
   end
+
+  it "lays the four font options out as an even two by two grid" do
+    sign_in(user)
+    open_reader
+
+    click_button "Display settings"
+    boxes = page.evaluate_script(<<~JS)
+      [...document.querySelectorAll("dialog.sr-sheet .sr-segmented--grid .sr-segmented__item")]
+        .map(item => { const box = item.getBoundingClientRect(); return [ Math.round(box.top), Math.round(box.width) ] })
+    JS
+    expect(boxes.size).to eq(4)
+    expect(boxes.map(&:first).tally.values).to eq([ 2, 2 ])
+    expect(boxes.map(&:last).uniq.size).to eq(1)
+  end
 end
