@@ -10,12 +10,15 @@ module Extractors
       LOCALES = { 4 => "zh", 6 => "da", 7 => "de", 8 => "el", 9 => "en", 10 => "es", 11 => "fi", 12 => "fr", 14 => "hu",
                   16 => "it", 17 => "ja", 19 => "nl", 20 => "no", 21 => "pl", 22 => "pt", 25 => "ru", 29 => "sv" }.freeze
 
-      attr_reader :encryption, :first_image, :exth
+      attr_reader :compression, :text_length, :text_records, :encryption, :first_image, :extra_flags, :exth
 
       def initialize(bytes)
         @bytes = bytes.b
         raise malformed if @bytes.bytesize < MOBI_START + 8 || @bytes.byteslice(MOBI_START, 4) != "MOBI"
 
+        @compression = u16(0)
+        @text_length = u32(4)
+        @text_records = u16(8)
         @encryption = u16(12)
         @length = u32(MOBI_START + 4)
         raise malformed if @length < 0x74 || MOBI_START + @length > @bytes.bytesize
@@ -23,6 +26,7 @@ module Extractors
         @encoding = u32(MOBI_START + 12)
         @locale = u32(MOBI_START + 0x5C)
         @first_image = u32(MOBI_START + 0x6C)
+        @extra_flags = @length >= 0xE4 ? u16(0xF2) : 0 # offset in record 0
         @exth = Hash.new { |hash, key| hash[key] = [] }
         parse_exth if @length >= 0x84 && u32(MOBI_START + 0x80).anybits?(EXTH_FLAG)
       end

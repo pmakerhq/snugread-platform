@@ -67,4 +67,37 @@ RSpec.describe Books::WordCounter, :library_roots do
   it "leaves comics untouched" do
     expect(described_class.call(book_for("cbz", "c.cbz")).word_count).to be_nil
   end
+
+  describe "MOBI and AZW3" do
+    def mobi_book(name, format = "mobi", **options)
+      sample_books.mobi(external_root.join(name), chapters: 3, **options)
+      book_for(format, name)
+    end
+
+    it "counts the words of an uncompressed MOBI" do
+      book = mobi_book("plain.mobi")
+
+      described_class.call(book)
+
+      expect(book.word_count).to be > 500
+    end
+
+    it "counts the same words through PalmDOC compression, trailing entries and AZW3" do
+      plain = mobi_book("plain.mobi").tap { described_class.call(_1) }
+      packed = mobi_book("packed.azw3", "azw3", compression: 2, trailing: true).tap { described_class.call(_1) }
+
+      expect(packed.word_count).to eq(plain.word_count)
+    end
+
+    it "leaves the count blank for DRM, HUFF/CDIC and corrupt text without failing" do
+      [ mobi_book("drm.mobi", encryption: 2), mobi_book("huff.mobi", compression: 17_480) ].each do |book|
+        expect { described_class.call(book) }.not_to raise_error
+        expect(book.word_count).to be_nil
+      end
+      File.binwrite(external_root.join("bad.mobi"), "BOOKMOBI junk")
+      bad = book_for("mobi", "bad.mobi")
+      expect { described_class.call(bad) }.not_to raise_error
+      expect(bad.word_count).to be_nil
+    end
+  end
 end

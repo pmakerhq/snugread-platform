@@ -47,7 +47,13 @@ module Comics
 
     def rar? = @rar ||= BookFormat.detect(@path) == "cbr"
 
-    def names = @names ||= Extractors::ComicArchive.pages(@path).tap { raise Extractors::UnreadableFile, :archive_no_images if _1.empty? }
+    # Entry list cached per checksum (a CBR listing spawns bsdtar), so a page request never re-lists the archive.
+    # Failures raise out of the block and are never cached.
+    def names
+      @names ||= Rails.cache.fetch("comics/names/#{@book.checksum}") do
+        Extractors::ComicArchive.pages(@path).tap { raise Extractors::UnreadableFile, :archive_no_images if _1.empty? }
+      end
+    end
 
     def read(index)
       rar? ? read_extracted(index) : read_zip(index)
