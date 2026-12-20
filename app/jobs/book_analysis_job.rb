@@ -26,6 +26,7 @@ class BookAnalysisJob < ApplicationJob
     MetadataEnrichmentJob.perform_later(book.id) if ENV["SNUGREAD_AUTO_ENRICH"] == "true" && book.enriched_at.nil?
     DuplicateDetectionJob.perform_later(book.id)
   rescue *TRANSIENT_ERRORS
+    book.track(nil) # back to queued while retry_on waits
     raise
   rescue Extractors::UnreadableFile => e
     # Stable i18n key, translated at display time by Book#error_reason.

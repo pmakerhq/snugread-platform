@@ -18,7 +18,8 @@
           </li>
         <% end %>
       </ul>
-      <% if activity.failures.any? %>
+      <%# Raw failure reasons can name server paths: admins only, members get the count. %>
+      <% if admin? && activity.failures.any? %>
         <hr class="sr-menu__sep">
         <p class="sr-menu__label"><%= t("sr.activity_indicator_component.failures") %></p>
         <ul class="m-0 list-none p-0">
@@ -29,9 +30,7 @@
             </li>
           <% end %>
         </ul>
-        <% if admin? %>
-          <a class="sr-menu__item" href="<%= helpers.problem_files_path %>"><%= sr_icon "exclamation-triangle" %><%= t("sr.activity_indicator_component.problem_files") %></a>
-        <% end %>
+        <a class="sr-menu__item" href="<%= helpers.problem_files_path %>"><%= sr_icon "exclamation-triangle" %><%= t("sr.activity_indicator_component.problem_files") %></a>
       <% end %>
     </div>
   <% end %>
