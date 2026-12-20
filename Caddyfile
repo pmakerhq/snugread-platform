@@ -1,0 +1,6 @@
+# Reverse proxy for SnugRead, used by `docker compose --profile caddy up`.
+# Caddy gets and renews a certificate for the host of SNUGREAD_URL (e.g. https://books.example.com)
+# and forwards the original Host and X-Forwarded-Proto headers to SnugRead.
+{$SNUGREAD_URL} {
+	reverse_proxy snugread:80
+}

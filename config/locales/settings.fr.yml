@@ -26,6 +26,13 @@ fr:
           privacy_local: Tourne sur votre propre serveur ; rien n’en sort.
           unavailable: Définissez ANTHROPIC_API_KEY (Claude) ou OLLAMA_URL (un serveur Ollama local) dans l’environnement du serveur, puis redémarrez SnugRead.
           unavailable_title: Aucun service d’IA configuré
+        public_url:
+          deprecated: Défini par SNUGREAD_HOST, obsolète et utilisé seulement pour les liens. Définissez plutôt SNUGREAD_URL pour aussi restreindre les hôtes et imposer HTTPS.
+          heading: Adresse publique
+          help: Définie par SNUGREAD_URL. Les liens des e-mails et la documentation de l’API l’utilisent, et les requêtes vers tout autre hôte sont refusées.
+          mismatch: Cette page a été demandée via %{host}, mais SnugRead est configuré pour %{expected}. Les liens des e-mails pointeront vers %{expected}.
+          mismatch_title: Adresse différente
+          unset: Non définie. Définissez SNUGREAD_URL dans l’environnement du serveur (par exemple https://books.example.com) pour que les liens des e-mails pointent vers cette instance, puis redémarrez SnugRead.
         submit: Enregistrer les réglages
         title: Réglages
         write:

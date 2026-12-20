@@ -9,6 +9,11 @@ services:
       # Optional: an existing book folder as an external library (read-only is recommended).
       # - /srv/books:/books:ro
     environment:
+      # Optional: the public address, e.g. https://books.example.com. Used for links in emails, and only
+      # requests for that host are then answered (HTTPS enforced when the URL is https). See the README.
+      SNUGREAD_URL: ${SNUGREAD_URL:-}
+      # Optional: comma-separated extra host names to answer for, e.g. a LAN name.
+      SNUGREAD_EXTRA_HOSTS: ${SNUGREAD_EXTRA_HOSTS:-}
       # Optional: a secret is generated and stored in the volume on first boot.
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-}
       # Background jobs dashboard at /jobs (access denied unless both are set).
@@ -24,7 +29,9 @@ services:
       SMTP_AUTHENTICATION: ${SMTP_AUTHENTICATION:-}
       SMTP_ENABLE_STARTTLS: ${SMTP_ENABLE_STARTTLS:-}
       MAILER_FROM: ${MAILER_FROM:-}
+      # Deprecated: use SNUGREAD_URL. Still used for links when SNUGREAD_URL is not set.
       SNUGREAD_HOST: ${SNUGREAD_HOST:-}
+      SNUGREAD_PROTOCOL: ${SNUGREAD_PROTOCOL:-}
       # Missing metadata (authors, publisher, cover...) is looked up after each import from Open Library,
       # Google Books and the BnF catalogue: the title, author, series and ISBN of each book are sent to them.
       # Set to false to keep everything on this server (admins can still click "Find missing metadata").
@@ -39,7 +46,25 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      SNUGREAD_PROTOCOL: ${SNUGREAD_PROTOCOL:-}
+
+  # Optional: Caddy in front of SnugRead, with automatic HTTPS certificates for SNUGREAD_URL.
+  # Point your domain's DNS at this server, set SNUGREAD_URL, then: docker compose --profile caddy up -d
+  caddy:
+    image: caddy:2
+    profiles: [ caddy ]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      SNUGREAD_URL: ${SNUGREAD_URL:-}
+    depends_on:
+      - snugread
 
   # Optional: a local Ollama server for AI identification. Uncomment, set OLLAMA_URL=http://ollama:11434,
   # then pull a vision model once: docker compose exec ollama ollama pull gemma3
@@ -51,4 +76,6 @@ services:
 
 volumes:
   snugread_storage:
+  caddy_data:
+  caddy_config:
   # ollama_models:

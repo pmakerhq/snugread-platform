@@ -11,6 +11,7 @@ Rswag::Api.configure do |c|
   #
   # c.swagger_filter = lambda { |swagger, env| swagger['host'] = env['HTTP_HOST'] }
   c.swagger_filter = lambda do |swagger, _env|
-    swagger["servers"] = [ { "url" => "https://#{ENV['SNUGREAD_HOST']}" } ] if ENV["SNUGREAD_HOST"].present?
+    public_url = Snugread::PublicUrl.current
+    swagger["servers"] = [ { "url" => public_url.to_s } ] if public_url
   end
 end
