@@ -41,7 +41,7 @@ plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
 plugin :library_watcher
 
 # Continuous SQLite backups, only when a replica bucket is configured.
-plugin :litestream if ENV["LITESTREAM_REPLICA_BUCKET"]
+plugin :litestream if ENV["LITESTREAM_REPLICA_BUCKET"].present?
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.

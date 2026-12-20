@@ -1,24 +1,52 @@
-# SnugRead
+<p align="center">
+  <img src="design/brand/lockup.svg" alt="SnugRead" width="280">
+</p>
+
+<p align="center"><strong>A simple, self-hosted e-book library with a web reader. Your whole library, synced on every device, reading progress included.</strong></p>
 
 [![CI](https://github.com/pmakerhq/snugread-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/pmakerhq/snugread-platform/actions/workflows/ci.yml)
 [![Docker](https://github.com/pmakerhq/snugread-platform/actions/workflows/docker.yml/badge.svg)](https://github.com/pmakerhq/snugread-platform/pkgs/container/snugread-platform)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 
-A simple, self-hosted e-book library. Your whole library, available and synced on
-every device, reading progress included.
+## Features
 
-> Early stage: the platform skeleton is in place, features are not implemented yet.
+- **Formats**: EPUB, MOBI, AZW3, PDF, CBZ and CBR, read in the browser.
+- **Web reader**: resumes where you stopped, progress synced across devices, bookmarks, highlights and
+  annotations (reflowable formats), display settings (font, size, theme, margins). Installable as a PWA.
+- **Libraries**: several libraries, each bound to a folder. Managed folders receive uploads; external
+  folders (a NAS share, an existing collection) are mounted read-only by default. Books stay plain files
+  on disk, usable by other tools.
+- **Import**: folder watcher plus hourly rescan, background analysis with live status pills and a header
+  indicator, duplicate detection, a page listing problem files, EPUB repair.
+- **Metadata**: title, authors, series, language, publisher, ISBN, description, subjects and cover
+  extracted from the files, series inferred from paths, optional enrichment from public sources,
+  editing one book at a time or in bulk, write-back into EPUB files when the folder is writable.
+- **Organization**: series, authors, collections, ordered reading lists, read status (to read, reading,
+  read), saved filters and smart shelves.
+- **Search**: full-text search across book content and metadata (SQLite FTS5).
+- **Statistics**: reading activity over time, with CSV export.
+- **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their
+  own progress, statuses, bookmarks, annotations and lists. Sign in with a password or a magic link.
+  English and French.
+- **REST API**: `/api/v1` with bearer tokens, incremental sync and generated OpenAPI documentation.
+- **Safe by design**: originals are backed up before any change, daily database snapshots, optional
+  continuous replication with Litestream.
 
-## Run with Docker
+## Quick start
+
+You need Docker with Compose.
 
 ```sh
 curl -O https://raw.githubusercontent.com/pmakerhq/snugread-platform/main/docker-compose.yml
 docker compose up -d
 ```
 
-SnugRead is then available on http://localhost:3000.
+Open http://localhost:3000. On a fresh instance a setup wizard creates the admin account and your first
+library. Health check: `http://localhost:3000/up`.
 
-Images are published to GitHub Container Registry for `linux/amd64` and `linux/arm64`:
+Nothing else is required: the database is created and migrated on start, and a secret key is generated
+and kept in the storage volume. Images are published to GitHub Container Registry for `linux/amd64` and
+`linux/arm64`:
 
 | Tag | Content |
 | --- | --- |
@@ -26,29 +54,57 @@ Images are published to GitHub Container Registry for `linux/amd64` and `linux/a
 | `X.Y.Z`, `X.Y` | A specific release |
 | `edge` | Latest commit on `main` |
 
-All data (SQLite databases and uploaded files) lives in a single volume mounted at
-`/rails/storage`. Database migrations run automatically on every start.
+### Volumes
+
+A single volume, mounted at `/rails/storage`, holds everything SnugRead owns: the SQLite databases,
+managed libraries (`library/`), covers and thumbnails (`images/`), caches (`cache/`) and backups
+(`backups/`). Images and caches are disposable and can be regenerated from the books. External book
+folders are separate bind mounts, see [Libraries](#libraries).
+
+### Upgrading
+
+```sh
+docker compose pull
+docker compose up -d
+```
+
+Migrations run automatically on start. Pin a release tag instead of `latest` if you prefer controlled
+upgrades, and take a [backup](#backups) first.
+
+### Reverse proxy and HTTPS
+
+SnugRead is an installable PWA. Browsers only register the service worker and offer "Install" over HTTPS
+(or on `localhost`), so put the container behind a TLS reverse proxy.
 
 ## Configuration
 
-Everything is configured through environment variables.
+Everything is configured through environment variables, set in `docker-compose.yml` or an `.env` file next
+to it. All are optional.
 
-| Variable | Required | Description |
+| Variable | Default | Purpose |
 | --- | --- | --- |
-| `SECRET_KEY_BASE` | No | Generated and stored in the volume on first boot if not set. Generate one with `openssl rand -hex 64`. |
-| `MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD` | No | HTTP basic auth for the background jobs dashboard at `/jobs`. Access is denied unless both are set. |
-| `LITESTREAM_REPLICA_BUCKET` | No | Enables continuous SQLite backups to this S3 bucket. |
-| `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | With Litestream | Credentials for the backup bucket. |
-| `SNUGREAD_BACKUP_PATH` | No | Backup root for database snapshots and original files (default `/rails/storage/backups`). |
-| `SNUGREAD_DB_BACKUP_KEEP` | No | Number of daily database snapshots to keep (default `14`). |
-| `SNUGREAD_LIBRARY_ROOT` | No | Folder holding managed libraries (default `/rails/storage/library`). |
-| `SNUGREAD_EXTERNAL_ROOTS` | No | Colon-separated folders external libraries may live in (default `/books`). |
-| `SNUGREAD_MAX_UPLOAD_SIZE` | No | Largest book file accepted by the web upload, in bytes (default `524288000`, 500 MB). If you set Thruster's `MAX_REQUEST_BODY`, keep it at least as large. |
-| `SNUGREAD_AUTO_ENRICH` | No | Set to `true` to complete missing metadata (description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org) and [Google Books](https://books.google.com). Default `false`: nothing leaves your server unless an admin clicks "Find missing metadata" on a book page. Either way the title, author and ISBN of the book are sent to these two services. |
-| `GOOGLE_BOOKS_API_KEY` | No | Optional Google Books API key, for a higher request quota. |
-| `SNUGREAD_WATCH` | No | Set to `false` to disable the folder watcher (default: enabled). |
-| `SNUGREAD_WATCH_POLLING` | No | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
-| `SNUGREAD_PORT` | No | Host port used by `docker-compose.yml` (default `3000`). |
+| `SNUGREAD_PORT` | `3000` | Host port used by `docker-compose.yml`. |
+| `SECRET_KEY_BASE` | generated | Generated and stored in the volume on first boot. Set one with `openssl rand -hex 64` to manage it yourself. |
+| `SNUGREAD_LIBRARY_ROOT` | `/rails/storage/library` | Folder holding managed libraries. |
+| `SNUGREAD_EXTERNAL_ROOTS` | `/books` | Colon-separated folders external libraries may live in. |
+| `SNUGREAD_IMAGES_PATH` | `/rails/storage/images` | Covers and thumbnails (disposable). |
+| `SNUGREAD_BACKUP_PATH` | `/rails/storage/backups` | Backup root for database snapshots and original files. |
+| `SNUGREAD_DB_BACKUP_KEEP` | `14` | Number of daily database snapshots to keep. |
+| `SNUGREAD_MAX_UPLOAD_SIZE` | `524288000` | Largest book file accepted by the web upload, in bytes (500 MB). If you set Thruster's `MAX_REQUEST_BODY`, keep it at least as large. |
+| `SNUGREAD_COMIC_CACHE_MAX_MB` | `2048` | Size cap of the extracted comic pages cache. |
+| `SNUGREAD_WATCH` | `true` | Set to `false` to disable the folder watcher. |
+| `SNUGREAD_WATCH_POLLING` | `false` | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
+| `SNUGREAD_AUTO_ENRICH` | `false` | Set to `true` to complete missing metadata (description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org) and [Google Books](https://books.google.com). By default nothing leaves your server unless an admin clicks "Find missing metadata" on a book page. Either way the title, author and ISBN of the book are sent to these two services. |
+| `GOOGLE_BOOKS_API_KEY` | none | Google Books API key, for a higher request quota. |
+| `MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD` | none | HTTP basic auth for the background jobs dashboard at `/jobs`. Access is denied unless both are set. |
+| `LITESTREAM_REPLICA_BUCKET` | none | Enables continuous SQLite replication to this S3 bucket. |
+| `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | none | Credentials for the replica bucket. |
+| `SNUGREAD_HOST` | none | Public host used in email links and in the API documentation, e.g. `books.example.com`. Required when `SMTP_ADDRESS` is set. |
+| `SNUGREAD_PROTOCOL` | `https` | Protocol used in email links. |
+| `RAILS_LOG_LEVEL` | `info` | Log level. |
+| `JOB_CONCURRENCY` | `1` | Number of Solid Queue worker processes. |
+| `RAILS_MAX_THREADS` | `3` | Threads per process (web server and database pool). |
+| `WEB_CONCURRENCY` | `1` | Number of web server worker processes. |
 
 ### Email
 
@@ -78,8 +134,6 @@ SNUGREAD_HOST: books.example.com
 
 SnugRead is an installable PWA. Browsers only register the service worker and offer
 "Install" over HTTPS (or on `localhost`), so put the container behind a TLS reverse proxy.
-
-See [docs/backups.md](docs/backups.md) for backups and restores.
 
 ## Libraries
 
@@ -118,9 +172,29 @@ container. As a safety net, every library is also rescanned every hour, and admi
   `sudo sysctl fs.inotify.max_user_watches=524288`.
 - `SNUGREAD_WATCH=false` turns the watcher off; the hourly rescan and the Rescan button still work.
 
+## Backups
+
+Two safety nets, for precious data only (the primary database and original book files):
+
+- A database snapshot every day at 3am, verified, the newest `SNUGREAD_DB_BACKUP_KEEP` kept.
+- Originals are copied to the backup root before any change (metadata write-back, EPUB repair). Removed
+  books are moved there instead of deleted.
+
+Back up the whole `/rails/storage` volume, plus your external book folders. Optional continuous
+replication of the SQLite databases uses Litestream (`LITESTREAM_*` variables). Restore procedures and the
+rake tasks are in [docs/backups.md](docs/backups.md).
+
+## API
+
+REST JSON API under `/api/v1`: book list (paginated, `updated_since` for incremental sync), download,
+cover and reading progress (Readium Locator format). Create a token in your account settings under API
+tokens and send it as `Authorization: Bearer <token>`. Interactive OpenAPI documentation, generated from
+the specs, is served at `/api-docs`.
+
 ## Development
 
-Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn.
+Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn, plus `libvips`, `poppler-utils`
+and `libarchive-tools` for image and PDF processing.
 
 ```sh
 bin/setup      # install dependencies, prepare the database, start the server
@@ -129,12 +203,24 @@ bin/rspec      # run the test suite
 bin/ci         # run the full CI locally (lint, security, tests)
 ```
 
-API documentation is generated from the specs with rswag and served at `/api-docs`.
+Sample data for development:
+
+```sh
+bin/rails dev:sample_library     # ~40 generated books (EPUB, PDF, CBZ, a corrupt file)
+bin/rails dev:download_samples   # ~20 public-domain books (LARGE=1 adds a large comic)
+```
+
+Other maintenance tasks: `bin/rails snugread:search:rebuild` (rebuild the full-text index) and
+`bin/rails snugread:duplicates:rebuild`. The generated OpenAPI file is refreshed with
+`bin/rails rswag:specs:swaggerize`.
 
 ## Contributing
 
 Contributions are welcome! Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or a pull request.
+[Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or a pull request. In short: follow Rails
+conventions, prefer well-maintained libraries over custom code, write RSpec tests, build UI with the design
+system in [docs/design-system](docs/design-system), and keep everything in the repository in English. The
+V1 scope is described in [docs/v1.md](docs/v1.md).
 
 ## Security
 
