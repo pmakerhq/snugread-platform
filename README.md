@@ -95,7 +95,7 @@ to it. All are optional.
 | `SNUGREAD_WATCH` | `true` | Set to `false` to disable the folder watcher. |
 | `SNUGREAD_WATCH_POLLING` | `false` | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
 | `SNUGREAD_AUTO_ENRICH` | `true` | Completes missing metadata (authors, description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org), [Google Books](https://books.google.com) and the [BnF catalogue](https://catalogue.bnf.fr) (strong on French books and comics). Comics without author are looked up by series and title. Files of managed libraries are organized once the lookup is done. The title, author, series and ISBN of each book are sent to these services: set to `false` to keep everything on your server; admins can still click "Find missing metadata" on a book page. |
-| `GOOGLE_BOOKS_API_KEY` | none | Google Books API key. Recommended with automatic enrichment: the shared keyless quota is often exhausted. |
+| `GOOGLE_BOOKS_API_KEY` | none | Optional Google Books API key; without it, requests are keyless. Recommended with automatic enrichment: the shared keyless quota is often exhausted. A provider that answers "too many requests" or fails is skipped for a while (its `Retry-After`, else 15 minutes) and the other providers still complete the book. |
 | `MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD` | none | HTTP basic auth for the background jobs dashboard at `/jobs`. Access is denied unless both are set. |
 | `LITESTREAM_REPLICA_BUCKET` | none | Enables continuous SQLite replication to this S3 bucket. |
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | none | Credentials for the replica bucket. |

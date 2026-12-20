@@ -31,7 +31,8 @@ services:
       # Google Books and the BnF catalogue: the title, author, series and ISBN of each book are sent to them.
       # Set to false to keep everything on this server (admins can still click "Find missing metadata").
       SNUGREAD_AUTO_ENRICH: ${SNUGREAD_AUTO_ENRICH:-}
-      # Optional: a Google Books API key; the shared keyless quota is often exhausted.
+      # Optional: a Google Books API key (keyless when empty). The shared keyless quota is often exhausted;
+      # a rate-limited provider is then skipped for a while and the others still complete the book.
       GOOGLE_BOOKS_API_KEY: ${GOOGLE_BOOKS_API_KEY:-}
       SNUGREAD_PROTOCOL: ${SNUGREAD_PROTOCOL:-}
 

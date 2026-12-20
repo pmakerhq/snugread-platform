@@ -221,6 +221,9 @@ class Book < ApplicationRecord
   # A failed or missing book has no readable file to move.
   def organizable? = library.writable? && !failed? && !missing?
 
+  # True when the file was organized elsewhere after this record was loaded.
+  def moved? = Book.where(id:).where.not(relative_path:).exists?
+
   # Absolute file path, guaranteed to stay inside the library folder.
   def absolute_path
     root = Pathname(library.path)

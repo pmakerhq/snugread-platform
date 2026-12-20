@@ -1,6 +1,7 @@
 module Enrichment
   # Completes the blank metadata of one book from Open Library, then Google Books, then the BnF. The book is
-  # always re-read first. Values are written through Book#assign_metadata with the provider as
+  # always re-read first. A rate-limited or failing provider never holds the others back: what the rest
+  # found is applied, and Unavailable is raised only when no provider could be asked. Values are written through Book#assign_metadata with the provider as
   # source, so user-locked and file-read fields are never replaced. Returns how many fields changed.
   class Run
     FIELDS = %i[ title authors publisher published_on description language isbn cover ].freeze
@@ -15,15 +16,13 @@ module Enrichment
     def call
       before = snapshot
       results = lookups
-      raise @error if results.empty? && @error
+      # Nobody could be asked: the job tries again once a provider has cooled down.
+      raise Unavailable, @retry_at if @retry_at && !@asked
       return 0 if results.empty?
 
       @book.analyzing = true
       merge(results).each { |source, fields| @book.assign_metadata(Extractors::Result.new(**fields), source:) if fields.any? }
-      changed = before.zip(snapshot).count { _1 != _2 }
-      # What one provider found is kept; the job retries the provider that was rate limited or down.
-      raise @error if @error
-      changed
+      before.zip(snapshot).count { _1 != _2 }
     ensure
       @book.analyzing = false
     end
@@ -38,14 +37,24 @@ module Enrichment
         series = @book.series&.name if @book.comic_like?
         return {} unless isbn || (@book.title.present? && (author || series))
 
+        # Only the BnF searches without an author.
+        clients = clients.slice("bnf") unless isbn || author
+
         cover = cover_wanted?
         clients.each_with_object({}) do |(source, client), found|
+          # A provider cooling down is skipped without a request; one that fails now starts cooling down.
+          if (deadline = Enrichment.cooling_until(source))
+            @retry_at = [ @retry_at, deadline ].compact.min
+            next
+          end
           begin
             result = isbn ? client.lookup(isbn:, cover:) : client.search(title: @book.title, author:, series:, cover:)
           rescue RateLimited, TemporaryError => e
-            @error ||= e
+            Rails.logger.info("Enrichment: #{source} cooling down: #{e.message}")
+            @retry_at = [ @retry_at, Enrichment.cool_down(source, e) ].compact.min
             next
           end
+          @asked = true
           found[source] = result if result
           cover &&= result&.cover.nil?
         end
