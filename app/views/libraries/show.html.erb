@@ -21,7 +21,7 @@
   </div>
 </div>
 
-<% if @pagy.count.zero? && @status.nil? %>
+<% if @pagy.count.zero? && @status.nil? && @review.nil? %>
   <%= render Sr::EmptyStateComponent.new(title: t("browse.library.empty_title"), text: t("browse.library.empty_text"), class: "mt-8") do %>
     <% if Current.user.admin? %>
       <%= button_to admin_library_rescan_path(@library), class: "sr-btn" do %><%= sr_icon "arrow-path" %><%= t("browse.library.rescan") %><% end %>
@@ -33,6 +33,10 @@
       <%= label_tag :sort, t("browse.sort.label"), class: "font-semibold" %>
       <%= select_tag :sort, options_for_select(Book::SORTS.keys.map { |key| [ t("browse.sort.#{key}"), key ] }, @sort), class: "sr-select w-auto", data: { action: "auto-submit#submit" } %>
       <%= render "shared/status_filter" %>
+      <% if Current.user.admin? %>
+        <%= label_tag :review, t("review_filter.label"), class: "font-semibold" %>
+        <%= select_tag :review, options_for_select([ [ t("review_filter.all"), "" ], *LibrariesController::REVIEW_FILTERS.map { [ t("review_filter.#{_1}"), _1 ] } ], @review), class: "sr-select w-auto", data: { action: "auto-submit#submit" } %>
+      <% end %>
       <%= button_tag t("browse.sort.apply"), type: :submit, name: nil, class: "sr-btn sr-btn--secondary", data: { auto_submit_target: "button" } %>
     <% end %>
 

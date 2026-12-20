@@ -27,8 +27,8 @@ module Epub
     end
 
     # Fields (among those to write) whose value in the file differs from the book.
-    def self.pending(path, book)
-      wanted = fields_for(book)
+    def self.pending(path, book, fields: fields_for(book))
+      wanted = fields
       differing = mismatches(Extractors::Epub.call(path), book, wanted)
       Package.open(path) do |package|
         writer = new(package, book, wanted)

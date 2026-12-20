@@ -53,6 +53,7 @@ RSpec.describe Enrichment::Run, :library_roots do
     described_class.call(book)
 
     book.reload
+    expect(book.ai_suggestion).to be_nil
     expect(book).to have_attributes(title: "Les trois baudets", publisher: "BD kids", isbn: "9782747044622", identified_at: be_present)
     expect(book.authors.map(&:name)).to eq([ "Emmanuel Guibert", "Marc Boutavant" ])
     expect(book.series.name).to eq("Ariol")
@@ -64,6 +65,9 @@ RSpec.describe Enrichment::Run, :library_roots do
     described_class.call(book)
     expect(book.reload.authors).to be_empty
     expect(book.title).to eq("Ariol 01")
+    expect(book.ai_suggestion).to include("title" => "Les trois baudets", "authors" => [ "Emmanuel Guibert", "Marc Boutavant" ],
+                                          "series_position" => "1", "confidence" => "medium")
+    expect(book).to be_needs_review
 
     book.update!(identified_at: nil, locked_fields: [ "title" ])
     book.assign_metadata(Extractors::Result.new(publisher: "From the file"), source: "file")
@@ -108,5 +112,28 @@ RSpec.describe Enrichment::Run, :library_roots do
 
     expect { described_class.call(book) }.not_to(change { book.reload.metadata_sources })
     expect(book.identified_at).to be_present
+  end
+
+  describe ".suggest" do
+    it "keeps even a confirmed answer in the review queue and changes nothing else" do
+      book.assign_metadata(Extractors::Result.new(title: "Les trois baudets", authors: [ { name: "Emmanuel Guibert", role: "author" } ]), source: "file")
+      stub_claude(ariol)
+      confirm_with_bnf
+
+      expect { described_class.suggest(book) }.not_to(change { book.reload.metadata_sources })
+      expect(book.ai_suggestion).to include("confirmed_by" => "bnf", "title" => "Les trois baudets", "publisher" => "BD kids")
+    end
+
+    it "raises when there is no answer, the backend is busy or the setting is off" do
+      stub_claude(stop_reason: "refusal")
+      expect { described_class.suggest(book) }.to raise_error(described_class::NoAnswer)
+
+      stub_claude(status: 429, headers: { "Retry-After" => "120" })
+      expect { described_class.suggest(book) }.to raise_error(Enrichment::RateLimited)
+      expect { described_class.suggest(book) }.to raise_error(Enrichment::Unavailable)
+
+      Setting.instance.update!(ai_identification: false)
+      expect { described_class.suggest(book) }.to raise_error(Enrichment::Unavailable)
+    end
   end
 end

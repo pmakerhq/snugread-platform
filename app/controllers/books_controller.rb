@@ -19,14 +19,19 @@ class BooksController < ApplicationController
 
   def edit
     @form = Books::MetadataForm.new(@book)
+    # "Edit" in the review queue: the form starts from the AI suggestion.
+    @from_review = params[:suggestion].present? && Books::Review.prefill(@form, @book.ai_suggestion)
   end
 
   def update
     @form = Books::MetadataForm.new(@book, params.expect(book: [ :title, :sort_title, :language, :publisher, :published_on, :isbn, :description,
                                                                 :series_name, :series_position, :tag_list, { unlock: [] },
                                                                 { authors_attributes: [ [ :name, :role, :_destroy ] ] } ]))
+    @from_review = params[:from_review].present? && @book.ai_suggestion.present?
     if @form.save
-      redirect_to @book, notice: t(".saved")
+      next_page = @from_review ? reviews_path : @book
+      @book.update_columns(ai_suggestion: nil) if @from_review
+      redirect_to next_page, notice: t(".saved")
     else
       render :edit, status: :unprocessable_content
     end

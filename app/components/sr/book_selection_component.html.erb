@@ -106,6 +106,23 @@
           <%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:tags))) { t("bulk_operations.tags.submit") } %>
         <% end %>
       <% end %>
+      <% if identify? %>
+        <%= render Sr::ModalComponent.new(title: t("bulk_operations.identify.title"), id: modal_id(:identify)) do |modal| %>
+          <% modal.with_trigger do %>
+            <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "sparkles", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.identify.trigger") } %>
+          <% end %>
+          <%= form_with url: helpers.bulk_operations_path, **form_options(:identify) do %>
+            <div data-bulk-selection-target="ids"></div>
+            <%= hidden_field_tag "bulk_operation[action]", "identify" %>
+            <p class="max-w-prose"><%= t("bulk_operations.identify.text") %></p>
+            <p class="sr-help mt-3 max-w-prose"><%= t("bulk_operations.identify.help") %></p>
+          <% end %>
+          <% modal.with_footer do %>
+            <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("bulk_operations.cancel") } %>
+            <%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:identify), icon: "sparkles")) { t("bulk_operations.identify.submit") } %>
+          <% end %>
+        <% end %>
+      <% end %>
     <% end %>
 
     <%= render Sr::ModalComponent.new(title: t("bulk_operations.collection.title"), id: modal_id(:collection)) do |modal| %>

@@ -4,6 +4,7 @@
 #
 #  id                        :integer          not null, primary key
 #  activity                  :string
+#  ai_suggestion             :json
 #  analyzed_at               :datetime
 #  checksum                  :string(64)       not null
 #  description               :text
@@ -30,6 +31,7 @@
 #  sort_title                :string
 #  status                    :string           default("pending"), not null
 #  title                     :string
+#  verified_at               :datetime
 #  word_count                :integer
 #  created_at                :datetime         not null
 #  updated_at                :datetime         not null

@@ -21,6 +21,7 @@ module BookMetadata
     rank = SOURCE_RANKS.fetch(source)
     sources = metadata_sources.dup
     @metadata_changes = []
+    before = history_values
 
     transaction do
       writable = ->(field, value, differs = true) do
@@ -59,9 +60,17 @@ module BookMetadata
       self.write_back_requested = true if user && metadata_changes.any?
       save!(context: (:user_edit if user))
     end
+    record_history(before, source)
     # An analysis reindexes once it finishes; any other source (user edit, enrichment) reindexes now.
     SearchIndexJob.perform_later(id) unless analyzing
     self
+  end
+
+  # Changes made outside assign_metadata (a rejected AI suggestion) still get their history lines.
+  def with_history(source, fields)
+    before = history_values
+    yield
+    record_history(before, source, fields)
   end
 
   # Lets automatic sources update the fields again; the values are kept.
@@ -87,6 +96,33 @@ module BookMetadata
   end
 
   private
+
+  # Field values as people read them, for BookChange rows (empty for an unsaved book).
+  def history_values
+    return {} unless persisted?
+
+    { "title" => title, "authors" => book_authors.reload.map { _1.author.name }.join(", "), "series" => series&.name,
+      "series_position" => series_position_label, "language" => language, "publisher" => publisher,
+      "published_on" => published_on&.iso8601, "isbn" => isbn, "description" => description&.truncate(500),
+      "tags" => tags.reload.map(&:name).join(", ") }
+  end
+
+  # One row per field whose value really changed; a changed book is no longer verified until checked again.
+  def record_history(before, source, fields = metadata_changes)
+    return if before.empty?
+
+    after = history_values
+    now = Time.current
+    rows = (fields & BookChange::FIELDS).filter_map do |field|
+      next if before[field].to_s == after[field].to_s
+
+      { book_id: id, field:, old_value: before[field].presence, new_value: after[field].presence, source:, created_at: now }
+    end
+    return if rows.empty?
+
+    BookChange.insert_all(rows)
+    update_column(:verified_at, nil) if verified_at
+  end
 
   def lock_cover
     self.locked_fields = locked_fields | [ "cover" ]

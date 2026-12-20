@@ -42,6 +42,16 @@
       <% if @book.live_state != :ready %>
         <p><%= render Sr::StatusPillComponent.new(status: @book.live_state) %></p>
       <% end %>
+      <% if Current.user.admin? %>
+        <% if @book.verified? %>
+          <p><%= render Sr::StatusPillComponent.new(status: :verified) %></p>
+        <% elsif @book.needs_review? %>
+          <p class="flex flex-wrap items-center gap-3">
+            <%= render Sr::StatusPillComponent.new(status: :needs_review) %>
+            <%= link_to t("reviews.book.open_queue"), reviews_path, class: "sr-link" if @book.ai_suggestion.present? %>
+          </p>
+        <% end %>
+      <% end %>
       <%# Raw failure reasons can name server paths: admins only, members see the pill. %>
       <% if Current.user.admin? && @book.repairable_pdf? %>
         <div class="sr-banner sr-banner--warning max-w-prose">
@@ -126,6 +136,7 @@
     <% if Current.user.admin? %>
       <%= turbo_stream_from @book, :file_status %>
       <%= render "books/file_status", book: @book %>
+      <%= render BookHistoryComponent.new(book: @book) %>
     <% end %>
 
     <% if Current.user.admin? && @book.format_epub? %>

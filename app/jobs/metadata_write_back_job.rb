@@ -11,6 +11,7 @@ class MetadataWriteBackJob < ApplicationJob
     job.class.mark(job.arguments.first, nil)
   end
   discard_on ActiveJob::DeserializationError
+  after_perform { Books::Verification.refresh(arguments.first) }
 
   class Mismatch < StandardError; end
 
@@ -48,6 +49,8 @@ class MetadataWriteBackJob < ApplicationJob
       verify!(writer, temp, book)
     end
     backup.update!(book: book)
+    # The history lines this write put into the file point at the original, to restore it.
+    book.book_changes.where(file_backup_id: nil).where.not(source: %w[ file path ]).update_all(file_backup_id: backup.id)
     refresh(book, path)
     finish(book, nil)
   rescue Errno::EBUSY

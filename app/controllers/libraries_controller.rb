@@ -1,6 +1,10 @@
 class LibrariesController < ApplicationController
   include ReadStatusFilter
 
+  # i18n-tasks-use t("review_filter.needs_review")
+  # i18n-tasks-use t("review_filter.verified")
+  REVIEW_FILTERS = %w[ needs_review verified ].freeze
+
   def index
     @libraries = Library.order(:name)
   end
@@ -8,6 +12,13 @@ class LibrariesController < ApplicationController
   def show
     @library = Library.find_by!(slug: params[:slug])
     @sort = Book::SORTS.key?(params[:sort]) ? params[:sort] : "title"
-    @pagy, @books = pagy(:offset, filter_by_read_status(@library.books.listable.with_card_data).sorted_by(@sort), limit: 48)
+    @pagy, @books = pagy(:offset, filter_by_review(filter_by_read_status(@library.books.listable.with_card_data)).sorted_by(@sort), limit: 48)
   end
+
+  private
+    # Admins only: books whose metadata needs a look, or books verified end to end (Books::Verification).
+    def filter_by_review(books)
+      @review = params[:review].to_s.presence_in(REVIEW_FILTERS) if Current.user.admin?
+      @review ? books.public_send(@review) : books
+    end
 end

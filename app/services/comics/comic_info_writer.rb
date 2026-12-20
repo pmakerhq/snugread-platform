@@ -27,8 +27,8 @@ module Comics
 
     # Fields whose value in the file differs from the book. Comic credits carry roles the book may
     # not (a provider says "author"), so authors compare by name.
-    def self.pending(path, book)
-      wanted = fields_for(book)
+    def self.pending(path, book, fields: fields_for(book))
+      wanted = fields
       result = Extractors::Cbz.call(path)
       differing = Epub::MetadataWriter.mismatches(result, book, wanted - %w[ authors ])
       names = ->(list) { list.map { Author.normalize(_1) }.to_set }

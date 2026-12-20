@@ -52,6 +52,7 @@ Status to look: `reading` uses `.sr-pill--reading` with book-open; `finished` `-
 | Disabled | Not applicable | |
 | Loading | `analyzing` (info tone, refresh icon); the icon does not spin | `.sr-pill--info` |
 | Book steps | `Book#live_state`: `queued` (clock), `extracting_cover` (photo), `enriching` "Looking up metadata" (cloud-arrow-down), `organizing` (folder-open), `repairing` (arrow-path, spins), all info tone | `.sr-pill--info` |
+| Metadata review | `verified` "Verified" (check-badge, success tone): confirmed title and authors, written in the file, file at its layout path. `needs_review` "Needs review" (eye, warning tone): an AI suggestion waits or title and authors are only guessed. Admins only | `.sr-pill--success`, `.sr-pill--warning` |
 | Error | `danger-soft` background, `danger` text and icon | `.sr-pill--danger` |
 | Success, reading, warning | `success-soft`, `accent-soft` or `warning-soft` background with matching text | `.sr-pill--success`, `--reading`, `--warning` |
 | Count | 2px by 8px padding, tabular numbers | `.sr-pill--count` |

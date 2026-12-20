@@ -33,6 +33,7 @@
 
   <%= form_with model: @form, scope: :book, url: helpers.book_path(@book), method: :patch, class: "grid max-w-2xl gap-6 rounded-xl bg-surface p-6 shadow-sm" do |f| %>
     <%= render "shared/error_summary", record: @form %>
+    <%= hidden_field_tag :from_review, "1" if @from_review %>
 
     <div class="grid gap-2">
       <%= render Sr::TextFieldComponent.new(form: f, attribute: :title, required: true, autocomplete: "off") %>

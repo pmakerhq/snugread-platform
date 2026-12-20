@@ -9,7 +9,23 @@ module Enrichment
     FIELDS = %i[ title authors publisher published_on description language isbn cover ].freeze
     PROVIDERS = { "open_library" => OpenLibrary, "google_books" => GoogleBooks, "bnf" => Bnf }.freeze
 
+    # The model gave no usable answer (refusal, malformed reply, nothing recognized).
+    class NoAnswer < StandardError; end
+
     def self.call(book) = new(book).call
+
+    # The bulk "Identify" action: asks the AI whatever the book's metadata, keeps the answer in the review
+    # queue and changes nothing else. Raises NoAnswer, Unavailable or the backend error.
+    def self.suggest(book) = new(book).suggest
+
+    def suggest
+      raise Unavailable, nil unless Setting.ai_identification?
+
+      @book.analyzing = true
+      identify_with_ai(suggest_only: true)
+    ensure
+      @book.analyzing = false
+    end
 
     def initialize(book)
       @book = book.reload
@@ -111,28 +127,53 @@ module Enrichment
           (@book.comic_like? && @book.series.nil?)
       end
 
-      # Never fails the enrichment: a refusal, a bad answer or an error leaves the book as it is.
-      def identify_with_ai
+      # Never fails the enrichment: a refusal, a bad answer or an error leaves the book as it is. An answer
+      # no catalogue confirms waits in the review queue (Book#ai_suggestion), even when applied as "ai".
+      # With suggest_only (the bulk "Identify" action) nothing is applied, every answer goes to the queue,
+      # and failures are raised for the bulk summary.
+      def identify_with_ai(suggest_only: false)
         backend = AiIdentification.backend::SOURCE
-        return if Enrichment.cooling_until(backend)
+        if (until_time = Enrichment.cooling_until(backend))
+          raise Unavailable, until_time if suggest_only
+
+          return
+        end
 
         answer = AiIdentification.call(@book)
         @book.update_columns(identified_at: Time.current)
+        raise NoAnswer if suggest_only && answer.nil?
         return unless answer
 
         confirmed = lookups(isbn: answer.isbn, title: answer.title, author: answer.authors.first,
                             series: (answer.series if @book.comic_like?)).select { |_, result| same_title?(result, answer) }
+        if suggest_only || confirmed.empty?
+          @book.update_columns(ai_suggestion: suggestion(answer, confirmed), verified_at: nil)
+          return if suggest_only
+        end
         apply(confirmed)
         # A confirmed identity vouches for the rest of the answer (series, number...), still below the providers.
         @book.assign_metadata(answer.to_result, source: "ai") if confirmed.any? || answer.high?
       rescue RateLimited, TemporaryError => e
         Rails.logger.info("AI identification: #{backend} cooling down: #{e.message}")
         Enrichment.cool_down(backend, e)
+        raise if suggest_only
+      rescue NoAnswer, Unavailable
+        raise
       rescue StandardError => e
         Rails.logger.error("AI identification failed for book #{@book.id}: #{e.class}: #{e.message}")
+        raise if suggest_only
       end
 
-      # An ISBN read on a page can be wrong: the record it finds must carry the title the model read.
+      # What the review queue shows: the answer, with the spelling of the catalogue that confirmed it.
+      def suggestion(answer, confirmed)
+        source, result = confirmed.first
+        authors = result&.authors&.map { _1[:name] }.presence || answer.authors.map { SortName.display_person(_1) }
+        { "title" => result&.title.presence || answer.title, "authors" => authors, "series" => answer.series,
+          "series_position" => answer.series_position&.to_s("F")&.delete_suffix(".0"), "language" => answer.language,
+          "isbn" => result&.isbn.presence || answer.isbn, "publisher" => result&.publisher.presence || answer.publisher,
+          "confidence" => answer.confidence, "confirmed_by" => source }.compact_blank
+      end
+
       # An ISBN read on a page can be wrong: the record it finds must carry the title the model read.
       def same_title?(result, answer)
         Enrichment.normalize(result.title).present? && Enrichment.normalize(result.title) == Enrichment.normalize(answer.title)

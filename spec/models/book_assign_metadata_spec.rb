@@ -91,4 +91,19 @@ RSpec.describe Book, "#assign_metadata", :library_roots do
       book.assign_metadata(result.with(cover: { io: StringIO.new(other_png), filename: "o.png", content_type: "image/png" }), source: "file")
     }.to change { book.reload.cover.blob.checksum }
   end
+
+  it "keeps a history line per changed field, with the old value, the new one and the source" do
+    book.assign_metadata(Extractors::Result.new(title: "Draft", authors: [ { name: "Zed Writer", role: "author" } ]), source: "path")
+    book.update_columns(verified_at: Time.current)
+
+    expect { book.assign_metadata(result.with(cover: nil, subjects: []), source: "bnf") }.to change(BookChange, :count)
+    expect(book.reload.verified_at).to be_nil
+
+    changes = book.book_changes.where(source: "bnf").index_by(&:field)
+    expect(changes["title"]).to have_attributes(old_value: "Draft", new_value: "The Gate of Vale")
+    expect(changes["authors"]).to have_attributes(old_value: "Zed Writer", new_value: "Zed Writer, Ann Translator")
+    expect(changes["series"]).to have_attributes(old_value: nil, new_value: "Chronicles of Vale")
+
+    expect { book.assign_metadata(result.with(cover: nil, subjects: []), source: "bnf") }.not_to change(BookChange, :count)
+  end
 end

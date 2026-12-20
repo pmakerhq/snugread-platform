@@ -1,0 +1,44 @@
+<section aria-labelledby="history-heading" class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+  <h2 class="sr-h3" id="history-heading"><%= t("book_history_component.title") %></h2>
+  <details class="sr-table__details">
+    <summary><%= t("book_history_component.show", count: changes.size) %></summary>
+    <div class="sr-table-wrap mt-4">
+      <table class="sr-table min-w-0">
+        <caption class="sr-sr-only"><%= t("book_history_component.title") %></caption>
+        <thead>
+          <tr>
+            <th scope="col"><%= t("book_history_component.when") %></th>
+            <th scope="col"><%= t("book_history_component.field") %></th>
+            <th scope="col"><%= t("book_history_component.before") %></th>
+            <th scope="col"><%= t("book_history_component.after") %></th>
+            <th scope="col"><%= t("book_history_component.source") %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% changes.each do |change| %>
+            <tr>
+              <td><time datetime="<%= change.created_at.iso8601 %>"><%= l(change.created_at, format: :short) %></time></td>
+              <th scope="row"><%= field_label(change.field) %></th>
+              <td class="wrap-anywhere"><%= change.old_value.presence || t("book_history_component.blank") %></td>
+              <td class="wrap-anywhere"><%= change.new_value.presence || t("book_history_component.blank") %></td>
+              <td><%= source_label(change.source) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </details>
+  <% if book.library.writable? && (list = backups).any? %>
+    <div class="grid gap-3">
+      <p class="sr-help max-w-prose"><%= t("book_history_component.restore_help") %></p>
+      <div class="flex flex-wrap gap-3">
+        <% list.each do |backup| %>
+          <%= button_to helpers.book_file_restores_path(book, file_backup_id: backup.id), class: "sr-btn sr-btn--secondary",
+                        form: { data: { turbo_confirm: t("book_history_component.restore_confirm") } } do %>
+            <%= helpers.sr_icon "arrow-uturn-left" %><%= t("book_history_component.restore", date: l(backup.created_at, format: :short)) %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</section>

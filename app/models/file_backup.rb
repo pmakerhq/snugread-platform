@@ -26,7 +26,7 @@
 class FileBackup < ApplicationRecord
   belongs_to :book, optional: true
 
-  REASONS = %w[write_back repair removed].freeze
+  REASONS = %w[write_back repair removed restore].freeze
 
   validates :original_path, :backup_path, :checksum, :file_size, presence: true
   validates :reason, inclusion: { in: REASONS }

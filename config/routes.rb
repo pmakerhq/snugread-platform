@@ -58,6 +58,14 @@ Rails.application.routes.draw do
     post :retry_all, on: :collection
   end
 
+  resources :reviews, only: :index, path: "review" do
+    member do
+      patch :accept
+      patch :reject
+    end
+    patch :accept_all, on: :collection
+  end
+
   resources :duplicates, only: %i[ index show ], controller: "duplicate_groups", as: :duplicate_groups do
     member do
       patch :keep
@@ -107,6 +115,7 @@ Rails.application.routes.draw do
     resource :epub_diagnosis, only: :show, module: :books
     resources :epub_repairs, only: :create, module: :books
     resource :pdf_repair, only: :create, module: :books
+    resources :file_restores, only: :create, module: :books
     get :duplicated_pages, on: :member
     resources :pages, only: %i[ index show ], param: :number, module: :books
   end

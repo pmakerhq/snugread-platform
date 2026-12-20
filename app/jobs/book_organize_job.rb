@@ -9,12 +9,14 @@ class BookOrganizeJob < ApplicationJob
 
   class UnsafePath < StandardError; end
 
+  after_perform { Books::Verification.refresh(arguments.first) }
+
   def perform(book)
     # A failed book keeps its path: its metadata was never read, "Unknown Author" would be a guess.
     return unless book.organizable? && book.title.present?
 
     wanted = BookLayout.relative_path(**book.layout_attributes)
-    return if already_there?(book.relative_path, wanted)
+    return if BookLayout.at?(book.relative_path, wanted)
 
     book.track(:organizing)
 
@@ -37,12 +39,6 @@ class BookOrganizeJob < ApplicationJob
   end
 
   private
-    # Same path, or the wanted path plus a collision suffix chosen earlier.
-    def already_there?(current, wanted)
-      ext = File.extname(wanted)
-      current == wanted || current.match?(/\A#{Regexp.escape(wanted.delete_suffix(ext))} \(\d+\)#{Regexp.escape(ext)}\z/)
-    end
-
     # Moves the file to the first free candidate and returns its absolute Pathname.
     def claim_target(book, root, wanted)
       source = Pathname(book.absolute_path)
