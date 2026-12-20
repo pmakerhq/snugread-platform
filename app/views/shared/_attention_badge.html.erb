@@ -1,0 +1,4 @@
+<%# Inside a [data-attention-badge] wrapper, which Attention.broadcast updates live. A number and words, never color alone. %>
+<% if counts.total.positive? %>
+  <span class="sr-pill sr-pill--count sr-pill--danger tabular-nums"><%= number_with_delimiter(counts.total) %><span class="sr-sr-only"> <%= t("shared.attention", count: counts.total) %></span></span>
+<% end %>

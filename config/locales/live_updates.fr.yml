@@ -7,6 +7,7 @@ fr:
         other: échecs
       failures: En échec
       label: Travaux en arrière-plan
+      open_activity: Ouvrir l’activité de fond
       problem_files: Ouvrir les fichiers à problème
       running: En cours
       short: "%{done}/%{total}"

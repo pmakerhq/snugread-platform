@@ -37,6 +37,8 @@ class DuplicateGroup < ApplicationRecord
   # Uniqueness is enforced by the [kind, match_key] index so concurrent jobs can use create_or_find_by.
   validates :match_key, presence: true
 
+  after_commit { Attention.changed }
+
   ISBN_PREFIX = "isbn:".freeze
 
   class << self

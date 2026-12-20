@@ -20,6 +20,8 @@ A dense row for one book: small cover, title, metadata line, a status pill and a
 
 Slots: `actions` (optional) replaces the default "More actions" DropdownMenu; `end` (optional) adds content before it, for example a file size on the Problem files page.
 
+Job rows (Background activity page) reuse the row markup without `Sr::ListRowComponent`: the thumb is the book's cover, or a 40px muted icon (folder for a library, cog otherwise); the title says what the job does in plain words; the meta line links the book and adds a time; the end holds one pill, a time, or Retry and Discard buttons, and wraps under the text below `sm`.
+
 ## Markup
 
 ```erb

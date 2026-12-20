@@ -23,6 +23,9 @@
         <%= sr_icon "sparkles" %><%= t("reviews.nav") %> <span class="sr-pill sr-pill--count sr-pill--warning"><%= review_count %><span class="sr-sr-only"> <%= t("reviews.nav_count", count: review_count) %></span></span>
       <% end %>
     <% end %>
+    <%= link_to admin_activity_path, class: link_class, role: item_role do %>
+      <%= sr_icon "queue-list" %><%= t("admin.activities.nav") %><% if failed_jobs_count.positive? %> <span class="sr-pill sr-pill--count sr-pill--danger"><%= failed_jobs_count %><span class="sr-sr-only"> <%= t("admin.activities.nav_count", count: failed_jobs_count) %></span></span><% end %>
+    <% end %>
     <%= link_to admin_users_path, class: link_class, role: item_role do %><%= sr_icon "users" %><%= t("shared.admin") %><% end %>
     <%= link_to admin_settings_path, class: link_class, role: item_role do %><%= sr_icon "cog-6-tooth" %><%= t("admin.settings.nav") %><% end %>
   </div>

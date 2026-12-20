@@ -168,6 +168,8 @@ ignore_unused:
   - "setup.step_names.*"
   - "onboarding.step_names.*"
   - "sr.status_pill.*"
+  - "background_jobs.*"
+  - "admin.activities.show.attention_kinds.*"
   - "onboarding.steps.preferences.{font,theme}"
   - "onboarding.steps.preferences.{fonts,themes}.*"
   - "onboarding.steps.welcome.{library,reader,sync}"

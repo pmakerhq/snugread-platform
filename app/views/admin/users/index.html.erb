@@ -3,9 +3,6 @@
 <div class="flex flex-wrap items-center justify-between gap-4">
   <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
   <div class="flex flex-wrap gap-2">
-    <% if Snugread.jobs_dashboard_enabled? %>
-      <%= render(Sr::ButtonComponent.new(variant: :secondary, href: mission_control_jobs_path, icon: "queue-list")) { t(".jobs") } %>
-    <% end %>
     <%= render(Sr::ButtonComponent.new(href: new_admin_user_path, icon: "user-plus")) { t(".new") } %>
   </div>
 </div>

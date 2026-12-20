@@ -17,7 +17,8 @@
   folders (a NAS share, an existing collection) are mounted read-only by default. Books stay plain files
   on disk, usable by other tools.
 - **Import**: folder watcher plus hourly rescan, background analysis with live status pills and a header
-  indicator, duplicate detection, a page listing problem files, EPUB repair. Damaged PDFs whose index
+  indicator, a **Background activity** page for admins (what runs, waits, failed and just finished, in
+  plain words, with Retry and Discard) and a badge on the account menu counting what needs a look, duplicate detection, a page listing problem files, EPUB repair. Damaged PDFs whose index
   pdf-reader cannot follow still import through Poppler, with a warning and a **Try to repair** button
   (qpdf, original backed up first). A failed book is never moved, and converter or placeholder names
   ("PDF Converter", "Unknown"...) found in files are never kept as authors or titles.
@@ -103,6 +104,10 @@ without a manual step. Upgrading from 0.2.1 or earlier, for example:
   identification and writing corrections into files stay off until an admin turns them on under
   **Settings**.
 
+Upgrading from 0.3.0 or earlier: `MISSION_CONTROL_USER` and `MISSION_CONTROL_PASSWORD` are gone. The
+background jobs dashboard (`/jobs`) now opens with an admin session, from **Advanced** on the
+**Background activity** page; remove both variables from your environment.
+
 In managed and writable libraries, books that end up better identified are then moved to their place in
 the folder tree. Expect some background activity, and requests to the online catalogues, after the first
 start.
@@ -135,7 +140,6 @@ to it. All are optional.
 | `OLLAMA_URL` | none | Optional, for AI identification on your own hardware: the URL of an [Ollama](https://ollama.com) server, e.g. `http://ollama:11434`. Takes precedence over `ANTHROPIC_API_KEY`. Nothing leaves your network. |
 | `OLLAMA_MODEL` | `gemma3` | The Ollama model to ask. It must read images (a vision model such as `gemma3`, `qwen2.5vl` or `llama3.2-vision`); pull it first with `ollama pull`. |
 | `ANTHROPIC_API_KEY` | none | Optional, for AI identification with Claude Haiku (Anthropic). **Privacy:** for each book it identifies, SnugRead sends Anthropic up to four images it renders itself (the cover, and the first pages of comics and PDFs, at most 1024 px), the file name and the current metadata. Never the file, never its text. |
-| `MISSION_CONTROL_USER` / `MISSION_CONTROL_PASSWORD` | none | HTTP basic auth for the background jobs dashboard at `/jobs`. Access is denied unless both are set. |
 | `LITESTREAM_REPLICA_BUCKET` | none | Enables continuous SQLite replication to this S3 bucket. |
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | none | Credentials for the replica bucket. |
 | `SNUGREAD_HOST` | none | Public host used in email links and in the API documentation, e.g. `books.example.com`. Required when `SMTP_ADDRESS` is set. |

@@ -1,0 +1,137 @@
+<% content_for :title, "#{t("admin.activities.show.title")} · #{t("app_name")}" %>
+
+<div class="flex flex-wrap items-start justify-between gap-4">
+  <div>
+    <h1 class="font-display text-display-lg"><%= t("admin.activities.show.title") %></h1>
+    <p class="sr-muted mt-1"><%= t("admin.activities.show.intro") %></p>
+  </div>
+  <%= render(Sr::ButtonComponent.new(variant: :secondary, href: mission_control_jobs_path, icon: "wrench-screwdriver")) { t("admin.activities.show.advanced") } %>
+</div>
+
+<%# Reloaded every few seconds while the tab is visible; links and buttons inside act on the whole page. %>
+<turbo-frame id="activity" target="_top" data-controller="refresh">
+  <section class="mt-8" aria-labelledby="activity_attention">
+    <h2 id="activity_attention" class="sr-h2"><%= t("admin.activities.show.attention") %></h2>
+    <ul class="mt-4 grid list-none grid-cols-2 gap-4 p-0 lg:grid-cols-4">
+      <% { reviews: [ reviews_path, "sparkles" ], duplicates: [ duplicate_groups_path, "document-duplicate" ],
+           problem_files: [ problem_files_path, "exclamation-triangle" ], failed_jobs: [ "#activity_problems", "x-circle" ] }.each do |kind, (path, icon)| %>
+        <li>
+          <a class="sr-stat h-full no-underline hover:bg-raised" href="<%= path %>" data-turbo-frame="<%= "_self" if path.start_with?("#") %>">
+            <span class="sr-stat__label"><%= sr_icon icon %><%= t("admin.activities.show.attention_kinds.#{kind}") %></span>
+            <span class="sr-stat__value"><%= number_with_delimiter(@attention.public_send(kind)) %></span>
+          </a>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+
+  <% if !@available %>
+    <%= render Sr::EmptyStateComponent.new(title: t("admin.activities.show.unavailable_title"), text: t("admin.activities.show.unavailable_text"), art: :lamp, class: "mt-8") %>
+  <% else %>
+    <section class="mt-10" aria-labelledby="activity_now">
+      <h2 id="activity_now" class="sr-h2"><%= t("admin.activities.show.now") %></h2>
+      <% if @running.empty? %>
+        <p class="sr-muted mt-3"><%= t("admin.activities.show.nothing_running") %></p>
+      <% else %>
+        <ul class="mt-3 list-none p-0">
+          <% @running.each do |job| %>
+            <%= render layout: "row", locals: { job:, meta: t("admin.activities.show.started", time: time_ago_in_words(job.started_at)) } do %>
+              <%= render Sr::StatusPillComponent.new(status: :analyzing, label: t("admin.activities.show.running")) %>
+            <% end %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+
+    <section class="mt-10" aria-labelledby="activity_waiting">
+      <h2 id="activity_waiting" class="sr-h2"><%= t("admin.activities.show.waiting") %></h2>
+      <% if @waiting.empty? && @scheduled.empty? %>
+        <p class="sr-muted mt-3"><%= t("admin.activities.show.nothing_waiting") %></p>
+      <% end %>
+      <% if @waiting.any? %>
+        <ul class="mt-3 grid list-none gap-2 p-0">
+          <% @waiting.each do |kind| %>
+            <li>
+              <details id="waiting_<%= kind.class_name.underscore.parameterize %>" class="rounded-lg border border-line bg-surface">
+                <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-4 py-2">
+                  <span class="font-semibold"><%= kind.label %></span>
+                  <span class="sr-pill sr-pill--count"><%= number_with_delimiter(kind.count) %><span class="sr-sr-only"> <%= t("admin.activities.show.jobs", count: kind.count) %></span></span>
+                </summary>
+                <ul class="list-none border-t border-line p-2">
+                  <% kind.jobs.each do |job| %>
+                    <%= render layout: "row", locals: { job: } do %>
+                      <%= render Sr::StatusPillComponent.new(status: :queued) %>
+                    <% end %>
+                  <% end %>
+                </ul>
+                <% if kind.count > kind.jobs.size %>
+                  <p class="sr-muted px-4 pb-3"><%= t("admin.activities.show.more", count: kind.count - kind.jobs.size) %></p>
+                <% end %>
+              </details>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if @scheduled.any? %>
+        <h3 class="sr-h3 mt-6"><%= t("admin.activities.show.scheduled") %></h3>
+        <ul class="mt-2 list-none p-0">
+          <% @scheduled.each do |job| %>
+            <%= render layout: "row", locals: { job: } do %>
+              <span class="inline-flex items-center gap-2 text-body-sm">
+                <%= sr_icon "clock", small: true %>
+                <%= t("background_jobs.wait_reasons.#{job.wait_reason}", time: l(job.scheduled_at, format: "%H:%M")) %>
+              </span>
+            <% end %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+
+    <section class="mt-10" id="activity_problems" aria-labelledby="activity_problems_title">
+      <h2 id="activity_problems_title" class="sr-h2"><%= t("admin.activities.show.problems") %></h2>
+      <% if @failed.empty? %>
+        <p class="sr-muted mt-3"><%= t("admin.activities.show.no_problems") %></p>
+      <% else %>
+        <ul class="mt-3 list-none p-0">
+          <% @failed.each do |job| %>
+            <% name = [ job.label, job.subject_name ].compact.join(" · ") %>
+            <% details = capture do %>
+              <span class="mt-1 inline-flex items-center gap-2 text-body-sm text-danger"><%= sr_icon "exclamation-circle", small: true %><%= t("background_jobs.failure_reasons.#{job.failure_reason}") %></span>
+              <details class="sr-table__details">
+                <summary><%= t("admin.activities.show.technical_details") %></summary>
+                <code><%= job.technical_error %></code>
+              </details>
+            <% end %>
+            <%= render layout: "row", locals: { job:, meta: t("admin.activities.show.failed_ago", time: time_ago_in_words(job.execution.created_at)), details: } do %>
+              <%= button_to retry_admin_failed_job_path(job.id), class: "sr-btn sr-btn--secondary", "aria-label": t("admin.activities.show.retry_job", name:) do %>
+                <%= sr_icon "arrow-path" %><%= t("admin.activities.show.retry") %>
+              <% end %>
+              <%= button_to admin_failed_job_path(job.id), method: :delete, class: "sr-btn sr-btn--quiet", "aria-label": t("admin.activities.show.discard_job", name:),
+                    data: { turbo_confirm: t("admin.activities.show.confirm_discard", name:) } do %>
+                <%= sr_icon "trash" %><%= t("admin.activities.show.discard") %>
+              <% end %>
+            <% end %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+
+    <section class="mt-10" aria-labelledby="activity_done">
+      <h2 id="activity_done" class="sr-h2"><%= t("admin.activities.show.done") %></h2>
+      <% if @finished.empty? %>
+        <p class="sr-muted mt-3"><%= t("admin.activities.show.nothing_done") %></p>
+      <% else %>
+        <ul class="mt-3 list-none p-0">
+          <% @finished.each do |job| %>
+            <%= render layout: "row", locals: { job: } do %>
+              <span class="text-body-sm text-ink-muted tabular-nums sm:text-right">
+                <time datetime="<%= job.finished_at.iso8601 %>" title="<%= l(job.finished_at, format: :long) %>"><%= t("admin.activities.show.finished_ago", time: time_ago_in_words(job.finished_at)) %></time>
+                <span class="block"><%= t("admin.activities.show.took", duration: distance_of_time_in_words(0, job.duration, include_seconds: true)) %></span>
+              </span>
+            <% end %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+</turbo-frame>
