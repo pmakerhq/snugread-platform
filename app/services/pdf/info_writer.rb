@@ -47,7 +47,10 @@ module Pdf
       Dir.mktmpdir("snugread-pdf-info") do |dir|
         update = File.join(dir, "update.json")
         File.write(update, { "qpdf" => updates }.to_json)
-        run("qpdf", @source, target.to_s, "--update-from-json=#{update}")
+        # Written in our own temp dir, then copied: on Ubuntu 24.04, qpdf was denied creating the hidden temp file in the library.
+        output = File.join(dir, "out.pdf")
+        run("qpdf", @source, output, "--update-from-json=#{update}")
+        FileUtils.cp(output, target.to_s)
       end
     end
 
