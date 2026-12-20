@@ -35,6 +35,10 @@
         </ul>
         <a class="sr-menu__item" href="<%= helpers.problem_files_path %>"><%= sr_icon "exclamation-triangle" %><%= t("sr.activity_indicator_component.problem_files") %></a>
       <% end %>
+      <% if admin? %>
+        <hr class="sr-menu__sep">
+        <a class="sr-menu__item" href="<%= helpers.admin_activity_path %>"><%= sr_icon "queue-list" %><%= t("sr.activity_indicator_component.open_activity") %></a>
+      <% end %>
     </div>
   <% end %>
 </div>

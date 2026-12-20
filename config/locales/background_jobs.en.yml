@@ -1,0 +1,80 @@
+---
+en:
+  admin:
+    activities:
+      nav: Background activity
+      nav_count:
+        one: "%{count} failed job"
+        other: "%{count} failed jobs"
+      show:
+        advanced: Advanced
+        attention: Needs your attention
+        attention_kinds:
+          duplicates: Duplicates to resolve
+          failed_jobs: Failed jobs
+          problem_files: Problem files
+          reviews: Suggestions to review
+        confirm_discard: Discard “%{name}”? It will not run again.
+        discard: Discard
+        discard_job: Discard %{name}
+        done: Done recently
+        failed_ago: Failed %{time} ago
+        finished_ago: "%{time} ago"
+        intro: What SnugRead is doing in the background, what waits and what went wrong.
+        jobs:
+          one: job
+          other: jobs
+        more:
+          one: and %{count} more
+          other: and %{count} more
+        no_problems: No failed jobs.
+        nothing_done: Nothing finished recently.
+        nothing_running: Nothing is running.
+        nothing_waiting: Nothing is waiting.
+        now: Now
+        problems: Problems
+        retry: Retry
+        retry_job: Retry %{name}
+        running: Running
+        scheduled: Scheduled
+        started: Started %{time} ago
+        technical_details: Technical details
+        title: Background activity
+        took: Took %{duration} from queued to done
+        unavailable_text: Jobs run inside the web process here, without a queue to read. Production lists them.
+        unavailable_title: No job queue in this environment
+        waiting: Waiting
+    failed_jobs:
+      destroy:
+        discarded: Job discarded
+      retry:
+        queued: Job queued again
+  background_jobs:
+    failure_reasons:
+      database_busy: The database was busy for too long
+      missing_file: The file is missing
+      permission: SnugRead may not read or write this file
+      unexpected: Unexpected error
+      unreachable: A metadata service did not answer
+    kinds:
+      book_analysis_job: Reading the file
+      book_organize_job: Organizing files
+      bulk_operation_job: Applying a bulk change
+      comic_cache_cleanup_job: Cleaning the comic page cache
+      comic_page_hash_job: Comparing comic pages
+      database_backup_job: Backing up the database
+      duplicate_detection_job: Looking for duplicates
+      epub_repair_job: Repairing an EPUB
+      library_scan_job: Scanning a library
+      live_updates_job: Refreshing open pages
+      metadata_enrichment_job: Looking up metadata
+      metadata_write_back_job: Writing metadata into the file
+      pdf_repair_job: Repairing a PDF
+      search_index_job: Indexing for search
+      solid_queue_recurring_job: Scheduled maintenance
+    wait_reasons:
+      cooling_down: Metadata services cooling down until %{time}
+      database_busy: Database busy, retrying at %{time}
+      file_busy: File busy, retrying at %{time}
+      later: Starts at %{time}
+      retrying: Retrying at %{time} after an error

@@ -7,6 +7,7 @@ en:
         other: failed
       failures: Failed
       label: Background work
+      open_activity: Open background activity
       problem_files: Open problem files
       running: In progress
       short: "%{done}/%{total}"

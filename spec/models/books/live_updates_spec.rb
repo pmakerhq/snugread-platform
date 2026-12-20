@@ -53,12 +53,12 @@ RSpec.describe Books::LiveUpdates do
   end
 
   describe ".broadcast" do
-    it "refreshes book pages and replaces the indicator for members and admins" do
+    it "refreshes book pages, replaces the indicator for members and admins and the attention badge for admins" do
       create(:book, library:, status: :pending)
 
       expect { described_class.broadcast }
         .to have_broadcasted_to("books").with { |data| expect(data).to include("action=\"refresh\"") }
-        .and have_broadcasted_to("activity:admin")
+        .and have_broadcasted_to("activity:admin").exactly(2) # the indicator and the attention badge
         .and have_broadcasted_to("activity:member")
     end
   end

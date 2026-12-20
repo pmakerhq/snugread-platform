@@ -42,6 +42,7 @@ module Books
           html = ApplicationController.render(Sr::ActivityIndicatorComponent.new(activity:, admin:), layout: false)
           Turbo::StreamsChannel.broadcast_replace_to([ "activity", admin ? "admin" : "member" ], target: "activity_indicator", method: :morph, html:)
         end
+        Attention.broadcast
       end
     end
   end

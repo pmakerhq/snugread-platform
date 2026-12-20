@@ -140,6 +140,7 @@ class Book < ApplicationRecord
   after_create_commit { Books::LiveUpdates.notify }
   after_update_commit(if: -> { saved_changes.keys.intersect?(LIVE_COLUMNS) }) { Books::LiveUpdates.notify }
   after_destroy_commit { Books::LiveUpdates.notify }
+  after_update_commit(if: :saved_change_to_ai_suggestion?) { Attention.changed }
   # Open book pages morph to the new metadata and cover, whoever changed them (a rescan, an edit).
   after_update_commit -> { broadcast_refresh_to([ self, :metadata ]) }, if: -> { saved_change_to_analyzed_at? || saved_change_to_metadata_sources? || saved_change_to_status? }
   after_update_commit :broadcast_problem_file, if: -> { saved_change_to_status? || saved_change_to_removed_at? }

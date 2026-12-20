@@ -75,6 +75,10 @@ Rails.application.routes.draw do
   end
 
   namespace :admin do
+    resource :activity, only: :show
+    resources :failed_jobs, only: :destroy do
+      post :retry, on: :member
+    end
     resource :settings, only: %i[ show update ]
     resources :libraries do
       resource :rescan, only: :create, module: :libraries

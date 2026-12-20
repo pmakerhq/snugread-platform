@@ -54,3 +54,6 @@ application.register("nav-menu", NavMenuController)
 
 import ReviewQueueController from "./review_queue_controller"
 application.register("review-queue", ReviewQueueController)
+
+import RefreshController from "./refresh_controller"
+application.register("refresh", RefreshController)

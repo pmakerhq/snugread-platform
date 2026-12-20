@@ -1,5 +1,6 @@
 <% nav_locals = { upload_library: Library.managed.order(:name).first } %>
-<% nav_locals.merge!(problem_count: Book.problem_files.count, duplicate_count: DuplicateGroup.resolution_open.count, review_count: Book.awaiting_review.count) if Current.user.admin? %>
+<% attention = Attention.counts if Current.user.admin? %>
+<% nav_locals.merge!(problem_count: attention.problem_files, duplicate_count: attention.duplicates, review_count: attention.reviews, failed_jobs_count: attention.failed_jobs) if attention %>
 <%# One row. Below lg: brand, search, activity, and a menu button opening the navigation in a bottom sheet.
     From lg the account menu replaces the account links of the sheet; from 1440px, where the French labels fit too, the browse tabs replace the sheet. %>
 <header class="border-b border-line bg-surface">
@@ -17,6 +18,7 @@
               data-menu-target="button" data-action="keydown.down->menu#openFromKey">
         <span class="sr-avatar" aria-hidden="true"><%= Current.user.email_address.first.upcase %></span>
         <span class="max-2xl:sr-only"><%= t("shared.account_menu") %></span>
+        <% if attention %><span data-attention-badge class="contents"><%= render "shared/attention_badge", counts: attention %></span><% end %>
         <%= sr_icon "chevron-down" %>
       </button>
       <div id="account_menu" class="sr-menu sr-menu--end w-72" style="position-anchor: --account-menu" popover role="menu" aria-labelledby="account_menu_button"
@@ -32,8 +34,10 @@
         <%= render "shared/account_nav", link_class: "sr-menu__item", item_role: "menuitem", sign_out_class: "sr-menu__item", **nav_locals %>
       </div>
     </div>
-    <div class="min-[1440px]:hidden" data-controller="nav-menu">
-      <%= render Sr::IconButtonComponent.new(icon: "bars-3", label: t("shared.menu.open"), aria: { haspopup: "dialog", expanded: "false", controls: "app_menu" }, data: { action: "nav-menu#open", nav_menu_target: "button" }) %>
+    <div class="relative min-[1440px]:hidden" data-controller="nav-menu">
+      <%= render Sr::IconButtonComponent.new(icon: "bars-3", label: t("shared.menu.open"), aria: { haspopup: "dialog", expanded: "false", controls: "app_menu", describedby: ("menu_attention" if attention) }, data: { action: "nav-menu#open", nav_menu_target: "button" }) %>
+      <%# Below lg the account menu lives in this sheet: the badge rides on its button. From lg the account button carries it. %>
+      <% if attention %><span id="menu_attention" data-attention-badge class="pointer-events-none absolute -top-1 -right-1 lg:hidden"><%= render "shared/attention_badge", counts: attention %></span><% end %>
       <dialog id="app_menu" class="sr-sheet" aria-labelledby="app_menu_title" data-nav-menu-target="dialog" data-action="click->nav-menu#backdropClose close->nav-menu#closed">
         <div class="sr-sheet__head">
           <h2 class="sr-h3" id="app_menu_title"><%= t("shared.menu.title") %></h2>

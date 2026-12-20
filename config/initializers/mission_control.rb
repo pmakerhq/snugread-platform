@@ -1,12 +1,5 @@
-# Mission Control Jobs dashboard (/jobs) is protected by HTTP basic auth.
-# Without both variables set, access is denied.
-Rails.application.configure do
-  config.mission_control.jobs.http_basic_auth_user = ENV["MISSION_CONTROL_USER"]
-  config.mission_control.jobs.http_basic_auth_password = ENV["MISSION_CONTROL_PASSWORD"]
-end
-
-module Snugread
-  def self.jobs_dashboard_enabled?
-    ENV["MISSION_CONTROL_USER"].present? && ENV["MISSION_CONTROL_PASSWORD"].present?
-  end
-end
+# Mission Control Jobs (/jobs), the raw Solid Queue dashboard behind the Activity page's "Advanced" link:
+# admins only, through the app's own session, no separate password. Set on the module: the engine copies
+# config.mission_control.jobs before the app's initializers run.
+MissionControl::Jobs.base_controller_class = "Admin::BaseController"
+MissionControl::Jobs.http_basic_auth_enabled = false

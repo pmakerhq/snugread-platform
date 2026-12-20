@@ -1,0 +1,15 @@
+<%# One job as a ListRow: the book cover or an icon, what it does in plain words, its book or library, then the block,
+    which wraps under the text on phones. %>
+<li class="sr-row max-sm:grid-cols-[40px_minmax(0,1fr)]">
+  <% if job.book %>
+    <span class="sr-row__thumb max-sm:row-span-2"><%= render Sr::CoverComponent.new(book: job.book, variants: %i[ thumb ], sizes: "40px") %></span>
+  <% else %>
+    <span class="grid size-10 place-items-center text-ink-muted max-sm:row-span-2" aria-hidden="true"><%= sr_icon(job.subject.is_a?(Library) ? "folder-open" : "cog-6-tooth") %></span>
+  <% end %>
+  <span class="sr-row__main">
+    <span class="sr-row__title"><%= job.label %></span>
+    <span class="sr-row__meta"><%= safe_join([ (job.book ? link_to(job.subject_name, book_path(job.book)) : job.subject_name), local_assigns[:meta] ].compact_blank, " · ") %></span>
+    <%= local_assigns[:details] %>
+  </span>
+  <span class="sr-row__end max-sm:col-start-2 max-sm:flex-wrap"><%= yield %></span>
+</li>
