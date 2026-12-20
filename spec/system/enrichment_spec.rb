@@ -8,7 +8,7 @@ RSpec.describe "Metadata enrichment", :library_roots, type: :system do
     fill_in "Email address", with: user.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
-    expect(page).to have_button("Sign out")
+    expect(page).to have_button("account_menu_button")
   end
 
   it "lets an admin queue a lookup from the book page" do

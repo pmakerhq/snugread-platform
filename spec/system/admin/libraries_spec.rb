@@ -7,7 +7,7 @@ RSpec.describe "Admin libraries", :library_roots, type: :system do
     fill_in "Email address", with: admin.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
-    page.has_content?("Signed in as") # wait for the redirect
+    page.has_button?("account_menu_button") # wait for the redirect
   end
 
   it "creates a managed and an external library through the form" do # rubocop:disable RSpec/ExampleLength

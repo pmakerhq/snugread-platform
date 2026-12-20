@@ -8,12 +8,14 @@ RSpec.describe "Language", type: :system do
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
 
+    open_account_menu
     click_link "Account"
     select "Français", from: "Language"
     click_button "Save"
 
     expect(page).to have_css("html[lang=fr]")
     expect(page).to have_content("Compte mis à jour")
+    open_account_menu
     expect(page).to have_button("Se déconnecter")
   end
 end

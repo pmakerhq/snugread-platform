@@ -84,8 +84,10 @@ fr:
       title: Connexion
     rate_limited: Trop de tentatives. Réessayez plus tard.
   shared:
+    account_menu: Compte
     account_nav: Compte
     admin: Administration
+    admin_group: Administration
     cancel: Annuler
     dismiss: Fermer
     errors_title:
@@ -97,6 +99,7 @@ fr:
       title: Menu
     sign_out: Se déconnecter
     signed_in_as: Connecté en tant que %{email}
+    signed_in_as_label: Connecté en tant que
     skip_to_content: Aller au contenu
   user_status:
     active: Actif

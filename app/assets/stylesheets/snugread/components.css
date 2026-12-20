@@ -100,6 +100,7 @@
   .sr-tabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-full); background: var(--sunk); width: max-content; max-width: 100%; overflow-x: auto; }
   .sr-tab { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--ink-muted); font: 600 16px/1 var(--font-sans); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
   .sr-tab:hover { color: var(--ink); }
+  .sr-tabs--compact .sr-tab { padding: 0 12px; }
   .sr-tab[aria-selected="true"], .sr-tab[aria-current="page"] { background: var(--raised); color: var(--ink); box-shadow: var(--elevation-sm); }
   .sr-tab__count { font: 400 14px/1 var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
@@ -118,6 +119,9 @@
   .sr-menu__item--danger { color: var(--danger); }
   .sr-menu__item:disabled, .sr-menu__item[aria-disabled="true"] { color: var(--ink-subtle); cursor: not-allowed; background: none; }
   .sr-menu__sep { height: 1px; margin: 6px 4px; background: var(--line); border: 0; }
+  .sr-menu--end[popover] { position-area: block-end span-inline-start; }
+  .sr-menu__head { display: flex; align-items: center; gap: 12px; padding: 8px 12px; min-width: 0; }
+  .sr-avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; display: inline-grid; place-content: center; background: var(--accent-soft); color: var(--accent-ink); font: 600 15px/1 var(--font-sans); }
 
   /* ---------- Modal (native <dialog>) ---------- */
   .sr-modal { width: min(560px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: var(--radius-xl); background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); }

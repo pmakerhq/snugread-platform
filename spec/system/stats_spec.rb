@@ -12,6 +12,7 @@ RSpec.describe "Reading statistics", type: :system do
     fill_in "Email address", with: user.email_address
     fill_in "Password", with: AuthenticationHelpers::PASSWORD
     click_button "Sign in"
+    open_account_menu
     click_link "Statistics"
   end
 
