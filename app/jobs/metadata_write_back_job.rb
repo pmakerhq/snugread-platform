@@ -1,6 +1,8 @@
-# Writes the metadata an admin edited into the EPUB itself (see Epub::MetadataWriter), in writable
-# libraries only. The original is backed up first and the new file replaces it only once it reads back
-# with the edited values. Idempotent: a file that already holds the values is left alone.
+# Writes a book's metadata into the file itself (Book#write_back_fields: user edits, and confirmed
+# corrections when that setting is on), in writable libraries only: the OPF of an EPUB, the
+# ComicInfo.xml of a CBZ, the info dictionary of a PDF. CBR, MOBI and AZW3 are never written. The
+# original is backed up first and the new file replaces it only once it reads back with the book's
+# values. Idempotent: a file that already holds the values is left alone.
 class MetadataWriteBackJob < ApplicationJob
   queue_as :default
   limits_concurrency to: 1, key: ->(book) { book.library_id }, group: "library_files"
@@ -11,6 +13,11 @@ class MetadataWriteBackJob < ApplicationJob
   discard_on ActiveJob::DeserializationError
 
   class Mismatch < StandardError; end
+
+  WRITERS = { "epub" => "Epub::MetadataWriter", "cbz" => "Comics::ComicInfoWriter", "pdf" => "Pdf::InfoWriter" }.freeze
+
+  # The writer class for this book's format, or nil.
+  def self.writer(book) = WRITERS[book.format]&.constantize
 
   # Transient state shown on the book page: "pending" while queued, "drm" for a protected file.
   def self.state(book) = Rails.cache.read([ "write_back", book.id ])
@@ -32,12 +39,13 @@ class MetadataWriteBackJob < ApplicationJob
     return finish(book, nil) unless File.file?(path)
     return changed_on_disk(book) unless FileBackups.sha256(path) == book.checksum
 
-    fields = Epub::MetadataWriter.pending(path, book)
+    writer = self.class.writer(book)
+    fields = writer.pending(path, book)
     return finish(book, nil) if fields.empty?
 
     backup = FileBackups.protect!(path, reason: "write_back", details: { fields: }) do |temp|
-      Epub::MetadataWriter.call(path, temp, book, fields:)
-      verify!(temp, book)
+      writer.call(path, temp, book, fields:)
+      verify!(writer, temp, book)
     end
     backup.update!(book: book)
     refresh(book, path)
@@ -55,8 +63,8 @@ class MetadataWriteBackJob < ApplicationJob
   private
 
   def eligible?(book)
-    book.library.writable? && book.format_epub? && !book.failed? && !book.missing? && book.removed_at.nil? &&
-      Epub::MetadataWriter.fields_for(book).any?
+    writer = self.class.writer(book)
+    book.library.writable? && writer && !book.failed? && !book.missing? && book.removed_at.nil? && writer.fields_for(book).any?
   end
 
   # The file changed outside SnugRead: the scan re-analyzes it (locked fields stay) and a new edit writes again.
@@ -66,8 +74,8 @@ class MetadataWriteBackJob < ApplicationJob
   end
 
   # What was written must read back as the book says; anything else aborts before the rename.
-  def verify!(temp, book)
-    wrong = Epub::MetadataWriter.pending(temp, book)
+  def verify!(writer, temp, book)
+    wrong = writer.pending(temp, book)
     raise Mismatch, "written file differs from the book: #{wrong.join(', ')}" if wrong.any?
   end
 

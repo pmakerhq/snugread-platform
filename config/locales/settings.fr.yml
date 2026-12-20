@@ -1,0 +1,35 @@
+---
+fr:
+  activerecord:
+    attributes:
+      setting:
+        ai_identification: Identifier les livres avec l’IA
+        write_corrections: Écrire les métadonnées corrigées dans les fichiers
+    errors:
+      models:
+        setting:
+          attributes:
+            ai_identification:
+              no_key: nécessite ANTHROPIC_API_KEY ou OLLAMA_URL dans l’environnement du serveur
+  admin:
+    settings:
+      nav: Réglages
+      show:
+        ai:
+          backend:
+            claude: Claude Haiku, d’Anthropic
+            ollama: Ollama, modèle %{model}
+          description: Quand le fichier, son nom et les catalogues en ligne laissent un livre sans auteur, titre ou série, un modèle de vision regarde ses premières pages et dit de quel livre il s’agit. Un catalogue doit confirmer la réponse avant qu’elle soit appliquée ; une réponse non confirmée n’est utilisée que si le modèle est sûr, et n’est jamais écrite dans les fichiers.
+          heading: Identification par IA
+          help: Jusqu’à quatre petites images par livre (la couverture, et les premières pages des BD et des PDF), son nom de fichier et ses métadonnées actuelles sont envoyés. Jamais le fichier lui-même, jamais son texte.
+          privacy_cloud: Les images, le nom de fichier et les métadonnées des livres à identifier sont envoyés à Anthropic.
+          privacy_local: Tourne sur votre propre serveur ; rien n’en sort.
+          unavailable: Définissez ANTHROPIC_API_KEY (Claude) ou OLLAMA_URL (un serveur Ollama local) dans l’environnement du serveur, puis redémarrez SnugRead.
+          unavailable_title: Aucun service d’IA configuré
+        submit: Enregistrer les réglages
+        title: Réglages
+        write:
+          heading: Fichiers
+          help: Les valeurs trouvées ou confirmées par un catalogue sont écrites dans les fichiers EPUB, CBZ (ComicInfo.xml) et PDF des bibliothèques modifiables, comme vos modifications le sont déjà. L’original est sauvegardé d’abord. Les fichiers CBR ne sont jamais écrits ; les bibliothèques en lecture seule ne sont jamais touchées.
+      update:
+        updated: Réglages enregistrés

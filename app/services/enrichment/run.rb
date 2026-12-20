@@ -26,7 +26,8 @@ module Enrichment
       end
       # Nobody could be asked: the job tries again once a provider has cooled down.
       raise Unavailable, @retry_at if @retry_at && !@asked
-      merge(results).each { |source, fields| @book.assign_metadata(Extractors::Result.new(**fields), source:) if fields.any? }
+      apply(results)
+      identify_with_ai if identify_with_ai?
       before.zip(snapshot).count { _1 != _2 }
     ensure
       @book.analyzing = false
@@ -67,14 +68,16 @@ module Enrichment
       # First author that is a person: tool names left by an older import are never searched.
       def author_name = @book.authors.map(&:name).find { !Extractors.junk_author?(_1, filename: @book.relative_path) }
 
-      # { "open_library" => Result, ... } for the providers that found the book.
-      def lookups
+      def apply(results)
+        merge(results).each { |source, fields| @book.assign_metadata(Extractors::Result.new(**fields), source:) if fields.any? }
+      end
+
+      # { "open_library" => Result, ... } for the providers that found the book. A comic without author
+      # is looked up by series and title (the BnF only).
+      def lookups(isbn: Extractors::Isbn.normalize(@book.isbn), title: @book.title, author: author_name,
+                  series: (@book.series&.name if @book.comic_like?))
         clients = PROVIDERS.transform_values(&:new)
-        isbn = Extractors::Isbn.normalize(@book.isbn)
-        author = author_name
-        # A comic without author is looked up by series and title (the BnF only).
-        series = @book.series&.name if @book.comic_like?
-        return {} unless isbn || (@book.title.present? && (author || series))
+        return {} unless isbn || (title.present? && (author || series))
 
         # Only the BnF searches without an author.
         clients = clients.slice("bnf") unless isbn || author
@@ -87,7 +90,7 @@ module Enrichment
             next
           end
           begin
-            result = isbn ? client.lookup(isbn:, cover:) : client.search(title: @book.title, author:, series:, cover:)
+            result = isbn ? client.lookup(isbn:, cover:) : client.search(title:, author:, series:, cover:)
           rescue RateLimited, TemporaryError => e
             Rails.logger.info("Enrichment: #{source} cooling down: #{e.message}")
             @retry_at = [ @retry_at, Enrichment.cool_down(source, e) ].compact.min
@@ -97,6 +100,42 @@ module Enrichment
           found[source] = result if result
           cover &&= result&.cover.nil?
         end
+      end
+
+      def identify_with_ai?
+        return false unless Setting.ai_identification? && @book.identified_at.nil?
+
+        sources = @book.metadata_sources
+        @book.authors.reload
+        author_name.nil? || sources["authors"] == "path" || sources["title"].in?([ nil, "path" ]) ||
+          (@book.comic_like? && @book.series.nil?)
+      end
+
+      # Never fails the enrichment: a refusal, a bad answer or an error leaves the book as it is.
+      def identify_with_ai
+        backend = AiIdentification.backend::SOURCE
+        return if Enrichment.cooling_until(backend)
+
+        answer = AiIdentification.call(@book)
+        @book.update_columns(identified_at: Time.current)
+        return unless answer
+
+        confirmed = lookups(isbn: answer.isbn, title: answer.title, author: answer.authors.first,
+                            series: (answer.series if @book.comic_like?)).select { |_, result| same_title?(result, answer) }
+        apply(confirmed)
+        # A confirmed identity vouches for the rest of the answer (series, number...), still below the providers.
+        @book.assign_metadata(answer.to_result, source: "ai") if confirmed.any? || answer.high?
+      rescue RateLimited, TemporaryError => e
+        Rails.logger.info("AI identification: #{backend} cooling down: #{e.message}")
+        Enrichment.cool_down(backend, e)
+      rescue StandardError => e
+        Rails.logger.error("AI identification failed for book #{@book.id}: #{e.class}: #{e.message}")
+      end
+
+      # An ISBN read on a page can be wrong: the record it finds must carry the title the model read.
+      # An ISBN read on a page can be wrong: the record it finds must carry the title the model read.
+      def same_title?(result, answer)
+        Enrichment.normalize(result.title).present? && Enrichment.normalize(result.title) == Enrichment.normalize(answer.title)
       end
 
       # First provider wins each field, the next one fills what is still blank.

@@ -2,7 +2,7 @@
 <% backup = book.file_backups.where(reason: "write_back").order(:created_at).last %>
 <% state = MetadataWriteBackJob.state(book) %>
 <div id="<%= dom_id(book, :file_status) %>" class="flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-  <% if !book.format_epub? %>
+  <% if !MetadataWriteBackJob.writer(book) %>
     <%= sr_icon "information-circle", small: true %><span><%= t("books.file_status.unsupported_format") %></span>
   <% elsif !book.library.writable? %>
     <%= sr_icon "lock-closed", small: true %><span><%= t("books.file_status.read_only") %></span>

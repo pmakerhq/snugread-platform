@@ -67,6 +67,7 @@ Rails.application.routes.draw do
   end
 
   namespace :admin do
+    resource :settings, only: %i[ show update ]
     resources :libraries do
       resource :rescan, only: :create, module: :libraries
     end

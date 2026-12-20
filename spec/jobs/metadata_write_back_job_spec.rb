@@ -59,16 +59,92 @@ RSpec.describe MetadataWriteBackJob, :backup_root, :library_roots do
     expect(file.mtime).to eq(mtime)
   end
 
-  it "ignores other formats" do
-    pdf = Pathname(library.path).join("doc.pdf")
-    sample_books.pdf(pdf, title: "Doc")
-    other = create(:book, library: library, relative_path: "doc.pdf", format: "pdf", title: "Changed", locked_fields: [ "title" ], status: "ready",
-                          checksum: Digest::SHA256.file(pdf).hexdigest)
-    bytes = pdf.binread
+  it "ignores formats it cannot write (MOBI, CBR)" do
+    mobi = Pathname(library.path).join("doc.mobi")
+    sample_books.mobi(mobi, title: "Doc")
+    other = create(:book, library: library, relative_path: "doc.mobi", format: "mobi", title: "Changed", locked_fields: [ "title" ], status: "ready",
+                          checksum: Digest::SHA256.file(mobi).hexdigest)
+    bytes = mobi.binread
 
     expect { run(other) }.not_to change(FileBackup, :count)
 
-    expect(pdf.binread).to eq(bytes)
+    expect(mobi.binread).to eq(bytes)
+  end
+
+  def on_disk(relative)
+    file = Pathname(library.path).join(relative)
+    yield file
+    create(:book, library:, relative_path: relative, format: File.extname(relative).delete("."), status: "ready",
+                  checksum: Digest::SHA256.file(file).hexdigest, file_size: file.size, file_mtime: file.mtime)
+  end
+
+  def confirm(book, **values)
+    book.assign_metadata(Extractors::Result.new(**values), source: "bnf")
+  end
+
+  it "writes values a provider confirmed into a CBZ ComicInfo.xml, keeping its other elements" do
+    Setting.instance.update!(write_corrections: true)
+    comic = on_disk("Ariol 01.cbz") { build_cbz(_1, info: comic_info("<Title>Ariol 01</Title><Writer>CBZ Converter</Writer><Notes>Scanned</Notes>")) }
+    comic.assign_metadata(Extractors::Result.new(title: "Ariol 01", series: "Ariol", series_position: 1), source: "path")
+    confirm(comic, title: "Les trois baudets", authors: [ { name: "Emmanuel Guibert", sort_name: nil, role: "author" } ], isbn: "9782747044622")
+    file = Pathname(library.path).join("Ariol 01.cbz")
+    original = file.binread
+
+    expect { run(comic) }.to change(FileBackup, :count).by(1)
+
+    result = Extractors::Cbz.call(file)
+    expect(result).to have_attributes(title: "Les trois baudets", isbn: "9782747044622", series: nil, page_count: 3)
+    expect(result.authors.map { _1[:name] }).to eq([ "Emmanuel Guibert" ])
+    expect(Zip::File.open(file.to_s) { _1.read("ComicInfo.xml") }).to include("<Notes>Scanned</Notes>")
+    expect(File.binread(FileBackup.last.backup_path)).to eq(original)
+    expect { run(comic.reload) }.not_to change(FileBackup, :count)
+  end
+
+  it "creates the ComicInfo.xml of a CBZ that has none" do
+    comic = on_disk("plain.cbz") { build_cbz(_1) }
+    comic.update!(title: "Edited", locked_fields: [ "title" ])
+
+    run(comic)
+
+    expect(Extractors::Cbz.call(Pathname(library.path).join("plain.cbz")).title).to eq("Edited")
+  end
+
+  it "writes a PDF's info dictionary with qpdf" do
+    Setting.instance.update!(write_corrections: true)
+    pdf = on_disk("scan.pdf") { sample_books.pdf(_1, title: "scan", author: "CBZ and CBR to PDF Converter") }
+    confirm(pdf, title: "Le Tour de Gaule", authors: [ { name: "René Goscinny", sort_name: nil, role: "author" }, { name: "Albert Uderzo", sort_name: nil, role: "author" } ])
+
+    expect { run(pdf) }.to change(FileBackup, :count).by(1)
+
+    result = Extractors::Pdf.call(Pathname(library.path).join("scan.pdf"))
+    expect(result.title).to eq("Le Tour de Gaule")
+    expect(result.authors.map { _1[:name] }).to eq([ "René Goscinny", "Albert Uderzo" ])
+    expect(result.page_count).to eq(3)
+  end
+
+  it "writes corrections only with the setting on, and never an unconfirmed AI guess" do
+    book.assign_metadata(Extractors::Result.new(publisher: "Found Press"), source: "open_library")
+    book.assign_metadata(Extractors::Result.new(language: "fr"), source: "ai")
+
+    expect { run }.not_to change(FileBackup, :count)
+
+    Setting.instance.update!(write_corrections: true)
+    run(book.reload)
+
+    result = Extractors::Epub.call(path)
+    expect(result.publisher).to eq("Found Press")
+    expect(result.language).to eq("en")
+  end
+
+  it "is enqueued after enrichment when corrections are written, in writable libraries only" do
+    Setting.instance.update!(write_corrections: true)
+    job = MetadataEnrichmentJob.new
+
+    expect { job.finish(book, 1) }.to have_enqueued_job(described_class).with(book)
+
+    external = create(:library, kind: "external", path: external_root.to_s, writable: false)
+    other = create(:book, library: external, relative_path: "x.epub", status: "ready")
+    expect { job.finish(other, 1) }.not_to have_enqueued_job(described_class)
   end
 
   it "leaves the original byte-identical when the written file does not read back" do
@@ -118,7 +194,7 @@ RSpec.describe MetadataWriteBackJob, :backup_root, :library_roots do
     expect(path.binread).to eq(original)
   end
 
-  it "is enqueued by a user edit of an EPUB in a writable library only" do
+  it "is enqueued by a user edit in a writable library only" do
     expect { book.assign_metadata(Books::MetadataForm.new(book, { title: "Edited" }), source: "user") }.to have_enqueued_job(described_class).with(book)
 
     expect { book.assign_metadata(Extractors::Result.new(title: "From file", language: "fr"), source: "file") }.not_to have_enqueued_job(described_class)

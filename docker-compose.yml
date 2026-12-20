@@ -34,7 +34,23 @@ services:
       # Optional: a Google Books API key (keyless when empty). The shared keyless quota is often exhausted;
       # a rate-limited provider is then skipped for a while and the others still complete the book.
       GOOGLE_BOOKS_API_KEY: ${GOOGLE_BOOKS_API_KEY:-}
+      # Optional AI identification of books the catalogues cannot name, off until an admin turns it on in
+      # Settings. Either a local Ollama server (nothing leaves your network; needs a vision model, see below)
+      # or Claude Haiku: up to four images of each book's cover and first pages, its file name and current
+      # metadata are then sent to Anthropic. Never the file, never its text. Ollama wins when both are set.
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       SNUGREAD_PROTOCOL: ${SNUGREAD_PROTOCOL:-}
+
+  # Optional: a local Ollama server for AI identification. Uncomment, set OLLAMA_URL=http://ollama:11434,
+  # then pull a vision model once: docker compose exec ollama ollama pull gemma3
+  # ollama:
+  #   image: ollama/ollama
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ollama_models:/root/.ollama
 
 volumes:
   snugread_storage:
+  # ollama_models:
