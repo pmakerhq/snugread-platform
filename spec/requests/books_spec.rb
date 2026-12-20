@@ -53,14 +53,17 @@ RSpec.describe "Book editing", :library_roots, type: :request do
       expect { patch book_path(external), params: { book: { title: "B" } } }.not_to have_enqueued_job(BookOrganizeJob)
     end
 
-    it "enqueues MetadataWriteBackJob for an EPUB in a writable library only", :aggregate_failures do
+    it "enqueues MetadataWriteBackJob for a writable format in a writable library only", :aggregate_failures do
       expect { update(title: "Other") }.to have_enqueued_job(MetadataWriteBackJob).with(book)
 
       external = create(:book, library: create(:library, kind: :external, path: external_root.to_s), title: "A", sort_title: "A")
       expect { patch book_path(external), params: { book: { title: "B" } } }.not_to have_enqueued_job(MetadataWriteBackJob)
 
       pdf = create(:book, library: library, format: "pdf", relative_path: "a.pdf", title: "A", sort_title: "A")
-      expect { patch book_path(pdf), params: { book: { title: "B" } } }.not_to have_enqueued_job(MetadataWriteBackJob)
+      expect { patch book_path(pdf), params: { book: { title: "B" } } }.to have_enqueued_job(MetadataWriteBackJob).with(pdf)
+
+      mobi = create(:book, library: library, format: "mobi", relative_path: "a.mobi", title: "A", sort_title: "A")
+      expect { patch book_path(mobi), params: { book: { title: "B" } } }.not_to have_enqueued_job(MetadataWriteBackJob)
     end
 
     it "does not enqueue a write-back when nothing was edited" do
@@ -71,7 +74,7 @@ RSpec.describe "Book editing", :library_roots, type: :request do
       get book_path(book)
       expect(response.body).to include(%(id="file_status_book_#{book.id}"))
 
-      get book_path(create(:book, library: library, format: "pdf", relative_path: "a.pdf", title: "P", sort_title: "P", status: "ready"))
+      get book_path(create(:book, library: library, format: "mobi", relative_path: "a.mobi", title: "P", sort_title: "P", status: "ready"))
       expect(response.body).to include("Changes are kept in SnugRead only for this format.")
     end
 

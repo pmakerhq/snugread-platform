@@ -1,5 +1,5 @@
 module Epub
-  # Writes the metadata a user edited (Book#locked_fields) into the OPF of an EPUB, and the uploaded
+  # Writes the metadata a user edited or a provider confirmed (Book#write_back_fields) into the OPF of an EPUB, and the uploaded
   # cover into the archive. Writes a new archive to `target`; the source is never touched. Untouched
   # entries are copied byte for byte by Epub::Package (rezip rules). User text goes in through
   # Nokogiri node APIs only, never string concatenation.
@@ -17,7 +17,7 @@ module Epub
                     "@name='series_index' or substring(@name, string-length(@name) - 12) = ':series_index']".freeze
 
     # Fields the file can take from this book.
-    def self.fields_for(book) = book.locked_fields & FIELDS
+    def self.fields_for(book) = book.write_back_fields & FIELDS
 
     def self.call(source, target, book, fields: nil)
       Package.open(source) do |package|
@@ -26,7 +26,7 @@ module Epub
       end
     end
 
-    # Fields (among those the user edited) whose value in the file differs from the book.
+    # Fields (among those to write) whose value in the file differs from the book.
     def self.pending(path, book)
       wanted = fields_for(book)
       differing = mismatches(Extractors::Epub.call(path), book, wanted)

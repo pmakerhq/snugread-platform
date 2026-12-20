@@ -31,11 +31,11 @@ RSpec.describe "Metadata write-back", :backup_root, :library_roots, type: :syste
     expect(Extractors::Epub.call(path).title).to eq("Emma, Revised")
   end
 
-  it "tells that a PDF keeps its changes in SnugRead only" do
-    sample_books.pdf(Pathname(library.path).join("doc.pdf"), title: "Doc")
-    pdf = create(:book, library: library, relative_path: "doc.pdf", format: "pdf", title: "Doc", sort_title: "Doc", status: "ready")
+  it "tells that a MOBI keeps its changes in SnugRead only" do
+    sample_books.mobi(Pathname(library.path).join("doc.mobi"), title: "Doc")
+    mobi = create(:book, library: library, relative_path: "doc.mobi", format: "mobi", title: "Doc", sort_title: "Doc", status: "ready")
 
-    visit book_path(pdf)
+    visit book_path(mobi)
 
     expect(page).to have_content("Changes are kept in SnugRead only for this format.")
   end

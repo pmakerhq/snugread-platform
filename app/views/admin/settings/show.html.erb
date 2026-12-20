@@ -1,0 +1,50 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<% backend = AiIdentification.backend %>
+
+<h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+
+<%= form_with model: @setting, url: admin_settings_path, method: :patch, class: "mt-8 grid max-w-2xl gap-8 rounded-xl bg-surface p-6 shadow-sm" do |form| %>
+  <%= render "shared/error_summary", record: @setting %>
+
+  <section class="grid gap-3" aria-labelledby="ai_identification_heading">
+    <h2 class="sr-h3" id="ai_identification_heading"><%= t(".ai.heading") %></h2>
+    <p class="text-ink-muted"><%= t(".ai.description") %></p>
+    <% if backend %>
+      <%# i18n-tasks-use t("admin.settings.show.ai.backend.claude") %>
+      <%# i18n-tasks-use t("admin.settings.show.ai.backend.ollama") %>
+      <div class="sr-banner" id="ai_backend">
+        <%= sr_icon backend == AiIdentification::Ollama ? "server" : "cloud" %>
+        <div class="sr-banner__body">
+          <p class="sr-banner__title"><%= t(".ai.backend.#{backend.name.demodulize.underscore}", model: (AiIdentification::Ollama.model if backend == AiIdentification::Ollama)) %></p>
+          <p><%= backend == AiIdentification::Ollama ? t(".ai.privacy_local") : t(".ai.privacy_cloud") %></p>
+        </div>
+      </div>
+    <% else %>
+      <div class="sr-banner sr-banner--warning" id="ai_backend">
+        <%= sr_icon "exclamation-triangle" %>
+        <div class="sr-banner__body">
+          <p class="sr-banner__title"><%= t(".ai.unavailable_title") %></p>
+          <p><%= t(".ai.unavailable") %></p>
+        </div>
+      </div>
+    <% end %>
+    <label class="sr-check">
+      <%= form.check_box :ai_identification, disabled: backend.nil?, "aria-describedby": "ai_backend ai_identification_help" %>
+      <%= Setting.human_attribute_name(:ai_identification) %>
+    </label>
+    <p class="sr-help" id="ai_identification_help"><%= t(".ai.help") %></p>
+  </section>
+
+  <section class="grid gap-3" aria-labelledby="write_corrections_heading">
+    <h2 class="sr-h3" id="write_corrections_heading"><%= t(".write.heading") %></h2>
+    <label class="sr-check">
+      <%= form.check_box :write_corrections, "aria-describedby": "write_corrections_help" %>
+      <%= Setting.human_attribute_name(:write_corrections) %>
+    </label>
+    <p class="sr-help" id="write_corrections_help"><%= t(".write.help") %></p>
+  </section>
+
+  <div>
+    <%= render(Sr::ButtonComponent.new(type: :submit)) { t(".submit") } %>
+  </div>
+<% end %>

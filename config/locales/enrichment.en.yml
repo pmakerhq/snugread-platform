@@ -9,6 +9,7 @@ en:
       looking_up: Looking up…
       nothing_found: Nothing found
       source:
+        ai: identified by AI, not confirmed
         bnf: from the BnF catalogue
         cover_match: matched by its cover
         google_books: from Google Books

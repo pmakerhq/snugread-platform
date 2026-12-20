@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_160001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -140,6 +140,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_150000) do
     t.string "duplicate_key"
     t.string "activity"
     t.boolean "image_only", default: false, null: false
+    t.datetime "identified_at"
     t.index ["checksum"], name: "index_books_on_checksum"
     t.index ["duplicate_key"], name: "index_books_on_duplicate_key"
     t.index ["estimated_reading_minutes"], name: "index_books_on_estimated_reading_minutes"
@@ -362,6 +363,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "settings", force: :cascade do |t|
+    t.boolean "ai_identification", default: false, null: false
+    t.boolean "write_corrections", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "tags", force: :cascade do |t|

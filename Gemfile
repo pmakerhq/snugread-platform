@@ -44,6 +44,8 @@ gem "image_processing", "~> 2.0"
 gem "ruby-vips", "~> 2.3"
 gem "rubyzip", "~> 3.0"
 gem "pdf-reader", "~> 2.16"
+# Optional AI identification with Claude (Identification::Claude)
+gem "anthropic", "~> 2.23"
 
 gem "active_storage_validations"
 gem "litestream"

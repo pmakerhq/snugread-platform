@@ -16,6 +16,7 @@
 #  file_mtime                :datetime         not null
 #  file_size                 :bigint           not null
 #  format                    :string           not null
+#  identified_at             :datetime
 #  image_only                :boolean          default(FALSE), not null
 #  isbn                      :string
 #  language                  :string
@@ -199,6 +200,13 @@ class Book < ApplicationRecord
 
   def comic? = format_cbz? || format_cbr?
 
+  # Fields the file should hold: what a user edited, and with "Write corrected metadata into files"
+  # on, what a provider found or confirmed (never an unconfirmed AI guess).
+  def write_back_fields
+    confirmed = Setting.write_corrections? ? metadata_sources.select { |_, source| ENRICHMENT_SOURCES.include?(source) }.keys : []
+    locked_fields | confirmed
+  end
+
   # Comic archives and scanned comics saved as PDF (no text layer): read, named and timed like comics.
   def comic_like? = comic? || (format_pdf? && image_only?)
 
@@ -292,7 +300,7 @@ class Book < ApplicationRecord
 
     def write_back_later
       self.write_back_requested = false
-      return unless format_epub? && organizable?
+      return unless MetadataWriteBackJob.writer(self) && organizable?
 
       MetadataWriteBackJob.mark(self, "pending")
       MetadataWriteBackJob.perform_later(self)

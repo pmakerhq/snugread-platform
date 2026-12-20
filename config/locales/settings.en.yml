@@ -1,0 +1,35 @@
+---
+en:
+  activerecord:
+    attributes:
+      setting:
+        ai_identification: Identify books with AI
+        write_corrections: Write corrected metadata into files
+    errors:
+      models:
+        setting:
+          attributes:
+            ai_identification:
+              no_key: needs ANTHROPIC_API_KEY or OLLAMA_URL in the server environment
+  admin:
+    settings:
+      nav: Settings
+      show:
+        ai:
+          backend:
+            claude: Claude Haiku by Anthropic
+            ollama: Ollama, model %{model}
+          description: When a file, its name and the online catalogues leave a book without author, title or series, a vision model looks at its first pages and says which book it is. A catalogue must confirm the answer before it is applied; an unconfirmed answer is used only when the model is sure, and never written into files.
+          heading: AI identification
+          help: Up to four small images per book (the cover, and the first pages of comics and PDFs), its file name and its current metadata are sent. Never the file itself, never its text.
+          privacy_cloud: The images, file name and metadata of the books to identify are sent to Anthropic.
+          privacy_local: Runs on your own server; nothing leaves it.
+          unavailable: Set ANTHROPIC_API_KEY (Claude) or OLLAMA_URL (a local Ollama server) in the server environment, then restart SnugRead.
+          unavailable_title: No AI backend configured
+        submit: Save settings
+        title: Settings
+        write:
+          heading: Files
+          help: Values found or confirmed by a catalogue are written into EPUB, CBZ (ComicInfo.xml) and PDF files of writable libraries, as your edits already are. The original is backed up first. CBR files are never written; read-only libraries are never touched.
+      update:
+        updated: Settings saved

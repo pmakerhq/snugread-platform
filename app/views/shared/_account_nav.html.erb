@@ -19,6 +19,7 @@
       <%= sr_icon "document-duplicate" %><%= t("duplicate_groups.nav") %><% if duplicate_count.positive? %> <span class="sr-pill sr-pill--count sr-pill--warning"><%= duplicate_count %><span class="sr-sr-only"> <%= t("duplicate_groups.nav_count", count: duplicate_count) %></span></span><% end %>
     <% end %>
     <%= link_to admin_users_path, class: link_class, role: item_role do %><%= sr_icon "users" %><%= t("shared.admin") %><% end %>
+    <%= link_to admin_settings_path, class: link_class, role: item_role do %><%= sr_icon "cog-6-tooth" %><%= t("admin.settings.nav") %><% end %>
   </div>
 <% end %>
 <%= tag.hr(class: "sr-menu__sep", role: "separator") if item_role %>

@@ -1,0 +1,47 @@
+require "rails_helper"
+
+RSpec.describe "Admin settings" do
+  let!(:admin) { create(:user, :admin) }
+
+  it "is hidden from members" do
+    sign_in_as(create(:user))
+    get admin_settings_path
+    expect(response).to have_http_status(:not_found)
+  end
+
+  context "when signed in as admin" do
+    before { sign_in_as(admin) }
+
+    it "explains how to enable AI identification when no backend is configured, and refuses to turn it on" do
+      use_ai_backend(nil)
+      get admin_settings_path
+      expect(response.body).to include("No AI backend configured", "ANTHROPIC_API_KEY")
+
+      patch admin_settings_path, params: { setting: { ai_identification: "1" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(Setting.instance).not_to be_ai_identification
+    end
+
+    it "names the backend and what it sends" do
+      use_ai_backend(:claude, enabled: false)
+      get admin_settings_path
+      expect(response.body).to include("Claude Haiku by Anthropic", "sent to Anthropic")
+
+      use_ai_backend(:ollama, enabled: false)
+      get admin_settings_path
+      expect(response.body).to include("Ollama, model gemma3", "nothing leaves it")
+    end
+
+    it "saves both switches, off by default" do
+      use_ai_backend(:ollama, enabled: false)
+      expect(Setting.instance).to have_attributes(ai_identification: false, write_corrections: false)
+
+      patch admin_settings_path, params: { setting: { ai_identification: "1", write_corrections: "1" } }
+
+      expect(response).to redirect_to(admin_settings_path)
+      expect(Setting.instance).to have_attributes(ai_identification: true, write_corrections: true)
+      expect(Setting.ai_identification?).to be(true)
+    end
+  end
+end

@@ -3,7 +3,7 @@ module BooksHelper
   # for an ISBN identified from the file or its cover.
   def metadata_source_hint(book, field)
     source = book.metadata_sources[field.to_s]
-    return unless Book::ENRICHMENT_SOURCES.include?(source) || Book::IDENTIFICATION_SOURCES.include?(source)
+    return unless Book::ENRICHMENT_SOURCES.include?(source) || Book::IDENTIFICATION_SOURCES.include?(source) || source == "ai"
 
     # i18n-tasks-use t("books.enrichment.source.open_library")
     # i18n-tasks-use t("books.enrichment.source.google_books")
@@ -12,6 +12,7 @@ module BooksHelper
     # i18n-tasks-use t("books.enrichment.source.isbn_barcode")
     # i18n-tasks-use t("books.enrichment.source.ocr")
     # i18n-tasks-use t("books.enrichment.source.cover_match")
+    # i18n-tasks-use t("books.enrichment.source.ai")
     tag.span(t("books.enrichment.source.#{source}"), class: "block text-sm text-ink-muted")
   end
 
