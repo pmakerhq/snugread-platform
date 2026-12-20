@@ -1,15 +1,15 @@
 <% nav_locals = { upload_library: Library.managed.order(:name).first } %>
 <% nav_locals.merge!(problem_count: Book.problem_files.count, duplicate_count: DuplicateGroup.resolution_open.count) if Current.user.admin? %>
 <%# One row. Below lg: brand, search, activity, and a menu button opening the navigation in a bottom sheet.
-    From lg the account menu replaces the account links of the sheet; from xl the browse tabs replace the sheet. %>
+    From lg the account menu replaces the account links of the sheet; from 1440px, where the French labels fit too, the browse tabs replace the sheet. %>
 <header class="border-b border-line bg-surface">
   <div class="mx-auto flex w-full max-w-(--breakpoint-2xl) items-center gap-x-3 px-4 py-3 sm:gap-x-6 sm:px-8 lg:gap-x-3 2xl:gap-x-4">
     <%= link_to root_path, class: "inline-flex min-h-11 flex-none items-center rounded-md", aria: { label: t("app_name") } do %>
-      <%= render Sr::LogoComponent.new(variant: :mark, decorative: true, class: "h-9 w-auto sm:max-xl:hidden 2xl:hidden") %>
-      <%= render Sr::LogoComponent.new(variant: :lockup, decorative: true, class: "h-9 w-auto max-sm:hidden xl:max-2xl:hidden") %>
+      <%= render Sr::LogoComponent.new(variant: :mark, decorative: true, class: "h-9 w-auto sm:max-[1440px]:hidden 2xl:hidden") %>
+      <%= render Sr::LogoComponent.new(variant: :lockup, decorative: true, class: "h-9 w-auto max-sm:hidden min-[1440px]:max-2xl:hidden") %>
     <% end %>
-    <%= render "shared/browse_nav", nav_class: "sr-tabs sr-tabs--compact min-w-0 max-xl:hidden", link_class: "sr-tab" %>
-    <div class="min-w-0 flex-1 lg:max-w-md xl:min-w-44"><%= render Sr::SearchFieldComponent.new(url: search_path, value: params[:q] && params[:q].to_s.squish) %></div>
+    <%= render "shared/browse_nav", nav_class: "sr-tabs sr-tabs--compact min-w-0 max-[1440px]:hidden", link_class: "sr-tab" %>
+    <div class="min-w-0 flex-1 lg:max-w-md min-[1440px]:min-w-44"><%= render Sr::SearchFieldComponent.new(url: search_path, value: params[:q] && params[:q].to_s.squish) %></div>
     <%= turbo_stream_from "activity", (Current.user.admin? ? "admin" : "member") %>
     <%= render Sr::ActivityIndicatorComponent.new(activity: Books::LiveUpdates.activity, admin: Current.user.admin?) %>
     <div class="flex-none max-lg:hidden lg:ml-auto" data-controller="menu" data-action="turbo:before-cache@document->menu#reset">
@@ -32,7 +32,7 @@
         <%= render "shared/account_nav", link_class: "sr-menu__item", item_role: "menuitem", sign_out_class: "sr-menu__item", **nav_locals %>
       </div>
     </div>
-    <div class="xl:hidden" data-controller="nav-menu">
+    <div class="min-[1440px]:hidden" data-controller="nav-menu">
       <%= render Sr::IconButtonComponent.new(icon: "bars-3", label: t("shared.menu.open"), aria: { haspopup: "dialog", expanded: "false", controls: "app_menu" }, data: { action: "nav-menu#open", nav_menu_target: "button" }) %>
       <dialog id="app_menu" class="sr-sheet" aria-labelledby="app_menu_title" data-nav-menu-target="dialog" data-action="click->nav-menu#backdropClose close->nav-menu#closed">
         <div class="sr-sheet__head">

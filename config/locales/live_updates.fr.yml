@@ -9,6 +9,7 @@ fr:
       label: Travaux en arrière-plan
       problem_files: Ouvrir les fichiers à problème
       running: En cours
+      short: "%{done}/%{total}"
       summary: Analyse de %{done} livres sur %{total}
       working: Des livres sont en cours d'analyse
     status_pill:
