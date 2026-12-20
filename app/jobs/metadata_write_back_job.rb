@@ -4,7 +4,7 @@
 # original is backed up first and the new file replaces it only once it reads back with the book's
 # values. Idempotent: a file that already holds the values is left alone.
 class MetadataWriteBackJob < ApplicationJob
-  queue_as :default
+  queue_as :analysis
   limits_concurrency to: 1, key: ->(book) { book.library_id }, group: "library_files"
 
   retry_on Errno::EBUSY, wait: :polynomially_longer, attempts: 3 do |job, _error|

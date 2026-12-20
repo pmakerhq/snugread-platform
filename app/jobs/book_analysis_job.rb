@@ -1,7 +1,7 @@
 # Entry point for metadata extraction. Per-format extractors live in app/services/extractors/
 # (Extractors::Epub, ...); a format without one is simply marked ready.
 class BookAnalysisJob < ApplicationJob
-  queue_as :default
+  queue_as :analysis
 
   # Rails surfaces a locked SQLite database as ActiveRecord::StatementTimeout.
   TRANSIENT_ERRORS = [ Errno::EBUSY, ActiveRecord::StatementTimeout, SQLite3::BusyException ].freeze

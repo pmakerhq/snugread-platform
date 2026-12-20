@@ -25,7 +25,7 @@ class MetadataEnrichmentJob < ApplicationJob
       Rails.logger.warn("Metadata enrichment gave up for book #{book_id}: #{e.message}")
       finish(book, 0)
     end
-  rescue ActiveRecord::RecordNotFound
+  rescue ActiveRecord::RecordNotFound, *LOCK_ERRORS # a locked database is retried (ApplicationJob)
     raise
   rescue StandardError => e
     # Never leaves the book stuck on "Looking up…" nor unorganized.

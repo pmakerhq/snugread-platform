@@ -17,6 +17,14 @@ RSpec.describe MetadataEnrichmentJob, :library_roots do
     expect(book.reload.enriched_at).to be_within(5.seconds).of(Time.current)
   end
 
+  it "retries on a locked database instead of finishing the book" do
+    allow(Enrichment::Run).to receive(:call).and_raise(ActiveRecord::StatementTimeout, "database is locked")
+
+    expect { described_class.perform_now(book.id) }.to have_enqueued_job(described_class).with(book.id)
+
+    expect(book.reload.enriched_at).to be_nil
+  end
+
   it "discards a deleted book" do
     expect { described_class.perform_now(0) }.not_to raise_error
   end

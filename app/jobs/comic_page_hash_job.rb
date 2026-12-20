@@ -8,7 +8,6 @@ class ComicPageHashJob < ApplicationJob
   # A near-duplicate is a page within this Hamming distance of an earlier one.
   MAX_DISTANCE = 4
 
-  retry_on ActiveRecord::StatementTimeout, SQLite3::BusyException, wait: :polynomially_longer, attempts: 5
   discard_on ActiveRecord::RecordNotFound
 
   def perform(book_id)

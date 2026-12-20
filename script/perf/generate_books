@@ -1,0 +1,114 @@
+#!/usr/bin/env ruby
+# Writes synthetic books sized like real ones, for script/perf/import_latency. Not run in CI.
+# Random words, noise images: nothing copyrighted. Needs the vips and zip commands.
+#
+#   script/perf/generate_books FOLDER [PDFS=15 SCANS=5 COMICS=15 EPUBS=25 SEED=1]
+#
+# PDF: 600 pages, ~2 million characters of text and an image every sixth page (~60 MB).
+# Scan: 120 image-only pages (~65 MB). Comic: CBZ of 200 JPEG pages (~50 MB). EPUB: 300k-900k characters.
+require "fileutils"
+require "tmpdir"
+require "zlib"
+
+out = ARGV[0] or abort("usage: #{$PROGRAM_NAME} FOLDER")
+FileUtils.mkdir_p(out)
+count = ->(name, default) { ENV.fetch(name, default).to_i }
+srand count.("SEED", 1)
+
+WORDS = File.readlines("/usr/share/dict/words", chomp: true).grep(/\A[a-z]{3,10}\z/).sample(20_000)
+WEIGHTS = (sum = 0.0; WORDS.each_index.map { sum += 1.0 / (_1 + 1) }) # Zipf, like real text
+def word = WORDS[WEIGHTS.bsearch_index { _1 >= rand * WEIGHTS.last }]
+def sentence = "#{Array.new(rand(6..18)) { word }.join(' ').capitalize}."
+def text(chars) = (+"").tap { |s| s << sentence << " " while s.size < chars }
+def title = Array.new(rand(2..4)) { word.capitalize }.join(" ")
+def author = "#{word.capitalize} #{word.capitalize}"
+
+def noise(dir, name, width, height, quality)
+  path = File.join(dir, "#{name}.jpg")
+  system("vips", "gaussnoise", "#{path}.v", width.to_s, height.to_s, "--mean", rand(80..160).to_s, "--sigma", "35", exception: true)
+  system("vips", "copy", "#{path}.v", "#{path}[Q=#{quality}]", exception: true)
+  File.binread(path)
+end
+
+def zip(dir, path, mimetype: false)
+  path = File.expand_path(path)
+  Dir.chdir(dir) do
+    system("zip", "-q", "-X", "-0", path, "mimetype", exception: true) if mimetype
+    system("zip", "-q", "-X", "-r", path, ".", "-x", "mimetype", exception: true)
+  end
+end
+
+def pdf(path, pages:, chars:, image_every:, images:, title: nil)
+  objects = []
+  add = ->(body) { objects << body; objects.size }
+  font = add.("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+  parent = add.(nil)
+  kids = Array.new(pages) do |n|
+    resources = "/Font << /F1 #{font} 0 R >>"
+    ops = +""
+    if (n % image_every).zero?
+      jpeg = images[n % images.size]
+      image = add.("<< /Type /XObject /Subtype /Image /Width 1100 /Height 1600 /ColorSpace /DeviceGray /BitsPerComponent 8 " \
+                   "/Filter /DCTDecode /Length #{jpeg.bytesize} >>\nstream\n".b + jpeg + "\nendstream".b)
+      resources << " /XObject << /Im1 #{image} 0 R >>"
+      ops << "q 595 0 0 842 0 0 cm /Im1 Do Q\n"
+    end
+    if chars.positive?
+      ops << "BT /F1 9 Tf 40 800 Td 11 TL\n"
+      text(chars).scan(/.{1,95}(?:\s|\z)/).first(70).each { ops << "(#{_1.strip.delete('()\\')}) '\n" }
+      ops << "ET\n"
+    end
+    stream = Zlib::Deflate.deflate(ops)
+    content = add.("<< /Length #{stream.bytesize} /Filter /FlateDecode >>\nstream\n".b + stream + "\nendstream".b)
+    add.("<< /Type /Page /Parent #{parent} 0 R /MediaBox [0 0 595 842] /Resources << #{resources} >> /Contents #{content} 0 R >>")
+  end
+  objects[parent - 1] = "<< /Type /Pages /Kids [#{kids.map { "#{_1} 0 R" }.join(' ')}] /Count #{kids.size} >>"
+  catalog = add.("<< /Type /Catalog /Pages #{parent} 0 R >>")
+  info = add.("<< /Title (#{title}) /Author (#{author}) >>")
+  body = "%PDF-1.4\n".b
+  offsets = objects.each_with_index.map { |object, i| body.bytesize.tap { body << "#{i + 1} 0 obj\n".b << object.b << "\nendobj\n".b } }
+  xref = body.bytesize
+  body << "xref\n0 #{objects.size + 1}\n0000000000 65535 f \n".b
+  offsets.each { body << format("%010d 00000 n \n", _1).b }
+  body << "trailer\n<< /Size #{objects.size + 1} /Root #{catalog} 0 R /Info #{info} 0 R >>\nstartxref\n#{xref}\n%%EOF\n".b
+  File.binwrite(path, body)
+end
+
+def epub(path, chars:, cover:)
+  Dir.mktmpdir do |dir|
+    FileUtils.mkdir_p(%W[ #{dir}/META-INF #{dir}/OEBPS ])
+    File.write("#{dir}/mimetype", "application/epub+zip")
+    File.write("#{dir}/META-INF/container.xml", '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">' \
+               '<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>')
+    chapters = (chars / 40_000.0).ceil
+    chapters.times do |c|
+      File.write("#{dir}/OEBPS/c#{c}.xhtml", %(<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>#{c + 1}</title></head>) +
+                 %(<body><h1>Chapter #{c + 1}</h1>#{Array.new(40) { "<p>#{text(1000)}</p>" }.join}</body></html>))
+    end
+    File.binwrite("#{dir}/OEBPS/cover.jpg", cover)
+    File.write("#{dir}/OEBPS/content.opf", %(<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" version="2.0" unique-identifier="id">) +
+               %(<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>#{title}</dc:title><dc:creator>#{author}</dc:creator>) +
+               %(<dc:language>en</dc:language><dc:identifier id="id">urn:uuid:#{rand(10**12)}</dc:identifier><meta name="cover" content="cover"/></metadata>) +
+               %(<manifest><item id="cover" href="cover.jpg" media-type="image/jpeg"/>) +
+               Array.new(chapters) { %(<item id="c#{_1}" href="c#{_1}.xhtml" media-type="application/xhtml+xml"/>) }.join +
+               %(</manifest><spine>#{Array.new(chapters) { %(<itemref idref="c#{_1}"/>) }.join}</spine></package>))
+    zip(dir, path, mimetype: true)
+  end
+end
+
+def cbz(path, images)
+  Dir.mktmpdir do |dir|
+    200.times { File.binwrite(format("%s/%03d.jpg", dir, _1), images.sample + rand(10**9).to_s) } # distinct bytes per page
+    zip(dir, path)
+  end
+end
+
+Dir.mktmpdir do |tmp|
+  scans = Array.new(20) { noise(tmp, "s#{_1}", 1100, 1600, 55) }
+  pages = Array.new(20) { noise(tmp, "c#{_1}", 1000, 1500, 35) }
+  count.("PDFS", 15).times { pdf(File.join(out, "#{t = title}.pdf"), pages: 600, chars: 3600, image_every: 6, images: scans, title: t) }
+  count.("SCANS", 5).times { pdf(File.join(out, "Scan #{title}.pdf"), pages: 120, chars: 0, image_every: 1, images: scans) }
+  count.("COMICS", 15).times { |i| cbz(File.join(out, "#{title} #{format('%03d', i + 1)}.cbz"), pages) }
+  count.("EPUBS", 25).times { epub(File.join(out, "#{title}.epub"), chars: rand(300_000..900_000), cover: scans.sample) }
+end
+puts "#{Dir[File.join(out, '*')].size} files in #{out}"
