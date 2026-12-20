@@ -13,12 +13,17 @@
 - **Formats**: EPUB, MOBI, AZW3, PDF, CBZ and CBR, read in the browser.
 - **Web reader**: resumes where you stopped, progress synced across devices, bookmarks, highlights and
   annotations (reflowable formats), display settings (font, size, theme, margins). Installable as a PWA.
-- **Libraries**: several libraries, each bound to a folder. Managed folders receive uploads; external
-  folders (a NAS share, an existing collection) are mounted read-only by default. Books stay plain files
-  on disk, usable by other tools.
+- **Libraries**: several libraries, each bound to a folder and shown as a card with a shelf of its covers.
+  Managed folders receive uploads; external folders (a NAS share, an existing collection) are mounted
+  read-only by default. Books stay plain files on disk, usable by other tools.
+- **Trash**: a deleted book waits in the trash (admins, **Trash**) for `SNUGREAD_TRASH_DAYS` days with its
+  progress, bookmarks, annotations and lists, and can be restored; then its file is deleted for good.
 - **Import**: folder watcher plus hourly rescan, background analysis with live status pills and a header
   indicator, a **Background activity** page for admins (what runs, waits, failed and just finished, in
-  plain words, with Retry and Discard) and a badge on the account menu counting what needs a look, duplicate detection, a page listing problem files, EPUB repair. Damaged PDFs whose index
+  plain words, with Retry and Discard) and a badge on the account menu counting what needs a look, duplicate
+  detection with **Keep only this one** (the other copies go to the trash), a page listing problem files,
+  EPUB repair. Heavy analysis runs in worker processes of its own, at low CPU priority, so pages stay
+  fast during a large import (measured on a 10,000-book library). Damaged PDFs whose index
   pdf-reader cannot follow still import through Poppler, with a warning and a **Try to repair** button
   (qpdf, original backed up first). A failed book is never moved, and converter or placeholder names
   ("PDF Converter", "Unknown"...) found in files are never kept as authors or titles.
@@ -104,9 +109,18 @@ without a manual step. Upgrading from 0.2.1 or earlier, for example:
   identification and writing corrections into files stay off until an admin turns them on under
   **Settings**.
 
-Upgrading from 0.3.0 or earlier: `MISSION_CONTROL_USER` and `MISSION_CONTROL_PASSWORD` are gone. The
-background jobs dashboard (`/jobs`) now opens with an admin session, from **Advanced** on the
-**Background activity** page; remove both variables from your environment.
+Upgrading from 0.3.0 or earlier:
+
+- `MISSION_CONTROL_USER` and `MISSION_CONTROL_PASSWORD` are gone. The background jobs dashboard (`/jobs`)
+  now opens with an admin session, from **Advanced** on the **Background activity** page; remove both
+  variables from your environment.
+- `SNUGREAD_HOST` and `SNUGREAD_PROTOCOL` are deprecated: replace them with `SNUGREAD_URL`, e.g.
+  `SNUGREAD_URL=https://books.example.com`. They still work for links in emails, with a warning in the
+  logs, but only `SNUGREAD_URL` restricts the hosts answered and turns on HTTPS. See
+  [Run on your own domain](#run-on-your-own-domain).
+- Book analysis, metadata lookups and search indexing now run in worker processes of their own: plan for
+  about 300 MB more memory for the container.
+- Deleting a book now moves it to the trash, purged after `SNUGREAD_TRASH_DAYS` days (default `30`).
 
 In managed and writable libraries, books that end up better identified are then moved to their place in
 the folder tree. Expect some background activity, and requests to the online catalogues, after the first
@@ -275,8 +289,8 @@ container. As a safety net, every library is also rescanned every hour, and admi
 Two safety nets, for precious data only (the primary database and original book files):
 
 - A database snapshot every day at 3am, verified, the newest `SNUGREAD_DB_BACKUP_KEEP` kept.
-- Originals are copied to the backup root before any change (metadata write-back, EPUB repair). Removed
-  books are moved there instead of deleted.
+- Originals are copied to the backup root before any change (metadata write-back, EPUB repair). Deleted
+  books are moved there too, as the trash, and purged after `SNUGREAD_TRASH_DAYS` days.
 
 Back up the whole `/rails/storage` volume, plus your external book folders. Optional continuous
 replication of the SQLite databases uses Litestream (`LITESTREAM_*` variables). Restore procedures and the
@@ -315,6 +329,11 @@ bin/rails dev:download_samples   # ~20 public-domain books (LARGE=1 adds a large
 Other maintenance tasks: `bin/rails snugread:search:rebuild` (rebuild the full-text index) and
 `bin/rails snugread:duplicates:rebuild`. The generated OpenAPI file is refreshed with
 `bin/rails rswag:specs:swaggerize`.
+
+Performance checks, not run in CI: `bin/rails perf:seed perf:pages` times the main pages on a generated
+library (`BOOKS`, `BODY_WORDS`, `RUNS`, `SLOW_MS`; see `lib/tasks/perf.rake` for a production-like run on
+a separate database), and `script/perf/generate_books` with `script/perf/import_latency` measure how
+responsive a running instance stays during an import.
 
 ## Contributing
 
