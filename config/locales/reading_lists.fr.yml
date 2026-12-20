@@ -40,6 +40,7 @@ fr:
       submit: Créer la liste de lecture
       title: Nouvelle liste de lecture
     show:
+      browse: Parcourir tous les livres
       delete: Supprimer
       delete_confirm: Supprimer la liste de lecture « %{name} » ? Ses livres restent dans votre bibliothèque.
       edit: Modifier

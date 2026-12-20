@@ -40,6 +40,7 @@ en:
       submit: Create reading list
       title: New reading list
     show:
+      browse: Browse all books
       delete: Delete
       delete_confirm: Delete the reading list "%{name}"? Its books stay in your library.
       edit: Edit

@@ -35,6 +35,7 @@ fr:
       submit: Créer la collection
       title: Nouvelle collection
     show:
+      browse: Parcourir tous les livres
       delete: Supprimer
       delete_confirm: Supprimer la collection « %{name} » ? Ses livres restent dans votre bibliothèque.
       edit: Modifier

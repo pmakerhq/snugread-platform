@@ -21,6 +21,7 @@ RSpec.describe "My books", :library_roots, type: :request do # rubocop:disable R
 
     expect(response.body.scan(/Early|Late|Others|Gone/).uniq).to eq(%w[ Late Early ])
     expect(response.body).to include('aria-current="page"')
+    expect(response.body).not_to include("Heroicon: Failed") # every header icon exists in the bundled set
   end
 
   it "defaults to Reading and shows an empty state per tab" do

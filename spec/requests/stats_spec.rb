@@ -20,6 +20,7 @@ RSpec.describe "Reading statistics" do
     it "shows the empty state without any session" do
       get stats_path
       expect(response.body).to include("No reading recorded yet")
+      expect(response.body).not_to include(stats_path(format: :csv))
     end
 
     ReadingStats::PERIODS.each do |period|

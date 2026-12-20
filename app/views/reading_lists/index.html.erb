@@ -19,7 +19,7 @@
         <% if (book = @covers[list]) %>
           <%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb medium ]) %>
         <% else %>
-          <span class="sr-book__cover grid place-content-center bg-sunk text-ink-subtle"><%= sr_icon "queue-list" %></span>
+          <span class="sr-book__cover grid place-content-center bg-sunk text-ink-muted"><%= sr_icon "queue-list" %></span>
         <% end %>
         <span class="sr-book__title" title="<%= list.name %>"><%= list.name %></span>
         <span class="sr-book__author"><%= t("browse.book_count", count: @counts.fetch(list.id, 0)) %></span>

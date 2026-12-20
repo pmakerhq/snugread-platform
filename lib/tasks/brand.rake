@@ -27,6 +27,11 @@ namespace :design do
     FileUtils.cp(brand.join("favicon.svg"), pub.join("icon.svg"))
     FileUtils.cp(brand.join("favicon.svg"), Rails.root.join("site/icon.svg"))
     FileUtils.cp(pub.join("favicon.ico"), Rails.root.join("site/favicon.ico"))
+    FileUtils.cp([ brand.join("lockup.svg"), brand.join("lockup-dark.svg") ], Rails.root.join("site"))
+    # The static site uses the app's self-hosted fonts (SIL OFL 1.1, see app/assets/fonts/README.md).
+    fonts = %w[ young-serif-400 atkinson-hyperlegible-next-400 atkinson-hyperlegible-next-600 atkinson-hyperlegible-mono-400 ]
+    FileUtils.mkdir_p(Rails.root.join("site/fonts"))
+    FileUtils.cp(fonts.map { |font| Rails.root.join("app/assets/fonts/#{font}.woff2") }, Rails.root.join("site/fonts"))
     puts "Brand rasters written to public/ and site/"
   end
 end
