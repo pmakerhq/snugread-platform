@@ -17,7 +17,10 @@ module Sr
 
       def admin? = @admin
 
-      def cover(book) = render(Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: SIZES))
+      # Admins: books to review and problem files, on their own row under what the library is.
+      def attention? = admin? && (stats.to_review + stats.problems).positive?
+
+      def cover(book) = render(Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: SIZES, initial: true))
 
       # Dashed outlines for the free places; an empty shelf shows the library initial in the first one.
       def slots

@@ -19,7 +19,7 @@ RSpec.describe Sr::LibraryCardComponent, :library_roots, type: :component do
     expect(page).to have_link("Novels", href: "/libraries/novels")
     expect(page).to have_link(count: 1)
     expect(page).to have_css(".sr-libcard__shelf img[alt=''][loading=lazy]", count: 1)
-    expect(page).to have_css(".sr-book__generated[aria-hidden=true]", text: "Persuasion")
+    expect(page).to have_css(".sr-book__generated[aria-hidden=true]", exact_text: "P")
     expect(page).to have_css(".sr-libcard__slot", count: 3)
     expect(page).to have_text("2 books · 1 series · 1 author")
     expect(page).to have_text("2 KB · Last added 2 days ago")

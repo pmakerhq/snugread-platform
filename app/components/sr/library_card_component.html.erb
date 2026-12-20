@@ -16,12 +16,16 @@
       <% if stats.busy.positive? %>
         <%= render Sr::StatusPillComponent.new(status: :analyzing, label: t("sr.library_card_component.importing", count: stats.busy)) %>
       <% end %>
-      <% if admin? && stats.to_review.positive? %>
-        <a class="sr-libcard__action" href="<%= helpers.library_path(library.slug, review: "needs_review") %>"><%= render Sr::StatusPillComponent.new(status: :needs_review, label: t("sr.library_card_component.to_review", count: stats.to_review)) %></a>
-      <% end %>
-      <% if admin? && stats.problems.positive? %>
-        <a class="sr-libcard__action" href="<%= helpers.problem_files_path(library_id: library.id) %>"><%= render Sr::StatusPillComponent.new(status: :failed, label: t("sr.library_card_component.problems", count: stats.problems)) %></a>
-      <% end %>
     </div>
+    <% if attention? %>
+      <div class="sr-libcard__pills sr-libcard__pills--attention">
+        <% if admin? && stats.to_review.positive? %>
+          <a class="sr-libcard__action" href="<%= helpers.library_path(library.slug, review: "needs_review") %>"><%= render Sr::StatusPillComponent.new(status: :needs_review, label: t("sr.library_card_component.to_review", count: stats.to_review)) %></a>
+        <% end %>
+        <% if admin? && stats.problems.positive? %>
+          <a class="sr-libcard__action" href="<%= helpers.problem_files_path(library_id: library.id) %>"><%= render Sr::StatusPillComponent.new(status: :failed, label: t("sr.library_card_component.problems", count: stats.problems)) %></a>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 </article>

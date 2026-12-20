@@ -274,7 +274,8 @@
   .sr-libcard__link:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
   .sr-libcard__shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; padding: 24px 24px 16px; border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0; background: var(--sunk); }
   .sr-libcard__shelf .sr-book__cover { transition: transform var(--duration-slow) var(--ease-out-soft); }
-  .sr-libcard__shelf .sr-book__generated { padding: 8px 4px 0 16px; font-size: 12px; line-height: 1.2; overflow-wrap: normal; hyphens: manual; }
+  /* Too small for a title: the generated cover shows the initial, in display type. */
+  .sr-libcard__shelf .sr-book__generated { padding: 10px 4px 0 20px; font-size: 28px; line-height: 1; }
   .sr-libcard:hover .sr-book__cover { transform: translateY(-4px); }
   .sr-libcard:hover .sr-book__cover:nth-child(2) { transition-delay: 30ms; }
   .sr-libcard:hover .sr-book__cover:nth-child(3) { transition-delay: 60ms; }
@@ -287,7 +288,9 @@
   .sr-libcard__body { display: flex; flex: 1; flex-direction: column; gap: 4px; padding: 16px 24px 20px; }
   .sr-libcard__counts { margin: 0; font: 600 16px/24px var(--font-sans); font-variant-numeric: tabular-nums; }
   .sr-libcard__meta { margin: 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-  .sr-libcard__pills { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: auto; padding-top: 12px; }
+  /* Two rows: what the library is (kind, access, import), then for admins what needs attention. */
+  .sr-libcard__pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; }
+  .sr-libcard__pills--attention { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); gap: 0 8px; }
   /* Admin links sit above the stretched name link, each a 44px target. */
   .sr-libcard__action { position: relative; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; border-radius: var(--radius-full); text-decoration: none; }
   .sr-libcard__action:hover .sr-pill { text-decoration: underline; text-underline-offset: 3px; }
