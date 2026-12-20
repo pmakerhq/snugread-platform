@@ -22,8 +22,6 @@ class ReadersController < ApplicationController
   before_action :set_book
 
   def show
-    return render :unsupported, status: :unprocessable_content unless @book.reflowable? || @book.format_pdf?
-
     @progress = Current.user.reading_progresses.find_by(book: @book)
     @bookmarks = Current.user.bookmarks.where(book: @book).in_reading_order.to_a
     # A bookmark deep link opens there instead of at the saved position (404 for another user's bookmark).
@@ -32,7 +30,9 @@ class ReadersController < ApplicationController
     cfi_locator = params[:cfi].to_s.match?(CFI_PARAM) ? { "locations" => { "cfi" => params[:cfi] } } : nil
     @resume_locator = @opened_bookmark&.locator || cfi_locator || @progress&.locator || {}
     @resume_percentage = @opened_bookmark ? @opened_bookmark.locator.dig("locations", "totalProgression").to_f : @progress&.percentage.to_f
-    if @book.format_pdf?
+    if @book.comic?
+      render :comic, layout: "reader"
+    elsif @book.format_pdf?
       # PDF.js runs its parser in a worker loaded from this origin (blob: kept for its fallbacks).
       request.content_security_policy.worker_src :self, :blob
       render :pdf, layout: "reader"

@@ -18,6 +18,3 @@ en:
       none: No table of contents
       open: Table of contents
       title: Contents
-    unsupported:
-      text: SnugRead cannot read %{kind} files in the browser yet. You can download the file instead.
-      title: No reader for this format yet

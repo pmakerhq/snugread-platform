@@ -75,16 +75,19 @@ RSpec.describe "Reader", :library_roots, type: :request do
       expect(response.headers["Content-Security-Policy"]).to include("worker-src 'self' blob:").and include("script-src 'self'")
     end
 
-    it "answers 422 with a message for formats without a reader yet" do
-      get book_reader_path(add_book("emma.cbz", format: "cbz"))
+    %w[ cbz cbr ].each do |format|
+      it "opens the comic reader for #{format}" do
+        book = add_book("emma.#{format}", format: format)
+        get book_reader_path(book)
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("CBZ")
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("data-controller=\"reader-comic bookmarks-dialog reader-bookmark reading-progress\"").and include(book_pages_path(book)).and include("/assets/comic_reader-")
+      end
     end
 
-    it "shows no Read button for formats without a reader" do
+    it "shows a Read button for a comic" do
       get book_path(add_book("emma.cbz", format: "cbz"))
-      expect(response.body).not_to include("/reader")
+      expect(response.body).to include("/reader")
     end
   end
 end

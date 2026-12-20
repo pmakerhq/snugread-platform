@@ -1,0 +1,20 @@
+---
+fr:
+  reader:
+    comic:
+      announce: Page {page} sur {count}
+      broken: La page {page} n'a pas pu être chargée
+      controls: Contrôles de page
+      errors:
+        archive_encrypted: Cette archive est chiffrée
+        archive_no_images: Aucune image trouvée dans cette archive
+        title: Cette bande dessinée n'a pas pu être ouverte
+      first: Première page
+      fit_width: Ajuster à la largeur
+      last: Dernière page
+      loading: Ouverture de la bande dessinée
+      mode_continuous: Défilement continu
+      page: Page
+      page_alt: Page {page} sur {count}
+      retry: Réessayer
+      slider: Page {page} sur {count}

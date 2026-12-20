@@ -18,6 +18,3 @@ fr:
       none: Pas de table des matières
       open: Table des matières
       title: Sommaire
-    unsupported:
-      text: SnugRead ne sait pas encore lire les fichiers %{kind} dans le navigateur. Vous pouvez télécharger le fichier à la place.
-      title: Pas encore de lecteur pour ce format

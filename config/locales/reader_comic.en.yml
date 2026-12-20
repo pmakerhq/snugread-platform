@@ -1,0 +1,20 @@
+---
+en:
+  reader:
+    comic:
+      announce: Page {page} of {count}
+      broken: Page {page} could not be loaded
+      controls: Page controls
+      errors:
+        archive_encrypted: This archive is encrypted
+        archive_no_images: No images found in this archive
+        title: This comic could not be opened
+      first: First page
+      fit_width: Fit width
+      last: Last page
+      loading: Opening the comic
+      mode_continuous: Continuous scroll
+      page: Page
+      page_alt: Page {page} of {count}
+      retry: Try again
+      slider: Page {page} of {count}

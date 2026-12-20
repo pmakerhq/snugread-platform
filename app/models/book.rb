@@ -182,6 +182,8 @@ class Book < ApplicationRecord
 
   def reflowable? = format.in?(REFLOWABLE_FORMATS)
 
+  def comic? = format_cbz? || format_cbr?
+
   # Position without a useless ".0": 2 or 1.5.
   def series_position_label = series_position&.to_s("F")&.delete_suffix(".0")
 

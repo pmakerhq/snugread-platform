@@ -1,0 +1,8 @@
+<% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
+<% content_for :head do %>
+  <%= javascript_include_tag "comic_reader", type: "module" %>
+<% end %>
+
+<%= render Reader::ComicComponent.new(book: @book, bookmarks: @bookmarks, progress: @progress, resume_locator: @resume_locator,
+                                     resume_percentage: @resume_percentage, user: Current.user,
+                                     device_name: ReadingProgress.device_name_from(request.user_agent)) %>
