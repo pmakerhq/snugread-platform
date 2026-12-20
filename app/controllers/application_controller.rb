@@ -6,6 +6,7 @@ class ApplicationController < ActionController::Base
   before_action :require_onboarding
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
+  rescue_from(Pagy::RangeError) { |error| redirect_to url_for(request.query_parameters.merge(page: error.pagy.last)) }
 
   private
     # A fresh instance has no user: everything leads to the first-run setup.

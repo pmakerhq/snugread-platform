@@ -13,10 +13,17 @@ export default class extends Controller {
 
   connect() { this.update() }
 
+  // A live refresh morphs the page and resets the checkboxes: put the user's selection back.
+  restore() {
+    this.checkboxTargets.forEach(box => { box.checked = this.chosen.has(box.value) })
+    this.update()
+  }
+
   get selected() { return this.checkboxTargets.filter(box => box.checked) }
 
   update() {
     const selected = this.selected
+    this.chosen = new Set(selected.map(box => box.value))
     const label = this.plural(selected.length, this.selectedOneValue, this.selectedOtherValue)
 
     this.barTarget.hidden = selected.length === 0

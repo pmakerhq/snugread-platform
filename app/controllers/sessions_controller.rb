@@ -10,6 +10,8 @@ class SessionsController < ApplicationController
 
     if user&.active?
       start_new_session_for user
+      # An admin who left the first-run wizard before creating a library picks it up where it stopped.
+      session[:return_to_after_authenticating] ||= setup_resume_path if user.admin? && Library.none?
       redirect_to after_authentication_url
     else
       redirect_to new_session_path(email_address: params[:email_address]), alert: t("sessions.invalid")

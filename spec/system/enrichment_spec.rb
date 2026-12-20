@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Metadata enrichment", :library_roots, type: :system do
-  let(:book) { create(:book, library: create(:library), status: "ready", title: "Emma") }
+  let!(:book) { create(:book, library: create(:library), status: "ready", title: "Emma") }
 
   def sign_in(user)
     visit new_session_path
