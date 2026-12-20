@@ -127,8 +127,11 @@ class Book < ApplicationRecord
   scope :awaiting_review, -> { where.not(ai_suggestion: nil).where(removed_at: nil).where.not(status: %w[ failed missing ]) }
   # Same rule as #needs_review?, in SQL.
   scope :needs_review, lambda {
-    guessed = "COALESCE(json_extract(books.metadata_sources, '$.%s'), '') IN ('', 'path', 'ai')"
-    where.not(status: "failed").where("books.ai_suggestion IS NOT NULL OR #{format(guessed, 'title')} OR #{format(guessed, 'authors')}")
+    where.not(status: "failed").where(<<~SQL.squish)
+      books.ai_suggestion IS NOT NULL
+      OR COALESCE(json_extract(books.metadata_sources, '$.title'), '') IN ('', 'path', 'ai')
+      OR COALESCE(json_extract(books.metadata_sources, '$.authors'), '') IN ('', 'path', 'ai')
+    SQL
   }
 
   before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
