@@ -29,13 +29,11 @@
 
     <div class="mt-6" aria-live="off">
       <% if @pagy.count.zero? %>
-        <div class="sr-empty">
-          <h2 class="sr-empty__title"><%= t("books.index.empty_title") %></h2>
-          <p class="sr-empty__text"><%= t("books.index.empty_text") %></p>
+        <%= render Sr::EmptyStateComponent.new(title: t("books.index.empty_title"), text: t("books.index.empty_text"), art: (@filter.filtered? ? :search : :book_stack)) do %>
           <% if @filter.filtered? %>
             <%= render(Sr::ButtonComponent.new(variant: :secondary, href: books_path, "data-turbo-frame": "_top")) { t("books.index.clear") } %>
           <% end %>
-        </div>
+        <% end %>
       <% else %>
         <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %><%= render Sr::BookGridComponent.new(books: @books, selectable: true) %><% end %>
         <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>

@@ -7,11 +7,9 @@
 </div>
 
 <% if @reading_lists.empty? %>
-  <div class="sr-empty mt-8">
-    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
-    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+  <%= render Sr::EmptyStateComponent.new(title: t(".empty_title"), text: t(".empty_text"), art: :book_stack, class: "mt-8") do %>
     <%= render(Sr::ButtonComponent.new(href: new_reading_list_path, icon: "plus")) { t(".create_first") } %>
-  </div>
+  <% end %>
 <% else %>
   <div class="sr-grid mt-8">
     <% @reading_lists.each do |list| %>

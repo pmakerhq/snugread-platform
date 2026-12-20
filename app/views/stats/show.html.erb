@@ -8,11 +8,9 @@
 </div>
 
 <% if @stats.empty? %>
-  <div class="sr-empty mt-8">
-    <h2 class="sr-empty__title"><%= t(".empty_title") %></h2>
-    <p class="sr-empty__text"><%= t(".empty_text") %></p>
+  <%= render Sr::EmptyStateComponent.new(title: t(".empty_title"), text: t(".empty_text"), art: :lamp, class: "mt-8") do %>
     <%= render(Sr::ButtonComponent.new(href: root_path, icon: "book-open")) { t(".open_library") } %>
-  </div>
+  <% end %>
 <% else %>
   <turbo-frame id="stats" data-turbo-action="advance" class="mt-6 block">
     <nav aria-label="<%= t(".period_label") %>">

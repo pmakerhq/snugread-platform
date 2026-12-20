@@ -41,6 +41,14 @@ export default class extends Controller {
     this.update()
   }
 
+  // Phone "More" menu: close it, then open the action's dialog; focus returns to the menu button when it closes.
+  openDialog({ currentTarget, params: { dialog } }) {
+    const menu = currentTarget.closest("details")
+    menu.open = false
+    menu.querySelector("summary").focus()
+    document.getElementById(dialog).showModal()
+  }
+
   // The dialog closes whatever the answer: the toast comes with the response.
   submitted(event) {
     event.target.closest("dialog")?.close()

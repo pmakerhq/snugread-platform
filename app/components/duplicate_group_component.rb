@@ -66,7 +66,7 @@ class DuplicateGroupComponent < ApplicationComponent
         ([ :length, render(BookLengthComponent.new(book: book)) ] if show?(:length)),
         ([ :cover, t(book.cover.attached? ? "duplicate_group_component.cover_present" : "duplicate_group_component.cover_missing") ] if differs?(:cover)),
         [ :library, book.library.name ],
-        [ :path, book.relative_path, true ]
+        [ :path, helpers.sr_path(book.relative_path), true ]
       ].compact
     end
 

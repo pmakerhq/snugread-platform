@@ -30,6 +30,19 @@ RSpec.describe BookLengthComponent, type: :component do
     expect(page).to have_text("environ 320 pages · 5 h 20 min")
   end
 
+  it "uses the small body size from the type scale on cards" do
+    render_book(estimated_reading_minutes: 45)
+
+    expect(page).to have_css("span.text-body-sm.text-ink-muted", text: "45 min")
+    expect(page).to have_no_css(".text-sm")
+  end
+
+  it "inherits the surrounding size when not small" do
+    render_inline(described_class.new(book: build(:book, estimated_reading_minutes: 45), small: false))
+
+    expect(page).to have_no_css(".text-body-sm")
+  end
+
   it "renders nothing when empty" do
     expect(render_book.to_html).to be_blank
   end
