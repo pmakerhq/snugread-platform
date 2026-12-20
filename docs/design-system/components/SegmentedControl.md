@@ -33,6 +33,12 @@ Radio variant `sr-segmented--radio`: a real radio group, one native radio per la
 </fieldset>
 ```
 
+Grid modifier `sr-segmented--grid`, with the radio variant, for four options whose labels do not fit on one row (reader font): two even columns, a `radius-lg` track and `radius-md` items, labels wrap inside their item instead of the track wrapping unevenly.
+
+```html
+<div class="sr-segmented sr-segmented--radio sr-segmented--grid">...</div>
+```
+
 ## States
 
 | State | What changes | Driven by |

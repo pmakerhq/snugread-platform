@@ -411,6 +411,9 @@
   .sr-segmented--radio .sr-segmented__item:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
   .sr-segmented--radio .sr-segmented__item:has(input:disabled) { color: var(--ink-subtle); cursor: not-allowed; box-shadow: none; }
   .sr-segmented--radio .sr-segmented__item:has(input:disabled) input { cursor: not-allowed; }
+  /* Grid modifier: four or more options in two even columns (reader font) instead of a pill that wraps unevenly */
+  .sr-segmented--grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--radius-lg); }
+  .sr-segmented--grid .sr-segmented__item { border-radius: var(--radius-md); padding: 4px 12px; line-height: 1.25; white-space: normal; text-align: center; }
 
   /* ---------- Bottom sheet (native <dialog>; a panel under the toolbar from 640px) ---------- */
   .sr-sheet { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: min(85dvh, 40rem); margin: 0; padding: 0 0 env(safe-area-inset-bottom); border: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); display: none; flex-direction: column; overflow: hidden; }

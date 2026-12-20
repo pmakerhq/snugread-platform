@@ -24,7 +24,7 @@
       <% if reflowable? %>
         <fieldset class="sr-sheet__group" data-reader-settings-target="reflowable">
           <legend class="sr-label"><%= t("reader.settings_component.font.label") %></legend>
-          <div class="sr-segmented sr-segmented--radio">
+          <div class="sr-segmented sr-segmented--radio sr-segmented--grid">
             <% options(:font, User::READER_FONTS).each do |value, label| %>
               <label class="sr-segmented__item"><%= form.radio_button :font, value, checked: checked?(:font, value) %><%= label %><% if value == "publisher" %><span class="sr-sr-only"> <%= t("reader.settings_component.font.publisher_suffix") %></span><% end %></label>
             <% end %>
