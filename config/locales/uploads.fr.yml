@@ -8,6 +8,7 @@ fr:
         other: "%{count} livres ajoutés à %{library}."
         zero: Aucun livre n'a été ajouté à %{library}.
     item:
+      open_book: Ouvrir le livre
       progress_label: Envoi de %{name}
       uploading: Envoi en cours
     nav: Envoyer des livres

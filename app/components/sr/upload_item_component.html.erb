@@ -7,6 +7,9 @@
   <div class="min-w-0">
     <span class="sr-upload__name block" data-upload-name><%= name %></span>
     <span class="sr-upload__meta block" data-upload-meta><%= message || (t("uploads.item.uploading") if state == :uploading) %></span>
+    <% if link? %>
+      <a class="sr-link text-body-sm" href="<%= href %>" data-upload-link data-turbo-frame="_top" <%= "hidden" if href.blank? %>><%= t("uploads.item.open_book") %></a>
+    <% end %>
     <% if state == :uploading %>
       <span class="sr-progress sr-progress--thin mt-1" role="progressbar" aria-label="<%= t("uploads.item.progress_label", name: name) %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-upload-progress>
         <span class="sr-progress__track"><span class="sr-progress__fill" style="width: 0%"></span></span>

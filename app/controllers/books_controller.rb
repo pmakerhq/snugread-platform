@@ -63,7 +63,7 @@ class BooksController < ApplicationController
     end
 
     def set_book
-      @book = Book.browsable.with_card_data.find(params[:id])
+      @book = Book.listable.with_card_data.find(params[:id])
     end
 
     def safe_path

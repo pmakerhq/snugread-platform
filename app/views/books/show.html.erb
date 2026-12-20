@@ -42,12 +42,21 @@
       <% if @book.live_state != :ready %>
         <p><%= render Sr::StatusPillComponent.new(status: @book.live_state) %></p>
       <% end %>
+      <%# Raw failure reasons can name server paths: admins only, members see the pill. %>
+      <% if @book.failed? && Current.user.admin? %>
+        <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-muted">
+          <span><%= @book.error_reason %></span>
+          <%= link_to t("books.show.problem_files"), problem_files_path(library_id: @book.library_id), class: "sr-link" %>
+        </p>
+      <% end %>
     </div>
 
-    <%= render Sr::ReadStatusControlComponent.new(book: @book, read_status: read_status) %>
+    <% unless @book.failed? %>
+      <%= render Sr::ReadStatusControlComponent.new(book: @book, read_status: read_status) %>
+    <% end %>
 
     <div class="flex flex-wrap items-center gap-3">
-      <% if @book.reflowable? || @book.format_pdf? || @book.comic? %>
+      <% if !@book.failed? && (@book.reflowable? || @book.format_pdf? || @book.comic?) %>
         <%= render(Sr::ButtonComponent.new(href: book_reader_path(@book), icon: "book-open", data: { turbo: false })) { @progress ? t("reading_progress.continue", percent: @progress_percent) : t("browse.read") } %>
       <% end %>
       <%= yield :book_actions %>
@@ -60,8 +69,12 @@
       <% end %>
     </div>
 
-    <%= render "collections/book_menu", book: @book %>
-    <%= render "reading_lists/book_menu", book: @book %>
+    <% unless @book.failed? %>
+      <div class="flex flex-wrap items-start gap-3">
+        <%= render "collections/book_menu", book: @book %>
+        <%= render "reading_lists/book_menu", book: @book %>
+      </div>
+    <% end %>
     <%= render ReadingLists::UpNextComponent.new(user: Current.user, book: @book) %>
 
     <% if @progress %>
@@ -114,7 +127,7 @@
     <section aria-labelledby="details-heading" class="flex flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
       <h2 class="sr-h3" id="details-heading"><%= t("browse.details") %></h2>
       <%= render Sr::MetadataListComponent.new(items: [
-        [ t("browse.fields.language"), (safe_join([ @book.language, metadata_source_hint(@book, :language) ]) if @book.language.present?) ],
+        [ t("browse.fields.language"), (safe_join([ language_name(@book.language), metadata_source_hint(@book, :language) ]) if @book.language.present?) ],
         [ t("browse.fields.publisher"), (safe_join([ @book.publisher, metadata_source_hint(@book, :publisher) ]) if @book.publisher.present?) ],
         [ t("browse.fields.published_on"), (safe_join([ l(@book.published_on, format: :long), metadata_source_hint(@book, :published_on) ]) if @book.published_on) ],
         [ t("browse.fields.isbn"), (safe_join([ @book.isbn, metadata_source_hint(@book, :isbn) ]) if @book.isbn.present?) ],

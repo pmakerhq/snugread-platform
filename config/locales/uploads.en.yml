@@ -8,6 +8,7 @@ en:
         other: "%{count} books added to %{library}."
         zero: No book was added to %{library}.
     item:
+      open_book: Open the book
       progress_label: "%{name} upload"
       uploading: Uploading
     nav: Upload books

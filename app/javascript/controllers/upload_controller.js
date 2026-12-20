@@ -4,7 +4,7 @@ import { Controller } from "@hotwired/stimulus"
 // result list from the JSON answer. Without JavaScript the form posts every file at once.
 export default class extends Controller {
   static targets = [ "form", "zone", "input", "submit", "list", "template" ]
-  static values = { url: String, maxSize: Number, tooLarge: String, networkError: String }
+  static values = { url: String, maxSize: Number, tooLarge: String, networkError: String, bookUrl: String }
 
   connect() {
     this.queue = []
@@ -76,7 +76,7 @@ export default class extends Controller {
       let body = {}
       try { body = JSON.parse(xhr.responseText) } catch { /* not JSON: network error text below */ }
       const state = { created: "done", duplicate: "duplicate" }[body.status] || "error"
-      this.finish(item, state, body.message || this.networkErrorValue)
+      this.finish(item, state, body.message || this.networkErrorValue, body.book_id)
     }
     xhr.onerror = () => this.finish(item, "error", this.networkErrorValue)
     xhr.onloadend = () => { this.running--; this.next() }
@@ -90,10 +90,15 @@ export default class extends Controller {
     bar.querySelector(".sr-progress__fill").style.width = `${percent}%`
   }
 
-  finish(item, state, message) {
+  finish(item, state, message, bookId) {
     item.className = `sr-upload sr-upload--${state}`
     item.querySelectorAll("[data-state]").forEach((icon) => { icon.classList.toggle("hidden", icon.dataset.state !== state) })
     item.querySelector("[data-upload-meta]").textContent = message
+    const link = item.querySelector("[data-upload-link]")
+    if (link && bookId) {
+      link.href = this.bookUrlValue.replace("BOOK_ID", bookId)
+      link.hidden = false
+    }
     item.querySelector("[data-upload-progress]")?.remove()
   }
 

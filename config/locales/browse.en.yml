@@ -3,6 +3,7 @@ en:
   books:
     show:
       file_missing: The file is no longer on disk. It will be flagged on the next scan.
+      problem_files: Open problem files
   browse:
     author:
       standalone: Standalone books
@@ -72,6 +73,7 @@ en:
       label: Sort by
       title: Title
     status:
+      failed: Failed
       pending: Processing
       ready: Ready
     subjects: Subjects

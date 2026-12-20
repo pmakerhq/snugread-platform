@@ -47,6 +47,13 @@ RSpec.describe "Uploads", :library_roots do
       expect(library.books.count).to eq(2)
     end
 
+    it "links each stored or duplicate file of a plain form to its book" do
+      post library_uploads_path(library), params: { files: [ epub("a.epub", "A") ] }
+      post library_uploads_path(library), params: { files: [ epub("again.epub", "A") ] }
+
+      expect(response.body).to include("Already in").and include("Open the book").and include(book_path(library.books.sole))
+    end
+
     it "redirects an empty HTML form back" do
       post library_uploads_path(library)
 

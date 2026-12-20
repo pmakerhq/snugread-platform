@@ -46,17 +46,24 @@ RSpec.describe "Browse", :library_roots, type: :request do
     end
 
     describe "library page" do
-      it "lists browsable books only, with a Queued pill for pending ones" do
+      it "lists ready, pending and failed books, each non-ready one with its status pill" do
         add_book("Emma")
         add_book("Pending Book", status: "pending")
-        add_book("Failed Book", status: "failed")
+        failed = add_book("Failed Book", status: "failed")
         add_book("Missing Book", status: "missing")
         add_book("Removed Book", removed_at: Time.current)
 
         get library_path(library.slug)
 
         expect(response.body).to include("Emma").and include("Pending Book").and include("Queued")
-        expect(response.body).not_to include("Failed Book", "Missing Book", "Removed Book")
+        expect(response.body).to include("Failed Book").and include("Failed").and include(book_path(failed))
+        expect(response.body).not_to include("Missing Book", "Removed Book")
+      end
+
+      it "leaves failed books out of a read status filter" do
+        add_book("Failed Book", status: "failed")
+        get library_path(library.slug, status: "none")
+        expect(response.body).not_to include("Failed Book")
       end
 
       it "sorts by the whitelisted key and ignores unknown ones" do
@@ -217,8 +224,21 @@ RSpec.describe "Browse", :library_roots, type: :request do
         expect(response.body).not_to include("Pages")
       end
 
-      it "returns 404 for a failed book" do
-        get book_path(add_book("Bad", status: "failed"))
+      it "shows a failed book with its Failed pill, without Read, and keeps the reason for admins" do
+        book = add_book("Bad", status: "failed", error_message: "extractors.errors.invalid_package")
+
+        get book_path(book)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Failed")
+        expect(response.body).not_to include(book_reader_path(book), "Open problem files")
+
+        sign_in_as(create(:user, :admin))
+        get book_path(book)
+        expect(response.body).to include("Open problem files").and include("The EPUB package document is missing or invalid.")
+      end
+
+      it "returns 404 for a missing book" do
+        get book_path(add_book("Gone", status: "missing"))
         expect(response).to have_http_status(:not_found)
       end
 

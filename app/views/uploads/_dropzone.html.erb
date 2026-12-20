@@ -1,7 +1,7 @@
 <%# locals: (library:) %>
 <div class="mt-6" data-controller="upload" data-upload-url-value="<%= library_uploads_path(library, format: :json) %>"
      data-upload-max-size-value="<%= BookUpload.max_size %>" data-upload-too-large-value="<%= t("uploads.results.too_large", max: number_to_human_size(BookUpload.max_size)) %>"
-     data-upload-network-error-value="<%= t("uploads.new.network_error") %>">
+     data-upload-network-error-value="<%= t("uploads.new.network_error") %>" data-upload-book-url-value="<%= book_path("BOOK_ID") %>">
   <%= form_with url: library_uploads_path(library), multipart: true, data: { upload_target: "form" } do %>
     <label class="sr-dropzone" data-upload-target="zone" data-action="dragenter->upload#enter dragover->upload#over dragleave->upload#leave drop->upload#drop">
       <%= sr_icon "arrow-up-tray", class: "sr-icon text-accent" %>
