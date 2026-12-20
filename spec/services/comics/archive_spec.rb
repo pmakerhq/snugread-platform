@@ -71,4 +71,16 @@ RSpec.describe Comics::Archive, :library_roots do
     expect { book.page(1) }.to raise_error(Errno::ENOSPC)
     expect(cache.children.reject { _1.extname == ".lock" }).to be_empty
   end
+
+  it "lists a CBR once, whatever the number of page requests" do
+    allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+    path = build_cbr(root.join("a.cbr"))
+    first = archive(path, format: "cbr")
+    book = first.instance_variable_get(:@book)
+    allow(Open3).to receive(:popen3).and_call_original
+
+    [ first, described_class.new(book), described_class.new(book) ].each { |instance| instance.page(2) }
+
+    expect(Open3).to have_received(:popen3).with("bsdtar", "-tf", any_args).once
+  end
 end

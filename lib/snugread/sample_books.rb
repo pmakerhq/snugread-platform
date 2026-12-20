@@ -149,9 +149,10 @@ module Snugread
     # the MOBI header and EXTH block, one text record and a cover image record. `exth:` adds raw
     # [type, value] records; `cover_offset: nil` omits EXTH 201; `encryption: 2` sets the DRM flag.
     # `chapters: n` writes a readable book: a contents page (guide + filepos links) and n chapters, one section each.
+    # `compression: 2` PalmDOC-compresses the text records (17480 only sets the HUFF/CDIC flag); `trailing: true` appends a trailing entry to each record.
     def mobi(path, title: "Sample Mobi", authors: [ "Ada Marlowe" ], publisher: "Snug Press", language: "en", isbn: nil,
              description: nil, subjects: [], published: nil, cover: true, cover_offset: 0, encryption: 0, encoding: 65001,
-             with_exth: true, exth: [], chapters: 0, **)
+             with_exth: true, exth: [], chapters: 0, compression: 1, trailing: false, **)
       path = prepare(path)
       enc = encoding == 1252 ? Encoding::Windows_1252 : Encoding::UTF_8
       text = ->(value) { value.to_s.encode(enc, invalid: :replace, undef: :replace).b }
@@ -168,6 +169,8 @@ module Snugread
       end
       body_text = chapters.positive? ? mobi_text(title, chapters).b : "A short text record.".b
       text_records = body_text.scan(/.{1,4096}/mn)
+      text_records = text_records.map { palmdoc(_1) } if compression == 2
+      text_records = text_records.map { _1 + "\x01\x02\x03\x84".b } if trailing
       name = text.call(title)
       header_length = 232
       name_offset = 16 + header_length + exth_block.bytesize
@@ -177,7 +180,8 @@ module Snugread
       mobi_header[0x5C, 4] = [ 9 ].pack("N")
       mobi_header[0x6C, 4] = [ text_records.size + 1 ].pack("N")
       mobi_header[0x80, 4] = [ with_exth ? 0x40 : 0 ].pack("N")
-      record0 = [ 1, 0, body_text.bytesize, text_records.size, 4096, encryption, 0 ].pack("nnNnnnn") + mobi_header + exth_block + name + "\0\0".b
+      mobi_header[0xE2, 2] = [ 2 ].pack("n") if trailing
+      record0 = [ compression, 0, body_text.bytesize, text_records.size, 4096, encryption, 0 ].pack("nnNnnnn") + mobi_header + exth_block + name + "\0\0".b
       images = cover ? [ cover_image(title, authors.first.to_s, format: ".jpg", width: 300, height: 450) ] : []
       bodies = [ record0, *text_records, *images ]
       offset = 78 + (8 * bodies.size) + 2
@@ -187,6 +191,28 @@ module Snugread
       head = [ title.to_s.tr(" ", "_") ].pack("a32") + ("\0" * 28) + "BOOKMOBI" + ("\0" * 4) + [ 0, bodies.size ].pack("Nn")
       path.binwrite(head.b + table.join + "\0\0" + bodies.join)
       path
+    end
+
+    # PalmDOC LZ77: literals, plus back references of 3..10 bytes within 2047 bytes (naive search, sample text only).
+    def palmdoc(data)
+      out = "".b
+      i = 0
+      while i < data.bytesize
+        best = (1..[ i, 2047 ].min).each_with_object([ 0, 0 ]) do |distance, found|
+          length = 0
+          length += 1 while length < 10 && i + length < data.bytesize && data.getbyte(i + length) == data.getbyte(i - distance + length)
+          found.replace([ length, distance ]) if length > found[0]
+        end
+        if best[0] >= 3
+          out << [ 0x8000 | (best[1] << 3) | (best[0] - 3) ].pack("n")
+          i += best[0]
+        else
+          byte = data.getbyte(i)
+          out << (byte == 0 || byte.between?(9, 0x7F) ? byte.chr : [ 1, byte ].pack("CC"))
+          i += 1
+        end
+      end
+      out
     end
 
     def cbr(path, title: "Moonbase Zero", number: 1, pages: 3, **)

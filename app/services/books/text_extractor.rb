@@ -3,8 +3,7 @@ require "zip"
 module Books
   # Plain body text of a book, yielded chunk by chunk (EPUB spine document, PDF page) so callers can stop
   # early. Pure: never touches the database or writes next to the book. A missing, unreadable, encrypted
-  # or image-only file yields nothing, so search falls back to metadata. Comics and MOBI/AZW3 (text records
-  # are not readable yet) yield nothing. Non-content EPUB spine items (nav, linear="no") are skipped. Shared with the page count / reading time feature.
+  # or image-only file yields nothing, so search falls back to metadata. Comics yield nothing; so do DRM protected and HUFF/CDIC compressed MOBI/AZW3. Non-content EPUB spine items (nav, linear="no") are skipped. Shared with the page count / reading time feature.
   module TextExtractor
     MAX_ENTRY_BYTES = 20.megabytes
     XML_OPTIONS = Nokogiri::XML::ParseOptions::RECOVER | Nokogiri::XML::ParseOptions::NONET
@@ -17,6 +16,7 @@ module Books
       case book.format
       when "epub" then epub(book.absolute_path, &block)
       when "pdf" then pdf(book.absolute_path, &block)
+      when "mobi", "azw3" then mobi(book.absolute_path, &block)
       end
     rescue Errno::ENOENT, Errno::EACCES
       nil
@@ -45,6 +45,17 @@ module Books
           yield Extractors.plain_text(bytes.force_encoding(Encoding::UTF_8)).to_s
         end
       end
+    end
+
+    # One chunk: tags and words can straddle text records. DRM and HUFF/CDIC yield nothing.
+    def mobi(path)
+      File.open(path, "rb") do |file|
+        db = Extractors::Mobi::PalmDb.new(file)
+        header = Extractors::Mobi::Header.new(db.record_zero)
+        yield Extractors.plain_text(Extractors::Mobi::Text.new(db, header).html).to_s
+      end
+    rescue Extractors::Mobi::Text::Unsupported
+      nil
     end
 
     # Any encrypted resource except font obfuscation means DRM: metadata only.
