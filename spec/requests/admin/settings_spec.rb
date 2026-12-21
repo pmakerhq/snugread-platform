@@ -33,14 +33,14 @@ RSpec.describe "Admin settings" do
       expect(response.body).to include("Ollama, model gemma3", "nothing leaves it")
     end
 
-    it "saves both switches, off by default" do
+    it "saves both switches, AI off and file writing on by default" do
       use_ai_backend(:ollama, enabled: false)
-      expect(Setting.instance).to have_attributes(ai_identification: false, write_corrections: false)
+      expect(Setting.instance).to have_attributes(ai_identification: false, write_corrections: true)
 
-      patch admin_settings_path, params: { setting: { ai_identification: "1", write_corrections: "1" } }
+      patch admin_settings_path, params: { setting: { ai_identification: "1", write_corrections: "0" } }
 
       expect(response).to redirect_to(admin_settings_path)
-      expect(Setting.instance).to have_attributes(ai_identification: true, write_corrections: true)
+      expect(Setting.instance).to have_attributes(ai_identification: true, write_corrections: false)
       expect(Setting.ai_identification?).to be(true)
     end
 

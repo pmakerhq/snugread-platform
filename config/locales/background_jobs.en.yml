@@ -67,6 +67,7 @@ en:
       library_scan_job: Scanning a library
       live_updates_job: Refreshing open pages
       metadata_enrichment_job: Looking up metadata
+      metadata_write_back_catch_up_job: Writing earlier corrections into files
       metadata_write_back_job: Writing metadata into the file
       pdf_repair_job: Repairing a PDF
       search_index_job: Indexing for search

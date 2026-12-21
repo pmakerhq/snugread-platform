@@ -20,6 +20,12 @@ class MetadataWriteBackJob < ApplicationJob
   # The writer class for this book's format, or nil.
   def self.writer(book) = WRITERS[book.format]&.constantize
 
+  # Whether this book has values to write into a file SnugRead may change.
+  def self.eligible?(book)
+    writer = writer(book)
+    book.library.writable? && writer && !book.failed? && !book.missing? && book.removed_at.nil? && writer.fields_for(book).any?
+  end
+
   # Transient state shown on the book page: "pending" while queued, "drm" for a protected file.
   def self.state(book) = Rails.cache.read([ "write_back", book.id ])
 
@@ -34,7 +40,7 @@ class MetadataWriteBackJob < ApplicationJob
   end
 
   def perform(book)
-    return finish(book, nil) unless eligible?(book)
+    return finish(book, nil) unless self.class.eligible?(book)
 
     path = book.absolute_path
     return finish(book, nil) unless File.file?(path)
@@ -64,11 +70,6 @@ class MetadataWriteBackJob < ApplicationJob
   end
 
   private
-
-  def eligible?(book)
-    writer = self.class.writer(book)
-    book.library.writable? && writer && !book.failed? && !book.missing? && book.removed_at.nil? && writer.fields_for(book).any?
-  end
 
   # The file changed outside SnugRead: the scan re-analyzes it (locked fields stay) and a new edit writes again.
   def changed_on_disk(book)

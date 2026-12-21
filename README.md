@@ -106,8 +106,7 @@ without a manual step. Upgrading from 0.2.1 or earlier, for example:
 - books still named after their file and without ISBN are looked up once more (local identification
   first), unless `SNUGREAD_AUTO_ENRICH=false`;
 - new tables and columns hold the admin settings, the review queue and the change history. AI
-  identification and writing corrections into files stay off until an admin turns them on under
-  **Settings**.
+  identification stays off until an admin turns it on under **Settings**.
 
 Upgrading from 0.3.0 or earlier:
 
@@ -121,6 +120,12 @@ Upgrading from 0.3.0 or earlier:
 - Book analysis, metadata lookups and search indexing now run in worker processes of their own: plan for
   about 300 MB more memory for the container.
 - Deleting a book now moves it to the trash, purged after `SNUGREAD_TRASH_DAYS` days (default `30`).
+
+Upgrading from 0.3.1 or earlier:
+
+- "Write corrected metadata into files" is now on by default for new installs; an existing choice is kept.
+  When it is on, corrections found before it was turned on are written into the files once (EPUB, CBZ and
+  PDF in writable libraries, original backed up first). Turning it on later does the same.
 
 In managed and writable libraries, books that end up better identified are then moved to their place in
 the folder tree. Expect some background activity, and requests to the online catalogues, after the first

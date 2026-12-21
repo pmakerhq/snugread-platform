@@ -135,6 +135,7 @@ RSpec.describe MetadataWriteBackJob, :backup_root, :library_roots do
   it "writes corrections only with the setting on, and never an unconfirmed AI guess" do
     book.assign_metadata(Extractors::Result.new(publisher: "Found Press"), source: "open_library")
     book.assign_metadata(Extractors::Result.new(language: "fr"), source: "ai")
+    Setting.instance.update!(write_corrections: false)
 
     expect { run }.not_to change(FileBackup, :count)
 
