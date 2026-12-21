@@ -4,7 +4,7 @@
 #
 #  id                :integer          not null, primary key
 #  ai_identification :boolean          default(FALSE), not null
-#  write_corrections :boolean          default(FALSE), not null
+#  write_corrections :boolean          default(TRUE), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #
@@ -12,6 +12,7 @@
 # (ANTHROPIC_API_KEY or OLLAMA_URL); keys are never stored here.
 class Setting < ApplicationRecord
   validate :ai_identification_needs_key, if: :ai_identification?
+  after_update_commit -> { MetadataWriteBackCatchUpJob.perform_later }, if: -> { saved_change_to_write_corrections?(to: true) }
 
   def self.instance = first || create!
 
