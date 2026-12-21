@@ -1,6 +1,6 @@
 # Pure path builder for files in writable libraries:
 #   series:      Author/Series/Series 01 - Title.epub
-#   comic:       Series/Series #001.cbz
+#   comic:       Series/Series #001 - Title.cbz
 #   standalone:  Author/Title (Year)/Title - Author.epub
 # No gem: zaru only strips characters, it does not cover reserved names, NFC or byte truncation.
 module BookLayout
@@ -48,8 +48,15 @@ module BookLayout
   end
 
   def comic_path(series, position, title, ext)
-    file = position ? "#{series} ##{format_position(position, 3)}" : "#{series} - #{title}"
-    File.join(sanitize(series), sanitize("#{file}.#{ext}"))
+    number = "#{series} ##{format_position(position, 3)}" if position
+    file = [ number, (title unless number && placeholder_title?(title, series, position)) ].compact
+    file = [ series, title ] unless number
+    File.join(sanitize(series), sanitize("#{file.join(' - ')}.#{ext}"))
+  end
+
+  # A title that only repeats the series and number ("Saga #7", "Saga 007"), as a file with no title gets.
+  def placeholder_title?(title, series, position)
+    title.match?(/\A#{Regexp.escape(series)}\s*#?\s*0*#{Regexp.escape(format_position(position, 1))}\z/i)
   end
 
   def series_label(series, position, title, pad:)

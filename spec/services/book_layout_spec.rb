@@ -11,8 +11,9 @@ RSpec.describe BookLayout do
       "standalone" => [ { format: "epub", title: "Emma", author: "Jane Austen", year: 1815 }, "Jane Austen/Emma (1815)/Emma - Jane Austen.epub" ],
       "standalone without year" => [ { format: "pdf", title: "Emma", author: "Jane Austen" }, "Jane Austen/Emma/Emma - Jane Austen.pdf" ],
       "unknown author" => [ { format: "epub", title: "Emma" }, "Unknown Author/Emma/Emma - Unknown Author.epub" ],
-      "comic in a series" => [ { format: "cbz", title: "Pilot", author: "A", series: "Saga", series_position: 7 }, "Saga/Saga #007.cbz" ],
-      "comic decimal" => [ { format: "cbr", title: "Pilot", series: "Saga", series_position: BigDecimal("7.5") }, "Saga/Saga #007.5.cbr" ],
+      "comic in a series" => [ { format: "cbz", title: "Pilot", author: "A", series: "Saga", series_position: 7 }, "Saga/Saga #007 - Pilot.cbz" ],
+      "comic titled only by its number" => [ { format: "cbz", title: "Saga #007", series: "Saga", series_position: 7 }, "Saga/Saga #007.cbz" ],
+      "comic decimal" => [ { format: "cbr", title: "Pilot", series: "Saga", series_position: BigDecimal("7.5") }, "Saga/Saga #007.5 - Pilot.cbr" ],
       "comic without series" => [ { format: "cbz", title: "Maus", author: "Art Spiegelman" }, "Art Spiegelman/Maus/Maus - Art Spiegelman.cbz" ],
       "forbidden characters" => [ { format: "epub", title: "Who? What: Why", author: "A/B" }, "A_B/Who_ What - Why/Who_ What - Why - A_B.epub" ]
     }.each do |name, (args, expected)|

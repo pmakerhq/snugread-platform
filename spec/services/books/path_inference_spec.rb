@@ -121,7 +121,8 @@ RSpec.describe Books::PathInference do
   it "round-trips BookLayout.relative_path" do
     {
       { format: "epub", title: "The Gate", author: "Bastien Roy", series: "Chronicles of Vale", series_position: 2 } => [ "Chronicles of Vale", 2, "The Gate" ],
-      { format: "cbz", title: "Issue", series: "Tiny Heroes", series_position: 7 } => [ "Tiny Heroes", 7, "Tiny Heroes #007" ],
+      { format: "cbz", title: "Issue", series: "Tiny Heroes", series_position: 7 } => [ "Tiny Heroes", 7, "Issue" ],
+      { format: "cbz", title: "Tiny Heroes #7", series: "Tiny Heroes", series_position: 7 } => [ "Tiny Heroes", 7, "Tiny Heroes #007" ],
       { format: "epub", title: "Solo Book", author: "Ann Writer", year: 1999 } => [ nil, nil, "Solo Book" ],
       { format: "cbz", title: "Les trois baudets", series: "Ariol" } => [ "Ariol", nil, "Les trois baudets" ],
       { format: "pdf", title: "Le canard calé", year: 2020 } => [ nil, nil, "Le canard calé" ]
