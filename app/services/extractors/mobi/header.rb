@@ -34,6 +34,11 @@ module Extractors
 
       def drm? = encryption != 0
 
+      def kf8? = u32(0x24) >= 8
+
+      # Record (counted from this header) of the table splitting the text into HTML, CSS and SVG. KF8 only.
+      def flow_table = u32(0xC0)
+
       def full_name
         offset = u32(0x54)
         length = u32(0x58)

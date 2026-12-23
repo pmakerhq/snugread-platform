@@ -132,6 +132,11 @@ Upgrading from 0.3.5 or earlier:
 - MOBI and AZW3 books, imported until now with a wrong title and without author or cover, are analyzed again
   in the background. Fields you edited are kept.
 
+Upgrading from 0.5.2 or earlier:
+
+- EPUB, PDF, MOBI and AZW3 books are read again once in the background, after all other work, to record where
+  each of their sections starts. Search keeps working meanwhile, and the text itself is not stored twice.
+
 In managed and writable libraries, books that end up better identified are then moved to their place in
 the folder tree. Expect some background activity, and requests to the online catalogues, after the first
 start.

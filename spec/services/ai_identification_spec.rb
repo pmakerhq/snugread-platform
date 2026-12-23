@@ -9,20 +9,6 @@ RSpec.describe AiIdentification, :library_roots do
     create(:book, library:, relative_path: "Astérix/Astérix 05.cbz", format: "cbz", title: "Astérix 05", status: "ready")
   end
 
-  describe ".backend" do
-    it "prefers a local Ollama over Anthropic, and is nil without either" do
-      use_ai_backend(nil)
-      expect(described_class.backend).to be_nil
-      expect(described_class).not_to be_available
-
-      use_ai_backend(:claude, enabled: false)
-      expect(described_class.backend).to eq(AiIdentification::Claude)
-
-      stub_const("ENV", ENV.to_h.merge("OLLAMA_URL" => "http://ollama.example.com:11434"))
-      expect(described_class.backend).to eq(AiIdentification::Ollama)
-    end
-  end
-
   describe ".answer" do
     it "keeps only what fits the schema" do
       answer = described_class.answer(ai_answer("isbn" => "978-0-14-143951-8", "language" => "fr-FR", "read_on_pages" => %w[ title bogus ]))

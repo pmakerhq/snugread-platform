@@ -7092,6 +7092,9 @@ components:
       required:
       - ai_identification
       - write_corrections
+      - reading_assistant
+      - reading_assistant_cloud
+      - reading_assistant_available
       - ai_backend
       - identification_sources
       - automatic_identification
@@ -7102,6 +7105,17 @@ components:
         write_corrections:
           type: boolean
           description: Write metadata corrections into the book files
+        reading_assistant:
+          type: boolean
+          description: Sends the text a reader has already read to the AI backend
+        reading_assistant_cloud:
+          type: boolean
+          description: Confirmation that book text may leave the server. While it
+            is false, nothing is sent to a cloud backend (`claude`).
+        reading_assistant_available:
+          type: boolean
+          description: 'False: no feature of this version uses it, or no backend is
+            configured. It cannot be turned on.'
         ai_backend:
           nullable: true
           allOf:
@@ -7142,6 +7156,12 @@ components:
           type: boolean
         write_corrections:
           type: boolean
+        reading_assistant:
+          type: boolean
+        reading_assistant_cloud:
+          type: boolean
+          description: Must be true to turn the reading assistant on with a cloud
+            backend; ignored, and kept false, otherwise
     TrashEntry:
       type: object
       required:

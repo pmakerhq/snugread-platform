@@ -74,6 +74,7 @@ class Book < ApplicationRecord
   has_many :book_tags, dependent: :destroy
   has_many :reading_progresses, dependent: :destroy
   has_many :comic_pages, -> { order(:position) }, dependent: :delete_all
+  has_many :sections, -> { order(:position) }, class_name: "BookSection", dependent: :delete_all
   has_many :bookmarks, dependent: :destroy
   has_many :reading_sessions, dependent: :destroy
   has_many :tags, through: :book_tags

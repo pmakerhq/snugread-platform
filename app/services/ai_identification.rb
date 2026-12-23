@@ -3,14 +3,10 @@
 # at its first pages and says which book it is. Enrichment::Run then asks the providers to confirm
 # the answer before anything is applied. Pure: returns an Answer (or nil), never touches the database.
 #
-# Two backends, picked from the environment: Ollama (OLLAMA_URL, runs on your own server, nothing
-# leaves it) wins over Anthropic (ANTHROPIC_API_KEY, Claude Haiku). Both get the same Request and
-# answer with the same JSON schema.
+# The backend, Ollama or Anthropic, is the one of LanguageModel; it gets a Request and answers with SCHEMA.
 module AiIdentification
   CONFIDENCES = %w[ high medium low ].freeze
   FIELDS = %w[ title authors series series_position language isbn publisher ].freeze
-  # Local vision models on a CPU are slow; a cloud call answers in seconds.
-  TIMEOUT = 120
 
   NULLABLE_STRING = { anyOf: [ { type: "string" }, { type: "null" } ] }.freeze
   SCHEMA = {
@@ -56,20 +52,16 @@ module AiIdentification
 
   module_function
 
-  def backend
-    if ENV["OLLAMA_URL"].present? then Ollama
-    elsif ENV["ANTHROPIC_API_KEY"].present? then Claude
-    end
-  end
-
   # A backend is configured; the admin still has to turn the feature on (Setting.ai_identification?).
-  def available? = backend.present?
+  def available? = LanguageModel.available?
 
   # Answer, or nil when the model refused, answered nothing usable or the request failed for good.
   # Raises Enrichment::RateLimited / TemporaryError so the caller cools the backend down.
   def call(book)
-    data = backend&.new&.call(Request.new(book))
-    answer(data)
+    return unless available?
+
+    request = Request.new(book)
+    answer(LanguageModel.ask(label: "[AiIdentification] book #{book.id}", system: PROMPT, text: request.text, images: request.images, schema: SCHEMA))
   end
 
   # Model JSON to an Answer; nil for anything that does not fit the schema.
@@ -92,18 +84,5 @@ module AiIdentification
       confidence:,
       read: Array(data["read_on_pages"]).map(&:to_s) & FIELDS
     )
-  end
-
-  # Parses the JSON text a backend returned; nil when it is not JSON.
-  def parse(text)
-    JSON.parse(text.to_s)
-  rescue JSON::ParserError
-    nil
-  end
-
-  # Token counts only: what was sent and answered is never logged.
-  def log(book, backend, images:, input_tokens:, output_tokens:, outcome:)
-    Rails.logger.info("[AiIdentification] book #{book.id} via #{backend}: #{images} image(s), " \
-                      "input_tokens=#{input_tokens} output_tokens=#{output_tokens} #{outcome}")
   end
 end

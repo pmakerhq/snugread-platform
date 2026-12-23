@@ -540,9 +540,12 @@ RSpec.configure do |config|
             properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
           },
           AdminSettings: {
-            type: :object, required: %w[ ai_identification write_corrections ai_backend identification_sources automatic_identification public_url ],
+            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available ai_backend identification_sources automatic_identification public_url ],
             properties: {
               ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
+              reading_assistant: { type: :boolean, description: 'Sends the text a reader has already read to the AI backend' },
+              reading_assistant_cloud: { type: :boolean, description: 'Confirmation that book text may leave the server. While it is false, nothing is sent to a cloud backend (`claude`).' },
+              reading_assistant_available: { type: :boolean, description: 'False: no feature of this version uses it, or no backend is configured. It cannot be turned on.' },
               ai_backend: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AiBackend' } ], description: 'Configured on the server. Null: AI identification cannot be turned on.' },
               identification_sources: { type: :array, items: { type: :string, enum: %w[ isbn_text isbn_barcode ocr cover_match open_library google_books bnf ai ] },
                                         description: 'What can identify a book on this server' },
@@ -553,7 +556,8 @@ RSpec.configure do |config|
           AiBackend: { type: :string, enum: %w[ claude ollama ] },
           AdminSettingsUpdate: {
             type: :object, description: 'An omitted or null field keeps its current value.',
-            properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean } }
+            properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean }, reading_assistant: { type: :boolean },
+                          reading_assistant_cloud: { type: :boolean, description: 'Must be true to turn the reading assistant on with a cloud backend; ignored, and kept false, otherwise' } }
           },
           TrashEntry: {
             type: :object, required: %w[ id title book_id library_id path cover file_size removed_at removed_by ],
