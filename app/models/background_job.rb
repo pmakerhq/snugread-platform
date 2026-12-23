@@ -2,8 +2,8 @@
 # library, why it waits and why it failed. Reads the queue tables only; labels live in background_jobs.*.
 class BackgroundJob
   LISTED = 20
-  # Refreshes open pages about once a second while books change: noise on this page.
-  HIDDEN = %w[ LiveUpdatesJob ].freeze
+  # They refresh open pages about once a second while books change: noise, not work.
+  HIDDEN = %w[ LiveUpdatesJob Turbo::Streams::ActionBroadcastJob Turbo::Streams::BroadcastJob Turbo::Streams::BroadcastStreamJob ].freeze
   # Jobs whose first argument is a book id rather than a Book record.
   BOOK_ID_JOBS = %w[ ComicPageHashJob DuplicateDetectionJob MetadataEnrichmentJob SearchIndexJob ].freeze
   # Records a job can be about, by the class name stored in its GlobalID argument.
@@ -13,6 +13,11 @@ class BackgroundJob
 
   Kind = Data.define(:class_name, :count, :jobs) do
     def label = jobs.first&.label || BackgroundJob.label_for(class_name)
+  end
+
+  # Unfinished jobs of one kind, for the header indicator. progress: [ done, total ] books, bulk operations only.
+  Work = Data.define(:class_name, :count, :progress) do
+    def label = BackgroundJob.label_for(class_name)
   end
 
   class << self
@@ -27,6 +32,17 @@ class BackgroundJob
       jobs = ready.or(SolidQueue::Job.where(id: SolidQueue::BlockedExecution.select(:job_id))).where.not(class_name: HIDDEN)
       jobs.group(:class_name).count.sort_by { |_, count| -count }.map do |class_name, count|
         Kind.new(class_name:, count:, jobs: wrap(jobs.where(class_name:).order(:id).limit(LISTED)))
+      end
+    end
+
+    # Running and waiting jobs per kind, the largest first. Delayed jobs are left out: nothing happens until their time.
+    def work
+      return [] unless available?
+
+      executions = [ SolidQueue::ClaimedExecution, SolidQueue::ReadyExecution, SolidQueue::BlockedExecution ]
+      jobs = executions.map { SolidQueue::Job.where(id: it.select(:job_id)) }.reduce(:or).where.not(class_name: HIDDEN)
+      jobs.group(:class_name).count.sort_by { |_, count| -count }.map do |class_name, count|
+        Work.new(class_name:, count:, progress: (bulk_progress(jobs) if class_name == "BulkOperationJob"))
       end
     end
 
@@ -50,6 +66,12 @@ class BackgroundJob
     end
 
     private
+      def bulk_progress(jobs)
+        ids = jobs.where(class_name: "BulkOperationJob").map { GlobalID.parse(it.arguments["arguments"].first["_aj_globalid"])&.model_id }
+        operations = BulkOperation.where(id: ids)
+        [ operations.sum { it.succeeded_count + it.failed_count }, operations.sum { it.book_ids.size } ]
+      end
+
       # Executions or jobs, with the books and libraries they name loaded in one query per model.
       def wrap(records)
         pairs = records.map { |record| record.is_a?(SolidQueue::Job) ? [ record, nil ] : [ record.job, record ] }

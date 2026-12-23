@@ -27,6 +27,17 @@ RSpec.describe BackgroundJob, :library_roots do
     expect(described_class.waiting.map { [ it.class_name, it.count ] }).to eq([ [ "SearchIndexJob", 2 ], [ "MetadataEnrichmentJob", 1 ] ])
   end
 
+  it "counts the running and waiting work per kind, with the progress of bulk operations" do
+    operation = BulkOperation.create!(user: create(:user, :admin), action: "set_language", book_ids: [ book.id, 0, 1 ], succeeded_count: 1, failed_count: 1)
+    solid_queue_job(BulkOperationJob.new(operation), :running)
+    solid_queue_job(SearchIndexJob.new(book.id), :running)
+    solid_queue_job(SearchIndexJob.new(book.id))
+    solid_queue_job(DuplicateDetectionJob.new(book.id), scheduled_at: 10.minutes.from_now)
+    solid_queue_job(LiveUpdatesJob.new)
+
+    expect(described_class.work.map { [ it.class_name, it.count, it.progress ] }).to eq([ [ "SearchIndexJob", 2, nil ], [ "BulkOperationJob", 1, [ 2, 3 ] ] ])
+  end
+
   describe "#wait_reason" do
     def scheduled(active_job) = solid_queue_job(active_job, scheduled_at: 10.minutes.from_now) && described_class.scheduled.last
 

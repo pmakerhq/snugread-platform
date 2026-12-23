@@ -41,6 +41,7 @@ RSpec.describe "Bulk operations", :library_roots, type: :request do
       post_bulk("set_language", format: :turbo_stream, language: "fr")
 
       expect(response.media_type).to eq(Mime[:turbo_stream])
+      expect(response.body).to include('target="activity_indicator"')
       expect(response.body).to include(%(target="toasts")).and include(bulk_operation_path(BulkOperation.last)).and include("Working on 3 books.")
     end
 

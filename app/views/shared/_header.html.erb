@@ -12,6 +12,7 @@
     <%= render "shared/browse_nav", nav_class: "sr-tabs sr-tabs--compact min-w-0 max-[1440px]:hidden", link_class: "sr-tab" %>
     <div class="min-w-0 flex-1 lg:max-w-md min-[1440px]:min-w-44"><%= render Sr::SearchFieldComponent.new(url: search_path, value: params[:q] && params[:q].to_s.squish) %></div>
     <%= turbo_stream_from "activity", (Current.user.admin? ? "admin" : "member") %>
+    <%= turbo_stream_from(*Books::LiveUpdates.indicator_stream(admin: Current.user.admin?)) %>
     <%= render Sr::ActivityIndicatorComponent.new(activity: Books::LiveUpdates.activity, admin: Current.user.admin?) %>
     <div class="flex-none max-lg:hidden lg:ml-auto" data-controller="menu" data-action="turbo:before-cache@document->menu#reset">
       <button type="button" id="account_menu_button" class="sr-btn sr-btn--ghost" style="anchor-name: --account-menu" popovertarget="account_menu" aria-haspopup="menu" aria-expanded="false" aria-controls="account_menu"

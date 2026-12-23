@@ -45,7 +45,7 @@ RSpec.describe LibraryScanJob, :library_roots do
 
     expect(writes).to be_empty
     expect(library.books.pluck(:id, :updated_at)).to eq(before)
-    expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job[:job] }).to eq([ Turbo::Streams::BroadcastStreamJob ])
+    expect(ActiveJob::Base.queue_adapter.enqueued_jobs.map { |job| job[:job] }).to eq([ LiveUpdatesJob, Turbo::Streams::BroadcastStreamJob ])
   end
 
   it "re-analyzes a modified file and only touches size and mtime when content is unchanged" do
