@@ -11,12 +11,7 @@ module Api
       api_rate_limit to: 60, name: "download", only: :download
 
       include RangeFileSending
-
-      class InvalidUpdatedSince < StandardError; end
-
-      rescue_from InvalidUpdatedSince do
-        render_error :unprocessable_content, "invalid_updated_since", "updated_since must be an ISO 8601 time that is not in the future"
-      end
+      include IncrementalSync
 
       before_action :set_book, only: %i[ show download cover ]
 
@@ -66,20 +61,11 @@ module Api
         def index_scope
           scope = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).order(:updated_at, :id)
           scope = scope.where(library_id: params[:library_id]) if params[:library_id].present?
-          if params[:updated_since].present?
-            scope.where(Book.arel_table[:updated_at].gt(updated_since))
+          if (since = updated_since)
+            scope.where(Book.arel_table[:updated_at].gt(since))
           else
             scope.ready.where(removed_at: nil)
           end
-        end
-
-        def updated_since
-          time = Time.iso8601(params[:updated_since].to_s)
-          raise ArgumentError, "in the future" if time > Time.current
-
-          time
-        rescue ArgumentError
-          raise InvalidUpdatedSince
         end
 
         def download_name

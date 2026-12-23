@@ -7,6 +7,7 @@ require "rails_helper"
 #  id         :integer          not null, primary key
 #  label      :string(200)
 #  locator    :json             not null
+#  uuid       :string(36)
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  book_id    :integer          not null
@@ -16,6 +17,8 @@ require "rails_helper"
 #
 #  index_bookmarks_on_book_id                             (book_id)
 #  index_bookmarks_on_user_id_and_book_id_and_created_at  (user_id,book_id,created_at)
+#  index_bookmarks_on_user_id_and_updated_at              (user_id,updated_at)
+#  index_bookmarks_on_user_id_and_uuid                    (user_id,uuid) UNIQUE
 #
 # Foreign Keys
 #

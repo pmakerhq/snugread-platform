@@ -4,6 +4,188 @@ info:
   title: SnugRead API
   version: v1
 paths:
+  "/api/v1/bookmarks":
+    get:
+      summary: List the current user's bookmarks changed since a date
+      operationId: listBookmarks
+      tags:
+      - Bookmarks
+      description: Ordered by `updated_at, id`. Store `meta.server_time` of the first
+        page as the next `updated_since`. With `updated_since`, deleted bookmarks
+        are listed too, as tombstones.
+      security:
+      - bearer: []
+      parameters:
+      - name: updated_since
+        in: query
+        schema:
+          type: string
+          format: date-time
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: bookmarks
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookmarkList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: updated_since is not ISO 8601 or is in the future, or the cursor
+            is invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Bookmark a page
+      operationId: createBookmark
+      tags:
+      - Bookmarks
+      description: 'Send a `uuid` to retry safely after a lost response. A page is
+        bookmarked once: when it already is, the answer is that bookmark, whose `uuid`
+        can differ from the one sent.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Bookmark"
+        '200':
+          description: 'already created with this uuid, or this page is already bookmarked:
+            the existing bookmark, unchanged'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Bookmark"
+        '400':
+          description: book_id is missing
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid locator, label or uuid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or a book that cannot be opened
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (120 writes per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BookmarkCreate"
+        required: true
+  "/api/v1/bookmarks/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    patch:
+      summary: Rename a bookmark
+      operationId: updateBookmark
+      tags:
+      - Bookmarks
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated bookmark
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Bookmark"
+        '422':
+          description: label too long
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown bookmark
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BookmarkUpdate"
+        required: true
+    delete:
+      summary: Delete a bookmark
+      operationId: deleteBookmark
+      tags:
+      - Bookmarks
+      description: The deletion then appears in the list. After a lost response, a
+        404 means it is already deleted.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown bookmark
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books":
     get:
       summary: List books
@@ -209,6 +391,188 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/highlights":
+    get:
+      summary: List the current user's highlights changed since a date
+      operationId: listHighlights
+      tags:
+      - Highlights
+      description: Ordered by `updated_at, id`. Store `meta.server_time` of the first
+        page as the next `updated_since`. With `updated_since`, deleted highlights
+        are listed too, as tombstones.
+      security:
+      - bearer: []
+      parameters:
+      - name: updated_since
+        in: query
+        schema:
+          type: string
+          format: date-time
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: highlights
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: updated_since is not ISO 8601 or is in the future, or the cursor
+            is invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Create a highlight
+      operationId: createHighlight
+      tags:
+      - Highlights
+      description: 'EPUB, MOBI and AZW3 books only. Send a `uuid` to retry safely
+        after a lost response: the second request returns the first highlight.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Highlight"
+        '200':
+          description: 'already created with this uuid: the existing highlight, unchanged'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Highlight"
+        '400':
+          description: book_id is missing
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid color, text, note or uuid, book without highlights
+            (PDF, comics), or locator without a place in the book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or a book that cannot be opened
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (120 writes per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/HighlightCreate"
+        required: true
+  "/api/v1/highlights/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    patch:
+      summary: Change the color or the note of a highlight
+      operationId: updateHighlight
+      tags:
+      - Highlights
+      description: An omitted or null field keeps its current value.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated highlight
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Highlight"
+        '422':
+          description: invalid color or note
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown highlight
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/HighlightUpdate"
+        required: true
+    delete:
+      summary: Delete a highlight
+      operationId: deleteHighlight
+      tags:
+      - Highlights
+      description: The deletion then appears in the list. After a lost response, a
+        404 means it is already deleted.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown highlight
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/libraries":
     get:
       summary: List libraries
@@ -394,6 +758,160 @@ paths:
                 "$ref": "#/components/schemas/ApiError"
         '422':
           description: updated_since is not ISO 8601 or is in the future
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/read_status":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Read the current user's read status of a book
+      operationId: getBookReadStatus
+      tags:
+      - Read status
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: read status
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadStatus"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or no read status
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    put:
+      summary: Set the current user's read status of a book
+      operationId: updateBookReadStatus
+      tags:
+      - Read status
+      description: 'Reading progress also moves the status forward by itself: to `reading`,
+        then to `read` near the end.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: saved
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadStatus"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown status
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (120 writes per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReadStatusUpdate"
+        required: true
+    delete:
+      summary: Clear the current user's read status of a book
+      operationId: deleteBookReadStatus
+      tags:
+      - Read status
+      description: Also succeeds when there is no status.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: cleared
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/read_statuses":
+    get:
+      summary: List the current user's read statuses changed since a date
+      operationId: listReadStatuses
+      tags:
+      - Read status
+      description: Ordered by `updated_at, book_id`. Store `meta.server_time` of the
+        first page as the next `updated_since`. With `updated_since`, cleared statuses
+        are listed too, as tombstones.
+      security:
+      - bearer: []
+      parameters:
+      - name: updated_since
+        in: query
+        schema:
+          type: string
+          format: date-time
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: read statuses
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadStatusList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: updated_since is not ISO 8601 or is in the future, or the cursor
+            is invalid
           content:
             application/json:
               schema:
@@ -825,6 +1343,236 @@ components:
           type: array
           items:
             "$ref": "#/components/schemas/Progress"
+        meta:
+          "$ref": "#/components/schemas/SyncMeta"
+    Bookmark:
+      type: object
+      required:
+      - id
+      - updated_at
+      description: 'A bookmark, or the tombstone of a deleted one (`deleted: true`).
+        A tombstone only has `id`, `deleted` and `updated_at`; a bookmark has every
+        field except `deleted`.'
+      properties:
+        id:
+          type: integer
+          format: int64
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: Given by the client that created it; null when created on the
+            web
+        book_id:
+          type: integer
+          format: int64
+        locator:
+          "$ref": "#/components/schemas/Locator"
+        label:
+          type: string
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted:
+          type: boolean
+          description: Only present, and true, on a tombstone
+    BookmarkCreate:
+      type: object
+      required:
+      - book_id
+      - locator
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Generated by the client, unique per user: makes the create
+            safe to retry'
+        book_id:
+          type: integer
+          format: int64
+        locator:
+          "$ref": "#/components/schemas/Locator"
+        label:
+          type: string
+          maxLength: 200
+          nullable: true
+          description: 'Default: the chapter title, the page or the percentage'
+    BookmarkUpdate:
+      type: object
+      required:
+      - label
+      properties:
+        label:
+          type: string
+          maxLength: 200
+          description: An empty label restores the default one
+    BookmarkList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Bookmark"
+        meta:
+          "$ref": "#/components/schemas/SyncMeta"
+    HighlightColor:
+      type: string
+      enum:
+      - yellow
+      - green
+      - blue
+      - pink
+    Highlight:
+      type: object
+      required:
+      - id
+      - updated_at
+      description: 'A highlight with an optional note, or the tombstone of a deleted
+        one (`deleted: true`). A tombstone only has `id`, `deleted` and `updated_at`;
+        a highlight has every field except `deleted`.'
+      properties:
+        id:
+          type: integer
+          format: int64
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: Given by the client that created it; null when created on the
+            web
+        book_id:
+          type: integer
+          format: int64
+        locator:
+          "$ref": "#/components/schemas/Locator"
+        text:
+          type: string
+          description: The highlighted text
+        color:
+          "$ref": "#/components/schemas/HighlightColor"
+        note:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        deleted:
+          type: boolean
+          description: Only present, and true, on a tombstone
+    HighlightCreate:
+      type: object
+      required:
+      - book_id
+      - locator
+      - text
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Generated by the client, unique per user: makes the create
+            safe to retry'
+        book_id:
+          type: integer
+          format: int64
+        locator:
+          description: 'With `href` and `locations.progression`, or a CFI range in
+            `locations.cfi`. Send the words around the highlight in `text`: they find
+            it again in another reader.'
+          allOf:
+          - "$ref": "#/components/schemas/Locator"
+        text:
+          type: string
+          description: The highlighted text, cut after 5000 characters
+        color:
+          description: 'Default: yellow'
+          allOf:
+          - "$ref": "#/components/schemas/HighlightColor"
+        note:
+          type: string
+          maxLength: 10000
+          nullable: true
+    HighlightUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        color:
+          "$ref": "#/components/schemas/HighlightColor"
+        note:
+          type: string
+          maxLength: 10000
+          description: An empty note removes it
+    HighlightList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Highlight"
+        meta:
+          "$ref": "#/components/schemas/SyncMeta"
+    ReadStatusValue:
+      type: string
+      enum:
+      - to_read
+      - reading
+      - read
+    ReadStatus:
+      type: object
+      required:
+      - book_id
+      - updated_at
+      description: 'The read status of a book, or the tombstone of a cleared one (`deleted:
+        true`). A tombstone only has `book_id`, `deleted` and `updated_at`; a read
+        status has every field except `deleted`.'
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        status:
+          "$ref": "#/components/schemas/ReadStatusValue"
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Set while the status is `read`
+        updated_at:
+          type: string
+          format: date-time
+        deleted:
+          type: boolean
+          description: Only present, and true, on a tombstone
+    ReadStatusUpdate:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          "$ref": "#/components/schemas/ReadStatusValue"
+    ReadStatusList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadStatus"
         meta:
           "$ref": "#/components/schemas/SyncMeta"
     ReaderFont:

@@ -39,8 +39,12 @@ Rails.application.routes.draw do
           get :cover
         end
         resource :progress, only: %i[ show update ]
+        resource :read_status, only: %i[ show update destroy ]
       end
       resources :progresses, only: :index
+      resources :read_statuses, only: :index
+      resources :bookmarks, only: %i[ index create update destroy ]
+      resources :highlights, only: %i[ index create update destroy ]
       resources :libraries, only: :index
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all

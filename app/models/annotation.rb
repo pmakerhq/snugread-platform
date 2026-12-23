@@ -1,5 +1,6 @@
-# A highlight of a reflowable book with an optional note, per user. The locator is a Readium Locator whose
-# `locations.cfi` is a CFI range, with the selected text and its context under `text` (docs/decisions/0001-web-reader.md, 4.4).
+# A highlight of a reflowable book with an optional note, per user. The locator is a Readium Locator with the selected
+# text and its context under `text`. The web reader writes a CFI range in `locations.cfi`; native clients have no CFI and
+# send `href` and `locations.progression` (docs/decisions/0001-web-reader.md, 4.4).
 # == Schema Information
 #
 # Table name: annotations
@@ -9,6 +10,7 @@
 #  locator    :json             not null
 #  note       :text
 #  text       :text             not null
+#  uuid       :string(36)
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  book_id    :integer          not null
@@ -16,8 +18,10 @@
 #
 # Indexes
 #
-#  index_annotations_on_book_id              (book_id)
-#  index_annotations_on_user_id_and_book_id  (user_id,book_id)
+#  index_annotations_on_book_id                 (book_id)
+#  index_annotations_on_user_id_and_book_id     (user_id,book_id)
+#  index_annotations_on_user_id_and_updated_at  (user_id,updated_at)
+#  index_annotations_on_user_id_and_uuid        (user_id,uuid) UNIQUE
 #
 # Foreign Keys
 #
@@ -25,6 +29,9 @@
 #  user_id  (user_id => users.id)
 #
 class Annotation < ApplicationRecord
+  include Syncable
+  include ClientCreated
+
   MAX_TEXT_LENGTH = 5_000
   MAX_NOTE_LENGTH = 10_000
   MAX_LOCATOR_BYTES = 10.kilobytes
@@ -33,6 +40,8 @@ class Annotation < ApplicationRecord
   belongs_to :book
 
   enum :color, { yellow: "yellow", green: "green", blue: "blue", pink: "pink" }, validate: true
+
+  normalizes :note, with: ->(note) { note.presence }
 
   # An excerpt longer than the limit is cut: the locator still covers the whole range.
   before_validation { self.text = text.to_s.strip.first(MAX_TEXT_LENGTH) if text }
@@ -46,15 +55,24 @@ class Annotation < ApplicationRecord
   scope :in_reading_order, -> { order(Arel.sql("COALESCE(json_extract(annotations.locator, '$.locations.totalProgression'), 0)"), :id) }
 
   def chapter = locator.is_a?(Hash) ? locator["title"].presence : nil
-  def cfi = locator.is_a?(Hash) ? locator.dig("locations", "cfi") : nil
+  def cfi = locations["cfi"]
 
   private
+    def locations = locator.is_a?(Hash) && locator["locations"].is_a?(Hash) ? locator["locations"] : {}
+
+    # A CFI range, or without any CFI the place inside a resource.
+    def located?
+      return cfi.is_a?(String) && cfi.start_with?("epubcfi(") if cfi.present?
+
+      locator["href"].present? && locations["progression"].is_a?(Numeric)
+    end
+
     def locator_shape
       unless locator.is_a?(Hash)
         errors.add(:locator, :not_an_object)
         return
       end
-      errors.add(:locator, :missing_range) unless cfi.is_a?(String) && cfi.start_with?("epubcfi(")
+      errors.add(:locator, :missing_range) unless located?
       errors.add(:locator, :too_large) if locator.to_json.bytesize > MAX_LOCATOR_BYTES
     end
 

@@ -196,7 +196,7 @@ and one pull request per issue.
 
 ## API
 - REST JSON: book list (pagination, filter by update date), download, cover, progress,
-  libraries, reader settings.
+  bookmarks, highlights, read status, libraries, reader settings.
 - Progress stored in Readium Locator format.
 - Best practices:
   - Versioned namespace: `Api::V1`, routes `/api/v1/...`, dedicated controllers

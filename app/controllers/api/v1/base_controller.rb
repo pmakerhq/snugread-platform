@@ -74,6 +74,12 @@ module Api
           render status: status, json: { error: { code: code, message: message, details: details }.compact }
         end
 
+        # A Readium Locator is free-form JSON: the models check its shape.
+        def locator_param
+          locator = params[:locator]
+          locator.is_a?(ActionController::Parameters) ? locator.to_unsafe_h : locator
+        end
+
         # Keyset pagination: scope must have a stable order ending with id. Sets @pagy for api/v1/shared/_pagination.
         def paginate(scope)
           cursor = params[:cursor].presence

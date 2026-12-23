@@ -16,17 +16,13 @@ class BookmarksController < ApplicationController
   def create
     locator = params[:locator]
     locator = locator.to_unsafe_h if locator.is_a?(ActionController::Parameters)
-    @bookmark = bookmarks.detect { |bookmark| bookmark.same_place?(locator) } ||
-      Current.user.bookmarks.build(book: @book, locator: locator, label: params[:label])
-
-    if @bookmark.persisted? || @bookmark.save
-      respond_to do |format|
-        format.turbo_stream { render_list }
-        format.html { redirect_to book_path(@book) }
-      end
-    else
-      head :unprocessable_content
+    @bookmark = Bookmark.place!(user: Current.user, book: @book, locator: locator, label: params[:label])
+    respond_to do |format|
+      format.turbo_stream { render_list }
+      format.html { redirect_to book_path(@book) }
     end
+  rescue ActiveRecord::RecordInvalid
+    head :unprocessable_content
   end
 
   def edit

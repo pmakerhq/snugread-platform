@@ -9,6 +9,7 @@ require "rails_helper"
 #  locator    :json             not null
 #  note       :text
 #  text       :text             not null
+#  uuid       :string(36)
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  book_id    :integer          not null
@@ -16,8 +17,10 @@ require "rails_helper"
 #
 # Indexes
 #
-#  index_annotations_on_book_id              (book_id)
-#  index_annotations_on_user_id_and_book_id  (user_id,book_id)
+#  index_annotations_on_book_id                 (book_id)
+#  index_annotations_on_user_id_and_book_id     (user_id,book_id)
+#  index_annotations_on_user_id_and_updated_at  (user_id,updated_at)
+#  index_annotations_on_user_id_and_uuid        (user_id,uuid) UNIQUE
 #
 # Foreign Keys
 #
@@ -71,6 +74,19 @@ RSpec.describe Annotation do
       annotation.locator = { "locations" => { "totalProgression" => 0.1 } }
       expect(annotation).not_to be_valid
       expect(annotation.errors.details[:locator]).to include(error: :missing_range)
+    end
+
+    it "needs no CFI when it gives the place inside a resource, as native clients do", :aggregate_failures do
+      annotation.locator = { "href" => "OEBPS/ch1.xhtml", "locations" => { "progression" => 0.4, "cfi" => nil } }
+      expect(annotation).to be_valid
+      expect(annotation.cfi).to be_nil
+
+      [ { "href" => "a.xhtml" }, { "href" => "a.xhtml", "locations" => "x" }, { "locations" => { "progression" => 0.4 } },
+        { "href" => "a.xhtml", "locations" => { "progression" => 0.4, "cfi" => "/6/4" } } ].each do |locator|
+        annotation.locator = locator
+        expect(annotation).not_to be_valid
+        expect(annotation.errors.details[:locator]).to include(error: :missing_range)
+      end
     end
 
     it "is limited to 10 KB" do

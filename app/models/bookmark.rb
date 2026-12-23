@@ -7,6 +7,7 @@
 #  id         :integer          not null, primary key
 #  label      :string(200)
 #  locator    :json             not null
+#  uuid       :string(36)
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  book_id    :integer          not null
@@ -16,6 +17,8 @@
 #
 #  index_bookmarks_on_book_id                             (book_id)
 #  index_bookmarks_on_user_id_and_book_id_and_created_at  (user_id,book_id,created_at)
+#  index_bookmarks_on_user_id_and_updated_at              (user_id,updated_at)
+#  index_bookmarks_on_user_id_and_uuid                    (user_id,uuid) UNIQUE
 #
 # Foreign Keys
 #
@@ -23,6 +26,9 @@
 #  user_id  (user_id => users.id)
 #
 class Bookmark < ApplicationRecord
+  include Syncable
+  include ClientCreated
+
   MAX_LABEL_LENGTH = 200
 
   belongs_to :user
@@ -36,6 +42,14 @@ class Bookmark < ApplicationRecord
   scope :in_reading_order, -> {
     order(Arel.sql("COALESCE(json_extract(bookmarks.locator, '$.locations.totalProgression'), 0)"), :created_at)
   }
+
+  # Bookmarks this place. A place already bookmarked, or a create sent again, returns the existing bookmark.
+  def self.place!(user:, book:, locator:, label: nil, uuid: nil)
+    bookmarks = user.bookmarks
+    (bookmarks.find_by(uuid: uuid) if uuid.present?) ||
+      bookmarks.where(book: book).in_reading_order.detect { |bookmark| bookmark.same_place?(locator) } ||
+      bookmarks.create_once!(uuid: uuid, book: book, locator: locator, label: label)
+  end
 
   # Chapter title, else "Page N" (PDF, comics), else "N%" of the book.
   def self.default_label_for(locator)
