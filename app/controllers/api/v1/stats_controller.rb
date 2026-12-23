@@ -3,6 +3,7 @@ module Api
     # The token user's own statistics. Never takes a user id: nobody sees another user's.
     class StatsController < BaseController
       include ReadingCsvSending
+      include ReaderTimeZone
 
       before_action :set_stats, only: %i[ show books ]
 

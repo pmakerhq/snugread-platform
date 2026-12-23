@@ -26,11 +26,13 @@ RSpec.describe "API v1 stats", :library_roots do
     get "Reading statistics of the current user" do
       operationId "getReadingStats"
       tags "Statistics"
-      description "The figures of the web page. Days and months are those of the server's time zone."
+      description "The figures of the web page. Days and months are those of `time_zone`."
       produces "application/json"
       security [ { bearer: [] } ]
       parameter name: :period, in: :query, schema: { "$ref" => "#/components/schemas/StatsPeriod" }, required: false, description: "Default month"
       let(:period) { nil }
+      parameter name: :time_zone, in: :query, type: :string, required: false, description: "IANA name, such as Europe/Paris: where days, evenings and years begin. Default the server's, UTC"
+      let(:time_zone) { nil }
 
       response "200", "the statistics" do
         schema "$ref" => "#/components/schemas/ReadingStats"
@@ -56,6 +58,11 @@ RSpec.describe "API v1 stats", :library_roots do
           end
         end
 
+        it "counts the days of the time zone asked for" do
+          get "/api/v1/stats", params: { time_zone: "Pacific/Kiritimati" }, headers: headers
+          expect(response.parsed_body["buckets"].last(2)).to eq([ { "date" => "2026-06-15", "seconds" => 5400 }, { "date" => "2026-06-16", "seconds" => 0 } ])
+        end
+
         it "ignores a user id" do
           get "/api/v1/stats", params: { user_id: others_book.reading_sessions.first.user_id }, headers: headers
           expect(response.parsed_body["seconds"]).to eq(6000)
@@ -69,11 +76,15 @@ RSpec.describe "API v1 stats", :library_roots do
         run_test!
       end
 
-      response "422", "unknown period" do
+      response "422", "unknown period or time zone" do
         schema "$ref" => "#/components/schemas/ApiError"
         let(:period) { "decade" }
 
-        run_test! { |response| expect(response.parsed_body.dig("error", "details")).to eq("period" => [ "is invalid" ]) }
+        run_test! do
+          expect(response.parsed_body.dig("error", "details")).to eq("period" => [ "is invalid" ])
+          get "/api/v1/stats", params: { time_zone: "Nowhere/Land" }, headers: headers
+          expect(response.parsed_body.dig("error", "details")).to eq("time_zone" => [ "is invalid" ])
+        end
       end
     end
   end
@@ -87,6 +98,8 @@ RSpec.describe "API v1 stats", :library_roots do
       security [ { bearer: [] } ]
       parameter name: :period, in: :query, schema: { "$ref" => "#/components/schemas/StatsPeriod" }, required: false, description: "Default month"
       let(:period) { nil }
+      parameter name: :time_zone, in: :query, type: :string, required: false, description: "IANA name, such as Europe/Paris: where days, evenings and years begin. Default the server's, UTC"
+      let(:time_zone) { nil }
       parameter name: :cursor, in: :query, type: :string, required: false, description: "Opaque, from meta.next_cursor"
       parameter name: :per_page, in: :query, type: :integer, required: false, description: "Default 100, clamped to 1..500"
       let(:cursor) { nil }
@@ -126,7 +139,7 @@ RSpec.describe "API v1 stats", :library_roots do
         run_test!
       end
 
-      response "422", "unknown period or invalid cursor" do
+      response "422", "unknown period or time zone, or invalid cursor" do
         schema "$ref" => "#/components/schemas/ApiError"
         let(:cursor) { "tampered" }
 
@@ -144,6 +157,8 @@ RSpec.describe "API v1 stats", :library_roots do
       operationId "exportReadingSessions"
       tags "Statistics"
       description "Every session of the current user, one row each, whatever the period. UTF-8 with a byte order mark."
+      parameter name: :time_zone, in: :query, type: :string, required: false, description: "IANA name, such as Europe/Paris: where days, evenings and years begin. Default the server's, UTC"
+      let(:time_zone) { nil }
       # Errors are JSON; the CSV is set as raw content, since rswag validates a response `schema` by parsing the body as JSON.
       produces "application/json"
       security [ { bearer: [] } ]
@@ -164,6 +179,13 @@ RSpec.describe "API v1 stats", :library_roots do
           get stats_path(format: :csv)
           expect(response.body).to eq(exported)
         end
+      end
+
+      response "422", "unknown time zone" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:time_zone) { "Nowhere/Land" }
+
+        run_test!
       end
 
       response "401", "missing or invalid token" do

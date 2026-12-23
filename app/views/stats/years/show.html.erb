@@ -1,0 +1,61 @@
+<% content_for :title, "#{t("stats.years.nav")} #{@year.year} · #{t("app_name")}" %>
+
+<%= link_to stats_path, class: "sr-link inline-flex min-h-11 items-center gap-2" do %><%= sr_icon "arrow-left", small: true %><%= t("stats.nav") %><% end %>
+<h1 class="mt-2 font-display text-display-lg"><%= t(".title", year: @year.year) %></h1>
+<% if @year.current? %><p class="sr-muted mt-2"><%= t(".so_far", date: year_date(Time.zone.today)) %></p><% end %>
+
+<% if @years.many? %>
+  <nav class="mt-6" aria-label="<%= t(".years") %>">
+    <div class="sr-tabs">
+      <% @years.each do |year| %>
+        <%= link_to year, stats_year_path(year), class: "sr-tab", "aria-current": ("page" if year == @year.year) %>
+      <% end %>
+    </div>
+  </nav>
+<% end %>
+
+<% if @year.empty? %>
+  <%= render Sr::EmptyStateComponent.new(title: t(".empty_title", year: @year.year), text: t(".empty_text"), art: :open_book, class: "mt-8") do %>
+    <%= render(Sr::ButtonComponent.new(href: root_path, icon: "book-open")) { t("stats.show.open_library") } %>
+  <% end %>
+<% else %>
+  <% evening = @year.longest_evening %>
+  <% authors = @year.authors %>
+  <% finished = @year.finished.map(&:book) %>
+  <% shelf = finished.presence || @year.also_read.presence || @year.marked %>
+  <% lines = [ year_summary(@year), (t(".evening_line", evening: year_evening(evening)) if evening), (t(".authors_line", names: authors.first(3).map(&:name).to_sentence) if authors.any?) ].compact %>
+
+  <div class="mt-8 grid items-start gap-10 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] lg:gap-16">
+    <%= render Stats::YearPosterComponent.new(year: @year, books: shelf, lines: lines) %>
+    <div>
+      <p class="font-display text-display-md text-balance"><%= lines.first %></p>
+      <% if evening %>
+        <section class="mt-8" aria-labelledby="year-evening-title">
+          <h2 id="year-evening-title" class="sr-h3"><%= t(".evening_title") %></h2>
+          <p class="mt-2"><%= year_evening(evening) %></p>
+        </section>
+      <% end %>
+      <% if authors.any? %>
+        <section class="mt-8" aria-labelledby="year-authors-title">
+          <h2 id="year-authors-title" class="sr-h3"><%= t(".authors_title") %></h2>
+          <ul class="mt-2 list-none p-0">
+            <% authors.each do |author| %>
+              <li class="flex justify-between gap-4 border-b border-line py-3 last:border-0"><span class="min-w-0 break-words"><%= author.name %></span><span class="flex-none font-semibold tabular-nums"><%= stats_duration(author.seconds) %></span></li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+      <% if @year.books_count.positive? %><p class="sr-help mt-8"><%= t(".counting") %></p><% end %>
+    </div>
+  </div>
+
+  <% if finished.any? %>
+    <%= render "books", title: t(".finished_title", year: @year.year), books: finished, id: "year-finished" %>
+  <% end %>
+  <% if @year.also_read.any? %>
+    <%= render "books", title: (finished.any? ? t(".also_read_title", year: @year.year) : t(".read_title", year: @year.year)), books: @year.also_read, count: @year.also_read_count, id: "year-read" %>
+  <% end %>
+  <% if @year.marked.any? %>
+    <%= render "books", title: t(".marked_title", year: @year.year), note: t(".marked_note"), books: @year.marked, count: @year.marked_count, id: "year-marked" %>
+  <% end %>
+<% end %>

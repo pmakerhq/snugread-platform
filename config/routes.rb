@@ -95,6 +95,7 @@ Rails.application.routes.draw do
       resource :stats, only: :show do
         get :books
         get :export
+        resources :years, only: %i[ index show ], param: :year, constraints: { year: /\d{4}/ }, module: :stats
       end
       resources :epub_repairs, only: %i[ index show ]
       resources :duplicate_groups, only: %i[ index show ] do
@@ -189,7 +190,9 @@ Rails.application.routes.draw do
   end
 
   get "my_books", to: "my_books#index"
-  resource :stats, only: :show
+  resource :stats, only: :show do
+    resources :years, only: %i[ index show ], param: :year, constraints: { year: /\d{4}/ }, module: :stats
+  end
   resources :libraries, only: %i[ index show ], param: :slug
   resources :series, only: %i[ index show ] do
     get :duplicated_pages, on: :member
