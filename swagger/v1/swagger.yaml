@@ -196,6 +196,8 @@ paths:
         Without `updated_since`, only ready, non-removed books are listed. With it, every book changed after that time is listed:
         full records for any status (`pending` and `failed` books carry their `status` so clients can show or ignore them) and
         tombstones (`deleted: true`) for removed books, those deleted for good included. Store `meta.server_time` of the first page as the next `updated_since`.
+        A removed book can come back, restored or found again by a scan: hide what the user has on it, such as the progress, and
+        keep it, because it is not listed again.
       security:
       - bearer: []
       parameters:
@@ -1066,7 +1068,9 @@ paths:
       - Progress
       description: 'Ordered by `updated_at, id`. Store `meta.server_time` of the first
         page as the next `updated_since`. A progress only goes away with its book,
-        so it has no tombstone: drop it with the tombstone of the book in `listBooks`.'
+        so it has no tombstone: hide it while its book is one in `listBooks`, and
+        keep it. A removed book can come back, and `updated_since` does not list its
+        progress again.'
       security:
       - bearer: []
       parameters:
