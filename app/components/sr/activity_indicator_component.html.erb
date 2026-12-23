@@ -1,23 +1,29 @@
 <div id="activity_indicator">
-  <p role="status" class="sr-sr-only"><%= t("sr.activity_indicator_component.working") if activity.active? %></p>
+  <p role="status" class="sr-sr-only"><%= status_message if activity.active? %></p>
   <% if activity.active? %>
     <button type="button" class="sr-btn sr-btn--ghost" popovertarget="activity_popover" aria-haspopup="true">
       <%= sr_icon "arrow-path", class: "sr-icon motion-safe:animate-spin" %>
       <%# The header has no room for the summary from lg: a short count shows instead, the popover repeats the summary. %>
-      <span class="max-sm:sr-only lg:sr-only"><%= t("sr.activity_indicator_component.summary", done: activity.done, total: activity.total) %></span>
-      <span class="tabular-nums max-lg:hidden" aria-hidden="true"><%= t("sr.activity_indicator_component.short", done: activity.done, total: activity.total) %></span>
+      <span class="max-sm:sr-only lg:sr-only"><%= summary %></span>
+      <span class="tabular-nums max-lg:hidden" aria-hidden="true"><%= short %></span>
       <% if activity.failed.positive? %>
         <span class="sr-pill sr-pill--count sr-pill--danger"><%= activity.failed %><span class="sr-sr-only"> <%= t("sr.activity_indicator_component.failed", count: activity.failed) %></span></span>
       <% end %>
     </button>
     <div id="activity_popover" class="sr-menu" popover aria-label="<%= t("sr.activity_indicator_component.label") %>">
-      <p class="sr-menu__head font-semibold"><%= t("sr.activity_indicator_component.summary", done: activity.done, total: activity.total) %></p>
+      <p class="sr-menu__head font-semibold"><%= summary %></p>
       <p class="sr-menu__label"><%= t("sr.activity_indicator_component.running") %></p>
       <ul class="m-0 list-none p-0">
         <% activity.running.each do |book| %>
           <li class="flex items-center justify-between gap-3 px-3 py-1">
             <span class="min-w-0 truncate text-body-sm" title="<%= title_of(book) %>"><%= title_of(book) %></span>
             <%= render Sr::StatusPillComponent.new(status: book.live_state) %>
+          </li>
+        <% end %>
+        <% activity.work.each do |work| %>
+          <li class="flex items-center justify-between gap-3 px-3 py-1">
+            <span class="min-w-0 text-body-sm"><%= work.label %></span>
+            <span class="sr-pill sr-pill--count tabular-nums"><%= work.progress ? progress(*work.progress) : work.count %></span>
           </li>
         <% end %>
       </ul>

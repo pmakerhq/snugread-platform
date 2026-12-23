@@ -18,8 +18,8 @@
   read-only by default. Books stay plain files on disk, usable by other tools.
 - **Trash**: a deleted book waits in the trash (admins, **Trash**) for `SNUGREAD_TRASH_DAYS` days with its
   progress, bookmarks, annotations and lists, and can be restored; then its file is deleted for good.
-- **Import**: folder watcher plus hourly rescan, background analysis with live status pills and a header
-  indicator, a **Background activity** page for admins (what runs, waits, failed and just finished, in
+- **Import**: folder watcher plus hourly rescan, background analysis with live status pills, a header
+  indicator for all background work, a **Background activity** page for admins (what runs, waits, failed and just finished, in
   plain words, with Retry and Discard) and a badge on the account menu counting what needs a look, duplicate
   detection with **Keep only this one** (the other copies go to the trash), a page listing problem files,
   EPUB repair. Heavy analysis runs in worker processes of its own, at low CPU priority, so pages stay

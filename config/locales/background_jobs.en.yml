@@ -56,6 +56,9 @@ en:
       unexpected: Unexpected error
       unreachable: A metadata service did not answer
     kinds:
+      active_storage_analyze_job: Reading image details
+      active_storage_purge_job: Deleting old images
+      active_storage_transform_job: Creating thumbnails
       book_analysis_job: Reading the file
       book_organize_job: Organizing files
       bulk_operation_job: Applying a bulk change

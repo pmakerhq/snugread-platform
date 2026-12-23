@@ -6,6 +6,9 @@ en:
         one: failed
         other: failed
       failures: Failed
+      jobs:
+        one: "%{count} background job"
+        other: "%{count} background jobs"
       label: Background work
       open_activity: Open background activity
       problem_files: Open problem files
@@ -13,6 +16,7 @@ en:
       short: "%{done}/%{total}"
       summary: Analyzing %{done} of %{total} books
       working: Books are being analyzed
+      working_jobs: Work is running in the background
     status_pill:
       enriching: Looking up metadata
       extracting_cover: Extracting cover

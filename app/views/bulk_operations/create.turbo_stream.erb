@@ -2,3 +2,5 @@
   <%= render Sr::ToastComponent.new(title: t(".queued", count: @bulk_operation.book_ids.size), tone: :success,
         body: link_to(t(".view"), bulk_operation_path(@bulk_operation), class: "sr-link", data: { turbo_frame: "_top" })) %>
 <% end %>
+<%# At once: a short operation can be over before the first live update. %>
+<%= turbo_stream.replace "activity_indicator", Sr::ActivityIndicatorComponent.new(activity: Books::LiveUpdates.activity, admin: Current.user.admin?), method: :morph %>

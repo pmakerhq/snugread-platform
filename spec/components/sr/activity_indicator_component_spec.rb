@@ -27,6 +27,19 @@ RSpec.describe Sr::ActivityIndicatorComponent, type: :component do
     expect(rendered_content).to have_css("[role=status]", text: "Books are being analyzed", visible: :all)
   end
 
+  it "shows the progress of a bulk change, then the number of jobs when several kinds run" do
+    operation = BulkOperation.create!(user: create(:user, :admin), action: "set_language", book_ids: [ 1, 2, 3 ], succeeded_count: 2)
+    solid_queue_job(BulkOperationJob.new(operation), :running)
+    render_inline(described_class.new(activity: Books::LiveUpdates.activity))
+    expect(rendered_content).to have_button("Applying a bulk change (2/3)")
+    expect(rendered_content).to have_css("[role=status]", text: "Work is running in the background", visible: :all)
+
+    solid_queue_job(SearchIndexJob.new(1))
+    render_inline(described_class.new(activity: Books::LiveUpdates.activity))
+    expect(rendered_content).to have_button("2 background jobs")
+    expect(rendered_content).to have_css("#activity_popover li", text: "Indexing for search", visible: :all)
+  end
+
   it "offers no problem files link to members" do
     create(:book, library:, status: :pending)
     create(:book, library:, status: :failed, analyzed_at: Time.current)

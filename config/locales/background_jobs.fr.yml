@@ -56,6 +56,9 @@ fr:
       unexpected: Erreur inattendue
       unreachable: Un service de métadonnées n’a pas répondu
     kinds:
+      active_storage_analyze_job: Lecture des images
+      active_storage_purge_job: Suppression d’anciennes images
+      active_storage_transform_job: Création des miniatures
       book_analysis_job: Lecture du fichier
       book_organize_job: Rangement des fichiers
       bulk_operation_job: Modification groupée
