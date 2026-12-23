@@ -37,7 +37,7 @@
 - **Optional AI identification** (off by default): when everything else leaves a book without a reliable
   title, author or series, a vision model reads its cover and first pages, through a local
   [Ollama](https://ollama.com) server or Claude Haiku. Its answer is checked against the catalogues; what
-  they do not confirm waits in a review queue. See [Privacy](#privacy).
+  they do not confirm waits in a review queue, unless it changes nothing. See [Privacy](#privacy).
 - **Review and verified books**: a review queue (`/review`, admins) shows current and suggested values side
   by side with the file's new path, to accept, edit or reject one at a time (keyboard `j`, `k`, `a`, `r`) or
   in bulk after a preview of every rename. "Identify with AI" runs on a selection and only fills the queue.

@@ -7,6 +7,35 @@ module Books
 
     module_function
 
+    # Whether the suggestion is worth an admin's time: it changes a value, or a review already waits
+    # because the AI had set values on its own, which still need a yes or a no.
+    def useful?(book, suggestion)
+      changes?(book, suggestion) || (book.ai_suggestion.present? && ai_fields(book).any?)
+    end
+
+    # Empty suggested values change nothing: accepting never clears a field.
+    def changes?(book, suggestion)
+      authors = Array(suggestion["authors"])
+      (authors.any? && differs?(book.authors.map(&:name).sort.join(", "), authors.sort.join(", "))) ||
+        { "title" => book.title, "series" => book.series&.name, "series_position" => book.series_position_label,
+          "language" => book.language, "publisher" => book.publisher, "isbn" => book.isbn }.any? do |field, current|
+          suggestion[field].present? && differs?(current, suggestion[field])
+        end
+    end
+
+    # Case and spacing aside.
+    def differs?(current, suggested) = !current.to_s.squish.casecmp?(suggested.to_s.squish)
+
+    # Reviews queued before useless ones were left out (run once by a migration).
+    def clear_useless
+      Book.awaiting_review.includes(:authors, :series).find_each do |book|
+        next if useful?(book, book.ai_suggestion)
+
+        book.update_columns(ai_suggestion: nil)
+        BookVerificationJob.perform_later(book)
+      end
+    end
+
     # An admin edit, through the edit form: the values are locked, written into the file and the file
     # is organized. Values the AI had already set become the admin's. False when the form refuses them.
     def accept(book)

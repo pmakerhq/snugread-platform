@@ -128,8 +128,9 @@ module Enrichment
       end
 
       # Never fails the enrichment: a refusal, a bad answer or an error leaves the book as it is. An answer
-      # no catalogue confirms waits in the review queue (Book#ai_suggestion), even when applied as "ai".
-      # With suggest_only (the bulk "Identify" action) nothing is applied, every answer goes to the queue,
+      # no catalogue confirms waits in the review queue (Book#ai_suggestion), even when applied as "ai",
+      # unless it changes nothing.
+      # With suggest_only (the bulk "Identify" action) nothing is applied, confirmed answers go to the queue too,
       # and failures are raised for the bulk summary.
       def identify_with_ai(suggest_only: false)
         backend = AiIdentification.backend::SOURCE
@@ -147,7 +148,7 @@ module Enrichment
         confirmed = lookups(isbn: answer.isbn, title: answer.title, author: answer.authors.first,
                             series: (answer.series if @book.comic_like?)).select { |_, result| same_title?(result, answer) }
         if suggest_only || confirmed.empty?
-          @book.update_columns(ai_suggestion: suggestion(answer, confirmed), verified_at: nil)
+          queue_review(suggestion(answer, confirmed))
           return if suggest_only
         end
         apply(confirmed)
@@ -162,6 +163,16 @@ module Enrichment
       rescue StandardError => e
         Rails.logger.error("AI identification failed for book #{@book.id}: #{e.class}: #{e.message}")
         raise if suggest_only
+      end
+
+      # Compared before anything is applied. An answer that changes nothing also drops an older suggestion.
+      def queue_review(suggestion)
+        if Books::Review.useful?(@book, suggestion)
+          @book.update_columns(ai_suggestion: suggestion, verified_at: nil)
+        elsif @book.ai_suggestion.present?
+          @book.update_columns(ai_suggestion: nil)
+          BookVerificationJob.perform_later(@book)
+        end
       end
 
       # What the review queue shows: the answer, with the spelling of the catalogue that confirmed it.
