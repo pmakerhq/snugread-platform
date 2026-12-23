@@ -5,7 +5,7 @@ module Api
       private
         # Same case as ApplicationController#require_setup, where the browser goes to the first-run wizard.
         def require_setup
-          render_error :conflict, "setup_required", "This server has no account yet. Finish the setup in a browser." if User.none?
+          render_error :conflict, "setup_required", I18n.t("api.errors.setup_required") if User.none?
         end
 
         # The plaintext is only ever in this response.

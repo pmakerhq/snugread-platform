@@ -27,6 +27,9 @@ fr:
       already_joined: Cet utilisateur a déjà rejoint le serveur
       file_unavailable: Fichier indisponible
       forbidden: Accès refusé
+      invalid_code: Code invalide, expiré ou déjà utilisé
+      invalid_code_challenge: doit être le SHA-256 du code_verifier, en base64url sans remplissage
+      invalid_credentials: Adresse e-mail ou mot de passe incorrect
       invalid_cursor: Curseur invalide
       invalid_position: position doit être un nombre entier
       invalid_size: size doit être thumb ou full
@@ -45,7 +48,9 @@ fr:
       rate_limited: Trop de requêtes
       record: élément
       required: est obligatoire
+      setup_required: Ce serveur n’a pas encore de compte. Terminez l’installation dans un navigateur.
       too_many_suggestions: Acceptez au plus %{max} suggestions à la fois
+      unauthorized: Jeton d’API invalide ou manquant
       unknown_failed_job: Tâche en échec introuvable
       unknown_route: Route inconnue
       unreadable_file: Le fichier ne peut pas être lu

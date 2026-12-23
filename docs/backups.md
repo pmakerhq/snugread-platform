@@ -40,6 +40,16 @@ bin/rails snugread:backup:db
 3. Delete `storage/production.sqlite3-wal` and `storage/production.sqlite3-shm`.
 4. Start the container.
 
+The snapshot also holds the identifier that native clients use to recognize the server at several
+addresses (`identifier` in `GET /api/v1/server`), so a restored server keeps it. Two exceptions:
+
+- A snapshot older than this feature has none: the server gets a new one when it starts.
+- A copy that runs next to the original, such as a test server, has the same one. Give the copy its own:
+
+  ```sh
+  bin/rails runner 'Setting.instance.update!(server_identifier: SecureRandom.uuid)'
+  ```
+
 ## Original files
 
 SnugRead copies a file to `files/` before changing its content (metadata write-back, EPUB

@@ -110,6 +110,11 @@ RSpec.describe "API v1 me" do
       expect(I18n.locale).to eq(:en)
     end
 
+    it "refuses an invalid token in the language of Accept-Language" do
+      get "/api/v1/me", headers: { "Authorization" => "Bearer nope", "Accept-Language" => "fr" }
+      expect(response.parsed_body.dig("error", "message")).to eq("Jeton d’API invalide ou manquant")
+    end
+
     it "follows Accept-Language, then the default, when the user chose none", :aggregate_failures do
       user.update!(locale: nil)
       get "/api/v1/me", headers: headers.merge("Accept-Language" => "fr-CA,en;q=0.5")

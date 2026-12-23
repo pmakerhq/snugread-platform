@@ -69,7 +69,7 @@ RSpec.configure do |config|
           ApiErrorDetail: {
             type: :object, required: %w[ code message ],
             properties: {
-              code: { type: :string, example: 'not_found' }, message: { type: :string, example: 'Book not found' },
+              code: { type: :string, example: 'not_found' }, message: { type: :string, example: 'Book not found', description: 'For people, in the language of the user of the token, otherwise of the `Accept-Language` header' },
               details: { type: :object, additionalProperties: { type: :array, items: { type: :string } }, description: 'Validation messages by attribute (422 only)' }
             }
           },
@@ -84,8 +84,13 @@ RSpec.configure do |config|
                                                                                           'the latest records can be listed again, unchanged.' } }
           },
           ServerInfo: {
-            type: :object, required: %w[ can_send_email max_upload_size upload_formats finished_percentage ],
+            type: :object, required: %w[ identifier can_send_email max_upload_size upload_formats finished_percentage ],
             properties: {
+              identifier: {
+                type: :string, format: :uuid,
+                description: 'Random, created once and kept across restarts, updates and changes of address: two addresses with the same identifier normally lead to the same server. ' \
+                             'It is public and not a proof of identity: any server can send the same value, and a copy restored from a backup does. Never send a token or a password to an address because of it alone.'
+              },
               can_send_email: { type: :boolean, description: 'Whether magic links and invitations can be emailed' },
               max_upload_size: { type: :integer, format: :int64, description: 'Largest book file accepted, in bytes' },
               upload_formats: { type: :array, items: { '$ref' => '#/components/schemas/BookFormat' }, description: 'Detected from the content of the file' },

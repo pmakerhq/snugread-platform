@@ -73,7 +73,7 @@ module Api
           @api_token = authenticate_with_http_token { |plaintext, _options| ApiToken.authenticate(plaintext) }
         end
 
-        def unauthorized(code = "unauthorized", message = "Invalid or missing API token")
+        def unauthorized(code = "unauthorized", message = I18n.t("api.errors.unauthorized"))
           response.headers["WWW-Authenticate"] = 'Bearer realm="SnugRead"'
           render_error :unauthorized, code, message
         end

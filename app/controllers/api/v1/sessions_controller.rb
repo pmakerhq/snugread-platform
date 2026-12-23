@@ -6,7 +6,7 @@ module Api
       skip_before_action :authenticate, only: :create
       # Same limit and same counter (scope) as the web form, so the API gives no extra attempts.
       rate_limit to: 10, within: 3.minutes, only: :create, scope: "sessions",
-                 with: -> { render_error :too_many_requests, "rate_limited", "Too many requests" }
+                 with: -> { render_error :too_many_requests, "rate_limited", I18n.t("api.errors.rate_limited") }
       before_action :require_setup, only: :create
 
       def create
@@ -17,7 +17,7 @@ module Api
         if user&.active?
           issue_token user
         else
-          unauthorized "invalid_credentials", "Invalid email address or password"
+          unauthorized "invalid_credentials", I18n.t("api.errors.invalid_credentials")
         end
       end
 
