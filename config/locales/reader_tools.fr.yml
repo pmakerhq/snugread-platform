@@ -1,0 +1,11 @@
+---
+fr:
+  reader:
+    selection:
+      copied: Copié
+      copy: Copier le texte
+      copy_failed: Non copié
+    tools:
+      close: Fermer les outils
+      open: Outils
+      title: Outils

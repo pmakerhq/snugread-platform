@@ -69,13 +69,13 @@ RSpec.describe "Highlights and annotations", :library_roots, type: :system do
     sleep 0.5
     expect(drawn_highlights).to be > 0
 
-    click_button "Highlights"
+    open_tool "Notes and highlights"
     within "dialog.sr-drawer" do
       expect(page).to have_css("li.sr-hl--green", text: "A fine passage")
       expect(page).to have_css("[data-annotation-missing][hidden]", visible: :all)
       expect(page).to have_link("Export (Markdown)", href: book_annotations_path(book, format: :md))
     end
-    click_button "Close highlights"
+    click_button "Close notes and highlights"
 
     visit book_path(book)
     expect(page).to have_css("h2", text: "Highlights")
@@ -93,7 +93,7 @@ RSpec.describe "Highlights and annotations", :library_roots, type: :system do
     expect(page).to have_css(".sr-hl-popover button[aria-pressed='true']", text: "Blue highlight", visible: :all)
     expect(user.annotations.order(:id).last.color).to eq("blue")
 
-    click_button "Highlights"
+    open_tool "Notes and highlights"
     within "dialog.sr-drawer" do
       expect(page).to have_css("li.sr-hl--blue")
       first("li.sr-hl--blue button[aria-label='Delete highlight']").click
@@ -130,7 +130,7 @@ RSpec.describe "Highlights and annotations", :library_roots, type: :system do
     # Opens the highlight from the panel.
     def open_highlight(annotation)
       open_reader
-      click_button "Highlights"
+      open_tool "Notes and highlights"
       within("dialog.sr-drawer li[data-annotation-id='#{annotation.id}']") { find("[data-action~='reader-annotations#jump']").click }
     end
 
@@ -149,7 +149,7 @@ RSpec.describe "Highlights and annotations", :library_roots, type: :system do
     it "reports a highlight found nowhere instead of drawing it in the wrong chapter" do
       annotation = highlight("OEBPS/gone.xhtml", before: "different ", after: " words")
       open_reader
-      click_button "Highlights"
+      open_tool "Notes and highlights"
       expect(page).to have_css("[data-annotation-id='#{annotation.id}'] [data-annotation-missing]")
     end
   end
@@ -157,7 +157,7 @@ RSpec.describe "Highlights and annotations", :library_roots, type: :system do
   it "never shows another user's highlights" do
     create(:annotation, book: book, text: "secret passage")
     open_reader
-    click_button "Highlights"
+    open_tool "Notes and highlights"
     expect(page).to have_text("No highlights yet. Select text to highlight it.")
   end
 end

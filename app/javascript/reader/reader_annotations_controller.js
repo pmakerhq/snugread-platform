@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { passageText } from "./passage_text"
 
 const SVG = "http://www.w3.org/2000/svg"
 const CONTEXT = 30
@@ -267,10 +268,12 @@ export default class extends Controller {
     if (!annotation) return
     const content = this.view.renderer.getContents().find(entry => entry.index === index)
     const range = content && this.resolve(annotation.value)?.anchor(content.doc)
-    if (range) this.show({ annotation, doc: content.doc, range })
+    if (range) this.show({ annotation, doc: content.doc, index, range })
   }
 
-  show({ selection, annotation, doc, range }) {
+  // The actions of the popover learn what they apply to from `reader:selection`, before it is placed: they may
+  // show or hide themselves.
+  show({ selection, annotation, doc, index, range }) {
     this.current = annotation ?? null
     this.pending = selection ?? null
     this.anchorDoc = selection?.doc ?? doc
@@ -279,6 +282,9 @@ export default class extends Controller {
     this.statusTarget.textContent = ""
     this.syncControls()
     this.popoverTarget.showPopover()
+    this.dispatch("selection", { prefix: "reader", detail: {
+      doc: this.anchorDoc, index: selection?.index ?? index, range: this.anchorRange, text: passageText(this.anchorRange)
+    } })
     this.place()
   }
 

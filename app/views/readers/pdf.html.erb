@@ -4,8 +4,8 @@
   <%= javascript_include_tag "pdf_reader", type: "module" %>
 <% end %>
 
-<div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog bookmarks-dialog reader-bookmark reading-progress"
-     data-action="reader:toc->reader-toc#load reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader-pdf#goTo reader-bookmark:goto->reader-pdf#goToLocator"
+<div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog bookmarks-dialog reader-bookmark reading-progress reader-tools"
+     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader:toc->reader-toc#load reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader-pdf#goTo reader-bookmark:goto->reader-pdf#goToLocator"
      data-reader-pdf-resume-value="<%= @resume_locator.to_json %>"
      data-reader-pdf-resume-percentage-value="<%= @resume_percentage %>"
      data-reader-bookmark-url-value="<%= book_bookmarks_path(@book) %>"
@@ -13,7 +13,13 @@
      data-reader-pdf-file-url-value="<%= book_file_path(@book) %>"
      data-reader-pdf-worker-url-value="<%= asset_path("pdf.worker.min.js") %>"
      data-reader-pdf-announce-value="<%= t("reader.pdf.announce", page: "{page}", count: "{count}") %>">
-  <%= render(Reader::ToolbarComponent.new(book: @book)) { render(Reader::BookmarkButtonComponent.new) + render(Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys, reflowable: false)) } %>
+  <%= render Reader::ToolbarComponent.new(book: @book) do %>
+    <%= render Reader::BookmarkButtonComponent.new %>
+    <%= render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys, reflowable: false) %>
+    <%= render Reader::ToolsComponent.new do |tools| %>
+      <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
+    <% end %>
+  <% end %>
 
   <div class="flex flex-none flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line bg-surface px-2 py-1 sm:px-4" role="toolbar" aria-label="<%= t("reader.pdf.controls") %>">
     <div class="flex items-center gap-1">
@@ -44,7 +50,7 @@
 
   <div class="relative min-h-0 flex-1">
     <%# PDFViewer only accepts a div as its scroll container. %>
-    <div id="main" role="main" class="absolute inset-0 overflow-auto outline-none" tabindex="-1" data-reader-pdf-target="container">
+    <div id="main" role="main" class="absolute inset-0 overflow-auto outline-none" tabindex="-1" data-reader-pdf-target="container" data-reader-tools-target="page">
       <div class="pdfViewer" data-reader-pdf-target="viewer"></div>
     </div>
 

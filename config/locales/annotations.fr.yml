@@ -27,9 +27,9 @@ fr:
     not_found: Emplacement introuvable dans cette version du livre
     note: Note
     panel:
-      close: Fermer les surlignages
-      open: Surlignages
-      title: Surlignages
+      close: Fermer les notes et surlignages
+      open: Notes et surlignages
+      title: Notes et surlignages
     popover:
       add_note: Ajouter une note
       cancel: Annuler
