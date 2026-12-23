@@ -47,6 +47,13 @@ class EpubRepair < ApplicationRecord
     library.books.present.where(format: "epub", removed_at: nil).reject { |book| (at = repaired_at[book.id]) && book.file_mtime <= at }
   end
 
+  # Repairs every EPUB of a writable library worth a run, one at a time per library; returns how many.
+  def self.enqueue_all(library, user)
+    books = unrepaired_books(library)
+    ActiveJob.perform_all_later(books.map { |book| EpubRepairJob.new(book, user) })
+    books.size
+  end
+
   # error_message holds either an i18n key (known failures) or free text, which is never trusted as a key.
   def error_key = error_message.to_s.strip.then { _1 if _1.start_with?(ERROR_KEY_PREFIX) && I18n.exists?(_1) }
   def error_reason = error_key ? I18n.t(error_key) : error_message.presence

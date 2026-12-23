@@ -64,6 +64,8 @@
 #
 class Book < ApplicationRecord
   include BookMetadata
+  include Syncable
+  self.sync_owner = :library_id
 
   belongs_to :library
   belongs_to :series, optional: true
@@ -75,11 +77,11 @@ class Book < ApplicationRecord
   has_many :bookmarks, dependent: :destroy
   has_many :reading_sessions, dependent: :destroy
   has_many :tags, through: :book_tags
-  has_many :collection_books, dependent: :delete_all
+  has_many :collection_books, dependent: :destroy
   has_many :file_backups, dependent: :nullify
   has_many :epub_repairs, dependent: :destroy
-  has_many :reading_list_items, dependent: :delete_all
-  has_many :read_statuses, dependent: :delete_all
+  has_many :reading_list_items, dependent: :destroy
+  has_many :read_statuses, dependent: :destroy
   has_many :annotations, dependent: :destroy
   has_many :book_changes, -> { order(created_at: :desc, id: :desc) }, dependent: :delete_all
 
@@ -151,11 +153,8 @@ class Book < ApplicationRecord
   # Library grids and the book page also list failed books, so a broken file shows its Failed pill.
   scope :listable, -> { where(removed_at: nil, status: %w[pending ready failed]) }
   scope :with_card_data, -> { includes(:library, :series, :authors).with_attached_cover }
-  # What clients sync: books changed after a time, and those deleted for good since, with removed_at set.
-  scope :changed_since, lambda { |time|
-    changed = unscoped.where(arel_table[:updated_at].gt(time)).select(*column_names)
-    from(Arel::Nodes::As.new(changed.arel.union(:all, BookDeletion.as_books_since(time).arel), arel_table))
-  }
+  # Everything the API book payload reads. preload, not includes: no join, whatever the relation filters on.
+  scope :with_api_data, -> { preload(:series, :tags, book_authors: :author, cover_attachment: :blob) }
   # Whitelisted keys only: the values are static SQL.
   scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }
   # Books by the user's read status: to_read, reading, read, or none (no row).
@@ -165,6 +164,14 @@ class Book < ApplicationRecord
   }
   # Volume order: unnumbered last, fractional positions included.
   scope :in_series_order, -> { reorder(Arel.sql("books.series_position IS NULL, books.series_position, books.sort_title COLLATE NOCASE, books.id")) }
+  # Series groups first, alphabetical, volumes in order; standalone books last. One order for the whole
+  # result, so the groups stay contiguous across pages.
+  scope :grouped_by_series, lambda {
+    left_joins(:series).reorder(Arel.sql(
+      "series.id IS NULL, series.sort_name COLLATE NOCASE, series.id, " \
+      "books.series_position IS NULL, books.series_position, books.sort_title COLLATE NOCASE, books.id"
+    ))
+  }
   # Reading time buckets in minutes: short < 120, medium 120-360, long > 360.
   SHORT_MINUTES = 120
   LONG_MINUTES = 360
@@ -195,7 +202,6 @@ class Book < ApplicationRecord
   SEARCH_COLUMNS = %w[ title description series_id status removed_at analyzed_at ].freeze
 
   after_update_commit :index_later, if: -> { saved_changes.keys.intersect?(SEARCH_COLUMNS) }
-  after_destroy { BookDeletion.create!(book_id: id, library_id:, deleted_at: Time.current) }
   after_destroy_commit { BookSearchEntry.delete_for(id) }
   # A user edit (metadata form, cover upload; the bulk job goes through assign_metadata too) is saved into the EPUB.
   after_update_commit :write_back_later, if: :write_back_requested
@@ -265,6 +271,24 @@ class Book < ApplicationRecord
   end
 
   def verified? = verified_at.present?
+
+  # Analyzes a problem file again. Atomic pending switch: a book that is already queued (double click,
+  # other tab) is not enqueued twice.
+  def retry_analysis
+    BookAnalysisJob.perform_later(self) if Book.problem_files.where(id: id).update_all(status: "pending", updated_at: Time.current).positive?
+  end
+
+  # Every problem file of the current scope; returns how many. Batches keep memory flat with thousands of rows.
+  def self.retry_analyses
+    count = 0
+    problem_files.in_batches(of: 1000) do |batch|
+      books = batch.to_a
+      batch.update_all(status: "pending", updated_at: Time.current)
+      ActiveJob.perform_all_later(books.map { |book| BookAnalysisJob.new(book) })
+      count += books.size
+    end
+    count
+  end
 
   # True when the file was organized elsewhere after this record was loaded.
   def moved? = Book.where(id:).where.not(relative_path:).exists?

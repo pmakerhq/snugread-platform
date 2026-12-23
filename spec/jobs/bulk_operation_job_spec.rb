@@ -70,6 +70,15 @@ RSpec.describe BulkOperationJob, :backup_root, :library_roots do
     expect(persuasion.reload.tags.size).to eq(2)
   end
 
+  it "leaves the other tags whole when one contains a comma" do
+    emma.tags = [ Tag.for_name("Fiction, historical") ]
+
+    run("add_tags", emma, tags: "romance")
+    run("remove_tags", emma, tags: "romance")
+
+    expect(emma.reload.tags.map(&:name)).to eq([ "Fiction, historical" ])
+  end
+
   it "overwrites a locked field and keeps it locked" do
     emma.update!(language: "en", locked_fields: [ "language" ])
 

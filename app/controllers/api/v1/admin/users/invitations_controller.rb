@@ -12,7 +12,7 @@ module Api
 
           private
             def require_mail
-              render_error :not_found, "mail_unavailable", "This server does not send email" unless Snugread.mail_configured?
+              render_error :not_found, "mail_unavailable", I18n.t("api.errors.mail_unavailable") unless Snugread.mail_configured?
             end
         end
       end

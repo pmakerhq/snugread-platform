@@ -16,7 +16,7 @@ module Api
 
         private
           def set_job
-            @job = BackgroundJob.find_failed(params[:id]) or render_error :not_found, "not_found", "Failed job not found"
+            @job = BackgroundJob.find_failed(params[:id]) or render_error :not_found, "not_found", I18n.t("api.errors.unknown_failed_job")
           end
       end
     end

@@ -10,7 +10,8 @@ module Api
       def update
         locale = params.permit(:locale)[:locale]
         Current.user.update!(locale: (locale unless locale == AUTOMATIC_LOCALE)) unless locale.nil?
-        render :show
+        # Answered in the new language.
+        switch_locale { render :show }
       end
     end
   end

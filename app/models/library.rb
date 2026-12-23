@@ -113,16 +113,17 @@ class Library < ApplicationRecord
     end
   end
 
-  # One short transaction per book: the SQLite write lock is free in between, and each deletion is visible to
-  # syncing clients as soon as it is recorded. Files stay on disk.
-  def destroy_with_books!
-    books.find_each(&:destroy!)
-    destroy!
-  end
-
   # The single question every file-changing feature asks.
   def writable?
     managed? || super
+  end
+
+  # Each book goes in its own short transaction, so the SQLite write lock is free in between. In a single long one,
+  # clients syncing before the commit would store a server_time later than the changes they could not see yet, and
+  # never receive them (see Syncable). Files stay on disk.
+  def destroy
+    books.find_each(&:destroy!)
+    super
   end
 
   private

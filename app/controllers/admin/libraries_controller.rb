@@ -36,7 +36,7 @@ module Admin
 
     # Database records only: files are never removed.
     def destroy
-      @library.destroy_with_books!
+      @library.destroy
       redirect_to admin_libraries_path, notice: t(".destroyed")
     end
 

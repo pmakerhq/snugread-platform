@@ -19,6 +19,7 @@
 #  index_read_statuses_on_user_id                            (user_id)
 #  index_read_statuses_on_user_id_and_book_id                (user_id,book_id) UNIQUE
 #  index_read_statuses_on_user_id_and_status_and_updated_at  (user_id,status,updated_at)
+#  index_read_statuses_on_user_id_and_updated_at             (user_id,updated_at)
 #
 # Foreign Keys
 #
@@ -29,6 +30,9 @@ class ReadStatus < ApplicationRecord
   # Progress at or above this fraction (0.0-1.0) counts as finished.
   FINISHED_AT = 0.98
 
+  include Syncable
+  self.sync_key = :book_id
+
   belongs_to :user
   belongs_to :book
 
@@ -36,6 +40,8 @@ class ReadStatus < ApplicationRecord
   enum :source, { manual: 0, automatic: 1 }, validate: true
 
   before_save :track_finished_at, if: :will_save_change_to_status?
+  # The book has a status again: clients get this row only, not the deletion of the previous one.
+  after_create { Deletion.where(user: user, record_type: self.class.name, record_id: book_id).delete_all }
 
   scope :recent_first, -> { order(updated_at: :desc, id: :desc) }
 
@@ -44,6 +50,10 @@ class ReadStatus < ApplicationRecord
     record = user.read_statuses.create_or_find_by!(book: book) { |new_record| new_record.assign_attributes(status:, source:) }
     record.update!(status:, source:) unless record.previously_new_record?
     record
+  end
+
+  def self.clear(user:, book:)
+    user.read_statuses.where(book: book).destroy_all
   end
 
   # Automatic rules, called with the progress fraction (0.0-1.0) of the user's reading.

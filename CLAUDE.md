@@ -196,7 +196,9 @@ and one pull request per issue.
 
 ## API
 - REST JSON: book list (pagination, filter by update date), download, cover, progress,
-  libraries, reader settings, account, administration (`/api/v1/admin`, 403 for members).
+  bookmarks, highlights, read status, collections, reading lists, series, authors, smart shelves, book filters,
+  saved filters, reading statistics, upload and book management, library care, libraries, reader settings, account,
+  administration (`/api/v1/admin`). Admin actions answer members with 403.
 - Progress stored in Readium Locator format.
 - Best practices:
   - Versioned namespace: `Api::V1`, routes `/api/v1/...`, dedicated controllers

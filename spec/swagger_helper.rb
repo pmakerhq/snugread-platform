@@ -15,6 +15,30 @@ job = {
   book_id: { type: :integer, format: :int64, nullable: true }, library_id: { type: :integer, format: :int64, nullable: true, description: 'Only for a job about a whole library' },
   subject_name: { type: :string, nullable: true, description: 'Title of the book or name of the library' }
 }
+ids = { type: :array, items: { type: :integer, format: :int64 } }
+epub_issues = { type: :array, items: { '$ref' => '#/components/schemas/EpubIssue' } }
+book_file = {
+  book: { '$ref' => '#/components/schemas/Book' }, relative_path: { type: :string, description: 'Path of the file in its library' },
+  writable: { type: :boolean, description: 'False in a read-only library, whose files are never changed, moved or removed' }
+}
+list_of = lambda do |schema|
+  { type: :object, required: %w[ data meta ],
+    properties: { data: { type: :array, items: { '$ref' => "#/components/schemas/#{schema}" } }, meta: { '$ref' => '#/components/schemas/PageMeta' } } }
+end
+book_filter = {
+  library_ids: { type: :array, items: { type: :integer, format: :int64 } },
+  author_id: { type: :integer, format: :int64, nullable: true },
+  series_id: { type: :integer, format: :int64, nullable: true },
+  language: { type: :string, maxLength: 20, nullable: true },
+  formats: { type: :array, items: { '$ref' => '#/components/schemas/BookFormat' } },
+  length: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookLength' } ] },
+  status: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ReadStatusFilter' } ] },
+  has_cover: { type: :boolean, nullable: true },
+  added_since: { type: :string, format: :date, nullable: true },
+  sort: { '$ref' => '#/components/schemas/BookSort' },
+  direction: { '$ref' => '#/components/schemas/SortDirection' }
+}
+nullable = ->(schema) { schema.key?('$ref') ? { nullable: true, allOf: [ schema ] } : schema.merge(nullable: true) }
 
 RSpec.configure do |config|
   # Specify a root folder where Swagger JSON files are generated
@@ -62,8 +86,8 @@ RSpec.configure do |config|
             type: :object, required: %w[ id email_address role locale automatic_locale ],
             properties: {
               id: { type: :integer, format: :int64 }, email_address: { type: :string }, role: { type: :string, enum: User.roles.keys },
-              locale: { type: :string, description: 'Language of the emails and of the labels sent by the server' },
-              automatic_locale: { type: :boolean, description: 'True when the user never chose a language: `locale` is then the default one' }
+              locale: { type: :string, description: 'Language of the texts sent by the server' },
+              automatic_locale: { type: :boolean, description: 'True when the user never chose a language: `locale` then follows the `Accept-Language` header' }
             }
           },
           AccountUpdate: {
@@ -81,6 +105,30 @@ RSpec.configure do |config|
           ApiTokenList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ApiToken' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          SessionCreate: {
+            type: :object, required: %w[ email_address password name ],
+            properties: { email_address: { type: :string }, password: { type: :string }, name: { '$ref' => '#/components/schemas/TokenName' } }
+          },
+          TokenName: { type: :string, maxLength: 100, description: "Name of the token in the account's token list, usually the device", example: 'Living room tablet' },
+          SessionToken: {
+            type: :object, required: %w[ token name ],
+            properties: { token: { type: :string, description: 'Send it as `Authorization: Bearer <token>`. It cannot be read again.' }, name: { type: :string } }
+          },
+          MagicLinkRequest: {
+            type: :object, required: %w[ email_address code_challenge ],
+            properties: {
+              email_address: { type: :string },
+              code_challenge: { type: :string, minLength: 43, maxLength: 43, description: 'Unpadded base64url of the SHA-256 of the code verifier' }
+            }
+          },
+          MagicLinkExchange: {
+            type: :object, required: %w[ code code_verifier name ],
+            properties: {
+              code: { type: :string, description: 'The `code` parameter received by the client' },
+              code_verifier: { type: :string, minLength: 43, maxLength: 128, description: 'Random, new for every request. Letters, digits, `-`, `.`, `_` and `~`.' },
+              name: { '$ref' => '#/components/schemas/TokenName' }
+            }
           },
           Library: {
             type: :object, required: %w[ id name slug kind ],
@@ -105,6 +153,7 @@ RSpec.configure do |config|
               isbn: { type: :string, nullable: true }, description: { type: :string, nullable: true }, subjects: { type: :array, items: { type: :string } },
               format: { type: :string, enum: Book.formats.keys }, file_size: { type: :integer, format: :int64 }, checksum: { type: :string, description: 'SHA-256 of the file' },
               page_count: { type: :integer, nullable: true }, word_count: { type: :integer, nullable: true },
+              locked_fields: { type: :array, items: { '$ref' => '#/components/schemas/BookMetadataField' }, description: 'Edited by hand: never replaced by a scan or a lookup' },
               cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] },
               download_url: { type: :string }, created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' },
@@ -123,9 +172,241 @@ RSpec.configure do |config|
             type: :object, required: %w[ full_url thumb_url ],
             properties: { full_url: { type: :string }, thumb_url: { type: :string } }
           },
+          BookMetadataField: { type: :string, enum: %w[ title sort_title authors series series_position language publisher published_on isbn description tags cover ] },
+          BookUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value; an empty string or list clears it. Edited fields are locked.',
+            properties: {
+              title: { type: :string, nullable: true, description: 'Cannot be cleared' }, sort_title: { type: :string, nullable: true, description: 'Derived from the title when empty' },
+              authors: { type: :array, nullable: true, items: { '$ref' => '#/components/schemas/BookAuthorInput' }, description: 'The whole list, in display order' },
+              series_name: { type: :string, nullable: true, description: 'Clearing it clears the position too' },
+              series_position: { type: :string, nullable: true, example: '1.5' },
+              language: { type: :string, nullable: true, description: 'ISO 639-1 code', example: 'en' }, publisher: { type: :string, nullable: true },
+              published_on: { type: :string, nullable: true, description: 'ISO 8601 date, not in the future', example: '1815-12-23' },
+              isbn: { type: :string, nullable: true, description: 'ISBN-10 or ISBN-13' }, description: { type: :string, nullable: true },
+              subjects: { type: :array, nullable: true, items: { type: :string }, description: 'The whole list' },
+              unlock: { type: :array, nullable: true, items: { '$ref' => '#/components/schemas/BookMetadataField' }, description: 'Fields scans and lookups may update again; their values are kept' }
+            }
+          },
+          BookAuthorInput: {
+            type: :object, required: %w[ name ],
+            properties: { name: { type: :string }, role: { type: :string, nullable: true, description: '`author` when omitted' } }
+          },
+          BookEnrichment: {
+            type: :object, required: %w[ book_id running enriched_at ],
+            properties: {
+              book_id: { type: :integer, format: :int64 }, running: { type: :boolean, description: 'A lookup is running now; false while it is queued or waits for a rate-limited source' },
+              enriched_at: { type: :string, format: 'date-time', nullable: true, description: 'End of the last lookup, whether or not it found anything' }
+            }
+          },
+          UploadResult: {
+            type: :object, required: %w[ status message book ],
+            properties: { status: { type: :string, enum: %w[ created duplicate ] }, message: { type: :string }, book: { '$ref' => '#/components/schemas/Book' } }
+          },
+          DuplicateGroup: {
+            type: :object, required: %w[ id kind resolution kept_book_id resolved_at updated_at books ],
+            properties: {
+              id: { type: :integer, format: :int64 }, kind: { type: :string, enum: DuplicateGroup.kinds.keys, description: 'Identical files, or the same ISBN or title' },
+              resolution: { type: :string, enum: DuplicateGroup.resolutions.keys }, kept_book_id: { type: :integer, format: :int64, nullable: true },
+              resolved_at: { type: :string, format: 'date-time', nullable: true }, updated_at: { type: :string, format: 'date-time' },
+              books: { type: :array, items: { '$ref' => '#/components/schemas/BookFile' } }
+            }
+          },
+          BookFile: { type: :object, required: %w[ book relative_path writable ], properties: book_file },
+          DuplicateGroupList: list_of.call('DuplicateGroup'),
+          DuplicateGroupKeep: { type: :object, required: %w[ book_id ], properties: { book_id: { type: :integer, format: :int64, description: 'A book of the group' } } },
+          DuplicateGroupKeepOnlyResult: {
+            type: :object, required: %w[ kept_book_id trashed_book_ids skipped_book_ids ],
+            properties: { kept_book_id: { type: :integer, format: :int64 }, trashed_book_ids: ids,
+                          skipped_book_ids: ids.merge(description: 'Left in place: their library is read-only, or their file could not be moved') }
+          },
+          Review: {
+            type: :object, required: %w[ id book relative_path writable new_path suggestion ],
+            properties: { id: { type: :integer, format: :int64, description: 'The id of the book' } }.merge(book_file,
+              new_path: { type: :string, nullable: true, description: 'Where the file moves once accepted; null when it stays in place' },
+              suggestion: { '$ref' => '#/components/schemas/ReviewSuggestion' })
+          },
+          ReviewSuggestion: {
+            type: :object, description: 'A null or empty field suggests nothing.',
+            required: %w[ title authors series series_position language isbn publisher confidence confirmed_by ],
+            properties: {
+              title: { type: :string, nullable: true }, authors: { type: :array, items: { type: :string } }, series: { type: :string, nullable: true },
+              series_position: { type: :number, format: :double, nullable: true }, language: { type: :string, nullable: true }, isbn: { type: :string, nullable: true },
+              publisher: { type: :string, nullable: true }, confidence: { type: :string, enum: AiIdentification::CONFIDENCES },
+              confirmed_by: { type: :string, nullable: true, description: 'The catalogue that confirmed it, such as `open_library`' }
+            }
+          },
+          ReviewList: list_of.call('Review'),
+          ReviewAcceptAll: { type: :object, required: %w[ book_ids ], properties: { book_ids: ids.merge(maxItems: Api::V1::ReviewsController::MAX_ACCEPTED) } },
+          ReviewAcceptAllResult: {
+            type: :object, required: %w[ accepted_book_ids refused_book_ids ],
+            properties: { accepted_book_ids: ids, refused_book_ids: ids.merge(description: 'Still in the queue: their values could not be saved') }
+          },
+          ProblemFile: {
+            type: :object, required: %w[ id book relative_path writable reason detail repairable analyzed_at ],
+            properties: { id: { type: :integer, format: :int64, description: 'The id of the book' } }.merge(book_file,
+              reason: { type: :string, nullable: true }, detail: { type: :string, nullable: true, description: 'Technical detail, when the reason is a generic one' },
+              repairable: { type: :boolean, description: 'A damaged PDF that can be repaired' }, analyzed_at: { type: :string, format: 'date-time', nullable: true })
+          },
+          ProblemFileList: list_of.call('ProblemFile'),
+          QueuedCount: { type: :object, required: %w[ queued_count ], properties: { queued_count: { type: :integer } } },
+          EpubIssue: {
+            type: :object, required: %w[ code entry detail ],
+            properties: { code: { type: :string, enum: %w[ encoding_declaration broken_toc_link missing_language ] },
+                          entry: { type: :string, description: 'File inside the EPUB' }, detail: { type: :string } }
+          },
+          EpubDiagnosis: {
+            type: :object, required: %w[ book_id issues ],
+            properties: { book_id: { type: :integer, format: :int64 }, issues: epub_issues }
+          },
+          EpubRepair: {
+            type: :object, required: %w[ id book_id book_title status error issues fixes remaining created_at updated_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, book_id: { type: :integer, format: :int64 }, book_title: { type: :string, nullable: true },
+              status: { type: :string, enum: EpubRepair::STATUSES }, error: { type: :string, nullable: true, description: 'Why it failed; the original file is untouched' },
+              issues: epub_issues, fixes: epub_issues, remaining: epub_issues,
+              created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' }
+            }
+          },
+          EpubRepairList: list_of.call('EpubRepair'),
+          PdfRepair: {
+            type: :object, required: %w[ book_id running repairable ],
+            properties: { book_id: { type: :integer, format: :int64 }, running: { type: :boolean, description: 'Queued or being repaired' },
+                          repairable: { type: :boolean, description: 'The file is still damaged and can be repaired' } }
+          },
+          FileBackup: {
+            type: :object, required: %w[ id file_size changes restored_at created_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, file_size: { type: :integer, format: :int64 },
+              changes: { type: :array, items: { '$ref' => '#/components/schemas/FileBackupChange' }, description: 'What was written into the file after this copy was made' },
+              restored_at: { type: :string, format: 'date-time', nullable: true }, created_at: { type: :string, format: 'date-time' }
+            }
+          },
+          FileBackupChange: {
+            type: :object, required: %w[ field old_value new_value ],
+            properties: { field: { type: :string, enum: BookChange::FIELDS }, old_value: { type: :string, nullable: true }, new_value: { type: :string, nullable: true } }
+          },
+          FileBackupList: list_of.call('FileBackup'),
+          FileRestoreCreate: { type: :object, required: %w[ file_backup_id ], properties: { file_backup_id: { type: :integer, format: :int64 } } },
+          BulkOperationType: { type: :string, enum: BulkOperation::ACTIONS },
+          BulkOperationCreate: {
+            type: :object, required: %w[ operation book_ids ],
+            description: 'Each operation needs its own fields, and ignores the others. An empty string or list clears the field on every book.',
+            properties: {
+              operation: { '$ref' => '#/components/schemas/BulkOperationType' }, book_ids: ids.merge(maxItems: BulkOperation::MAX_BOOKS, description: 'Unknown books are ignored'),
+              series_name: { type: :string, nullable: true, description: 'For `set_series`' },
+              number: { type: :boolean, nullable: true, description: 'For `set_series`: also number the books, in the order of `book_ids`' },
+              authors: { type: :array, nullable: true, items: { type: :string }, description: 'For `set_authors` and `add_author`' },
+              language: { type: :string, nullable: true, description: 'For `set_language`: ISO 639-1 code' },
+              tags: { type: :array, nullable: true, items: { type: :string }, description: 'For `add_tags` and `remove_tags`' },
+              collection_id: { type: :integer, format: :int64, nullable: true, description: 'For `add_to_collection`: one of the user\'s own collections' }
+            }
+          },
+          BulkOperation: {
+            type: :object, required: %w[ id operation status book_count succeeded_count failed_count failures finished_at created_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, operation: { '$ref' => '#/components/schemas/BulkOperationType' },
+              status: { type: :string, enum: BulkOperation.statuses.keys }, book_count: { type: :integer }, succeeded_count: { type: :integer }, failed_count: { type: :integer },
+              failures: { type: :array, items: { '$ref' => '#/components/schemas/BulkOperationFailure' } },
+              finished_at: { type: :string, format: 'date-time', nullable: true }, created_at: { type: :string, format: 'date-time' }
+            }
+          },
+          BulkOperationFailure: {
+            type: :object, required: %w[ book_id title error ],
+            properties: { book_id: { type: :integer, format: :int64, nullable: true }, title: { type: :string, nullable: true }, error: { type: :string } }
+          },
           BookList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Book' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          BookPage: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Book' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          Series: {
+            type: :object, required: %w[ id name sort_name books_count cover ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { type: :string }, books_count: { type: :integer },
+              cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ], description: 'Cover of the first volume' }
+            }
+          },
+          SeriesList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Series' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          Author: {
+            type: :object, required: %w[ id name sort_name books_count ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { type: :string }, books_count: { type: :integer } }
+          },
+          AuthorList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Author' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          Shelf: {
+            type: :object, required: %w[ id name description ],
+            properties: { id: { type: :string, example: 'recently_added', description: 'Stable; more shelves may be added later' },
+                          name: { type: :string, description: "In the user's language" }, description: { type: :string, description: "In the user's language" } }
+          },
+          ShelfList: {
+            type: :object, required: %w[ data ], properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Shelf' } } }
+          },
+          BookFormat: { type: :string, enum: Book.formats.keys },
+          BookLength: { type: :string, enum: BookFilter::LENGTHS, description: 'Estimated reading time: under 2 hours, 2 to 6 hours, over 6 hours' },
+          ReadStatusFilter: { type: :string, enum: ReadStatusFilter::FILTERS, description: "The user's own read status; `none` for books without one" },
+          BookSort: { type: :string, enum: BookFilter::SORTS },
+          SortDirection: { type: :string, enum: BookFilter::DIRECTIONS },
+          BookFilter: {
+            type: :object, required: book_filter.keys.map(&:to_s), properties: book_filter,
+            description: 'The query parameters of `filterBooks`. An empty list or a null field does not filter.'
+          },
+          BookFilterInput: {
+            type: :object, properties: book_filter.transform_values(&nullable), description: 'An omitted or null field does not filter.'
+          },
+          SavedFilter: {
+            type: :object, required: %w[ id name filter stale created_at updated_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string }, filter: { '$ref' => '#/components/schemas/BookFilter' },
+              stale: { type: :boolean, description: 'True when a library, author or series of the filter no longer exists' },
+              created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' }
+            }
+          },
+          SavedFilterList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/SavedFilter' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          SavedFilterCreate: {
+            type: :object, required: %w[ name filter ],
+            properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' }, filter: { '$ref' => '#/components/schemas/BookFilterInput' } }
+          },
+          SavedFilterUpdate: {
+            type: :object, required: %w[ name ], properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' } }
+          },
+          StatsPeriod: { type: :string, enum: ReadingStats::PERIODS, description: 'The last 7 days, 30 days or 12 months, today included, or everything' },
+          ReadingStats: {
+            type: :object, required: %w[ period books_finished seconds pages streak granularity buckets ],
+            properties: {
+              period: { '$ref' => '#/components/schemas/StatsPeriod' }, books_finished: { type: :integer },
+              seconds: { type: :integer, format: :int64, description: 'Reading time; sessions of several devices that overlap add up' }, pages: { type: :integer },
+              streak: { type: :integer, description: 'Consecutive days with reading, whatever the period, ending today or yesterday' },
+              granularity: { type: :string, enum: %w[ day month year ], description: 'What one bucket covers' },
+              buckets: { type: :array, items: { '$ref' => '#/components/schemas/ReadingStatsBucket' }, description: 'Oldest first, zero-filled' }
+            }
+          },
+          ReadingStatsBucket: {
+            type: :object, required: %w[ date seconds ],
+            properties: { date: { type: :string, format: :date, description: 'First day of the bucket' }, seconds: { type: :integer, format: :int64 } }
+          },
+          ReadBook: {
+            type: :object, required: %w[ id title authors cover seconds ], description: 'A book read in the period; it may have been removed from its library since.',
+            properties: {
+              id: { type: :integer, format: :int64 }, title: { type: :string, description: 'The file name when the book has no title' },
+              authors: { type: :array, items: { '$ref' => '#/components/schemas/BookAuthor' } },
+              cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] },
+              seconds: { type: :integer, format: :int64, description: 'Reading time in the period' }
+            }
+          },
+          ReadBookList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadBook' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
           },
           Locator: {
             type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most. See docs/decisions/0001-web-reader.md',
@@ -304,6 +585,153 @@ RSpec.configure do |config|
             properties: job.merge(finished_at: { type: :string, format: 'date-time' },
                                   duration: { type: :number, format: :double, description: 'Seconds, waiting time included' })
           },
+          # Same flat shape as Book for a record and its tombstone.
+          Bookmark: {
+            type: :object, required: %w[ id updated_at ],
+            description: 'A bookmark, or the tombstone of a deleted one (`deleted: true`). A tombstone only has `id`, `deleted` and `updated_at`; ' \
+                         'a bookmark has every field except `deleted`.',
+            properties: {
+              id: { type: :integer, format: :int64 },
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Given by the client that created it; null when created on the web' },
+              book_id: { type: :integer, format: :int64 }, locator: { '$ref' => '#/components/schemas/Locator' },
+              label: { type: :string, maxLength: Bookmark::MAX_LABEL_LENGTH },
+              created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
+              deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }
+            }
+          },
+          BookmarkCreate: {
+            type: :object, required: %w[ book_id locator ],
+            properties: {
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Generated by the client, unique per user: makes the create safe to retry' },
+              book_id: { type: :integer, format: :int64 }, locator: { '$ref' => '#/components/schemas/Locator' },
+              label: { type: :string, maxLength: Bookmark::MAX_LABEL_LENGTH, nullable: true, description: 'Default: the chapter title, the page or the percentage' }
+            }
+          },
+          BookmarkUpdate: {
+            type: :object, required: %w[ label ],
+            properties: { label: { type: :string, maxLength: Bookmark::MAX_LABEL_LENGTH, description: 'An empty label restores the default one' } }
+          },
+          BookmarkList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Bookmark' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          HighlightColor: { type: :string, enum: Annotation.colors.keys },
+          Highlight: {
+            type: :object, required: %w[ id updated_at ],
+            description: 'A highlight with an optional note, or the tombstone of a deleted one (`deleted: true`). A tombstone only has `id`, `deleted` ' \
+                         'and `updated_at`; a highlight has every field except `deleted`.',
+            properties: {
+              id: { type: :integer, format: :int64 },
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Given by the client that created it; null when created on the web' },
+              book_id: { type: :integer, format: :int64 }, locator: { '$ref' => '#/components/schemas/Locator' },
+              text: { type: :string, description: 'The highlighted text' }, color: { '$ref' => '#/components/schemas/HighlightColor' },
+              note: { type: :string, nullable: true },
+              created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
+              deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }
+            }
+          },
+          HighlightCreate: {
+            type: :object, required: %w[ book_id locator text ],
+            properties: {
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Generated by the client, unique per user: makes the create safe to retry' },
+              book_id: { type: :integer, format: :int64 },
+              locator: { description: 'With `href` and `locations.progression`, or a CFI range in `locations.cfi`. Send the words around the highlight in `text`: ' \
+                                      'they find it again in another reader.', allOf: [ { '$ref' => '#/components/schemas/Locator' } ] },
+              text: { type: :string, description: "The highlighted text, cut after #{Annotation::MAX_TEXT_LENGTH} characters" },
+              color: { description: 'Default: yellow', allOf: [ { '$ref' => '#/components/schemas/HighlightColor' } ] },
+              note: { type: :string, maxLength: Annotation::MAX_NOTE_LENGTH, nullable: true }
+            }
+          },
+          HighlightUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value.',
+            properties: { color: { '$ref' => '#/components/schemas/HighlightColor' },
+                          note: { type: :string, maxLength: Annotation::MAX_NOTE_LENGTH, description: 'An empty note removes it' } }
+          },
+          HighlightList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Highlight' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          ReadStatusValue: { type: :string, enum: ReadStatus.statuses.keys },
+          ReadStatus: {
+            type: :object, required: %w[ book_id updated_at ],
+            description: 'The read status of a book, or the tombstone of a cleared one (`deleted: true`). A tombstone only has `book_id`, `deleted` and ' \
+                         '`updated_at`; a read status has every field except `deleted`.',
+            properties: {
+              book_id: { type: :integer, format: :int64 }, status: { '$ref' => '#/components/schemas/ReadStatusValue' },
+              finished_at: { type: :string, format: 'date-time', nullable: true, description: 'Set while the status is `read`' },
+              updated_at: { type: :string, format: 'date-time' },
+              deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }
+            }
+          },
+          ReadStatusUpdate: { type: :object, required: %w[ status ], properties: { status: { '$ref' => '#/components/schemas/ReadStatusValue' } } },
+          ReadStatusList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadStatus' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          Collection: {
+            type: :object, required: %w[ id updated_at ],
+            description: 'A collection, or the tombstone of a deleted one (`deleted: true`). A tombstone only has `id`, `deleted` and `updated_at`; ' \
+                         'a collection has every field except `deleted`.',
+            properties: {
+              id: { type: :integer, format: :int64 },
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Given by the client that created it; null when created on the web' },
+              name: { type: :string, maxLength: 100 }, description: { type: :string, nullable: true },
+              book_ids: { type: :array, items: { type: :integer, format: :int64 }, description: 'In no particular order. Can hold removed books: they come back when the book is restored.' },
+              created_at: { type: :string, format: 'date-time' },
+              updated_at: { type: :string, format: 'date-time', description: 'Also changes when its books do' },
+              deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }
+            }
+          },
+          CollectionCreate: {
+            type: :object, required: %w[ name ],
+            properties: {
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Generated by the client, unique per user: makes the create safe to retry' },
+              name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' }, description: { type: :string, nullable: true }
+            }
+          },
+          CollectionUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value.',
+            properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' },
+                          description: { type: :string, description: 'An empty description removes it' } }
+          },
+          CollectionList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Collection' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          ReadingList: {
+            type: :object, required: %w[ id updated_at ],
+            description: 'A reading list, or the tombstone of a deleted one (`deleted: true`). A tombstone only has `id`, `deleted` and `updated_at`; ' \
+                         'a reading list has every field except `deleted`.',
+            properties: {
+              id: { type: :integer, format: :int64 },
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Given by the client that created it; null when created on the web' },
+              name: { type: :string, maxLength: 100 }, description: { type: :string, nullable: true },
+              book_ids: { type: :array, items: { type: :integer, format: :int64 }, description: 'In reading order. Can hold removed books: they come back when the book is restored.' },
+              created_at: { type: :string, format: 'date-time' },
+              updated_at: { type: :string, format: 'date-time', description: 'Also changes when its books do' },
+              deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }
+            }
+          },
+          ReadingListCreate: {
+            type: :object, required: %w[ name ],
+            properties: {
+              uuid: { type: :string, format: :uuid, nullable: true, description: 'Generated by the client, unique per user: makes the create safe to retry' },
+              name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' }, description: { type: :string, nullable: true }
+            }
+          },
+          ReadingListUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value.',
+            properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' },
+                          description: { type: :string, description: 'An empty description removes it' } }
+          },
+          ReadingListList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadingList' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          ReadingListBookUpdate: {
+            type: :object,
+            properties: { position: { type: :integer, nullable: true, description: '1 is the first; clamped to the list. Null: a new book goes last, a book already there stays' } }
+          },
           ReaderFont: { type: :string, enum: User::READER_FONTS },
           ReaderTheme: { type: :string, enum: User::READER_THEMES },
           ReaderMargins: { type: :string, enum: User::READER_MARGINS },
@@ -311,7 +739,7 @@ RSpec.configure do |config|
           ReaderSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: reader_settings }
         },
         securitySchemes: {
-          bearer: { type: :http, scheme: :bearer, description: 'Personal API token created on the account page' }
+          bearer: { type: :http, scheme: :bearer, description: 'API token returned by a sign-in, or created on the account page' }
         }
       },
       servers: [

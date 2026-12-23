@@ -7,6 +7,7 @@ require "rails_helper"
 #  id         :integer          not null, primary key
 #  label      :string(200)
 #  locator    :json             not null
+#  uuid       :string(36)
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  book_id    :integer          not null
@@ -16,6 +17,8 @@ require "rails_helper"
 #
 #  index_bookmarks_on_book_id                             (book_id)
 #  index_bookmarks_on_user_id_and_book_id_and_created_at  (user_id,book_id,created_at)
+#  index_bookmarks_on_user_id_and_updated_at              (user_id,updated_at)
+#  index_bookmarks_on_user_id_and_uuid                    (user_id,uuid) UNIQUE
 #
 # Foreign Keys
 #
@@ -60,6 +63,12 @@ RSpec.describe Bookmark do
 
     it "is the percentage without chapter or page" do
       expect(create(:bookmark, label: nil, locator: { "href" => "a.xhtml", "locations" => { "totalProgression" => 0.256, "cfi" => "epubcfi(/6/2)" } }).label).to eq("26%")
+    end
+
+    it "is in the language of the user, whatever the current locale" do
+      user = create(:user, locale: "fr")
+      locator = { "href" => "a.xhtml", "locations" => { "progression" => 0.5 } }
+      expect(create(:bookmark, user: user, label: nil, locator: locator).label).to eq("Signet")
     end
 
     it "keeps a given label and restores the default when blanked" do

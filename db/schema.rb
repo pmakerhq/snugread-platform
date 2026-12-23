@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -48,8 +48,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.text "note"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "uuid", limit: 36
     t.index ["book_id"], name: "index_annotations_on_book_id"
     t.index ["user_id", "book_id"], name: "index_annotations_on_user_id_and_book_id"
+    t.index ["user_id", "updated_at"], name: "index_annotations_on_user_id_and_updated_at"
+    t.index ["user_id", "uuid"], name: "index_annotations_on_user_id_and_uuid", unique: true
   end
 
   create_table "api_tokens", force: :cascade do |t|
@@ -99,14 +102,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.index ["file_backup_id"], name: "index_book_changes_on_file_backup_id"
   end
 
-  create_table "book_deletions", force: :cascade do |t|
-    t.bigint "book_id", null: false
-    t.bigint "library_id", null: false
-    t.datetime "deleted_at", null: false
-    t.index ["book_id"], name: "index_book_deletions_on_book_id", unique: true
-    t.index ["deleted_at"], name: "index_book_deletions_on_deleted_at"
-  end
-
   create_table "book_tags", force: :cascade do |t|
     t.integer "book_id", null: false
     t.integer "tag_id", null: false
@@ -124,8 +119,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.string "label", limit: 200
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "uuid", limit: 36
     t.index ["book_id"], name: "index_bookmarks_on_book_id"
     t.index ["user_id", "book_id", "created_at"], name: "index_bookmarks_on_user_id_and_book_id_and_created_at"
+    t.index ["user_id", "updated_at"], name: "index_bookmarks_on_user_id_and_updated_at"
+    t.index ["user_id", "uuid"], name: "index_bookmarks_on_user_id_and_uuid", unique: true
   end
 
   create_table "books", force: :cascade do |t|
@@ -212,7 +210,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.integer "collection_books_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "uuid", limit: 36
     t.index ["user_id", "name"], name: "index_collections_on_user_id_and_name", unique: true
+    t.index ["user_id", "updated_at"], name: "index_collections_on_user_id_and_updated_at"
+    t.index ["user_id", "uuid"], name: "index_collections_on_user_id_and_uuid", unique: true
     t.index ["user_id"], name: "index_collections_on_user_id"
   end
 
@@ -229,6 +230,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.index ["book_id", "position"], name: "index_comic_pages_on_book_id_and_position", unique: true
     t.index ["dhash"], name: "index_comic_pages_on_dhash"
     t.index ["sha256"], name: "index_comic_pages_on_sha256"
+  end
+
+  create_table "deletions", force: :cascade do |t|
+    t.integer "user_id"
+    t.bigint "library_id"
+    t.string "record_type", null: false
+    t.bigint "record_id", null: false
+    t.datetime "deleted_at", null: false
+    t.index ["record_type", "deleted_at"], name: "index_deletions_on_record_type_and_deleted_at"
+    t.index ["user_id", "record_type", "record_id"], name: "index_deletions_on_user_id_and_record_type_and_record_id", unique: true
   end
 
   create_table "duplicate_groups", force: :cascade do |t|
@@ -303,6 +314,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.index ["book_id"], name: "index_read_statuses_on_book_id"
     t.index ["user_id", "book_id"], name: "index_read_statuses_on_user_id_and_book_id", unique: true
     t.index ["user_id", "status", "updated_at"], name: "index_read_statuses_on_user_id_and_status_and_updated_at"
+    t.index ["user_id", "updated_at"], name: "index_read_statuses_on_user_id_and_updated_at"
     t.index ["user_id"], name: "index_read_statuses_on_user_id"
   end
 
@@ -324,7 +336,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.integer "reading_list_items_count", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "uuid", limit: 36
     t.index ["user_id", "name"], name: "index_reading_lists_on_user_id_and_name", unique: true
+    t.index ["user_id", "updated_at"], name: "index_reading_lists_on_user_id_and_updated_at"
+    t.index ["user_id", "uuid"], name: "index_reading_lists_on_user_id_and_uuid", unique: true
     t.index ["user_id"], name: "index_reading_lists_on_user_id"
   end
 
@@ -437,6 +452,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
   add_foreign_key "collection_books", "collections", on_delete: :cascade
   add_foreign_key "collections", "users", on_delete: :cascade
   add_foreign_key "comic_pages", "books", on_delete: :cascade
+  add_foreign_key "deletions", "users", on_delete: :cascade
   add_foreign_key "duplicate_groups", "books", column: "kept_book_id", on_delete: :nullify
   add_foreign_key "duplicate_groups", "users", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "epub_repairs", "books"

@@ -8,7 +8,7 @@ fr:
             book:
               not_reflowable: ne permet pas les surlignages (seuls EPUB, MOBI et AZW3 le permettent)
             locator:
-              missing_range: doit contenir une plage CFI
+              missing_range: doit contenir une plage CFI, ou un href et une progression
               not_an_object: doit être un objet
               too_large: est trop volumineux (10 Ko maximum)
   annotations:

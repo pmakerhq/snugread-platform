@@ -11,6 +11,6 @@ RSpec.describe LibraryDeletionJob, :library_roots do
 
     expect(left).to eq([ 1, 0 ])
     expect(Library.exists?(library.id)).to be(false)
-    expect(BookDeletion.count).to eq(2)
+    expect(Deletion.where(record_type: "Book").count).to eq(2)
   end
 end

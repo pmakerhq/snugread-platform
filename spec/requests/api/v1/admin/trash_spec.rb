@@ -131,5 +131,34 @@ RSpec.describe "API v1 admin trash", :backup_root, :library_roots do
       end
     end
   end
+
+  describe "what a syncing client sees" do
+    let(:headers) { { "Authorization" => self.Authorization } }
+
+    # The book in a sync since a moment ago: exactly one row, whatever happened to it.
+    def synced(book)
+      get "/api/v1/books", params: { updated_since: 1.minute.ago.iso8601(3) }, headers: headers
+      response.parsed_body["data"].select { _1["id"] == book.id }.sole
+    end
+
+    it "a tombstone once removed, the book once restored, a tombstone again once purged", :aggregate_failures do
+      expect(synced(emma)).to include("deleted" => true)
+      post "/api/v1/admin/trash/#{entry.id}/restore", headers: headers
+      expect(synced(emma)).to include("title" => "Emma", "status" => "pending")
+      delete "/api/v1/books/#{emma.id}", headers: headers
+      expect(synced(emma)).to include("deleted" => true)
+      delete "/api/v1/admin/trash/#{Trash.entries.sole.id}", headers: headers
+      expect(Book.exists?(emma.id)).to be(false)
+      expect(synced(emma)).to include("deleted" => true)
+    end
+
+    it "a tombstone for a book whose file had vanished", :aggregate_failures do
+      lost = add_book("Lost")
+      File.delete(lost.absolute_path)
+      delete "/api/v1/books/#{lost.id}", headers: headers
+      expect(response).to have_http_status(:no_content)
+      expect(synced(lost)).to include("deleted" => true)
+    end
+  end
 end
 # rubocop:enable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/VariableName, RSpec/MultipleMemoizedHelpers
