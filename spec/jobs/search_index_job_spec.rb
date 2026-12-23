@@ -25,12 +25,12 @@ RSpec.describe SearchIndexJob, :library_roots do
 
   it "reindexes metadata without reading the file" do
     described_class.perform_now(book.id)
-    allow(Books::TextExtractor).to receive(:each_chunk).and_call_original
+    allow(Books::TextExtractor).to receive(:each_section).and_call_original
 
     book.update_columns(title: "Renamed Wonder")
     described_class.perform_now(book.id)
 
-    expect(Books::TextExtractor).not_to have_received(:each_chunk)
+    expect(Books::TextExtractor).not_to have_received(:each_section)
     expect(found('"wonder"')).to eq([ book.id ])
     expect(found('"lighthouse"')).to eq([ book.id ])
   end
@@ -38,11 +38,11 @@ RSpec.describe SearchIndexJob, :library_roots do
   it "re-reads the file when it changed since the last indexing" do
     described_class.perform_now(book.id)
     book.update_columns(file_mtime: Time.current + 1.minute)
-    allow(Books::TextExtractor).to receive(:each_chunk).and_call_original
+    allow(Books::TextExtractor).to receive(:each_section).and_call_original
 
     described_class.perform_now(book.id)
 
-    expect(Books::TextExtractor).to have_received(:each_chunk)
+    expect(Books::TextExtractor).to have_received(:each_section).at_least(:once)
   end
 
   it "keeps a single row per book on repeated runs" do
@@ -78,6 +78,59 @@ RSpec.describe SearchIndexJob, :library_roots do
 
     expect(found('"lighthouse"')).to be_empty
     expect(found('"tale"')).to eq([ book.id ])
+  end
+
+  describe "sections" do
+    def stored(row) = BookSearchEntry.where(rowid: book.id).pick(:body)[row.text_offset, row.characters]
+
+    it "records where each section starts, with its title and its place in the stored text" do
+      described_class.perform_now(book.id)
+      sections = book.sections.to_a
+
+      expect(sections.map(&:position)).to eq((0...sections.size).to_a)
+      expect(sections.first.start_fraction).to eq(0)
+      expect(sections.each_cons(2)).to all(satisfy { |a, b| a.end_fraction == b.start_fraction })
+      expect(sections.last.end_fraction).to be_within(1e-9).of(1)
+      expect(sections.map(&:title)).to include("Chapter 1", "Chapter 3")
+      expect(stored(sections.find { _1.title == "Chapter 3" })).to start_with("Chapter 3\nThe Tale, chapter 3").and end_with("whistled a tune.")
+    end
+
+    it "keeps them on a metadata change, replaces them with the file and drops them with the book" do
+      described_class.perform_now(book.id)
+      ids = book.sections.ids
+      book.update_columns(title: "Renamed")
+      described_class.perform_now(book.id)
+      expect(book.sections.reload.ids).to eq(ids)
+
+      sample_books.epub(path, title: "The Tale", author: "Ann Writer", chapters: 5)
+      book.update_columns(file_mtime: 1.minute.from_now)
+      described_class.perform_now(book.id)
+      expect(book.sections.reload.where("title LIKE 'Chapter%'").count).to eq(5)
+
+      book.update_columns(removed_at: Time.current)
+      described_class.perform_now(book.id)
+      expect(book.sections.reload).to be_empty
+    end
+
+    it "never points past the text that is kept" do
+      stub_const("SearchIndexJob::MAX_BODY_CHARS", 50)
+      described_class.perform_now(book.id)
+
+      expect(book.sections.sum(&:characters)).to be <= 50
+      expect(book.sections.last.characters).to eq(0)
+    end
+
+    it "reads again, once, the books indexed before sections existed" do
+      described_class.perform_now(book.id)
+      comic = create(:book, library:, status: "ready", format: "cbz", search_indexed_at: Time.current)
+      expect { described_class.fill_sections }.not_to have_enqueued_job(described_class)
+
+      BookSection.delete_all
+      expect { described_class.fill_sections }.to have_enqueued_job(described_class).with(book.id).exactly(:once)
+      expect(book.reload.search_indexed_at).to be_nil
+      expect(comic.reload.search_indexed_at).to be_present
+      expect(found('"lighthouse"')).to eq([ book.id ])
+    end
   end
 
   it "ignores unknown books" do

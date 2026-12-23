@@ -102,6 +102,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.index ["file_backup_id"], name: "index_book_changes_on_file_backup_id"
   end
 
+  create_table "book_sections", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.integer "position", null: false
+    t.string "href", null: false
+    t.string "title"
+    t.float "start_fraction", null: false
+    t.float "end_fraction", null: false
+    t.integer "text_offset", null: false
+    t.integer "characters", null: false
+    t.index ["book_id", "position"], name: "index_book_sections_on_book_id_and_position", unique: true
+  end
+
   create_table "book_tags", force: :cascade do |t|
     t.integer "book_id", null: false
     t.integer "tag_id", null: false
@@ -438,6 +450,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "server_identifier", limit: 36, null: false
+    t.boolean "reading_assistant", default: false, null: false
+    t.boolean "reading_assistant_cloud", default: false, null: false
   end
 
   create_table "tags", force: :cascade do |t|
@@ -471,6 +485,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
   add_foreign_key "book_authors", "books"
   add_foreign_key "book_changes", "books", on_delete: :cascade
   add_foreign_key "book_changes", "file_backups", on_delete: :nullify
+  add_foreign_key "book_sections", "books", on_delete: :cascade
   add_foreign_key "book_tags", "books"
   add_foreign_key "book_tags", "tags"
   add_foreign_key "bookmarks", "books", on_delete: :cascade
