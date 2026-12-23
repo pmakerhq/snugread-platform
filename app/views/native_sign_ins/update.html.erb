@@ -1,0 +1,10 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<%# Opens the app without a click where the browser allows it; the button covers the others. %>
+<% content_for :head, tag.meta("http-equiv": "refresh", content: "0;url=#{@app_url}") %>
+
+<section class="mx-auto grid w-full max-w-md gap-6 rounded-xl bg-surface p-6 shadow-md sm:p-8">
+  <h1 class="font-display text-display-md text-balance"><%= t(".title") %></h1>
+  <p role="status"><%= t(".intro", duration: distance_of_time_in_words(0, NativeSignIn::CODE_EXPIRY)) %></p>
+  <%= render(Sr::ButtonComponent.new(href: @app_url, block: true)) { t(".open") } %>
+  <p class="text-ink-muted"><%= t(".wrong_device") %></p>
+</section>

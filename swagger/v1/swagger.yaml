@@ -250,6 +250,117 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/magic_link":
+    post:
+      summary: Email a sign-in link
+      operationId: requestMagicLink
+      tags:
+      - Session
+      description: Starts a sign-in without password, protected like PKCE (RFC 7636,
+        method S256). The client keeps a random `code_verifier` and sends its challenge.
+        The emailed link opens a page of this server; once the user confirms there,
+        the page opens `snugread://sign-in?code=...`. The client exchanges that code
+        with its verifier. The link works once and expires after 15 minutes. The answer
+        is the same whether or not the account exists. Limited per IP address (5 per
+        15 minutes) and per email address (3 per 15 minutes), shared with the web
+        form.
+      security: []
+      parameters: []
+      responses:
+        '202':
+          description: accepted; the email only goes out if an active account exists
+        '400':
+          description: missing or blank field
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: 'this server does not send email (`magic_link_unavailable`):
+            sign in with a password'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '409':
+          description: 'the server has no account yet (`setup_required`): finish the
+            setup in a browser'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the challenge is not a base64url SHA-256
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: too many requests
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MagicLinkRequest"
+        required: true
+  "/api/v1/magic_link/exchange":
+    post:
+      summary: Exchange the code of a confirmed sign-in link for a token
+      operationId: exchangeMagicLinkCode
+      tags:
+      - Session
+      description: The code works once and expires after 2 minutes. A wrong verifier
+        does not use it up.
+      security: []
+      parameters: []
+      responses:
+        '201':
+          description: the new token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SessionToken"
+        '400':
+          description: missing or blank field
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: invalid, expired or already used code, wrong verifier, or disabled
+            user (`invalid_code`)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '409':
+          description: the server has no account yet (`setup_required`)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid token name; the code can be used again
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: too many attempts
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MagicLinkExchange"
+        required: true
   "/api/v1/me":
     get:
       summary: Current user
@@ -454,6 +565,79 @@ paths:
             schema:
               "$ref": "#/components/schemas/ReaderSettingsUpdate"
         required: true
+  "/api/v1/session":
+    post:
+      summary: Sign in with an email address and a password
+      operationId: createSession
+      tags:
+      - Session
+      description: 'Creates a named API token. It is returned only once and appears
+        in the account''s token list, where it can be revoked. Limited to 10 attempts
+        per 3 minutes and IP address, shared with the web form. A user who has not
+        finished the web welcome steps can sign in: they only set preferences.'
+      security: []
+      parameters: []
+      responses:
+        '201':
+          description: the new token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SessionToken"
+        '400':
+          description: missing or blank field
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: wrong password, unknown email address or disabled user (`invalid_credentials`)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '409':
+          description: 'the server has no account yet (`setup_required`): finish the
+            setup in a browser'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid token name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: too many attempts
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SessionCreate"
+        required: true
+    delete:
+      summary: Sign out
+      operationId: deleteSession
+      tags:
+      - Session
+      description: Revokes the token that sends the request.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: the token no longer works
+        '401':
+          description: missing, invalid or already revoked token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
 components:
   schemas:
     ApiError:
@@ -530,6 +714,67 @@ components:
           - member
         locale:
           type: string
+    SessionCreate:
+      type: object
+      required:
+      - email_address
+      - password
+      - name
+      properties:
+        email_address:
+          type: string
+        password:
+          type: string
+        name:
+          "$ref": "#/components/schemas/TokenName"
+    TokenName:
+      type: string
+      maxLength: 100
+      description: Name of the token in the account's token list, usually the device
+      example: Living room tablet
+    SessionToken:
+      type: object
+      required:
+      - token
+      - name
+      properties:
+        token:
+          type: string
+          description: 'Send it as `Authorization: Bearer <token>`. It cannot be read
+            again.'
+        name:
+          type: string
+    MagicLinkRequest:
+      type: object
+      required:
+      - email_address
+      - code_challenge
+      properties:
+        email_address:
+          type: string
+        code_challenge:
+          type: string
+          minLength: 43
+          maxLength: 43
+          description: Unpadded base64url of the SHA-256 of the code verifier
+    MagicLinkExchange:
+      type: object
+      required:
+      - code
+      - code_verifier
+      - name
+      properties:
+        code:
+          type: string
+          description: The `code` parameter received by the client
+        code_verifier:
+          type: string
+          minLength: 43
+          maxLength: 128
+          description: Random, new for every request. Letters, digits, `-`, `.`, `_`
+            and `~`.
+        name:
+          "$ref": "#/components/schemas/TokenName"
     Library:
       type: object
       required:
@@ -885,7 +1130,7 @@ components:
     bearer:
       type: http
       scheme: bearer
-      description: Personal API token created on the account page
+      description: API token returned by a sign-in, or created on the account page
 servers:
 - url: https://{defaultHost}
   variables:

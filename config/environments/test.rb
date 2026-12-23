@@ -23,7 +23,8 @@ Rails.application.configure do
   config.consider_all_requests_local = true
   config.cache_store = :null_store
   # Rate limiting counts requests in the cache, so controllers need a real store under test.
-  config.action_controller.cache_store = :memory_store
+  # One instance, because the web and the API share some limits, as they share the cache in production.
+  config.action_controller.cache_store = ActiveSupport::Cache::MemoryStore.new
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
