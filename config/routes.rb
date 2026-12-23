@@ -38,10 +38,18 @@ Rails.application.routes.draw do
           get :download
           get :cover
         end
+        get :filter, on: :collection
         resource :progress, only: %i[ show update ]
       end
       resources :progresses, only: :index
       resources :libraries, only: :index
+      resources :series, :authors, only: %i[ index show ] do
+        get :books, on: :member
+      end
+      resources :shelves, only: :index do
+        get :books, on: :member
+      end
+      resources :saved_filters, only: %i[ index show create update destroy ]
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all
     end

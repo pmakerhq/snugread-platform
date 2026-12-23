@@ -74,6 +74,11 @@ module Api
           render status: status, json: { error: { code: code, message: message, details: details }.compact }
         end
 
+        # Refused request values, by name, in the format of validation errors.
+        def render_invalid(keys)
+          render_error :unprocessable_content, "unprocessable", "Invalid #{keys.to_sentence}", details: keys.index_with { [ "is invalid" ] }
+        end
+
         # Keyset pagination: scope must have a stable order ending with id. Sets @pagy for api/v1/shared/_pagination.
         def paginate(scope)
           cursor = params[:cursor].presence
@@ -83,6 +88,16 @@ module Api
           @pagy = Pagy::Keyset.new(scope, limit: per_page, page: cursor,
                                           pre_serialize: ->(attributes) { attributes.transform_values! { _1.respond_to?(:utc) ? _1.utc.iso8601(6) : _1 } })
           @pagy.records
+        end
+
+        # Offset pagination behind the same cursor contract, for the sorts a keyset cannot express (SQL expressions).
+        # The cursor is a page number; a page past the end, when rows were removed meanwhile, is empty.
+        def paginate_by_offset(scope)
+          cursor = params[:cursor].presence || "1"
+          raise InvalidCursor unless cursor.is_a?(String) && cursor.match?(/\A[1-9]\d{0,8}\z/)
+
+          @pagy = Pagy::Offset::Countless.new(limit: per_page, page: cursor.to_i, raise_range_error: false)
+          @pagy.records(scope)
         end
 
         def per_page

@@ -9,6 +9,21 @@ reader_settings = {
   margins: { '$ref' => '#/components/schemas/ReaderMargins' }
 }
 
+book_filter = {
+  library_ids: { type: :array, items: { type: :integer, format: :int64 } },
+  author_id: { type: :integer, format: :int64, nullable: true },
+  series_id: { type: :integer, format: :int64, nullable: true },
+  language: { type: :string, maxLength: 20, nullable: true },
+  formats: { type: :array, items: { '$ref' => '#/components/schemas/BookFormat' } },
+  length: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookLength' } ] },
+  status: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ReadStatusFilter' } ] },
+  has_cover: { type: :boolean, nullable: true },
+  added_since: { type: :string, format: :date, nullable: true },
+  sort: { '$ref' => '#/components/schemas/BookSort' },
+  direction: { '$ref' => '#/components/schemas/SortDirection' }
+}
+nullable = ->(schema) { schema.key?('$ref') ? { nullable: true, allOf: [ schema ] } : schema.merge(nullable: true) }
+
 RSpec.configure do |config|
   # Specify a root folder where Swagger JSON files are generated
   # NOTE: If you're using the rswag-api to serve API descriptions, you'll need
@@ -99,6 +114,68 @@ RSpec.configure do |config|
           BookList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Book' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          BookPage: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Book' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          Series: {
+            type: :object, required: %w[ id name sort_name books_count cover ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { type: :string }, books_count: { type: :integer },
+              cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ], description: 'Cover of the first volume' }
+            }
+          },
+          SeriesList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Series' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          Author: {
+            type: :object, required: %w[ id name sort_name books_count ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { type: :string }, books_count: { type: :integer } }
+          },
+          AuthorList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Author' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          Shelf: {
+            type: :object, required: %w[ id name description ],
+            properties: { id: { type: :string, example: 'recently_added', description: 'Stable; more shelves may be added later' },
+                          name: { type: :string, description: "In the user's language" }, description: { type: :string, description: "In the user's language" } }
+          },
+          ShelfList: {
+            type: :object, required: %w[ data ], properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Shelf' } } }
+          },
+          BookFormat: { type: :string, enum: Book.formats.keys },
+          BookLength: { type: :string, enum: BookFilter::LENGTHS, description: 'Estimated reading time: under 2 hours, 2 to 6 hours, over 6 hours' },
+          ReadStatusFilter: { type: :string, enum: ReadStatusFilter::FILTERS, description: "The user's own read status; `none` for books without one" },
+          BookSort: { type: :string, enum: BookFilter::SORTS },
+          SortDirection: { type: :string, enum: BookFilter::DIRECTIONS },
+          BookFilter: {
+            type: :object, required: book_filter.keys.map(&:to_s), properties: book_filter,
+            description: 'The query parameters of `filterBooks`. An empty list or a null field does not filter.'
+          },
+          BookFilterInput: {
+            type: :object, properties: book_filter.transform_values(&nullable), description: 'An omitted or null field does not filter.'
+          },
+          SavedFilter: {
+            type: :object, required: %w[ id name filter stale created_at updated_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string }, filter: { '$ref' => '#/components/schemas/BookFilter' },
+              stale: { type: :boolean, description: 'True when a library, author or series of the filter no longer exists' },
+              created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' }
+            }
+          },
+          SavedFilterList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/SavedFilter' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          SavedFilterCreate: {
+            type: :object, required: %w[ name filter ],
+            properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' }, filter: { '$ref' => '#/components/schemas/BookFilterInput' } }
+          },
+          SavedFilterUpdate: {
+            type: :object, required: %w[ name ], properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' } }
           },
           Locator: {
             type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most. See docs/decisions/0001-web-reader.md',

@@ -4,6 +4,248 @@ info:
   title: SnugRead API
   version: v1
 paths:
+  "/api/v1/authors":
+    get:
+      summary: List authors
+      operationId: listAuthors
+      tags:
+      - Authors
+      description: Authors who have books, ordered by sort name.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of authors
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AuthorList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/authors/{id}":
+    get:
+      summary: Show an author
+      operationId: getAuthor
+      tags:
+      - Authors
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the author
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Author"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or without any book to browse
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/authors/{id}/books":
+    get:
+      summary: List the books of an author
+      operationId: listAuthorBooks
+      tags:
+      - Authors
+      description: Whatever the role. Grouped by series in volume order, then standalone
+        books by title.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      - name: status
+        in: query
+        schema:
+          "$ref": "#/components/schemas/ReadStatusFilter"
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookPage"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown author
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid status or cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/filter":
+    get:
+      summary: Filter and sort books
+      operationId: filterBooks
+      tags:
+      - Books
+      description: The criteria and sorts of the web book list. Failed books are listed
+        unless `status` is given. Use listBooks to sync a library.
+      security:
+      - bearer: []
+      parameters:
+      - name: library_ids[]
+        in: query
+        schema:
+          type: array
+          items:
+            type: integer
+            format: int64
+        required: false
+      - name: author_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      - name: series_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      - name: language
+        in: query
+        schema:
+          type: string
+          maxLength: 20
+        required: false
+      - name: formats[]
+        in: query
+        schema:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookFormat"
+        required: false
+      - name: length
+        in: query
+        schema:
+          "$ref": "#/components/schemas/BookLength"
+        required: false
+      - name: status
+        in: query
+        schema:
+          "$ref": "#/components/schemas/ReadStatusFilter"
+        required: false
+      - name: has_cover
+        in: query
+        schema:
+          type: boolean
+        required: false
+      - name: added_since
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+      - name: sort
+        in: query
+        schema:
+          "$ref": "#/components/schemas/BookSort"
+        required: false
+        description: Default title
+      - name: direction
+        in: query
+        schema:
+          "$ref": "#/components/schemas/SortDirection"
+        required: false
+        description: Default asc, desc for the added sort
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookPage"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid criterion or cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books":
     get:
       summary: List books
@@ -454,6 +696,396 @@ paths:
             schema:
               "$ref": "#/components/schemas/ReaderSettingsUpdate"
         required: true
+  "/api/v1/saved_filters":
+    get:
+      summary: List saved filters
+      operationId: listSavedFilters
+      tags:
+      - Saved filters
+      description: The current user's, ordered by name.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of saved filters
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilterList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Save a filter
+      operationId: createSavedFilter
+      tags:
+      - Saved filters
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: the saved filter
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilter"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: name missing, too long or taken, or invalid criterion
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SavedFilterCreate"
+        required: true
+  "/api/v1/saved_filters/{id}":
+    get:
+      summary: Show a saved filter
+      operationId: getSavedFilter
+      tags:
+      - Saved filters
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the saved filter
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilter"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or another user's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Rename a saved filter
+      operationId: updateSavedFilter
+      tags:
+      - Saved filters
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the renamed filter
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SavedFilter"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or another user's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: name missing, too long or taken
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SavedFilterUpdate"
+        required: true
+    delete:
+      summary: Delete a saved filter
+      operationId: deleteSavedFilter
+      tags:
+      - Saved filters
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or another user's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/series":
+    get:
+      summary: List series
+      operationId: listSeries
+      tags:
+      - Series
+      description: Series that have books, ordered by sort name.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of series
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SeriesList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/series/{id}":
+    get:
+      summary: Show a series
+      operationId: getSeries
+      tags:
+      - Series
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the series
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Series"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or without any book to browse
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/series/{id}/books":
+    get:
+      summary: List the books of a series
+      operationId: listSeriesBooks
+      tags:
+      - Series
+      description: In volume order, unnumbered books last.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      - name: status
+        in: query
+        schema:
+          "$ref": "#/components/schemas/ReadStatusFilter"
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookPage"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown series
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid status or cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/shelves":
+    get:
+      summary: List smart shelves
+      operationId: listShelves
+      tags:
+      - Shelves
+      description: Built-in views computed by the server. Not paginated.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the shelves
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ShelfList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/shelves/{id}/books":
+    get:
+      summary: List the books of a shelf
+      operationId: listShelfBooks
+      tags:
+      - Shelves
+      description: In the order of the shelf.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: string
+        description: Shelf id, from listShelves
+        required: true
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookPage"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown shelf
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
 components:
   schemas:
     ApiError:
@@ -711,6 +1343,312 @@ components:
             "$ref": "#/components/schemas/Book"
         meta:
           "$ref": "#/components/schemas/SyncMeta"
+    BookPage:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Book"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    Series:
+      type: object
+      required:
+      - id
+      - name
+      - sort_name
+      - books_count
+      - cover
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        sort_name:
+          type: string
+        books_count:
+          type: integer
+        cover:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookCover"
+          description: Cover of the first volume
+    SeriesList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Series"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    Author:
+      type: object
+      required:
+      - id
+      - name
+      - sort_name
+      - books_count
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        sort_name:
+          type: string
+        books_count:
+          type: integer
+    AuthorList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Author"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    Shelf:
+      type: object
+      required:
+      - id
+      - name
+      - description
+      properties:
+        id:
+          type: string
+          example: recently_added
+          description: Stable; more shelves may be added later
+        name:
+          type: string
+          description: In the user's language
+        description:
+          type: string
+          description: In the user's language
+    ShelfList:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Shelf"
+    BookFormat:
+      type: string
+      enum:
+      - epub
+      - pdf
+      - cbz
+      - cbr
+      - mobi
+      - azw3
+    BookLength:
+      type: string
+      enum:
+      - short
+      - medium
+      - long
+      description: 'Estimated reading time: under 2 hours, 2 to 6 hours, over 6 hours'
+    ReadStatusFilter:
+      type: string
+      enum:
+      - to_read
+      - reading
+      - read
+      - none
+      description: The user's own read status; `none` for books without one
+    BookSort:
+      type: string
+      enum:
+      - title
+      - author
+      - series
+      - added
+      - reading_time
+    SortDirection:
+      type: string
+      enum:
+      - asc
+      - desc
+    BookFilter:
+      type: object
+      required:
+      - library_ids
+      - author_id
+      - series_id
+      - language
+      - formats
+      - length
+      - status
+      - has_cover
+      - added_since
+      - sort
+      - direction
+      properties:
+        library_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        author_id:
+          type: integer
+          format: int64
+          nullable: true
+        series_id:
+          type: integer
+          format: int64
+          nullable: true
+        language:
+          type: string
+          maxLength: 20
+          nullable: true
+        formats:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookFormat"
+        length:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookLength"
+        status:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/ReadStatusFilter"
+        has_cover:
+          type: boolean
+          nullable: true
+        added_since:
+          type: string
+          format: date
+          nullable: true
+        sort:
+          "$ref": "#/components/schemas/BookSort"
+        direction:
+          "$ref": "#/components/schemas/SortDirection"
+      description: The query parameters of `filterBooks`. An empty list or a null
+        field does not filter.
+    BookFilterInput:
+      type: object
+      properties:
+        library_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          nullable: true
+        author_id:
+          type: integer
+          format: int64
+          nullable: true
+        series_id:
+          type: integer
+          format: int64
+          nullable: true
+        language:
+          type: string
+          maxLength: 20
+          nullable: true
+        formats:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookFormat"
+          nullable: true
+        length:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookLength"
+        status:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/ReadStatusFilter"
+        has_cover:
+          type: boolean
+          nullable: true
+        added_since:
+          type: string
+          format: date
+          nullable: true
+        sort:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookSort"
+        direction:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/SortDirection"
+      description: An omitted or null field does not filter.
+    SavedFilter:
+      type: object
+      required:
+      - id
+      - name
+      - filter
+      - stale
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        filter:
+          "$ref": "#/components/schemas/BookFilter"
+        stale:
+          type: boolean
+          description: True when a library, author or series of the filter no longer
+            exists
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    SavedFilterList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SavedFilter"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    SavedFilterCreate:
+      type: object
+      required:
+      - name
+      - filter
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Unique per user, ignoring case
+        filter:
+          "$ref": "#/components/schemas/BookFilterInput"
+    SavedFilterUpdate:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Unique per user, ignoring case
     Locator:
       type: object
       description: Readium Locator; `href` or `locations` is required, 10 KB at most.
