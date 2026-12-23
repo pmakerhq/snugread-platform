@@ -20,6 +20,12 @@ module Identification
 
   module_function
 
+  # Every source that can identify a book on this server, by its name in Book#metadata_sources.
+  def sources
+    [ "isbn_text", ("isbn_barcode" if available?("zbarimg")), ("ocr" if available?("tesseract")), "cover_match",
+      *Enrichment::Run::PROVIDERS.keys, ("ai" if Setting.ai_identification?) ].compact
+  end
+
   def call(book)
     isbn = IsbnText.find(text_chunks(book))
     return Result.new(isbn:, evidence: "isbn_text", position: nil) if isbn

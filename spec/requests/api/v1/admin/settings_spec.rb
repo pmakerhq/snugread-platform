@@ -14,10 +14,14 @@ RSpec.describe "API v1 admin settings" do
 
       response "200", "the settings" do
         schema "$ref" => "#/components/schemas/AdminSettings"
-        before { use_ai_backend(:claude) }
+        before do
+          use_ai_backend(:claude)
+          allow(Identification).to receive(:available?) { |command| command == "tesseract" }
+        end
 
         run_test! do |response|
-          expect(response.parsed_body).to eq("ai_identification" => true, "write_corrections" => true, "ai_backend" => "claude", "public_url" => nil)
+          expect(response.parsed_body).to eq("ai_identification" => true, "write_corrections" => true, "ai_backend" => "claude", "public_url" => nil,
+                                             "identification_sources" => %w[ isbn_text ocr cover_match open_library google_books bnf ai ], "automatic_identification" => true)
           expect(response.body).not_to include("sk-test")
         end
       end
@@ -28,6 +32,7 @@ RSpec.describe "API v1 admin settings" do
 
         run_test! do |response|
           expect(response.parsed_body).to include("ai_identification" => false, "ai_backend" => "ollama")
+          expect(response.parsed_body["identification_sources"]).not_to include("ai")
           expect(response.body).not_to include("ollama.example.com")
         end
       end

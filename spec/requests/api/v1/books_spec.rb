@@ -115,6 +115,18 @@ RSpec.describe "API v1 books", :library_roots do
       expect(ids(updated_since: 2.hours.ago.iso8601(3), library_id: library.id + 1)).to be_empty
     end
 
+    it "lists a book written before a sync but committed after it, then the same book again", :aggregate_failures do
+      [ book, other ].each { _1.update_columns(updated_at: 1.hour.ago) }
+      ids
+      since = response.parsed_body.dig("meta", "server_time")
+      other.update_columns(updated_at: 5.seconds.ago)
+
+      expect(ids(updated_since: since)).to eq([ other.id ])
+      listed = response.parsed_body
+      expect(ids(updated_since: listed.dig("meta", "server_time"))).to eq([ other.id ])
+      expect(response.parsed_body["data"]).to eq(listed["data"])
+    end
+
     it "returns removed books as tombstones, and full records again once restored", :aggregate_failures do
       since = 1.minute.ago.iso8601(3)
       Book.where(id: book.id).update_all(status: "missing", removed_at: Time.current, updated_at: Time.current)
@@ -201,7 +213,7 @@ RSpec.describe "API v1 books", :library_roots do
       item = response.parsed_body["data"].find { _1["id"] == book.id }
       expect(item["authors"].pluck("name")).to eq([ "Ada Lovelace", "Amy", "Zed" ])
       expect(item).to include("series" => { "id" => series.id, "name" => "Saga", "position" => 2.0 }, "subjects" => [ "Poetry" ])
-      expect(item["cover"]).to eq("full_url" => cover_api_v1_book_url(book), "thumb_url" => cover_api_v1_book_url(book, size: "thumb"))
+      expect(item["cover"]).to eq("full_url" => cover_api_v1_book_url(book, v: book.cover.blob_id), "thumb_url" => cover_api_v1_book_url(book, size: "thumb", v: book.cover.blob_id))
     end
   end
 

@@ -90,6 +90,11 @@ class User < ApplicationRecord
     user if user&.active?
   end
 
+  # Invited, and never signed in since: such an account holds nothing yet. Tokens are revoked, never deleted.
+  def invitation_pending?
+    !onboarded? && magic_link_consumed_at.nil? && sessions.none? && api_tokens.none?
+  end
+
   def self.find_by_magic_link_token(token)
     user = find_by_token_for(:magic_link, token)
     user if user&.active?

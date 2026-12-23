@@ -90,6 +90,13 @@ module BookMetadata
     self.write_back_requested = true
   end
 
+  # The cover of the book file again, in place of the admin's: the analysis reads it in the background.
+  def reset_cover
+    unlock_metadata("cover")
+    save!
+    BookAnalysisJob.perform_later(self)
+  end
+
   def remove_cover
     lock_cover
     save!(context: :user_edit)

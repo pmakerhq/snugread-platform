@@ -24,6 +24,7 @@ en:
   api:
     errors:
       admins_only: Admins only
+      already_joined: This user already joined
       file_unavailable: File not available
       forbidden: Forbidden
       invalid_cursor: Invalid cursor

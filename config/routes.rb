@@ -38,6 +38,7 @@ Rails.application.routes.draw do
       resource :magic_link, only: :create do
         post :exchange
       end
+      resource :server, only: :show
       resource :me, only: %i[ show update ], controller: "me"
       resources :api_tokens, only: %i[ index destroy ]
       resources :books, only: %i[ index show update destroy ] do
@@ -46,7 +47,7 @@ Rails.application.routes.draw do
           get :cover
         end
         get :filter, on: :collection
-        resource :cover, only: %i[ update destroy ], controller: "book_covers"
+        resource :cover, only: %i[ create update destroy ], controller: "book_covers"
         resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
         resource :epub_diagnosis, only: :show
         resources :epub_repairs, only: :create
@@ -121,6 +122,7 @@ Rails.application.routes.draw do
         resources :users, only: %i[ index show create update ] do
           resource :disablement, only: %i[ create destroy ], module: :users
           resource :invitation, only: :create, module: :users
+          resource :invitation_link, only: :create, module: :users
         end
       end
       match "*path", to: "errors#not_found", via: :all

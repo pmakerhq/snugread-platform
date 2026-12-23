@@ -19,7 +19,7 @@ else
   json.subjects book.tags.map(&:name)
   json.(book, :format, :file_size, :checksum, :page_count, :word_count)
   json.locked_fields book.locked_fields
-  json.cover book.cover.attached? ? { full_url: cover_api_v1_book_url(book), thumb_url: cover_api_v1_book_url(book, size: "thumb") } : nil
+  json.partial! "api/v1/shared/cover", book: book
   json.download_url download_api_v1_book_url(book)
   json.readable_format book.readable_format
   json.readable_file_url api_v1_book_readable_file_url(book)

@@ -181,6 +181,16 @@ RSpec.describe "API v1 reading progress" do
       expect(ids(per_page: 2)).to eq([ old.id, recent.id ])
     end
 
+    it "lists a record written before a sync but committed after it, then the same record again", :aggregate_failures do
+      progresses
+      since = response.parsed_body.dig("meta", "server_time")
+      create(:reading_progress, user: user, book: book).update_columns(updated_at: 5.seconds.ago)
+
+      listed = progresses(updated_since: since)
+      expect(listed.pluck("book_id")).to eq([ book.id ])
+      expect(progresses(updated_since: response.parsed_body.dig("meta", "server_time"))).to eq(listed)
+    end
+
     # Clients hide it with the book instead of dropping it: its date stays the one of the last reading.
     it "leaves the progress of a book untouched when the book is removed, then comes back", :aggregate_failures do
       create(:reading_progress, user: user, book: book, locator: locator, percentage: 0.42).update_columns(updated_at: 1.hour.ago)

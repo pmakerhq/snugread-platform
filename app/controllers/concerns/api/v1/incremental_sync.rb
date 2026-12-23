@@ -6,6 +6,11 @@ module Api
 
       class InvalidUpdatedSince < StandardError; end
 
+      # A record is dated when it is written but listed once committed, maybe after waiting for the database (5 seconds at
+      # most, see database.yml). `server_time` is this far in the past so that the next sync lists it, at the cost of
+      # listing the latest records twice.
+      SYNC_OVERLAP = 10.seconds
+
       included do
         rescue_from InvalidUpdatedSince do
           render_error :unprocessable_content, "invalid_updated_since", I18n.t("api.errors.invalid_updated_since")
@@ -25,9 +30,11 @@ module Api
           raise InvalidUpdatedSince
         end
 
+        def sync_time = SYNC_OVERLAP.ago
+
         # A page of the current user's Syncable records.
         def sync_page(model)
-          @server_time = Time.current
+          @server_time = sync_time
           paginate(model.sync_for(Current.user, since: updated_since))
         end
     end

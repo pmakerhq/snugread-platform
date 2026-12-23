@@ -14,7 +14,7 @@ module Api
       before_action :set_book, only: %i[ show update download cover ]
 
       def index
-        server_time = Time.current
+        server_time = sync_time
         scope = index_scope
         latest = scope.maximum(:updated_at)
         return unless stale?(etag: [ latest, scope.count, params.permit(:updated_since, :cursor, :per_page, :library_id).to_h.compact_blank ],

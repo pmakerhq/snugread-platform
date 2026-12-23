@@ -188,11 +188,13 @@ RSpec.describe "API v1 book management", :backup_root, :library_roots do
         Rack::Test::UploadedFile.new(file.path, "image/png")
       end
 
-      response "200", "the book with its new cover" do
+      response "200", "the book with its new cover, at a new URL" do
         schema "$ref" => "#/components/schemas/Book"
+        let!(:old_blob_id) { attach_cover(book).then { book.cover.blob_id } }
 
         run_test! do |response|
-          expect(response.parsed_body["cover"]).to include("full_url" => cover_api_v1_book_url(book))
+          expect(book.reload.cover.blob_id).not_to eq(old_blob_id)
+          expect(response.parsed_body["cover"]).to include("full_url" => cover_api_v1_book_url(book, v: book.cover.blob_id))
           expect(response.parsed_body["locked_fields"]).to eq([ "cover" ])
           expect(book.reload.cover.download).to eq(bytes)
         end
@@ -224,6 +226,36 @@ RSpec.describe "API v1 book management", :backup_root, :library_roots do
         let(:cover) { "a string" }
 
         run_test!
+      end
+    end
+
+    post "Take the cover from the book file again" do
+      operationId "resetBookCover"
+      tags "Books"
+      description "Admins only. The cover is unlocked and the file is read in the background: the cover of the book changes once `updated_at` does. " \
+                  "A file without a cover leaves the current one."
+      produces "application/json"
+      security [ { bearer: [] } ]
+      parameter name: :id, in: :path, schema: { type: :integer, format: :int64 }
+
+      response "202", "queued; the book still has its current cover" do
+        schema "$ref" => "#/components/schemas/Book"
+        before { book.update!(locked_fields: %w[ title cover ], metadata_sources: { "title" => "user", "cover" => "user" }) }
+
+        run_test! do |response|
+          expect(response.parsed_body["locked_fields"]).to eq([ "title" ])
+          expect(book.reload.metadata_sources).to eq("title" => "user")
+          expect(BookAnalysisJob).to have_been_enqueued.with(book)
+        end
+      end
+
+      it_behaves_like "an admin operation"
+
+      response "404", "unknown id" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:id) { 0 }
+
+        run_test! { expect(BookAnalysisJob).not_to have_been_enqueued }
       end
     end
 
