@@ -146,6 +146,7 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
       progress = user.reading_progresses.find_by(book:)
       raise Capybara::ExpectationNotMet, "progress not saved" unless progress&.locator&.dig("locations", "position") == 4
     end
+    expect(user.reading_progresses.find_by(book:)).to have_attributes(percentage: 0.75, locator: include("locations" => include("totalProgression" => 0.75)))
 
     visit book_reader_path(book)
     expect(page).to have_css(".sr-comic__counter", text: "4 / 5")
@@ -153,6 +154,14 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
 
     visit book_path(book)
     expect(page).to have_css("a", text: /Continue reading \(\d+%\)/)
+  end
+
+  it "opens a position saved with the former fraction (page / count) on its page" do
+    book = comic("cbz", entries: entries(5))
+    create(:reading_progress, user: user, book: book, percentage: 0.6,
+      locator: { "href" => "page03.png", "locations" => { "progression" => 0, "totalProgression" => 0.6, "position" => 3 } })
+    open_reader(book)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
   end
 
   it "bookmarks a page with the b key, comes back to it from the panel and from the deep link" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations

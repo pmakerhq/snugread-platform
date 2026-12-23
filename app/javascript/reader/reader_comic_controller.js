@@ -254,7 +254,7 @@ export default class extends Controller {
     const locator = {
       href: entry.name,
       type: TYPES[entry.name.split(".").pop().toLowerCase()],
-      locations: { progression: 0, totalProgression: page / count, position: page }
+      locations: { progression: 0, totalProgression: count > 1 ? (page - 1) / (count - 1) : 0, position: page }
     }
     this.dispatch("relocate", { prefix: "reader", detail: { locator } })
     if (!this.continuous) this.prefetch()

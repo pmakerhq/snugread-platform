@@ -57,6 +57,40 @@ RSpec.describe "Reading progress", :library_roots, type: :system do
     expect(page).to have_css("[role='progressbar'][aria-valuenow]")
   end
 
+  # Where the book, whose last chapter has many pages, opens for a saved position: the last locator the reader announces.
+  def expect_resumed(locator, href:, progression:)
+    sample_books.epub(Pathname(library.path).join("emma.epub"), title: "Emma", author: "Jane Austen", chapters: 3, text: "A long chapter. " * 1_500)
+    create(:reading_progress, user: user, book: book, percentage: locator.dig("locations", "totalProgression"), locator: locator)
+    sign_in
+    page.driver.with_playwright_page do |playwright_page|
+      playwright_page.add_init_script(script: "document.addEventListener('reader:relocate', event => window.opened = event.detail.locator)")
+    end
+    visit book_reader_path(book)
+    page.document.synchronize(10) do
+      opened = page.evaluate_script("window.opened")
+      right = opened && opened["href"] == href && progression.cover?(opened.dig("locations", "progression"))
+      raise Capybara::ExpectationNotMet, "opened at #{opened.inspect}" unless right
+    end
+  end
+
+  # The whole-book fractions of these positions point at chapter 1: they must not be used.
+  {
+    "href and progression" => "OEBPS/chapter3.xhtml", "an href with a leading slash" => "/OEBPS/chapter3.xhtml",
+    "a percent-encoded href" => "OEBPS/chapter%33.xhtml"
+  }.each do |name, href|
+    it "resumes from #{name} when the position has no CFI, as native clients save it" do
+      expect_resumed({ "href" => href, "locations" => { "progression" => 0.6, "totalProgression" => 0.01 } }, href: "OEBPS/chapter3.xhtml", progression: 0.5..0.65)
+    end
+  end
+
+  it "resumes at the very end of a chapter, not in the next one" do
+    expect_resumed({ "href" => "OEBPS/chapter2.xhtml", "locations" => { "progression" => 1, "totalProgression" => 0.01 } }, href: "OEBPS/chapter2.xhtml", progression: 0..1)
+  end
+
+  it "resumes from the whole-book fraction when the href is unknown" do
+    expect_resumed({ "href" => "OEBPS/Text/part0001.xhtml", "locations" => { "progression" => 0, "totalProgression" => 0.9 } }, href: "OEBPS/chapter3.xhtml", progression: 0.7..0.95)
+  end
+
   it "saves a PDF page, resumes on it after a reload and continues from the book page" do # rubocop:disable RSpec/ExampleLength
     sample_books.pdf(Pathname(library.path).join("guide.pdf"), title: "Guide", pages: 5)
     pdf = create(:book, library: library, relative_path: "guide.pdf", format: "pdf", status: "ready", title: "Guide")
