@@ -22,7 +22,7 @@ RSpec.describe "API v1 read statuses" do
         schema "$ref" => "#/components/schemas/ReadStatus"
         before { create(:read_status, user: user, book: book, status: :reading) }
 
-        run_test! { |response| expect(response.parsed_body).to include("book_id" => book.id, "status" => "reading", "finished_at" => nil) }
+        run_test! { |response| expect(response.parsed_body).to include("book_id" => book.id, "status" => "reading", "source" => "manual", "finished_at" => nil) }
       end
 
       response "401", "missing or invalid token" do

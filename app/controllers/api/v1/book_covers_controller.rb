@@ -5,6 +5,12 @@ module Api
       before_action :require_admin
       before_action :set_book
 
+      # The cover of the book file again, read in the background.
+      def create
+        @book.reset_cover
+        render "api/v1/books/show", status: :accepted
+      end
+
       # Nothing is saved unless the image passes Book's cover validations.
       def update
         upload = params[:cover]

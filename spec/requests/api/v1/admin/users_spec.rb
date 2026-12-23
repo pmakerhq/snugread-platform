@@ -240,5 +240,57 @@ RSpec.describe "API v1 admin users" do
       end
     end
   end
+
+  path "/api/v1/admin/users/{user_id}/invitation_link" do
+    parameter name: :user_id, in: :path, schema: { type: :integer, format: :int64 }
+    let(:member) { User.invite(email_address: "member@example.com", role: "member") }
+    let(:user_id) { member.id }
+
+    post "Create a new invitation link" do
+      operationId "createUserInvitationLink"
+      tags "Administration: users"
+      description "For an invited user whose link expired or was lost. Only until they first sign in. Nothing is emailed."
+      produces "application/json"
+      security [ { bearer: [] } ]
+
+      response "201", "the user and the new link" do
+        schema "$ref" => "#/components/schemas/AdminUserInvitation"
+        before { travel_to(8.days.ago) { member } }
+
+        run_test! do |response|
+          expect(User.find_by_invitation_token(response.parsed_body["invitation_url"][%r{/invitations/(.+)\z}, 1])).to eq(member)
+          expect(response.headers["Cache-Control"]).to include("no-store")
+        end
+      end
+
+      include_context "with refusals of non-admins"
+
+      response "404", "unknown or disabled user" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        before { member.disable! }
+
+        run_test!
+      end
+
+      response "409", "the user already signed in (`already_joined`): the link would let an admin choose their password" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        before { create(:session, user: member) }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("already_joined")
+          expect(response.body).not_to include("/invitations/")
+        end
+      end
+
+      it "refuses whatever trace of a sign-in is left", :aggregate_failures do
+        [ -> { _1.update!(onboarded_at: Time.current) }, -> { _1.update!(magic_link_consumed_at: Time.current) },
+          -> { ApiToken.generate(user: _1, name: "old").first.revoke! } ].each_with_index do |trace, index|
+          joined = User.invite(email_address: "joined#{index}@example.com", role: "member").tap(&trace)
+          post "/api/v1/admin/users/#{joined.id}/invitation_link", headers: { "Authorization" => self.Authorization }
+          expect(response).to have_http_status(:conflict)
+        end
+      end
+    end
+  end
 end
 # rubocop:enable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/VariableName, RSpec/MultipleMemoizedHelpers

@@ -30,8 +30,8 @@ RSpec.describe "API v1 problem files", :backup_root, :library_roots do
         run_test! do |response|
           files = response.parsed_body["data"].index_by { _1["id"] }
           expect(files.keys).to contain_exactly(id, pdf.id)
-          expect(files[id]).to include("relative_path" => "bad.epub", "detail" => "Zip::Error: truncated", "repairable" => false)
-          expect(files[pdf.id]).to include("detail" => nil, "repairable" => true, "reason" => /damaged/)
+          expect(files[id]).to include("relative_path" => "bad.epub", "detail" => "Zip::Error: truncated", "reason_code" => nil, "repairable" => false)
+          expect(files[pdf.id]).to include("detail" => nil, "repairable" => true, "reason" => /damaged/, "reason_code" => "pdf_malformed")
           expect(response.body).not_to include(library.path)
         end
       end

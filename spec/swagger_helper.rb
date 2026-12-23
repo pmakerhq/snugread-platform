@@ -80,7 +80,17 @@ RSpec.configure do |config|
           SyncMeta: {
             type: :object, required: %w[ next_cursor per_page server_time ],
             properties: { next_cursor: { type: :string, nullable: true, description: 'Null on the last page' }, per_page: { type: :integer },
-                          server_time: { type: :string, format: 'date-time' } }
+                          server_time: { type: :string, format: 'date-time', description: 'The next `updated_since`. A few seconds in the past, so that no change is missed: ' \
+                                                                                          'the latest records can be listed again, unchanged.' } }
+          },
+          ServerInfo: {
+            type: :object, required: %w[ can_send_email max_upload_size upload_formats finished_percentage ],
+            properties: {
+              can_send_email: { type: :boolean, description: 'Whether magic links and invitations can be emailed' },
+              max_upload_size: { type: :integer, format: :int64, description: 'Largest book file accepted, in bytes' },
+              upload_formats: { type: :array, items: { '$ref' => '#/components/schemas/BookFormat' }, description: 'Detected from the content of the file' },
+              finished_percentage: { type: :number, format: :double, minimum: 0, maximum: 1, description: 'Progress `percentage` from which the server marks a book as `read`' }
+            }
           },
           User: {
             type: :object, required: %w[ id email_address role locale automatic_locale ],
@@ -186,7 +196,7 @@ RSpec.configure do |config|
             properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, position: { type: :number, format: :double, nullable: true } }
           },
           BookCover: {
-            type: :object, required: %w[ full_url thumb_url ],
+            type: :object, required: %w[ full_url thumb_url ], description: 'The URLs change when the image does: a client can keep it as long as they stay the same.',
             properties: { full_url: { type: :string }, thumb_url: { type: :string } }
           },
           BookMetadataField: { type: :string, enum: %w[ title sort_title authors series series_position language publisher published_on isbn description tags cover ] },
@@ -259,9 +269,11 @@ RSpec.configure do |config|
             properties: { accepted_book_ids: ids, refused_book_ids: ids.merge(description: 'Still in the queue: their values could not be saved') }
           },
           ProblemFile: {
-            type: :object, required: %w[ id book relative_path writable reason detail repairable analyzed_at ],
+            type: :object, required: %w[ id book relative_path writable reason reason_code detail repairable analyzed_at ],
             properties: { id: { type: :integer, format: :int64, description: 'The id of the book' } }.merge(book_file,
-              reason: { type: :string, nullable: true }, detail: { type: :string, nullable: true, description: 'Technical detail, when the reason is a generic one' },
+              reason: { type: :string, nullable: true, description: 'In the language of the user' },
+              reason_code: { type: :string, nullable: true, example: 'pdf_malformed', description: 'Stable key of the reason; null for an unexpected error. New ones may appear.' },
+              detail: { type: :string, nullable: true, description: 'Technical detail, when the reason is a generic one' },
               repairable: { type: :boolean, description: 'A damaged PDF that can be repaired' }, analyzed_at: { type: :string, format: 'date-time', nullable: true })
           },
           ProblemFileList: list_of.call('ProblemFile'),
@@ -519,10 +531,13 @@ RSpec.configure do |config|
             properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
           },
           AdminSettings: {
-            type: :object, required: %w[ ai_identification write_corrections ai_backend public_url ],
+            type: :object, required: %w[ ai_identification write_corrections ai_backend identification_sources automatic_identification public_url ],
             properties: {
               ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
               ai_backend: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AiBackend' } ], description: 'Configured on the server. Null: AI identification cannot be turned on.' },
+              identification_sources: { type: :array, items: { type: :string, enum: %w[ isbn_text isbn_barcode ocr cover_match open_library google_books bnf ai ] },
+                                        description: 'What can identify a book on this server' },
+              automatic_identification: { type: :boolean, description: 'Used after each import; otherwise only when an admin asks' },
               public_url: { type: :string, nullable: true, description: 'Public address configured on the server' }
             }
           },
@@ -675,6 +690,7 @@ RSpec.configure do |config|
                          '`updated_at`; a read status has every field except `deleted`.',
             properties: {
               book_id: { type: :integer, format: :int64 }, status: { '$ref' => '#/components/schemas/ReadStatusValue' },
+              source: { type: :string, enum: ReadStatus.sources.keys, description: '`manual` when the user chose the status, `automatic` when reading progress set it' },
               finished_at: { type: :string, format: 'date-time', nullable: true, description: 'Set while the status is `read`' },
               updated_at: { type: :string, format: 'date-time' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }

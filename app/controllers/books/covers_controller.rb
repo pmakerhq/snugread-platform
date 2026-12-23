@@ -6,9 +6,7 @@ module Books
     # An uploaded image, or source=file to take the cover from the book file again.
     def update
       if params[:source] == "file"
-        @book.unlock_metadata("cover")
-        @book.save!
-        BookAnalysisJob.perform_later(@book)
+        @book.reset_cover
         redirect_to edit_book_path(@book), notice: t(".from_file")
       else
         replace_cover

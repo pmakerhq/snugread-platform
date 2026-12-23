@@ -24,6 +24,7 @@ fr:
   api:
     errors:
       admins_only: Réservé aux administrateurs
+      already_joined: Cet utilisateur a déjà rejoint le serveur
       file_unavailable: Fichier indisponible
       forbidden: Accès refusé
       invalid_cursor: Curseur invalide

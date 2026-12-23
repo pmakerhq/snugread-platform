@@ -846,6 +846,55 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/users/{user_id}/invitation_link":
+    parameters:
+    - name: user_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    post:
+      summary: Create a new invitation link
+      operationId: createUserInvitationLink
+      tags:
+      - 'Administration: users'
+      description: For an invited user whose link expired or was lost. Only until
+        they first sign in. Nothing is emailed.
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: the user and the new link
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminUserInvitation"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '409':
+          description: 'the user already signed in (`already_joined`): the link would
+            let an admin choose their password'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/api_tokens":
     get:
       summary: List the current user's API tokens
@@ -1662,7 +1711,7 @@ paths:
         required: true
       responses:
         '200':
-          description: the book with its new cover
+          description: the book with its new cover, at a new URL
           content:
             application/json:
               schema:
@@ -1703,6 +1752,48 @@ paths:
                   type: string
                   format: binary
         required: true
+    post:
+      summary: Take the cover from the book file again
+      operationId: resetBookCover
+      tags:
+      - Books
+      description: 'Admins only. The cover is unlocked and the file is read in the
+        background: the cover of the book changes once `updated_at` does. A file without
+        a cover leaves the current one.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '202':
+          description: queued; the book still has its current cover
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Book"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
     delete:
       summary: Remove the cover
       operationId: deleteBookCover
@@ -4681,6 +4772,22 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/server":
+    get:
+      summary: What this server accepts and can do
+      operationId: getServer
+      tags:
+      - Server
+      description: Open to clients without a token, so that a sign-in screen can use
+        it.
+      security: []
+      responses:
+        '200':
+          description: the server
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ServerInfo"
   "/api/v1/session":
     post:
       summary: Sign in with an email address and a password
@@ -5060,6 +5167,35 @@ components:
         server_time:
           type: string
           format: date-time
+          description: 'The next `updated_since`. A few seconds in the past, so that
+            no change is missed: the latest records can be listed again, unchanged.'
+    ServerInfo:
+      type: object
+      required:
+      - can_send_email
+      - max_upload_size
+      - upload_formats
+      - finished_percentage
+      properties:
+        can_send_email:
+          type: boolean
+          description: Whether magic links and invitations can be emailed
+        max_upload_size:
+          type: integer
+          format: int64
+          description: Largest book file accepted, in bytes
+        upload_formats:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookFormat"
+          description: Detected from the content of the file
+        finished_percentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+          description: Progress `percentage` from which the server marks a book as
+            `read`
     User:
       type: object
       required:
@@ -5434,6 +5570,8 @@ components:
       required:
       - full_url
       - thumb_url
+      description: 'The URLs change when the image does: a client can keep it as long
+        as they stay the same.'
       properties:
         full_url:
           type: string
@@ -5784,6 +5922,7 @@ components:
       - relative_path
       - writable
       - reason
+      - reason_code
       - detail
       - repairable
       - analyzed_at
@@ -5804,6 +5943,13 @@ components:
         reason:
           type: string
           nullable: true
+          description: In the language of the user
+        reason_code:
+          type: string
+          nullable: true
+          example: pdf_malformed
+          description: Stable key of the reason; null for an unexpected error. New
+            ones may appear.
         detail:
           type: string
           nullable: true
@@ -6852,6 +6998,8 @@ components:
       - ai_identification
       - write_corrections
       - ai_backend
+      - identification_sources
+      - automatic_identification
       - public_url
       properties:
         ai_identification:
@@ -6865,6 +7013,23 @@ components:
           - "$ref": "#/components/schemas/AiBackend"
           description: 'Configured on the server. Null: AI identification cannot be
             turned on.'
+        identification_sources:
+          type: array
+          items:
+            type: string
+            enum:
+            - isbn_text
+            - isbn_barcode
+            - ocr
+            - cover_match
+            - open_library
+            - google_books
+            - bnf
+            - ai
+          description: What can identify a book on this server
+        automatic_identification:
+          type: boolean
+          description: Used after each import; otherwise only when an admin asks
         public_url:
           type: string
           nullable: true
@@ -7455,6 +7620,13 @@ components:
           format: int64
         status:
           "$ref": "#/components/schemas/ReadStatusValue"
+        source:
+          type: string
+          enum:
+          - manual
+          - automatic
+          description: "`manual` when the user chose the status, `automatic` when
+            reading progress set it"
         finished_at:
           type: string
           format: date-time

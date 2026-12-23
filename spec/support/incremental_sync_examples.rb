@@ -36,6 +36,16 @@ RSpec.shared_examples "an incremental sync list" do |of_a_book: true|
     expect(sync(updated_since: Time.current.iso8601(6))["data"]).to be_empty
   end
 
+  it "lists a record written before a sync but committed after it, then the same record again", :aggregate_failures do
+    since = sync.dig("meta", "server_time")
+    record = create_record.call(token_user)
+    record.update_columns(updated_at: 5.seconds.ago)
+
+    first = sync(updated_since: since)
+    expect(first["data"].pluck(key)).to eq([ key_of(record) ])
+    expect(sync(updated_since: first.dig("meta", "server_time"))["data"]).to eq(first["data"])
+  end
+
   it "pages through updates and deletions without a gap or a repeat" do
     records = Array.new(5) { create_record.call(token_user) }
     records.values_at(0, 3).each(&:destroy!)

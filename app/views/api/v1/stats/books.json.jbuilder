@@ -6,7 +6,7 @@ json.data @books do |book|
     json.name book_author.author.name
     json.role book_author.role
   end
-  json.cover book.cover.attached? ? { full_url: cover_api_v1_book_url(book), thumb_url: cover_api_v1_book_url(book, size: "thumb") } : nil
+  json.partial! "api/v1/shared/cover", book: book
   json.seconds book.seconds.to_i
 end
 json.partial! "api/v1/shared/pagination", pagy: @pagy
