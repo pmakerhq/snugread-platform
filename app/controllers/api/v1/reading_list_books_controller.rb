@@ -9,7 +9,7 @@ module Api
       # Adds the book, or moves it when it is already in the list.
       def update
         position = params[:position]
-        return render_error :unprocessable_content, "unprocessable", "position must be an integer" unless position.nil? || position.is_a?(Integer)
+        return render_error :unprocessable_content, "unprocessable", I18n.t("api.errors.invalid_position") unless position.nil? || position.is_a?(Integer)
 
         # A removed book stays in the lists it is in, and can still move.
         book = @reading_list.books.find_by(id: params[:book_id]) || Book.browsable.find(params[:book_id])

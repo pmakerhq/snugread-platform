@@ -1,0 +1,30 @@
+---
+fr:
+  activerecord:
+    models:
+      annotation: Surlignage
+      api_token: Jeton d’API
+      book: Livre
+      bookmark: Marque-page
+      collection: Collection
+      collection_book: Livre de la collection
+      library: Bibliothèque
+      read_status: Statut de lecture
+      reading_list: Liste de lecture
+      reading_list_item: Livre de la liste de lecture
+      reading_progress: Progression de lecture
+  api:
+    errors:
+      file_unavailable: Fichier indisponible
+      forbidden: Accès refusé
+      invalid_cursor: Curseur invalide
+      invalid_position: position doit être un nombre entier
+      invalid_size: size doit être thumb ou full
+      invalid_updated_since: updated_since doit être une date ISO 8601 qui n’est pas dans le futur
+      malformed_json: Corps JSON mal formé
+      missing_parameter: 'paramètre absent, vide ou invalide : %{name}'
+      no_cover: Ce livre n’a pas de couverture
+      not_found: 'Introuvable : %{model}'
+      rate_limited: Trop de requêtes
+      record: élément
+      unknown_route: Route inconnue

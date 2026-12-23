@@ -37,6 +37,29 @@ RSpec.describe "API v1 me" do
     end
   end
 
+  describe "language" do
+    let(:headers) { { "Authorization" => "Bearer #{ApiToken.generate(user: user, name: "spec").last}" } }
+    let(:user) { create(:user, locale: "fr") }
+
+    it "is the user's, in errors raised by the action too", :aggregate_failures do
+      get "/api/v1/me", headers: headers.merge("Accept-Language" => "en")
+      expect(response.parsed_body["locale"]).to eq("fr")
+      get "/api/v1/books/0", headers: headers
+      expect(response.parsed_body.dig("error", "message")).to eq("Introuvable : Livre")
+      post "/api/v1/highlights", params: { book_id: create(:book, status: "ready").id, text: "" }, headers: headers, as: :json
+      expect(response.parsed_body.dig("error", "details", "text")).to eq([ I18n.t("errors.messages.blank", locale: :fr) ])
+      expect(I18n.locale).to eq(:en)
+    end
+
+    it "follows Accept-Language, then the default, when the user chose none", :aggregate_failures do
+      user.update!(locale: nil)
+      get "/api/v1/me", headers: headers.merge("Accept-Language" => "fr-CA,en;q=0.5")
+      expect(response.parsed_body["locale"]).to eq("fr")
+      get "/api/v1/me", headers: headers
+      expect(response.parsed_body["locale"]).to eq("en")
+    end
+  end
+
   describe "authentication failures" do
     let(:user) { create(:user) }
     let!(:token_and_plaintext) { ApiToken.generate(user: user, name: "spec") }

@@ -34,7 +34,7 @@ module Api
 
       def download
         path = @book.readable_path
-        return render_error :not_found, "not_found", "File not available" unless path
+        return render_error :not_found, "not_found", I18n.t("api.errors.file_unavailable") unless path
 
         return unless stale?(etag: @book.checksum)
 
@@ -42,12 +42,12 @@ module Api
       end
 
       def cover
-        return render_error :not_found, "not_found", "Book has no cover" unless @book.cover.attached?
+        return render_error :not_found, "not_found", I18n.t("api.errors.no_cover") unless @book.cover.attached?
 
         target = case params[:size].presence || "full"
         when "full" then @book.cover
         when "thumb" then @book.cover.variant(:thumb)
-        else return render_error :unprocessable_content, "unprocessable", "size must be thumb or full"
+        else return render_error :unprocessable_content, "unprocessable", I18n.t("api.errors.invalid_size")
         end
         expires_in 1.day
         redirect_to rails_storage_proxy_url(target), allow_other_host: true
@@ -62,7 +62,7 @@ module Api
           scope = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).order(:updated_at, :id)
           scope = scope.where(library_id: params[:library_id]) if params[:library_id].present?
           if (since = updated_since)
-            scope.where(Book.arel_table[:updated_at].gt(since))
+            scope.changed_since(since)
           else
             scope.ready.where(removed_at: nil)
           end

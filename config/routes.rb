@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   resource :magic_link, only: %i[ new create ]
   get "magic_link/:token", to: "magic_links#show", as: :magic_link_token
   post "magic_link/:token", to: "magic_links#update"
+  get "native_sign_in/:token", to: "native_sign_ins#show", as: :native_sign_in
+  post "native_sign_in/:token", to: "native_sign_ins#update"
   resource :account, only: %i[ edit update ]
   resource :reader_settings, only: :update
   resources :passwords, param: :token, only: %i[ new create edit update ]
@@ -32,6 +34,10 @@ Rails.application.routes.draw do
 
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
+      resource :session, only: %i[ create destroy ]
+      resource :magic_link, only: :create do
+        post :exchange
+      end
       get "me", to: "me#show"
       resources :books, only: %i[ index show ] do
         member do

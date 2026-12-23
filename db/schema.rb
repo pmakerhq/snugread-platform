@@ -233,11 +233,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
   end
 
   create_table "deletions", force: :cascade do |t|
-    t.integer "user_id", null: false
+    t.integer "user_id"
+    t.bigint "library_id"
     t.string "record_type", null: false
     t.bigint "record_id", null: false
     t.datetime "deleted_at", null: false
-    t.index ["user_id", "record_type", "deleted_at"], name: "index_deletions_on_user_id_and_record_type_and_deleted_at"
+    t.index ["record_type", "deleted_at"], name: "index_deletions_on_record_type_and_deleted_at"
     t.index ["user_id", "record_type", "record_id"], name: "index_deletions_on_user_id_and_record_type_and_record_id", unique: true
   end
 

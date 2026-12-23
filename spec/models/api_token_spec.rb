@@ -26,6 +26,14 @@ RSpec.describe ApiToken do
   it { is_expected.to belong_to(:user) }
   it { is_expected.to validate_presence_of(:name) }
 
+  it "limits the name to 100 characters, without blocking the revocation of an older token" do
+    expect(build(:api_token, name: "x" * 101)).not_to be_valid
+    token = create(:api_token)
+    token.update_column(:name, "x" * 101)
+    token.revoke!
+    expect(token.reload).to be_revoked
+  end
+
   describe ".generate" do
     it "returns the record and a prefixed plaintext matching the stored SHA-256 digest" do
       user = create(:user)
