@@ -3,6 +3,7 @@ require "swagger_helper"
 RSpec.describe "API v1 me" do
   path "/api/v1/me" do
     get "Current user" do
+      operationId "getCurrentUser"
       tags "Account"
       produces "application/json"
       security [ { bearer: [] } ]
@@ -12,8 +13,7 @@ RSpec.describe "API v1 me" do
       let(:Authorization) { "Bearer #{plaintext}" } # rubocop:disable RSpec/VariableName
 
       response "200", "the user behind the token" do
-        schema type: :object, required: %w[ id email_address role locale ],
-          properties: { id: { type: :integer }, email_address: { type: :string }, role: { type: :string }, locale: { type: :string } }
+        schema "$ref" => "#/components/schemas/User"
 
         run_test! do |response|
           expect(JSON.parse(response.body)).to eq("id" => user.id, "email_address" => user.email_address, "role" => "admin", "locale" => "en")
@@ -26,7 +26,7 @@ RSpec.describe "API v1 me" do
       end
 
       response "401", "missing, malformed, unknown or revoked token, or disabled user" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:Authorization) { "Bearer unknown" } # rubocop:disable RSpec/VariableName
 
         run_test! do |response|

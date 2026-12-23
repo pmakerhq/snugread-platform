@@ -19,26 +19,9 @@ RSpec.describe "API v1 books", :library_roots do
     record.cover.attach(io: StringIO.new(EpubBuilder::PNG), filename: "cover.png", content_type: "image/png")
   end
 
-  book_schema = {
-    type: :object, required: %w[ id library_id title authors format download_url updated_at ],
-    properties: {
-      id: { type: :integer }, library_id: { type: :integer }, status: { type: :string, enum: %w[ pending ready failed missing ] },
-      title: { type: :string, nullable: true }, sort_title: { type: :string, nullable: true },
-      authors: { type: :array, items: { type: :object, properties: { id: { type: :integer }, name: { type: :string }, role: { type: :string } } } },
-      series: { type: :object, nullable: true, properties: { id: { type: :integer }, name: { type: :string }, position: { type: :number, nullable: true } } },
-      language: { type: :string, nullable: true }, publisher: { type: :string, nullable: true }, published_on: { type: :string, nullable: true },
-      isbn: { type: :string, nullable: true }, description: { type: :string, nullable: true }, subjects: { type: :array, items: { type: :string } },
-      format: { type: :string }, file_size: { type: :integer }, checksum: { type: :string },
-      page_count: { type: :integer, nullable: true }, word_count: { type: :integer, nullable: true },
-      cover: { type: :object, nullable: true, properties: { full_url: { type: :string }, thumb_url: { type: :string } } },
-      download_url: { type: :string }, created_at: { type: :string, format: "date-time" }, updated_at: { type: :string, format: "date-time" },
-      deleted: { type: :boolean, description: "Tombstone: only id, deleted, removed_at and updated_at are present" },
-      removed_at: { type: :string, format: "date-time" }
-    }
-  }
-
   path "/api/v1/books" do
     get "List books" do
+      operationId "listBooks"
       tags "Books"
       description <<~TEXT
         Without `updated_since`, only ready, non-removed books are listed. With it, every book changed after that time is listed:
@@ -47,10 +30,10 @@ RSpec.describe "API v1 books", :library_roots do
       TEXT
       produces "application/json"
       security [ { bearer: [] } ]
-      parameter name: :updated_since, in: :query, type: :string, format: "date-time", required: false
+      parameter name: :updated_since, in: :query, schema: { type: :string, format: "date-time" }, required: false
       parameter name: :cursor, in: :query, type: :string, required: false, description: "Opaque, from meta.next_cursor"
       parameter name: :per_page, in: :query, type: :integer, required: false, description: "Default 100, clamped to 1..500"
-      parameter name: :library_id, in: :query, type: :integer, required: false
+      parameter name: :library_id, in: :query, schema: { type: :integer, format: :int64 }, required: false
       parameter name: :"If-None-Match", in: :header, type: :string, required: false, description: "ETag of a previous response"
 
       let(:"If-None-Match") { nil }
@@ -60,11 +43,7 @@ RSpec.describe "API v1 books", :library_roots do
       let(:library_id) { nil }
 
       response "200", "a page of books" do
-        schema type: :object, required: %w[ data meta ], properties: {
-          data: { type: :array, items: book_schema },
-          meta: { type: :object, required: %w[ next_cursor per_page server_time ],
-                  properties: { next_cursor: { type: :string, nullable: true }, per_page: { type: :integer }, server_time: { type: :string, format: "date-time" } } }
-        }
+        schema "$ref" => "#/components/schemas/BookList"
 
         before { create(:book, library: library, status: "pending") }
 
@@ -88,14 +67,14 @@ RSpec.describe "API v1 books", :library_roots do
       end
 
       response "401", "missing or invalid token" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:Authorization) { "Bearer nope" } # rubocop:disable RSpec/VariableName
 
         run_test!
       end
 
       response "422", "invalid updated_since or cursor" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:updated_since) { "yesterday-ish" }
 
         run_test! do |response|
@@ -108,7 +87,7 @@ RSpec.describe "API v1 books", :library_roots do
       end
 
       response "429", "rate limited (600 per minute)" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
 
         before { allow(Api::V1::BooksController.cache_store).to receive(:increment).and_return(601) }
 
@@ -206,35 +185,40 @@ RSpec.describe "API v1 books", :library_roots do
 
   path "/api/v1/books/{id}" do
     get "Show a book" do
+      operationId "getBook"
       tags "Books"
       produces "application/json"
       security [ { bearer: [] } ]
-      parameter name: :id, in: :path, type: :integer
+      parameter name: :id, in: :path, schema: { type: :integer, format: :int64 }
 
       let(:id) { book.id }
 
-      response "200", "the book" do
-        schema book_schema
+      response "200", "the book, or a tombstone once removed" do
+        schema "$ref" => "#/components/schemas/Book"
 
-        run_test! { |response| expect(response.parsed_body["id"]).to eq(book.id) }
+        run_test! do |response|
+          expect(response.parsed_body["id"]).to eq(book.id)
+          documented = RSpec.configuration.openapi_specs.dig("v1/swagger.yaml", :components, :schemas, :Book, :properties).keys.map(&:to_s)
+          expect(response.parsed_body.keys).to match_array(documented - %w[ deleted removed_at ])
+        end
       end
 
-      response "200", "a removed book is a tombstone" do
-        schema type: :object, required: %w[ id deleted removed_at updated_at ]
+      response "200", "a removed book is a tombstone", document: false do
+        schema "$ref" => "#/components/schemas/Book"
         before { Book.where(id: book.id).update_all(status: "missing", removed_at: Time.current) }
 
-        run_test! { |response| expect(response.parsed_body).to include("id" => book.id, "deleted" => true) }
+        run_test! { |response| expect(response.parsed_body).to match("id" => book.id, "deleted" => true, "removed_at" => String, "updated_at" => String) }
       end
 
       response "404", "unknown id" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:id) { 0 }
 
         run_test!
       end
 
       response "401", "missing or invalid token" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:Authorization) { "Bearer nope" } # rubocop:disable RSpec/VariableName
 
         run_test!
@@ -242,19 +226,24 @@ RSpec.describe "API v1 books", :library_roots do
     end
   end
 
+  # Set as raw content: rswag validates a response `schema` by parsing the body as JSON.
+  binary = { "*/*" => { schema: { type: :string, format: :binary } } }
+
   path "/api/v1/books/{id}/download" do
     get "Download the original file" do
+      operationId "downloadBook"
       tags "Books"
       description "Streams the original file; supports `Range` requests. Rate limited to 60 per minute."
-      produces "application/epub+zip", "application/pdf", "application/json"
+      produces "application/json"
       security [ { bearer: [] } ]
-      parameter name: :id, in: :path, type: :integer
+      parameter name: :id, in: :path, schema: { type: :integer, format: :int64 }
       parameter name: :Range, in: :header, type: :string, required: false
 
       let(:id) { book.id }
       let(:Range) { nil } # rubocop:disable RSpec/VariableName
 
       response "200", "the file" do
+        metadata[:response][:content] = binary
         run_test! do |response|
           expect(response.headers["Content-Type"]).to start_with("application/epub+zip")
           expect(response.headers["Content-Length"].to_i).to eq(File.size(book.absolute_path))
@@ -265,6 +254,7 @@ RSpec.describe "API v1 books", :library_roots do
       end
 
       response "206", "a byte range" do
+        metadata[:response][:content] = binary
         let(:Range) { "bytes=0-9" } # rubocop:disable RSpec/VariableName
 
         run_test! do |response|
@@ -273,8 +263,15 @@ RSpec.describe "API v1 books", :library_roots do
         end
       end
 
+      response "401", "missing or invalid token" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:Authorization) { "Bearer nope" } # rubocop:disable RSpec/VariableName
+
+        run_test!
+      end
+
       response "404", "removed, or file missing on disk" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
 
         before { FileUtils.rm(book.absolute_path) }
 
@@ -291,7 +288,7 @@ RSpec.describe "API v1 books", :library_roots do
       end
 
       response "429", "rate limited (60 per minute)" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
 
         before { allow(Api::V1::BooksController.cache_store).to receive(:increment).and_return(61) }
 
@@ -302,16 +299,18 @@ RSpec.describe "API v1 books", :library_roots do
 
   path "/api/v1/books/{id}/cover" do
     get "Cover image" do
+      operationId "getBookCover"
       tags "Books"
       description "Redirects (302) to a signed image URL; cacheable for a day."
+      produces "application/json"
       security [ { bearer: [] } ]
-      parameter name: :id, in: :path, type: :integer
-      parameter name: :size, in: :query, type: :string, enum: %w[ full thumb ], required: false
+      parameter name: :id, in: :path, schema: { type: :integer, format: :int64 }
+      parameter name: :size, in: :query, schema: { type: :string, enum: %w[ full thumb ] }, required: false, description: "Default full"
 
       let(:id) { book.id }
       let(:size) { nil }
 
-      response "302", "redirect to the full image" do
+      response "302", "redirect to the image" do
         before { create_cover(book) }
 
         run_test! do |response|
@@ -320,7 +319,7 @@ RSpec.describe "API v1 books", :library_roots do
         end
       end
 
-      response "302", "redirect to the thumbnail" do
+      response "302", "redirect to the thumbnail", document: false do
         let(:size) { "thumb" }
 
         before { create_cover(book) }
@@ -328,14 +327,21 @@ RSpec.describe "API v1 books", :library_roots do
         run_test! { |response| expect(response.location).to include("/rails/active_storage/representations/proxy/") }
       end
 
+      response "401", "missing or invalid token" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:Authorization) { "Bearer nope" } # rubocop:disable RSpec/VariableName
+
+        run_test!
+      end
+
       response "404", "the book has no cover" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
 
         run_test!
       end
 
       response "422", "unknown size" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:size) { "huge" }
 
         before { create_cover(book) }

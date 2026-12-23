@@ -190,12 +190,13 @@ detailed GitHub issue in the `v1` milestone: read it before implementing, one br
 and one pull request per issue.
 
 ## Out of scope (for now)
-- Everything listed as out of scope in `docs/v1.md` (OPDS, device sync, mobile apps,
-  format conversion, send by email…). Do not build or propose anything about them.
+- Everything listed as out of scope in `docs/v1.md` (OPDS, device sync, send by
+  email…). Do not build or propose anything about them.
 - No proposals for future phases: stick to the V1 specification.
 
 ## API
-- REST JSON: book list (pagination, filter by update date), download, cover, progress.
+- REST JSON: book list (pagination, filter by update date), download, cover, progress,
+  libraries, reader settings.
 - Progress stored in Readium Locator format.
 - Best practices:
   - Versioned namespace: `Api::V1`, routes `/api/v1/...`, dedicated controllers
