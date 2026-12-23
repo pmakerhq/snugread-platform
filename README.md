@@ -127,6 +127,11 @@ Upgrading from 0.3.1 or earlier:
   When it is on, corrections found before it was turned on are written into the files once (EPUB, CBZ and
   PDF in writable libraries, original backed up first). Turning it on later does the same.
 
+Upgrading from 0.3.5 or earlier:
+
+- MOBI and AZW3 books, imported until now with a wrong title and without author or cover, are analyzed again
+  in the background. Fields you edited are kept.
+
 In managed and writable libraries, books that end up better identified are then moved to their place in
 the folder tree. Expect some background activity, and requests to the online catalogues, after the first
 start.

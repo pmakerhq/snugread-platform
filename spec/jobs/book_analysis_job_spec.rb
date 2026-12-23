@@ -280,6 +280,59 @@ RSpec.describe BookAnalysisJob, :library_roots do
       end
     end
 
+    describe "MOBI and AZW3 books read at the wrong offsets before" do
+      def garbage_book(name, **attributes)
+        epub_book(name, format: File.extname(name).delete(".")) { |path| Snugread::SampleBooks.mobi(path, title: "The Gate of Vale", authors: [ "Bastien Roy" ], language: nil) }
+          .tap { _1.update!(status: :ready, title: "\u0002", language: "de", metadata_sources: { "title" => "file", "language" => "file" }, **attributes) }
+      end
+
+      it "analyzes ready and malformed books again, and no other" do
+        ready = garbage_book("ready.mobi")
+        malformed = garbage_book("malformed.azw3", status: :failed, error_message: "extractors.errors.mobi_malformed")
+        garbage_book("drm.mobi", status: :failed, error_message: "extractors.errors.drm_protected")
+        garbage_book("removed.mobi", removed_at: Time.current)
+        create(:book, library:, relative_path: "other.epub", status: :ready)
+
+        expect { described_class.reanalyze_mobi_books }.to have_enqueued_job(described_class).exactly(:twice)
+        expect([ ready, malformed ].map { _1.reload.status }).to eq(%w[ready pending])
+
+        perform_enqueued_jobs(only: described_class)
+        [ ready, malformed ].each do |book|
+          expect(book.reload).to have_attributes(status: "ready", title: "The Gate of Vale", language: "en", error_message: nil)
+          expect(book.authors.map(&:name)).to eq([ "Bastien Roy" ])
+          expect(book.cover).to be_attached
+        end
+      end
+
+      it "looks the repaired books up online again, unless a user set their title and authors" do
+        ready = garbage_book("ready.mobi", enriched_at: 1.day.ago)
+        malformed = garbage_book("malformed.azw3", enriched_at: 1.day.ago, status: :failed, error_message: "extractors.errors.mobi_malformed")
+        retitled = garbage_book("retitled.mobi", enriched_at: 1.day.ago, title: "Mine", locked_fields: %w[title], metadata_sources: { "title" => "user" })
+        edited = garbage_book("edited.mobi", enriched_at: 1.day.ago, title: "Mine", locked_fields: %w[title authors],
+                                             metadata_sources: { "title" => "user", "authors" => "user" })
+
+        described_class.reanalyze_mobi_books
+        perform_enqueued_jobs(only: described_class)
+        [ ready, malformed, retitled ].each { expect(MetadataEnrichmentJob).to have_been_enqueued.with(_1.id) }
+        expect(MetadataEnrichmentJob).not_to have_been_enqueued.with(edited.id)
+      end
+
+      it "drops a wrong language the file does not declare, and keeps what a user edited" do
+        silent = garbage_book("silent.mobi")
+        bytes = File.binread(silent.absolute_path)
+        bytes[bytes.byteslice(78, 4).unpack1("N") + 0x5C, 4] = [ 0 ].pack("N")
+        File.binwrite(silent.absolute_path, bytes)
+        edited = garbage_book("edited.mobi", title: "Mine", language: "fr", locked_fields: %w[title language authors cover],
+                                             metadata_sources: { "title" => "user", "language" => "user", "authors" => "user", "cover" => "user" })
+
+        described_class.reanalyze_mobi_books
+        perform_enqueued_jobs(only: described_class)
+        expect(silent.reload).to have_attributes(title: "The Gate of Vale", language: nil)
+        expect(edited.reload).to have_attributes(title: "Mine", language: "fr", authors: [], publisher: "Snug Press")
+        expect(edited.cover).not_to be_attached
+      end
+    end
+
     it "fails a DRM protected MOBI" do
       book = epub_book("drm.mobi", format: "mobi") { |path| Snugread::SampleBooks.mobi(path, encryption: 2) }
 
