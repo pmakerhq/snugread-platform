@@ -8,7 +8,7 @@ en:
             book:
               not_reflowable: does not support highlights (only EPUB, MOBI and AZW3 do)
             locator:
-              missing_range: must have a CFI range
+              missing_range: must have a CFI range, or an href and a progression
               not_an_object: must be an object
               too_large: is too large (10 KB maximum)
   annotations:

@@ -4,10 +4,7 @@ module Api
       include BookListing
 
       def index
-        I18n.with_locale(Current.user.locale.presence || I18n.default_locale) do
-          @shelves = SmartShelf.all
-          render :index
-        end
+        @shelves = SmartShelf.all
       end
 
       def books
