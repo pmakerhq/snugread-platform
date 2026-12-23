@@ -34,6 +34,7 @@ en:
       clear: Clear selection
       label: Actions on selected books
       more: More
+      range_hint: Hold Shift and click to select a range, or press Shift with the up or down arrow.
       select_all:
         one: Select the %{count} book on this page
         other: Select all %{count} books on this page

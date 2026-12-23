@@ -37,6 +37,7 @@ fr:
       empty_title: Aucune bibliothèque pour le moment
       empty_user: Demandez à un administrateur de créer une bibliothèque.
     library:
+      all_filters: Tous les filtres
       empty_text: Les livres apparaissent ici une fois trouvés par une analyse.
       empty_title: Aucun livre pour le moment
       rescan: Relancer l'analyse

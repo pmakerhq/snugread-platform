@@ -31,6 +31,14 @@ RSpec.describe "Book filters, saved filters and shelves", :library_roots, type: 
         expect(response.body).not_to include("Zorro")
       end
 
+      it "shows a removable chip for each bound, the years and the tag" do
+        french.tags << Tag.create!(name: "Classic")
+        french.update_columns(published_on: "1815-01-01")
+        get books_path, params: { added_since: "2020-01-01", added_until: Date.current.iso8601, published_from: 1800, published_to: 1820, tag_id: Tag.last.id }
+        expect(response.body).to include("Emma").and include("1 book").and include("Remove filter: Added until:")
+          .and include("Remove filter: Published from: 1800").and include("Remove filter: Published until: 1820").and include("Remove filter: Tag: Classic")
+      end
+
       it "shows the empty state with a way out" do
         get books_path, params: { language: "de" }
         expect(response.body).to include("No books match these filters").and include("Clear filters")

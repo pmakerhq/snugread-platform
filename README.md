@@ -48,7 +48,7 @@
   written into the files: the EPUB package, `ComicInfo.xml` in CBZ, the PDF Info dictionary. CBR is never
   rewritten. Values suggested by AI alone are never written.
 - **Organization**: series, authors, collections, ordered reading lists, read status (to read, reading,
-  read), saved filters and smart shelves.
+  read), filters (added dates, publication years, tag, format and more), saved filters and smart shelves.
 - **Search**: full-text search across book content and metadata (SQLite FTS5).
 - **Statistics**: reading activity over time, with CSV export.
 - **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their

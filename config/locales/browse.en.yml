@@ -37,6 +37,7 @@ en:
       empty_title: No library yet
       empty_user: Ask an administrator to create a library.
     library:
+      all_filters: All filters
       empty_text: Books appear here once a scan has found them.
       empty_title: No books yet
       rescan: Rescan now

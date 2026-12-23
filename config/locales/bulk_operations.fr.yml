@@ -34,6 +34,7 @@ fr:
       clear: Effacer la sélection
       label: Actions sur les livres sélectionnés
       more: Plus
+      range_hint: Maj + clic pour sélectionner une plage, ou Maj + flèche haut ou bas.
       select_all:
         one: Sélectionner le %{count} livre de cette page
         other: Sélectionner les %{count} livres de cette page

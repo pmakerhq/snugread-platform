@@ -19,14 +19,18 @@ fr:
       asc: Croissant
       chips:
         added_since: 'Ajouté depuis le : %{value}'
+        added_until: 'Ajouté jusqu’au : %{value}'
         author: 'Auteur : %{value}'
         formats: 'Format : %{value}'
         has_cover: 'Couverture : %{value}'
         language: 'Langue : %{value}'
         length: 'Durée : %{value}'
         library: 'Bibliothèque : %{value}'
+        published_from: 'Publié à partir de : %{value}'
+        published_to: 'Publié jusqu’en : %{value}'
         series: 'Série : %{value}'
         status: 'Statut : %{value}'
+        tag: 'Étiquette : %{value}'
       clear: Effacer les filtres
       cover_with: Avec couverture
       cover_without: Sans couverture
@@ -35,6 +39,7 @@ fr:
       empty_title: Aucun livre ne correspond à ces filtres
       fields:
         added_since: Ajouté depuis le
+        added_until: Ajouté jusqu’au
         author: Auteur
         cover: Couverture
         direction: Ordre
@@ -42,9 +47,12 @@ fr:
         language: Langue
         length: Durée de lecture
         library: Bibliothèque
+        published_from: Publié à partir de (année)
+        published_to: Publié jusqu’en (année)
         series: Série
         sort: Trier par
         status: Statut de lecture
+        tag: Étiquette
       filters: Filtres
       lengths:
         long: Long (plus de 6 heures)
@@ -54,8 +62,11 @@ fr:
       sorts:
         added: Ajouts récents
         author: Auteur
+        pages: Nombre de pages
+        published: Date de publication
         reading_time: Durée de lecture
         series: Série
+        size: Taille du fichier
         title: Titre
       stale: Certains filtres ne s’appliquent plus.
       title: Tous les livres

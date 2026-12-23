@@ -1,10 +1,11 @@
-<div class="relative" data-controller="checkbox-select-all bulk-selection" data-action="change->bulk-selection#update turbo:morph@document->bulk-selection#restore" <%= tag.attributes(data: values) %>>
+<div class="relative" data-controller="checkbox-select-all bulk-selection" data-action="change->bulk-selection#update mousedown->bulk-selection#keepTextUnselected click->bulk-selection#selectRange keydown->bulk-selection#extendByRow turbo:morph@document->bulk-selection#restore" <%= tag.attributes(data: values) %>>
   <div class="mb-4 flex flex-wrap items-center gap-x-6">
     <label class="sr-check">
       <input type="checkbox" data-checkbox-select-all-target="checkboxAll">
       <%= t("bulk_operations.bar.select_all", count: @count) %>
     </label>
     <p class="m-0 font-semibold text-ink-muted" role="status" aria-live="polite" data-bulk-selection-target="status"></p>
+    <p class="sr-help hidden pointer-fine:block"><%= t("bulk_operations.bar.range_hint") %></p>
   </div>
 
   <%= content %>

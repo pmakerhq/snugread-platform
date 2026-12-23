@@ -19,23 +19,31 @@ RSpec.describe "API v1 book filter", :library_roots do
       parameter name: :"library_ids[]", in: :query, schema: { type: :array, items: { type: :integer, format: :int64 } }, required: false
       parameter name: :author_id, in: :query, schema: { type: :integer, format: :int64 }, required: false
       parameter name: :series_id, in: :query, schema: { type: :integer, format: :int64 }, required: false
+      parameter name: :tag_id, in: :query, schema: { type: :integer, format: :int64 }, required: false
       parameter name: :language, in: :query, schema: { type: :string, maxLength: 20 }, required: false
       parameter name: :"formats[]", in: :query, schema: { type: :array, items: { "$ref" => "#/components/schemas/BookFormat" } }, required: false
       parameter name: :length, in: :query, schema: { "$ref" => "#/components/schemas/BookLength" }, required: false
       parameter name: :status, in: :query, schema: { "$ref" => "#/components/schemas/ReadStatusFilter" }, required: false
       parameter name: :has_cover, in: :query, schema: { type: :boolean }, required: false
       parameter name: :added_since, in: :query, schema: { type: :string, format: :date }, required: false
+      parameter name: :added_until, in: :query, schema: { type: :string, format: :date }, required: false, description: "Inclusive"
+      parameter name: :published_from, in: :query, schema: { type: :integer, minimum: 1, maximum: 9999 }, required: false, description: "Publication year, inclusive"
+      parameter name: :published_to, in: :query, schema: { type: :integer, minimum: 1, maximum: 9999 }, required: false, description: "Publication year, inclusive"
       parameter name: :sort, in: :query, schema: { "$ref" => "#/components/schemas/BookSort" }, required: false, description: "Default title"
       parameter name: :direction, in: :query, schema: { "$ref" => "#/components/schemas/SortDirection" }, required: false, description: "Default asc, desc for the added sort"
       let(:"library_ids[]") { nil }
       let(:author_id) { nil }
       let(:series_id) { nil }
+      let(:tag_id) { nil }
       let(:language) { nil }
       let(:"formats[]") { nil }
       let(:length) { nil }
       let(:status) { nil }
       let(:has_cover) { nil }
       let(:added_since) { nil }
+      let(:added_until) { nil }
+      let(:published_from) { nil }
+      let(:published_to) { nil }
       let(:sort) { nil }
       let(:direction) { nil }
       parameter name: :cursor, in: :query, type: :string, required: false, description: "Opaque, from meta.next_cursor"
@@ -58,7 +66,8 @@ RSpec.describe "API v1 book filter", :library_roots do
           create(:read_status, user: user, book: emma, status: "read")
           emma.update_columns(estimated_reading_minutes: 60)
           [ {}, { status: "read" }, { length: "short" }, { has_cover: false }, { has_cover: true }, { added_since: Date.tomorrow.iso8601 },
-            { library_ids: [ zorro.library_id ] }, { author_id: 0 }, { series_id: 0 }, { sort: "author", direction: "desc" },
+            { library_ids: [ zorro.library_id ] }, { author_id: 0 }, { series_id: 0 }, { tag_id: 0 },
+            { added_until: Date.yesterday.iso8601 }, { published_from: 1800 }, { published_to: 1900 }, { sort: "author", direction: "desc" },
             *BookFilter::SORTS.map { |sort| { sort: sort } } ].each do |criteria|
             get "/api/v1/books/filter", params: criteria, headers: headers
             expect(response.parsed_body["data"].pluck("id")).to eq(BookFilter.new(criteria).to_relation(user).map(&:id)), criteria.inspect

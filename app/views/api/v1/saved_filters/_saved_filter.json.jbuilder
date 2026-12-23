@@ -1,7 +1,8 @@
 filter = saved_filter.filter
 json.(saved_filter, :id, :name)
 json.filter do
-  json.(filter, :library_ids, :author_id, :series_id, :language, :formats, :length, :status, :has_cover, :added_since)
+  json.(filter, :library_ids, :author_id, :series_id, :tag_id, :language, :formats, :length, :status, :has_cover, :added_since,
+          :added_until, :published_from, :published_to)
   json.sort filter.effective_sort
   json.direction filter.effective_direction
 end

@@ -29,12 +29,16 @@ book_filter = {
   library_ids: { type: :array, items: { type: :integer, format: :int64 } },
   author_id: { type: :integer, format: :int64, nullable: true },
   series_id: { type: :integer, format: :int64, nullable: true },
+  tag_id: { type: :integer, format: :int64, nullable: true },
   language: { type: :string, maxLength: 20, nullable: true },
   formats: { type: :array, items: { '$ref' => '#/components/schemas/BookFormat' } },
   length: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookLength' } ] },
   status: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ReadStatusFilter' } ] },
   has_cover: { type: :boolean, nullable: true },
   added_since: { type: :string, format: :date, nullable: true },
+  added_until: { type: :string, format: :date, nullable: true },
+  published_from: { type: :integer, minimum: 1, maximum: 9999, nullable: true },
+  published_to: { type: :integer, minimum: 1, maximum: 9999, nullable: true },
   sort: { '$ref' => '#/components/schemas/BookSort' },
   direction: { '$ref' => '#/components/schemas/SortDirection' }
 }

@@ -19,14 +19,18 @@ en:
       asc: Ascending
       chips:
         added_since: 'Added since: %{value}'
+        added_until: 'Added until: %{value}'
         author: 'Author: %{value}'
         formats: 'Format: %{value}'
         has_cover: 'Cover: %{value}'
         language: 'Language: %{value}'
         length: 'Length: %{value}'
         library: 'Library: %{value}'
+        published_from: 'Published from: %{value}'
+        published_to: 'Published until: %{value}'
         series: 'Series: %{value}'
         status: 'Status: %{value}'
+        tag: 'Tag: %{value}'
       clear: Clear filters
       cover_with: With cover
       cover_without: Without cover
@@ -35,6 +39,7 @@ en:
       empty_title: No books match these filters
       fields:
         added_since: Added since
+        added_until: Added until
         author: Author
         cover: Cover
         direction: Direction
@@ -42,9 +47,12 @@ en:
         language: Language
         length: Reading time
         library: Library
+        published_from: Published from (year)
+        published_to: Published until (year)
         series: Series
         sort: Sort by
         status: Reading status
+        tag: Tag
       filters: Filters
       lengths:
         long: Long (over 6 hours)
@@ -54,8 +62,11 @@ en:
       sorts:
         added: Recently added
         author: Author
+        pages: Page count
+        published: Publication date
         reading_time: Reading time
         series: Series
+        size: File size
         title: Title
       stale: Some filters no longer apply.
       title: All books

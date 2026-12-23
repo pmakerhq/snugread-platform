@@ -22,7 +22,8 @@ module Sr
         return card unless @footer || @selectable
 
         parts = [ (render(Sr::BookSelectCheckboxComponent.new(book:)) if @selectable), card, (@footer&.call(book)) ].compact
-        tag.div(safe_join(parts), id: helpers.dom_id(book, :grid_item), class: class_names("flex min-w-0 flex-col gap-1", "sr-book-select": @selectable))
+        tag.div(safe_join(parts), id: helpers.dom_id(book, :grid_item), class: class_names("flex min-w-0 flex-col gap-1", "sr-book-select": @selectable),
+                                   data: ({ bulk_selection_target: "item" } if @selectable))
       end
   end
 end

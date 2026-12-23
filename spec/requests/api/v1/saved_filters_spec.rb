@@ -108,7 +108,8 @@ RSpec.describe "API v1 saved filters", :library_roots do
           expect(response.parsed_body).to include(
             "id" => saved_filter.id, "name" => "French comics", "stale" => false,
             "filter" => { "library_ids" => [], "author_id" => nil, "series_id" => nil, "language" => "fr", "formats" => [ "cbz" ], "length" => nil,
-                          "status" => nil, "has_cover" => nil, "added_since" => nil, "sort" => "title", "direction" => "asc" }
+                          "status" => nil, "has_cover" => nil, "added_since" => nil, "added_until" => nil, "tag_id" => nil,
+                       "published_from" => nil, "published_to" => nil, "sort" => "title", "direction" => "asc" }
           )
         end
       end
