@@ -105,7 +105,7 @@ Readium Locator, stored as-is in `reading_progresses.locator`, `bookmarks.locato
 
 Rules:
 
-- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB. Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
+- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB. For progress and bookmarks, the server also rejects a key listed above whose value has another type (null is accepted). Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
 - `totalProgression` is always written. It is the cross-device and cross-version fallback.
 - `position` is a convenience for display ("page 57"). It is not comparable across engines: foliate-js counts 1500-byte locations of section text, Readium counts 1024-byte positions of the archive. Never compare it between clients.
 - `cfi` is a full EPUB CFI as produced by foliate-js (`view.getCFI(index, range)`), including the spine step. Native clients ignore it. Readium has no CFI resolver in its navigators, so keeping it in a separate key costs nothing.
@@ -219,7 +219,7 @@ Restoring in foliate-js: `view.goTo(cfi)` for `cfi`; `view.renderer.goTo({ index
 
 `text.before` and `text.after` hold about 30 characters each. Color and note live in separate `annotations` columns (#47), not in the locator.
 
-Native clients have no CFI: they send `href`, `locations.progression` and the same `text`, which the web reader uses to find the highlight again.
+Native clients have no CFI: they send `href`, `locations.progression` and the same `text`. The web reader looks for the text in the section of `href`, with its context first, then alone. In any other section it only accepts the text with its context. When neither matches, the highlight is listed as not found and is not drawn.
 
 ## 5. API progress payload (#44)
 

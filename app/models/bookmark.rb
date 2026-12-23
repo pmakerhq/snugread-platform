@@ -76,6 +76,7 @@ class Bookmark < ApplicationRecord
 
   private
     def apply_default_label
-      self.label = label.to_s.strip.presence || self.class.default_label_for(locator)
+      self.label = label.to_s.strip.presence ||
+        I18n.with_locale(user&.locale.presence || I18n.locale) { self.class.default_label_for(locator) }
     end
 end

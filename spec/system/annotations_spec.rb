@@ -115,6 +115,45 @@ RSpec.describe "Highlights and annotations", :library_roots, type: :system do
     expect(user.annotations.sole.color).to eq("yellow")
   end
 
+  describe "highlights without a CFI, from a native client" do
+    # "Harbour" is in the first and the last chapters.
+    let!(:book) do
+      sample_books.epub(root.join("emma.epub"), title: "Emma", author: "Jane Austen", extra_body: "<p>Harbour lights.</p>", text: "The old Harbour was quiet.")
+      create(:book, library: library, relative_path: "emma.epub", format: "epub", status: "ready", title: "Emma", sort_title: "emma")
+    end
+
+    def highlight(href, **context)
+      create(:annotation, user: user, book: book, text: "Harbour",
+        locator: { "href" => href, "locations" => { "progression" => 0.5 }, "text" => { "highlight" => "Harbour", **context.stringify_keys } })
+    end
+
+    # Opens the highlight from the panel.
+    def open_highlight(annotation)
+      open_reader
+      click_button "Highlights"
+      within("dialog.sr-drawer li[data-annotation-id='#{annotation.id}']") { find("[data-action~='reader-annotations#jump']").click }
+    end
+
+    {
+      "the chapter of its href, even when the words around it differ" => [ "OEBPS/chapter3.xhtml", { before: "different ", after: " words" } ],
+      "the chapter of an href with a leading slash, without context" => [ "/OEBPS/chapter3.xhtml", { before: nil, after: nil } ],
+      "another chapter with the same words around it when its href is unknown" => [ "OEBPS/gone.xhtml", { before: "The old ", after: " was quiet" } ]
+    }.each do |place, (href, context)|
+      it "opens the highlight in #{place}" do
+        open_highlight(highlight(href, **context))
+        expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
+        expect(drawn_highlights).to be > 0
+      end
+    end
+
+    it "reports a highlight found nowhere instead of drawing it in the wrong chapter" do
+      annotation = highlight("OEBPS/gone.xhtml", before: "different ", after: " words")
+      open_reader
+      click_button "Highlights"
+      expect(page).to have_css("[data-annotation-id='#{annotation.id}'] [data-annotation-missing]")
+    end
+  end
+
   it "never shows another user's highlights" do
     create(:annotation, book: book, text: "secret passage")
     open_reader
