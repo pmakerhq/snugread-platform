@@ -46,7 +46,7 @@ RSpec.describe Extractors::Mobi do
     path = sample_books.mobi(dir.join("a.mobi"), title: "Old_Name", with_exth: false)
     bytes = path.binread
     record0_start = bytes.byteslice(78, 4).unpack1("N")
-    bytes[record0_start + 16 + 0x58, 4] = [ 0 ].pack("N")
+    bytes[record0_start + 0x58, 4] = [ 0 ].pack("N")
     path.binwrite(bytes)
     expect(described_class.call(path).title).to eq("Old_Name")
     expect(described_class.call(path).title.encoding).to eq(Encoding::UTF_8)
