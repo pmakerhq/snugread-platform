@@ -3264,6 +3264,150 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/readable_file":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: State of the file to read
+      operationId: getReadableFile
+      tags:
+      - Books
+      description: |
+        The file of a book in a format native clients open. EPUB, PDF and CBZ books are always `ready`: it is the original file.
+        CBR books are converted to CBZ, MOBI and AZW3 books to EPUB, once asked for with `requestReadableFile`.
+        Converted files are a cache: a file not downloaded for a while is deleted and its state is `not_converted` again. A file
+        converted again may have another `checksum`; compare `source_checksum` to know whether the book itself changed.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the state of the file
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadableFile"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book, or file missing on disk
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Ask for the file to read
+      operationId: requestReadableFile
+      tags:
+      - Books
+      description: |
+        Starts the conversion when one is needed. Repeat this request every few seconds until `status` is `ready` or `failed`: a running
+        conversion is never started twice, and one that was lost is started again. After `failed`, it tries again: only repeat it when the
+        user asks. Converted files are cleaned from a cache of limited size, least recently used first: download each one once ready, and
+        ask for a few at a time. Rate limited to 120 per minute.
+      security:
+      - bearer: []
+      responses:
+        '202':
+          description: the conversion waits or runs
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadableFile"
+        '200':
+          description: the file is ready
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadableFile"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book, or file missing on disk
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (120 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/readable_file/download":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Download the file to read
+      operationId: downloadReadableFile
+      tags:
+      - Books
+      description: Streams the file described by `getReadableFile`; supports `Range`
+        requests, and the `ETag` changes with the file. Rate limited to 60 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: Range
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the file
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        '206':
+          description: a byte range
+          content:
+            "*/*":
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book, or file missing on disk
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '409':
+          description: not converted yet, or the conversion failed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (60 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/reader_settings":
     get:
       summary: Read the current user's reader settings
@@ -5181,6 +5325,18 @@ components:
           - "$ref": "#/components/schemas/BookCover"
         download_url:
           type: string
+          description: The original file
+        readable_format:
+          type: string
+          enum:
+          - epub
+          - pdf
+          - cbz
+          description: 'Format of the file to read in a native client. When it differs
+            from `format`, the file is converted on request: see `readable_file_url`'
+        readable_file_url:
+          type: string
+          description: State of the file to read (`getReadableFile`)
         created_at:
           type: string
           format: date-time
@@ -5194,6 +5350,58 @@ components:
           type: string
           format: date-time
           description: Only present on a tombstone
+    ReadableFile:
+      type: object
+      required:
+      - book_id
+      - status
+      - format
+      - source_checksum
+      - checksum
+      - file_size
+      - download_url
+      - error
+      description: 'The file of a book in a format native clients open: the original
+        EPUB, PDF or CBZ, or a converted copy.'
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum:
+          - not_converted
+          - pending
+          - ready
+          - failed
+        format:
+          type: string
+          enum:
+          - epub
+          - pdf
+          - cbz
+          description: Format of the file at `download_url`
+        source_checksum:
+          type: string
+          description: SHA-256 of the original file (`checksum` of the book)
+        checksum:
+          type: string
+          nullable: true
+          description: SHA-256 of the file at `download_url`; null unless `ready`
+        file_size:
+          type: integer
+          format: int64
+          nullable: true
+          description: Null unless `ready`
+        download_url:
+          type: string
+          nullable: true
+          description: Null unless `ready`
+        error:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/ApiErrorDetail"
+          description: Null unless `failed`
     BookAuthor:
       type: object
       required:

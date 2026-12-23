@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_120000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -318,6 +318,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
     t.index ["user_id"], name: "index_read_statuses_on_user_id"
   end
 
+  create_table "readable_files", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.string "source_checksum", limit: 64, null: false
+    t.string "status", default: "not_converted", null: false
+    t.string "checksum", limit: 64
+    t.bigint "file_size"
+    t.string "error_code"
+    t.string "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_readable_files_on_book_id", unique: true
+  end
+
   create_table "reading_list_items", force: :cascade do |t|
     t.integer "reading_list_id", null: false
     t.integer "book_id", null: false
@@ -461,6 +474,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_110000) do
   add_foreign_key "file_backups", "books", on_delete: :nullify
   add_foreign_key "read_statuses", "books", on_delete: :cascade
   add_foreign_key "read_statuses", "users", on_delete: :cascade
+  add_foreign_key "readable_files", "books", on_delete: :cascade
   add_foreign_key "reading_list_items", "books", on_delete: :cascade
   add_foreign_key "reading_list_items", "reading_lists", on_delete: :cascade
   add_foreign_key "reading_lists", "users", on_delete: :cascade

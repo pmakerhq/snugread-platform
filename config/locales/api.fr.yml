@@ -40,6 +40,7 @@ fr:
       not_a_damaged_pdf: Ce livre n’est pas un PDF endommagé
       not_found: 'Introuvable : %{model}'
       not_in_group: Ce livre ne fait pas partie du groupe
+      not_ready: Le fichier à lire n’est pas prêt
       rate_limited: Trop de requêtes
       record: élément
       required: est obligatoire

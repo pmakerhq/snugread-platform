@@ -83,6 +83,7 @@ class Book < ApplicationRecord
   has_many :reading_list_items, dependent: :destroy
   has_many :read_statuses, dependent: :destroy
   has_many :annotations, dependent: :destroy
+  has_one :readable_file, dependent: :delete
   has_many :book_changes, -> { order(created_at: :desc, id: :desc) }, dependent: :delete_all
 
   # Covers live on the disposable `images` service, regenerable from the book file.
@@ -99,6 +100,9 @@ class Book < ApplicationRecord
   CONTENT_TYPES = { "epub" => "application/epub+zip", "pdf" => "application/pdf", "cbz" => "application/vnd.comicbook+zip",
                     "cbr" => "application/vnd.comicbook-rar", "mobi" => "application/x-mobipocket-ebook",
                     "azw3" => "application/vnd.amazon.ebook" }.freeze
+
+  # Formats native clients cannot open, and what ReadableFile converts them to.
+  READABLE_FORMATS = { "cbr" => "cbz", "mobi" => "epub", "azw3" => "epub" }.freeze
 
   # What open pages show: the pill, the title and authors lines, the cover.
   LIVE_COLUMNS = %w[ status activity title removed_at analyzed_at ].freeze
@@ -227,6 +231,15 @@ class Book < ApplicationRecord
   end
 
   def content_type = CONTENT_TYPES.fetch(format)
+
+  # Format of the file native clients read (ReadableFile): the book's own, or the one it is converted to.
+  def readable_format = READABLE_FORMATS.fetch(format, format)
+
+  # "Title - Author.epub", safe on every file system.
+  def download_name(extension = format)
+    base = [ title.presence || File.basename(relative_path, ".*"), authors.first&.name ].compact.join(" - ")
+    "#{base.gsub(%r{[/\\:*?"<>|\p{Cntrl}]}, "_").strip}.#{extension}"
+  end
 
   def reflowable? = format.in?(REFLOWABLE_FORMATS)
 

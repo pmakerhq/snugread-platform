@@ -10,14 +10,17 @@ module Comics
   # RAR are O(n). The archive is hostile: entries are never written outside the cache directory.
   class Archive
     EXTRACT_TIMEOUT = 300
+    MAX_EXTRACTED_BYTES = 4.gigabytes
     MAX_DIMENSION_PAGES = 300 # ponytail: past this, width/height are left null; upgrade: compute at import
 
     class PageNotFound < StandardError; end
 
     def self.cache_root = Rails.root.join("storage/cache/comics")
 
-    def initialize(book)
+    # extract_to: where to extract a CBR that the web reader has not already extracted.
+    def initialize(book, extract_to: self.class.cache_root)
       @book = book
+      @extract_to = Pathname(extract_to)
       @path = book.readable_path or raise PageNotFound
     end
 
@@ -97,11 +100,14 @@ module Comics
 
     # Extracts once; parallel requests wait on the per-book lock, then find the finished directory.
     def extraction_dir
-      target = self.class.cache_root.join(@book.checksum)
+      shared = self.class.cache_root.join(@book.checksum)
+      return shared.to_s if shared.directory?
+
+      target = @extract_to.join(@book.checksum)
       return target.to_s if target.directory?
 
-      FileUtils.mkdir_p(self.class.cache_root)
-      File.open(self.class.cache_root.join("#{@book.checksum}.lock"), File::RDWR | File::CREAT, 0o600) do |lock|
+      FileUtils.mkdir_p(@extract_to)
+      File.open(@extract_to.join("#{@book.checksum}.lock"), File::RDWR | File::CREAT, 0o600) do |lock|
         lock.flock(File::LOCK_EX)
         extract(target) unless target.directory?
       end
@@ -109,7 +115,7 @@ module Comics
     end
 
     def extract(target)
-      tmp = self.class.cache_root.join("#{@book.checksum}.tmp-#{Process.pid}")
+      tmp = @extract_to.join("#{@book.checksum}.tmp-#{Process.pid}")
       FileUtils.rm_rf(tmp)
       FileUtils.mkdir_p(tmp)
       run_bsdtar(tmp)
@@ -138,9 +144,14 @@ module Comics
         stdin.close
         out.close
         errors = Thread.new { err.read.to_s }
-        unless wait.join(EXTRACT_TIMEOUT)
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + EXTRACT_TIMEOUT
+        until wait.join(1)
+          error = :archive_timeout if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+          error ||= :archive_too_large if Dir.glob("**/*", base: dir.to_s).sum { File.size?(File.join(dir, _1)).to_i } > MAX_EXTRACTED_BYTES
+          next unless error
+
           Process.kill("KILL", wait.pid)
-          raise Extractors::UnreadableFile, :archive_timeout
+          raise Extractors::UnreadableFile, error
         end
         return if wait.value.success?
 

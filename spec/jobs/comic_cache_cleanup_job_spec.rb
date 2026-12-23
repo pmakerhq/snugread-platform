@@ -3,7 +3,11 @@ require "rails_helper"
 RSpec.describe ComicCacheCleanupJob do
   let(:root) { Pathname(Dir.mktmpdir("comics-cache")) }
 
-  before { allow(Comics::Archive).to receive(:cache_root).and_return(root) }
+  before do
+    allow(Comics::Archive).to receive(:cache_root).and_return(root)
+    allow(ReadableFile).to receive(:cache_root).and_return(root.join("readable"))
+  end
+
   after { FileUtils.rm_rf(root) }
 
   def cache_dir(name, age:, bytes: 10)
@@ -37,8 +41,33 @@ RSpec.describe ComicCacheCleanupJob do
     expect(newer).to exist
   end
 
+  it "leaves the folder of a running extraction alone, until it is stale", :aggregate_failures do
+    stub_const("ENV", ENV.to_h.merge("SNUGREAD_COMIC_CACHE_MAX_MB" => "0"))
+    running = cache_dir("a.tmp-42", age: 1.minute)
+    crashed = cache_dir("b.tmp-43", age: 8.days)
+
+    described_class.perform_now
+
+    expect(running).to exist
+    expect(crashed).not_to exist
+  end
+
   it "does nothing without a cache directory" do
     FileUtils.rm_rf(root)
     expect { described_class.perform_now }.not_to raise_error
+  end
+
+  it "applies the same rules to converted files, with their own cap", :aggregate_failures do
+    stub_const("ENV", ENV.to_h.merge("SNUGREAD_READABLE_CACHE_MAX_MB" => "1"))
+    ages = { "old.epub" => 8.days, "older.cbz" => 2.days, "newer.epub" => 1.day }
+    ages.each do |name, age|
+      path = ReadableFile.cache_root.tap(&:mkpath).join(name)
+      path.binwrite("x" * 700_000)
+      File.utime(age.ago.to_time, age.ago.to_time, path)
+    end
+
+    described_class.perform_now
+
+    expect(ReadableFile.cache_root.children.map { _1.basename.to_s }).to eq([ "newer.epub" ])
   end
 end

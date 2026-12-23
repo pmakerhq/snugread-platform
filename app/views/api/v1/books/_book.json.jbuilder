@@ -21,6 +21,8 @@ else
   json.locked_fields book.locked_fields
   json.cover book.cover.attached? ? { full_url: cover_api_v1_book_url(book), thumb_url: cover_api_v1_book_url(book, size: "thumb") } : nil
   json.download_url download_api_v1_book_url(book)
+  json.readable_format book.readable_format
+  json.readable_file_url api_v1_book_readable_file_url(book)
   json.created_at book.created_at.iso8601(3)
   json.updated_at book.updated_at.iso8601(3)
 end

@@ -195,7 +195,8 @@ and one pull request per issue.
 - No proposals for future phases: stick to the V1 specification.
 
 ## API
-- REST JSON: book list (pagination, filter by update date), download, cover, progress,
+- REST JSON: book list (pagination, filter by update date), download, conversion for native clients (CBR to CBZ, MOBI and AZW3
+  to EPUB: `docs/decisions/0003-readable-files.md`), cover, progress,
   bookmarks, highlights, read status, collections, reading lists, series, authors, smart shelves, book filters,
   saved filters, reading statistics, upload and book management, library care, libraries, reader settings, account,
   administration (`/api/v1/admin`). Admin actions answer members with 403.

@@ -40,6 +40,7 @@ en:
       not_a_damaged_pdf: This book is not a damaged PDF
       not_found: "%{model} not found"
       not_in_group: This book is not in the group
+      not_ready: The readable file is not ready
       rate_limited: Too many requests
       record: Record
       required: is required

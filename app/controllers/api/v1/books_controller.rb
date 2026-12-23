@@ -1,11 +1,6 @@
 module Api
   module V1
     class BooksController < BaseController
-      MIME_TYPES = {
-        "epub" => "application/epub+zip", "pdf" => "application/pdf", "cbz" => "application/vnd.comicbook+zip",
-        "cbr" => "application/vnd.comicbook-rar", "mobi" => "application/x-mobipocket-ebook", "azw3" => "application/vnd.amazon.ebook"
-      }.freeze
-
       self.default_rate_limit = false
       api_rate_limit to: 600, name: "read", except: %i[ update destroy download ]
       api_rate_limit to: 60, name: "download", only: :download
@@ -69,7 +64,7 @@ module Api
 
         return unless stale?(etag: @book.checksum)
 
-        send_range_file path, type: MIME_TYPES.fetch(@book.format), disposition: "attachment", filename: download_name
+        send_range_file path, type: @book.content_type, disposition: "attachment", filename: @book.download_name
       end
 
       def cover
@@ -109,12 +104,6 @@ module Api
           else
             scope.ready.where(removed_at: nil)
           end
-        end
-
-        def download_name
-          author = @book.authors.first&.name
-          base = [ @book.title.presence || File.basename(@book.relative_path, ".*"), author ].compact.join(" - ")
-          "#{base.gsub(%r{[/\\:*?"<>|\p{Cntrl}]}, "_").strip}.#{@book.format}"
         end
     end
   end
