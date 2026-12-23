@@ -55,6 +55,15 @@ class BookFilter
     end.to_h
   end
 
+  # Keys whose given value is invalid, so was dropped or altered. The web ignores them, the API refuses them.
+  def self.rejected_keys(attributes)
+    given = attributes.respond_to?(:to_unsafe_h) ? attributes.to_unsafe_h : attributes
+    filter = new(attributes)
+    given.stringify_keys.slice(*KEYS).compact_blank.reject { |key, value|
+      Array.wrap(value).compact_blank.map(&:to_s).uniq == Array.wrap(filter.public_send(key)).map(&:to_s)
+    }.keys
+  end
+
   def self.scalar?(value) = [ String, Numeric, true, false, nil ].any? { |type| type === value }
 
   def library_ids=(value)

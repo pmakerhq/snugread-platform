@@ -86,6 +86,12 @@ module Api
           render status: status, json: { error: { code: code, message: message, details: details }.compact }
         end
 
+        # Refused request values, by name, in the format of validation errors.
+        def render_invalid(keys)
+          render_error :unprocessable_content, "unprocessable", I18n.t("api.errors.invalid_values", names: keys.to_sentence),
+            details: keys.index_with { [ I18n.t("api.errors.invalid_value") ] }
+        end
+
         # A Readium Locator is free-form JSON: the models check its shape.
         def locator_param
           locator = params[:locator]
@@ -104,6 +110,16 @@ module Api
           raise InvalidCursor if cursor && @pagy.page.nil?
 
           @pagy.records
+        end
+
+        # Offset pagination behind the same cursor contract, for the sorts a keyset cannot express (SQL expressions).
+        # The cursor is a page number; a page past the end, when rows were removed meanwhile, is empty.
+        def paginate_by_offset(scope)
+          cursor = params[:cursor].presence || "1"
+          raise InvalidCursor unless cursor.is_a?(String) && cursor.match?(/\A[1-9]\d{0,8}\z/)
+
+          @pagy = Pagy::Offset::Countless.new(limit: per_page, page: cursor.to_i, raise_range_error: false)
+          @pagy.records(scope)
         end
 
         def per_page

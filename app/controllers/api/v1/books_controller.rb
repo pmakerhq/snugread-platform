@@ -11,6 +11,7 @@ module Api
       api_rate_limit to: 60, name: "download", only: :download
 
       include RangeFileSending
+      include BookListing
       include IncrementalSync
 
       before_action :set_book, only: %i[ show download cover ]
@@ -18,14 +19,20 @@ module Api
       def index
         server_time = Time.current
         scope = index_scope
-        # Without the includes: on a relation that preloads, count and maximum join every association.
-        books = scope.except(:includes)
-        latest = books.maximum(:updated_at)
-        return unless stale?(etag: [ latest, books.count, params.permit(:updated_since, :cursor, :per_page, :library_id).to_h.compact_blank ],
+        latest = scope.maximum(:updated_at)
+        return unless stale?(etag: [ latest, scope.count, params.permit(:updated_since, :cursor, :per_page, :library_id).to_h.compact_blank ],
                              last_modified: latest)
 
         @server_time = server_time
         @books = paginate(scope)
+      end
+
+      # The filters and sorts of the web book list.
+      def filter
+        rejected = BookFilter.rejected_keys(params)
+        return render_invalid(rejected) if rejected.any?
+
+        render_books BookFilter.new(params).to_relation
       end
 
       def show
@@ -55,11 +62,11 @@ module Api
 
       private
         def set_book
-          @book = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).find(params[:id])
+          @book = Book.with_api_data.find(params[:id])
         end
 
         def index_scope
-          scope = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).order(:updated_at, :id)
+          scope = Book.with_api_data.order(:updated_at, :id)
           scope = scope.where(library_id: params[:library_id]) if params[:library_id].present?
           if (since = updated_since)
             scope.changed_since(since)

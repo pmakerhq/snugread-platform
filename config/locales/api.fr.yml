@@ -4,6 +4,7 @@ fr:
     models:
       annotation: Surlignage
       api_token: Jeton d’API
+      author: Auteur
       book: Livre
       bookmark: Marque-page
       collection: Collection
@@ -13,6 +14,8 @@ fr:
       reading_list: Liste de lecture
       reading_list_item: Livre de la liste de lecture
       reading_progress: Progression de lecture
+      saved_filter: Filtre enregistré
+      series: Série
   api:
     errors:
       file_unavailable: Fichier indisponible
@@ -21,6 +24,8 @@ fr:
       invalid_position: position doit être un nombre entier
       invalid_size: size doit être thumb ou full
       invalid_updated_since: updated_since doit être une date ISO 8601 qui n’est pas dans le futur
+      invalid_value: n’est pas valide
+      invalid_values: 'Valeur invalide : %{names}'
       malformed_json: Corps JSON mal formé
       missing_parameter: 'paramètre absent, vide ou invalide : %{name}'
       no_cover: Ce livre n’a pas de couverture

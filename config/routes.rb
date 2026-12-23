@@ -44,6 +44,7 @@ Rails.application.routes.draw do
           get :download
           get :cover
         end
+        get :filter, on: :collection
         resource :progress, only: %i[ show update ]
         resource :read_status, only: %i[ show update destroy ]
       end
@@ -58,6 +59,13 @@ Rails.application.routes.draw do
         resources :books, only: %i[ update destroy ], param: :book_id, controller: "reading_list_books"
       end
       resources :libraries, only: :index
+      resources :series, :authors, only: %i[ index show ] do
+        get :books, on: :member
+      end
+      resources :shelves, only: :index do
+        get :books, on: :member
+      end
+      resources :saved_filters, only: %i[ index show create update destroy ]
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all
     end
