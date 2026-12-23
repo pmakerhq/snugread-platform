@@ -1,0 +1,72 @@
+<section aria-labelledby="tonight_title" data-controller="tonight" data-action="turbo:frame-render->tonight#refreshFits" <%= tag.attributes(@html_options) %>>
+  <%= content_tag @heading, t("tonight.title"), id: "tonight_title", class: "sr-h2" %>
+
+  <div class="mt-4 grid gap-8 lg:grid-cols-2 lg:gap-14">
+    <turbo-frame id="tonight" aria-live="polite" class="block min-w-0">
+      <% if suggestion %>
+        <% book = suggestion.book %>
+        <div class="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-5 gap-y-4 sm:grid-cols-[8.5rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] sm:gap-x-6">
+          <%= link_to helpers.book_path(book), class: "self-start sm:row-span-2", tabindex: -1, aria: { hidden: true }, data: { turbo_frame: "_top" } do %>
+            <%= render Sr::CoverComponent.new(book: book, sizes: "136px", lazy: false) %>
+          <% end %>
+          <div class="min-w-0">
+            <h3 class="sr-h3 break-words"><%= link_to title_of(book), helpers.book_path(book), id: "tonight_book", class: "text-ink no-underline hover:underline", data: { turbo_frame: "_top" } %></h3>
+            <% if book.authors.any? %><p class="text-ink-muted"><%= book.authors.first.name %></p><% end %>
+            <p class="mt-3 max-w-prose break-words"><%= suggestion.reason %></p>
+          </div>
+          <div class="col-span-2 flex flex-wrap items-center gap-3 sm:col-span-1 sm:col-start-2 sm:self-start">
+            <%= render(Sr::ButtonComponent.new(href: helpers.book_reader_path(book), icon: "book-open", aria: { describedby: "tonight_book" }, data: { turbo: false })) { t("browse.read") } %>
+            <%= form_with url: helpers.tonight_refusals_path do |form| %>
+              <%= form.hidden_field :book_id, value: book.id, id: nil %>
+              <%= form.hidden_field :time_zone, id: nil, data: { tonight_target: "zone" } %>
+              <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit, autofocus: @focus)) { t("tonight.something_else") } %>
+            <% end %>
+          </div>
+        </div>
+      <% else %>
+        <p class="max-w-prose"><%= t("tonight.nothing_else") %></p>
+        <%= form_with url: helpers.tonight_refusals_path, method: :delete, class: "mt-4" do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit, icon: "arrow-uturn-left", autofocus: @focus)) { t("tonight.start_over") } %>
+        <% end %>
+      <% end %>
+    </turbo-frame>
+
+    <div class="min-w-0">
+      <%= form_with url: helpers.tonight_path, method: :get, id: "tonight_time", data: { controller: "auto-submit", turbo_frame: "tonight_fits", action: "turbo:before-morph-element->tonight#keepChoice" } do |form| %>
+        <fieldset class="m-0 min-w-0 border-0 p-0">
+          <legend class="mb-2 p-0 font-semibold"><%= t("tonight.how_long") %></legend>
+          <div class="sr-segmented sr-segmented--radio">
+            <% Tonight::Fits::CHOICES.each do |choice| %>
+              <label class="sr-segmented__item"><%= form.radio_button :minutes, choice, checked: choice == minutes, data: { action: "auto-submit#submit" } %><%= duration(choice) %></label>
+            <% end %>
+          </div>
+        </fieldset>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit, class: "mt-3", data: { auto_submit_target: "button" })) { t("tonight.show_fits") } %>
+      <% end %>
+
+      <turbo-frame id="tonight_fits" refresh="morph" aria-live="polite" class="mt-3 block" data-tonight-target="fits">
+        <% if minutes && fits.any? %>
+          <ul class="list-none p-0">
+            <% fits.each do |fit| %>
+              <li>
+                <%= link_to helpers.book_reader_path(fit.book), class: "sr-row text-ink no-underline", data: { turbo: false } do %>
+                  <span class="sr-row__thumb"><%= render Sr::CoverComponent.new(book: fit.book, variants: %i[ thumb ], sizes: "40px") %></span>
+                  <span class="sr-row__main">
+                    <span class="sr-row__title"><%= title_of(fit.book) %></span>
+                    <span class="sr-row__meta"><%= fit %></span>
+                  </span>
+                  <span class="sr-row__end flex-col items-end gap-0 font-semibold tabular-nums">
+                    <%= t("tonight.about", count: fit.minutes) %>
+                    <span class="sr-help"><%= fit.measured ? t("tonight.measured") : t("tonight.estimated") %></span>
+                  </span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% elsif minutes %>
+          <p class="text-ink-muted"><%= t("tonight.nothing_fits", count: minutes) %></p>
+        <% end %>
+      </turbo-frame>
+    </div>
+  </div>
+</section>

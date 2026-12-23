@@ -1,0 +1,8 @@
+<% content_for :title, "#{t("tonight.title")} · #{t("app_name")}" %>
+
+<% if @tonight.suggestion || @tonight.refused? %>
+  <%= render TonightComponent.new(tonight: @tonight, minutes: @minutes, heading: :h1, focus: turbo_frame_request_id == "tonight") %>
+<% else %>
+  <h1 class="font-display text-display-lg"><%= t("tonight.title") %></h1>
+  <%= render Sr::EmptyStateComponent.new(title: t("tonight.empty_title"), text: t("tonight.empty_text"), class: "mt-8") %>
+<% end %>

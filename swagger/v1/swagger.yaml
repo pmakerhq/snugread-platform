@@ -5219,6 +5219,135 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/tonight":
+    get:
+      summary: One book for tonight
+      operationId: getTonight
+      tags:
+      - Tonight
+      description: 'One book with the reason it is suggested: a current one, the next
+        volume of a series, one the user planned, else a new one.'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the suggestion
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tonight"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/tonight/fits":
+    get:
+      summary: What fits in the time the user has
+      operationId: listTonightFits
+      tags:
+      - Tonight
+      description: 'At most 3 answers: where the current books can stop, then whole
+        short books and comics. The times follow the pace of the user.'
+      security:
+      - bearer: []
+      parameters:
+      - name: minutes
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 5
+          maximum: 240
+        description: The web offers 15, 25, 45, and 60
+      responses:
+        '200':
+          description: the answers
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TonightFits"
+        '400':
+          description: missing time
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid time
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/tonight/refusals":
+    post:
+      summary: Not this book tonight
+      operationId: refuseTonightBook
+      tags:
+      - Tonight
+      description: The book is not suggested again today, on any device of the user.
+        Answers with the next suggestion.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the next suggestion
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tonight"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/TonightRefusal"
+        required: true
+    delete:
+      summary: Bring back the books refused today
+      operationId: bringBackTonightBooks
+      tags:
+      - Tonight
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the suggestion
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tonight"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/libraries/{library_id}/uploads":
     post:
       summary: Upload a book file
@@ -8182,6 +8311,104 @@ components:
           "$ref": "#/components/schemas/ReaderTheme"
         margins:
           "$ref": "#/components/schemas/ReaderMargins"
+    Tonight:
+      type: object
+      required:
+      - suggestion
+      - refused
+      properties:
+        suggestion:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/TonightSuggestion"
+          description: Null when nothing is left to suggest today, or when there is
+            no book to read
+        refused:
+          type: boolean
+          description: 'True while books refused today are kept away: `bringBackTonightBooks`
+            undoes it'
+    TonightSuggestion:
+      type: object
+      required:
+      - book
+      - reason
+      properties:
+        book:
+          "$ref": "#/components/schemas/Book"
+        reason:
+          "$ref": "#/components/schemas/TonightReason"
+    TonightReason:
+      type: object
+      required:
+      - code
+      - text
+      description: 'Why this book: a fact from the reading data of the user.'
+      properties:
+        code:
+          type: string
+          example: next_in_series
+          description: Stable name. New ones may appear.
+        text:
+          type: string
+          example: Next in Sherlock Holmes. You finished The Memoirs 2 days ago.
+          description: For people, in the language of the account
+    TonightFit:
+      type: object
+      required:
+      - book
+      - kind
+      - text
+      - count
+      - minutes
+      - measured
+      properties:
+        book:
+          "$ref": "#/components/schemas/Book"
+        kind:
+          type: string
+          example: chapter
+          description: "`book` (all of it), `rest` (to its end), `chapter` (to the
+            end of the current one), `chapters` or `pages` (`count` of them). New
+            kinds may appear."
+        text:
+          type: string
+          example: To the end of your chapter
+          description: For people, in the language of the account
+        count:
+          type: integer
+          minimum: 1
+        minutes:
+          type: integer
+          minimum: 1
+          description: Estimated reading time, never more than the time given
+        measured:
+          type: boolean
+          description: True when `minutes` follows the pace measured on the user's
+            own reading, false for an average pace
+    TonightFits:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          maxItems: 3
+          items:
+            "$ref": "#/components/schemas/TonightFit"
+    TonightRefusal:
+      type: object
+      required:
+      - book_id
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        time_zone:
+          type: string
+          nullable: true
+          example: Europe/Paris
+          description: IANA name of the time zone of the device, which says when today
+            ends. Without it the book stays away for 24 hours.
     ComicSettings:
       type: object
       required:

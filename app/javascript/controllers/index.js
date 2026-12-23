@@ -57,3 +57,6 @@ application.register("review-queue", ReviewQueueController)
 
 import RefreshController from "./refresh_controller"
 application.register("refresh", RefreshController)
+
+import TonightController from "./tonight_controller"
+application.register("tonight", TonightController)
