@@ -79,9 +79,26 @@ RSpec.configure do |config|
               format: { type: :string, enum: Book.formats.keys }, file_size: { type: :integer, format: :int64 }, checksum: { type: :string, description: 'SHA-256 of the file' },
               page_count: { type: :integer, nullable: true }, word_count: { type: :integer, nullable: true },
               cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] },
-              download_url: { type: :string }, created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
+              download_url: { type: :string, description: 'The original file' },
+              readable_format: { type: :string, enum: Book.formats.values.uniq - Book::READABLE_FORMATS.keys,
+                                 description: 'Format of the file to read in a native client. When it differs from `format`, the file is converted on request: see `readable_file_url`' },
+              readable_file_url: { type: :string, description: 'State of the file to read (`getReadableFile`)' },
+              created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' },
               removed_at: { type: :string, format: 'date-time', description: 'Only present on a tombstone' }
+            }
+          },
+          ReadableFile: {
+            type: :object, required: %w[ book_id status format source_checksum checksum file_size download_url error ],
+            description: 'The file of a book in a format native clients open: the original EPUB, PDF or CBZ, or a converted copy.',
+            properties: {
+              book_id: { type: :integer, format: :int64 }, status: { type: :string, enum: ReadableFile.statuses.keys },
+              format: { type: :string, enum: Book.formats.values.uniq - Book::READABLE_FORMATS.keys, description: 'Format of the file at `download_url`' },
+              source_checksum: { type: :string, description: 'SHA-256 of the original file (`checksum` of the book)' },
+              checksum: { type: :string, nullable: true, description: 'SHA-256 of the file at `download_url`; null unless `ready`' },
+              file_size: { type: :integer, format: :int64, nullable: true, description: 'Null unless `ready`' },
+              download_url: { type: :string, nullable: true, description: 'Null unless `ready`' },
+              error: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ApiErrorDetail' } ], description: 'Null unless `failed`' }
             }
           },
           BookAuthor: {

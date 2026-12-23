@@ -70,6 +70,7 @@ en:
       metadata_write_back_catch_up_job: Writing earlier corrections into files
       metadata_write_back_job: Writing metadata into the file
       pdf_repair_job: Repairing a PDF
+      readable_file_job: Preparing a file for an app
       search_index_job: Indexing for search
       solid_queue_recurring_job: Scheduled maintenance
     wait_reasons:

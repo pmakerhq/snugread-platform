@@ -39,6 +39,9 @@ Rails.application.routes.draw do
           get :cover
         end
         resource :progress, only: %i[ show update ]
+        resource :readable_file, only: %i[ show create ] do
+          get :download
+        end
       end
       resources :progresses, only: :index
       resources :libraries, only: :index

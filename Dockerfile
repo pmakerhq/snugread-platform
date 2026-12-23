@@ -16,7 +16,7 @@ WORKDIR /rails
 
 # Install base packages
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl libarchive-tools libjemalloc2 libvips poppler-utils qpdf sqlite3 \
+    apt-get install --no-install-recommends -y curl libarchive-tools libjemalloc2 libvips poppler-utils python3 qpdf sqlite3 \
       tesseract-ocr tesseract-ocr-eng tesseract-ocr-fra zbar-tools && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
@@ -46,7 +46,7 @@ RUN curl -sL https://github.com/nodenv/node-build/archive/master.tar.gz | tar xz
     rm -rf /tmp/node-build-master
 
 # Install application gems
-COPY vendor/* ./vendor/
+COPY vendor ./vendor
 COPY Gemfile Gemfile.lock ./
 
 RUN bundle install && \

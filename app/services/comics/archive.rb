@@ -10,6 +10,7 @@ module Comics
   # RAR are O(n). The archive is hostile: entries are never written outside the cache directory.
   class Archive
     EXTRACT_TIMEOUT = 300
+    MAX_EXTRACTED_BYTES = 4.gigabytes
     MAX_DIMENSION_PAGES = 300 # ponytail: past this, width/height are left null; upgrade: compute at import
 
     class PageNotFound < StandardError; end
@@ -138,9 +139,14 @@ module Comics
         stdin.close
         out.close
         errors = Thread.new { err.read.to_s }
-        unless wait.join(EXTRACT_TIMEOUT)
+        deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + EXTRACT_TIMEOUT
+        until wait.join(1)
+          error = :archive_timeout if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+          error ||= :archive_too_large if Dir.glob("**/*", base: dir.to_s).sum { File.size?(File.join(dir, _1)).to_i } > MAX_EXTRACTED_BYTES
+          next unless error
+
           Process.kill("KILL", wait.pid)
-          raise Extractors::UnreadableFile, :archive_timeout
+          raise Extractors::UnreadableFile, error
         end
         return if wait.value.success?
 

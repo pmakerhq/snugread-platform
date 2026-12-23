@@ -193,6 +193,7 @@ to it. All are optional.
 | `SNUGREAD_TRASH_DAYS` | `30` | Days a deleted book stays in the trash before its file is deleted for good. |
 | `SNUGREAD_MAX_UPLOAD_SIZE` | `524288000` | Largest book file accepted by the web upload, in bytes (500 MB). If you set Thruster's `MAX_REQUEST_BODY`, keep it at least as large. |
 | `SNUGREAD_COMIC_CACHE_MAX_MB` | `2048` | Size cap of the extracted comic pages cache. |
+| `SNUGREAD_READABLE_CACHE_MAX_MB` | `2048` | Size cap of the cache of books converted for native clients (CBR to CBZ, MOBI and AZW3 to EPUB). |
 | `SNUGREAD_WATCH` | `true` | Set to `false` to disable the folder watcher. |
 | `SNUGREAD_WATCH_POLLING` | `false` | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
 | `SNUGREAD_AUTO_ENRICH` | `true` | Completes missing metadata (authors, description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org), [Google Books](https://books.google.com) and the [BnF catalogue](https://catalogue.bnf.fr) (strong on French books and comics). Comics without author are looked up by series and title. Files of managed libraries are organized once the lookup is done. The title, author, series and ISBN of each book are sent to these services: set to `false` to keep everything on your server; admins can still click "Find missing metadata" on a book page. |
@@ -311,7 +312,8 @@ the specs, is served at `/api-docs`.
 ## Development
 
 Requirements: Ruby (see `.ruby-version`), Node.js (see `.node-version`), Yarn, plus `libvips`, `poppler-utils`,
-`qpdf` (PDF repair) and `libarchive-tools` for image and PDF processing. Optional: `zbar` (`zbarimg`) and
+`qpdf` (PDF repair) and `libarchive-tools` for image and PDF processing, and Python 3 (standard library only) to
+convert MOBI and AZW3 books for native clients. Optional: `zbar` (`zbarimg`) and
 `tesseract` with its French and English data identify books without ISBN offline, from the back-cover barcode
 and scanned pages (`brew install zbar tesseract tesseract-lang`, or `apt install zbar-tools tesseract-ocr-fra`);
 a missing tool only skips its step. The Docker image ships them; together they add about 64 MB to it

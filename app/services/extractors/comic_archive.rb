@@ -40,6 +40,15 @@ module Extractors
     # Bytes of one page entry (as listed by `pages`), capped like every other read.
     def read_page(name) = guard { read(name, MAX_ENTRY_BYTES) }
 
+    # Raw ComicInfo.xml. Root or first level; the shallowest wins. Missing or oversized => nil.
+    def comic_info_xml
+      name = entries.select { !junk?(_1.b) && _1.b.split("/").size <= 2 && File.basename(_1.b).casecmp?("ComicInfo.xml") }
+                 .min_by { _1.count("/") } or return
+      read(name, MAX_XML_BYTES)
+    rescue TooLarge
+      nil
+    end
+
     def call
       guard do
         raise UnreadableFile.new(:archive_no_images) if pages.empty?
@@ -80,13 +89,12 @@ module Extractors
 
     # -- ComicInfo.xml ------------------------------------------------------------------------
 
-    # Root or first level; the shallowest wins. Malformed or oversized => nil (pages and cover still work).
+    # Malformed => nil too (pages and cover still work).
     def comic_info
-      name = entries.select { !junk?(_1.b) && _1.b.split("/").size <= 2 && File.basename(_1.b).casecmp?("ComicInfo.xml") }
-                 .min_by { _1.count("/") } or return
-      doc = Nokogiri::XML(read(name, MAX_XML_BYTES).sub(/\A\xEF\xBB\xBF/n, ""), nil, nil, XML_OPTIONS).tap(&:remove_namespaces!)
+      xml = comic_info_xml or return
+      doc = Nokogiri::XML(xml.sub(/\A\xEF\xBB\xBF/n, ""), nil, nil, XML_OPTIONS).tap(&:remove_namespaces!)
       doc.root if doc.root&.name == "ComicInfo"
-    rescue Nokogiri::XML::SyntaxError, TooLarge
+    rescue Nokogiri::XML::SyntaxError
       nil
     end
 

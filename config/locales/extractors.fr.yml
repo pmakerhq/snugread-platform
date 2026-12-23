@@ -2,6 +2,10 @@
 fr:
   extractors:
     errors:
+      conversion_failed: Le fichier ne peut pas être converti.
+      conversion_timeout: La conversion du fichier a pris trop de temps.
+      conversion_too_large: Le fichier converti est trop volumineux.
+      conversion_tool_missing: Python 3 n'est pas installé, les fichiers MOBI et AZW3 ne peuvent pas être convertis.
       drm_protected: Le livre est protégé par DRM et ne peut pas être lu.
       entry_too_large: Le fichier contient une entrée trop volumineuse pour être lue (%{name}).
       invalid_package: Le document de paquet de l'EPUB est absent ou invalide.
