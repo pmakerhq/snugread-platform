@@ -4,7 +4,7 @@ module Api
     class MagicLinksController < BaseController
       include TokenIssuing
 
-      TOO_MANY = -> { render_error :too_many_requests, "rate_limited", "Too many requests" }
+      TOO_MANY = -> { render_error :too_many_requests, "rate_limited", I18n.t("api.errors.rate_limited") }
 
       skip_before_action :authenticate
       # Same limits and same counters (scope and name) as the web form.
@@ -38,16 +38,16 @@ module Api
 
       private
         def require_mail
-          render_error :not_found, "magic_link_unavailable", "This server does not send email" unless Snugread.mail_configured?
+          render_error :not_found, "magic_link_unavailable", I18n.t("api.errors.mail_unavailable") unless Snugread.mail_configured?
         end
 
         def invalid_challenge
-          render_error :unprocessable_content, "unprocessable", "Invalid code challenge",
-            details: { code_challenge: [ "must be the unpadded base64url SHA-256 of the verifier" ] }
+          unprocessable I18n.t("api.errors.invalid_values", names: "code_challenge"),
+            details: { code_challenge: [ I18n.t("api.errors.invalid_code_challenge") ] }
         end
 
         def invalid_code
-          unauthorized "invalid_code", "Invalid, expired or already used code"
+          unauthorized "invalid_code", I18n.t("api.errors.invalid_code")
         end
     end
   end

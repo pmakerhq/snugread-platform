@@ -1,3 +1,4 @@
+json.identifier Setting.instance.server_identifier
 json.can_send_email Snugread.mail_configured?
 json.max_upload_size BookUpload.max_size
 json.upload_formats Book.formats.keys

@@ -27,6 +27,9 @@ en:
       already_joined: This user already joined
       file_unavailable: File not available
       forbidden: Forbidden
+      invalid_code: Invalid, expired or already used code
+      invalid_code_challenge: must be the unpadded base64url SHA-256 of the verifier
+      invalid_credentials: Invalid email address or password
       invalid_cursor: Invalid cursor
       invalid_position: position must be an integer
       invalid_size: size must be thumb or full
@@ -45,7 +48,9 @@ en:
       rate_limited: Too many requests
       record: Record
       required: is required
+      setup_required: This server has no account yet. Finish the setup in a browser.
       too_many_suggestions: Accept at most %{max} suggestions at a time
+      unauthorized: Invalid or missing API token
       unknown_failed_job: Failed job not found
       unknown_route: Route not found
       unreadable_file: The file cannot be read

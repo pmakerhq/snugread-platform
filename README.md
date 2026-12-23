@@ -309,7 +309,7 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 
 ## API
 
-REST JSON API under `/api/v1`: server limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
+REST JSON API under `/api/v1`: server identifier, limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
 ([converted](docs/decisions/0003-readable-files.md) from CBR, MOBI and AZW3 when a native client needs it), cover, reading progress (Readium Locator format), bookmarks, highlights, read status, collections, reading lists,
 series, authors, smart shelves, book filters, saved filters, reading statistics, account, upload, and for admins
 metadata editing, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API

@@ -113,6 +113,31 @@ RSpec.describe "API v1 session" do
     expect(ApiToken.count).to eq(0)
   end
 
+  describe "the language of its errors" do
+    def message(language = "fr", **changes)
+      post "/api/v1/session", params: payload.merge(changes), headers: { "Accept-Language" => language }, as: :json
+      response.parsed_body.dig("error", "message")
+    end
+
+    it "follows Accept-Language", :aggregate_failures do
+      expect(message("fr-CA,en;q=0.5", password: "nope")).to eq("Adresse e-mail ou mot de passe incorrect")
+      expect(message("en", password: "nope")).to eq("Invalid email address or password")
+      expect(message("de", password: "nope")).to eq("Invalid email address or password")
+      expect(message(password: nil)).to eq("paramètre absent, vide ou invalide : password")
+      expect(message(name: "x" * 101)).to include("Nom est trop long")
+    end
+
+    it "follows Accept-Language when there is no account yet" do
+      User.destroy_all
+      expect(message).to eq("Ce serveur n’a pas encore de compte. Terminez l’installation dans un navigateur.")
+    end
+
+    it "follows Accept-Language when the limit is reached" do
+      10.times { attempt(password: "nope") }
+      expect(message).to eq("Trop de requêtes")
+    end
+  end
+
   it "shares its limit with the web form" do
     10.times { post session_path, params: { email_address: user.email_address, password: "nope nope nope" } }
     expect(attempt).to have_http_status(:too_many_requests)

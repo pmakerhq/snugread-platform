@@ -5144,6 +5144,8 @@ components:
         message:
           type: string
           example: Book not found
+          description: For people, in the language of the user of the token, otherwise
+            of the `Accept-Language` header
         details:
           type: object
           additionalProperties:
@@ -5184,11 +5186,20 @@ components:
     ServerInfo:
       type: object
       required:
+      - identifier
       - can_send_email
       - max_upload_size
       - upload_formats
       - finished_percentage
       properties:
+        identifier:
+          type: string
+          format: uuid
+          description: 'Random, created once and kept across restarts, updates and
+            changes of address: two addresses with the same identifier normally lead
+            to the same server. It is public and not a proof of identity: any server
+            can send the same value, and a copy restored from a backup does. Never
+            send a token or a password to an address because of it alone.'
         can_send_email:
           type: boolean
           description: Whether magic links and invitations can be emailed

@@ -133,6 +133,28 @@ RSpec.describe "API v1 magic link" do
     response
   end
 
+  describe "the language of its errors" do
+    def message(path, **params)
+      post "/api/v1/#{path}", params: params, headers: { "Accept-Language" => "fr" }, as: :json
+      response.parsed_body.dig("error", "message")
+    end
+
+    it "follows Accept-Language when a link is requested", :aggregate_failures do
+      expect(message("magic_link", email_address: user.email_address, code_challenge: "short")).to eq("Valeur invalide : code_challenge")
+      expect(response.parsed_body.dig("error", "details", "code_challenge")).to eq([ "doit être le SHA-256 du code_verifier, en base64url sans remplissage" ])
+
+      allow(Snugread).to receive(:mail_configured?).and_return(false)
+      expect(message("magic_link", email_address: user.email_address, code_challenge: code_challenge)).to eq("Ce serveur n’envoie pas d’e-mails")
+    end
+
+    it "follows Accept-Language when a code is exchanged", :aggregate_failures do
+      expect(message("magic_link/exchange", code: "nope", code_verifier: verifier, name: "x")).to eq("Code invalide, expiré ou déjà utilisé")
+
+      9.times { message("magic_link/exchange", code: "nope", code_verifier: verifier, name: "x") }
+      expect(message("magic_link/exchange", code: "nope", code_verifier: verifier, name: "x")).to eq("Trop de requêtes")
+    end
+  end
+
   describe "request" do
     def request_link(email)
       post "/api/v1/magic_link", params: { email_address: email, code_challenge: code_challenge }, as: :json
