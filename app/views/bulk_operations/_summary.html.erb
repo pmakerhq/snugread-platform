@@ -20,7 +20,7 @@
     </div>
   <% end %>
 
-  <% if bulk_operation.action == "identify" && bulk_operation.succeeded_count.positive? %>
+  <% if bulk_operation.action == "identify" && Book.awaiting_review.exists?(id: bulk_operation.book_ids) %>
     <p><%= render(Sr::ButtonComponent.new(href: reviews_path, icon: "sparkles")) { t("bulk_operations.summary.review") } %></p>
   <% end %>
 

@@ -49,7 +49,7 @@ class ReviewCardComponent < ApplicationComponent
       end
     end
 
-    def differs?(current, suggested) = current.to_s.squish.casecmp(suggested.to_s.squish) != 0
+    def differs?(current, suggested) = Books::Review.differs?(current, suggested)
 
     def confirmation
       if (source = suggestion["confirmed_by"])

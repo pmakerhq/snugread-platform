@@ -80,6 +80,14 @@ RSpec.describe Enrichment::Run, :library_roots do
     expect(book).to have_attributes(title: "Ariol 01", publisher: "From the file")
   end
 
+  it "still asks for a review of what it filled in on its own" do
+    stub_claude(ariol.merge("confidence" => "high"))
+    described_class.call(book)
+
+    expect(book.reload.authors.map(&:name)).to eq([ "Emmanuel Guibert", "Marc Boutavant" ])
+    expect(book.ai_suggestion).to be_present
+  end
+
   it "identifies a book once: a second enrichment asks nothing" do
     stub_claude(ariol)
     described_class.call(book)
@@ -122,6 +130,17 @@ RSpec.describe Enrichment::Run, :library_roots do
 
       expect { described_class.suggest(book) }.not_to(change { book.reload.metadata_sources })
       expect(book.ai_suggestion).to include("confirmed_by" => "bnf", "title" => "Les trois baudets", "publisher" => "BD kids")
+    end
+
+    it "queues no review when the answer changes nothing, and keeps the book verified" do
+      book.assign_metadata(Extractors::Result.new(title: "Les  trois Baudets", authors: [ { name: "Marc Boutavant", role: "author" }, { name: "Emmanuel Guibert", role: "author" } ],
+                                                  language: "fr"), source: "file")
+      book.update_columns(verified_at: 1.day.ago)
+      stub_claude(ariol)
+
+      described_class.suggest(book)
+
+      expect(book.reload).to have_attributes(ai_suggestion: nil, verified_at: be_present, identified_at: be_present)
     end
 
     it "raises when there is no answer, the backend is busy or the setting is off" do
