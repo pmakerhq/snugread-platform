@@ -68,6 +68,25 @@ class BookAnalysisJob < ApplicationJob
     end
   end
 
+  # MOBI and AZW3 files whose header was read at the wrong offsets: garbage title and language, no author,
+  # no cover, or a failed import. Re-analyzed once, on upgrade (idempotent). The language goes first: a file
+  # that declares none would leave the wrong one in place. Fields edited by a user are never touched.
+  def self.reanalyze_mobi_books
+    books = Book.where(format: %w[ mobi azw3 ])
+    books.where("json_extract(metadata_sources, '$.language') = 'file'")
+         .update_all("language = NULL, metadata_sources = json_remove(metadata_sources, '$.language')")
+    # Without a title or an author, the online lookup asked no provider: it runs again, unless a user set both.
+    books.where("json_extract(metadata_sources, '$.title') IS NOT 'user' OR json_extract(metadata_sources, '$.authors') IS NOT 'user'")
+         .update_all(enriched_at: nil)
+    # Ready books stay ready, so they can be opened while they wait.
+    books.ready.where(removed_at: nil).in_batches(of: 500) { |batch| ActiveJob.perform_all_later(batch.map { new(_1) }) }
+    books.problem_files.where(error_message: "extractors.errors.mobi_malformed").in_batches(of: 500) do |batch|
+      jobs = batch.map { new(_1) }
+      batch.update_all(status: "pending", updated_at: Time.current)
+      ActiveJob.perform_all_later(jobs)
+    end
+  end
+
   # Authors and titles read from files before tool names and placeholders were rejected
   # ("CBZ and CBR to PDF Converter", "Administrator"...). Only file values go: a user edit is never
   # touched. The authors left without books are deleted, and the books are analyzed again: path
