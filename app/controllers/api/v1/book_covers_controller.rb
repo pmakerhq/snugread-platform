@@ -8,7 +8,7 @@ module Api
       # Nothing is saved unless the image passes Book's cover validations.
       def update
         upload = params[:cover]
-        return render_error(:unprocessable_content, "unprocessable", I18n.t("books.covers.update.missing")) unless upload.is_a?(ActionDispatch::Http::UploadedFile)
+        return unprocessable(I18n.t("books.covers.update.missing")) unless upload.is_a?(ActionDispatch::Http::UploadedFile)
 
         @book.replace_cover(upload)
         @book.save!(context: :user_edit)

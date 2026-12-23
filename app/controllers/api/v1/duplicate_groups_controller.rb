@@ -9,6 +9,8 @@ module Api
       before_action :set_book, only: %i[ keep keep_only ]
 
       def index
+        return render_invalid(%w[ resolution ]) unless params[:resolution].presence.in?([ nil, "open", "resolved" ])
+
         groups = params[:resolution] == "resolved" ? DuplicateGroup.not_resolution_open : DuplicateGroup.resolution_open
         @groups = paginate(groups.order(updated_at: :desc, id: :desc))
       end
@@ -42,7 +44,7 @@ module Api
 
         def set_book
           @book = @group.books.find_by(id: params[:book_id])
-          unprocessable "This book is not in the group" unless @book
+          unprocessable I18n.t("api.errors.not_in_group") unless @book
         end
 
         def per_page = [ super, MAX_GROUPS ].min

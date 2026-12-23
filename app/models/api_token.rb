@@ -27,6 +27,7 @@ class ApiToken < ApplicationRecord
   belongs_to :user
 
   validates :name, presence: true
+  validates :name, length: { maximum: 100 }, on: :create
 
   scope :active, -> { where(revoked_at: nil) }
 

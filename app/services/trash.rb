@@ -28,7 +28,7 @@ module Trash
 
   # Moves the book's file to the trash. A missing book has no file to keep: its row is deleted.
   # A read-only library keeps its file (the next scan would import it again). A file that is already gone
-  # leaves the row as the next scan would, so that syncing clients learn about the removal.
+  # leaves the row, as the next scan would: the reading data comes back with the file.
   def move!(book, by: nil)
     return if book.removed_at? && all.exists?(book_id: book.id)
     return book.destroy! if book.missing?

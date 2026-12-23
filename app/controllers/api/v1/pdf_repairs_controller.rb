@@ -12,7 +12,7 @@ module Api
       end
 
       def create
-        return unprocessable("This book is not a damaged PDF") unless @book.repairable_pdf?
+        return unprocessable(I18n.t("api.errors.not_a_damaged_pdf")) unless @book.repairable_pdf?
         return read_only_library unless @book.library.writable?
 
         unless running?

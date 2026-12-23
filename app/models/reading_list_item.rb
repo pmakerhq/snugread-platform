@@ -21,7 +21,8 @@
 #  reading_list_id  (reading_list_id => reading_lists.id) ON DELETE => cascade
 #
 class ReadingListItem < ApplicationRecord
-  belongs_to :reading_list, counter_cache: true
+  # Touched so that clients syncing reading lists see the change of books or of order.
+  belongs_to :reading_list, counter_cache: true, touch: true
   belongs_to :book
 
   # Positions stay contiguous (1..n) per list on insert, move and destroy.

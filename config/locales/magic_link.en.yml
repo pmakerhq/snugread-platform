@@ -38,6 +38,17 @@ en:
       submit: Sign in as %{email}
       submitting: Signing in
       title: Sign in
+  native_sign_ins:
+    show:
+      intro: Confirm that you want to sign in to the SnugRead app on this device. Continue only if you asked for this link in the app yourself.
+      invalid: This sign-in link is invalid, already used or expired. Ask for a new one in the app.
+      submit: Sign in
+      title: Sign in to the app
+    update:
+      intro: The app should open by itself. If it does not, use the button below within %{duration}.
+      open: Open SnugRead
+      title: Go back to the app
+      wrong_device: Nothing happens? The app has to be on this device. Ask for a new link in the app and open the email there.
   sessions:
     new:
       magic_link: Email me a sign-in link

@@ -189,6 +189,13 @@ RSpec.describe "API v1 repairs", :backup_root, :library_roots do
         run_test! { |response| expect(response.parsed_body["data"]).to be_empty }
       end
 
+      response "422", "unknown status", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:status) { "broken" }
+
+        run_test! { |response| expect(response.parsed_body.dig("error", "details").keys).to eq([ "status" ]) }
+      end
+
       it_behaves_like "an admin operation"
 
       response "422", "invalid cursor" do

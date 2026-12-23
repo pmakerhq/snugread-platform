@@ -48,6 +48,13 @@ RSpec.describe "API v1 duplicates", :backup_root, :library_roots do
         run_test! { |response| expect(response.parsed_body["data"].pluck("id")).to eq([ ignored.id ]) }
       end
 
+      response "422", "unknown resolution", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:resolution) { "kept" }
+
+        run_test! { |response| expect(response.parsed_body.dig("error", "details").keys).to eq([ "resolution" ]) }
+      end
+
       response "200", "pages with the cursor", document: false do
         schema "$ref" => "#/components/schemas/DuplicateGroupList"
         let(:per_page) { 1 }

@@ -1,0 +1,46 @@
+---
+fr:
+  activerecord:
+    models:
+      annotation: Surlignage
+      api_token: Jeton d’API
+      author: Auteur
+      book: Livre
+      bookmark: Marque-page
+      bulk_operation: Opération groupée
+      collection: Collection
+      collection_book: Livre de la collection
+      duplicate_group: Groupe de doublons
+      epub_repair: Réparation d’EPUB
+      file_backup: Sauvegarde de fichier
+      library: Bibliothèque
+      read_status: Statut de lecture
+      reading_list: Liste de lecture
+      reading_list_item: Livre de la liste de lecture
+      reading_progress: Progression de lecture
+      saved_filter: Filtre enregistré
+      series: Série
+  api:
+    errors:
+      admins_only: Réservé aux administrateurs
+      file_unavailable: Fichier indisponible
+      forbidden: Accès refusé
+      invalid_cursor: Curseur invalide
+      invalid_position: position doit être un nombre entier
+      invalid_size: size doit être thumb ou full
+      invalid_updated_since: updated_since doit être une date ISO 8601 qui n’est pas dans le futur
+      invalid_value: n’est pas valide
+      invalid_values: 'Valeur invalide : %{names}'
+      malformed_json: Corps JSON mal formé
+      missing_parameter: 'paramètre absent, vide ou invalide : %{name}'
+      missing_values: 'Valeur manquante : %{names}'
+      no_cover: Ce livre n’a pas de couverture
+      not_a_damaged_pdf: Ce livre n’est pas un PDF endommagé
+      not_found: 'Introuvable : %{model}'
+      not_in_group: Ce livre ne fait pas partie du groupe
+      rate_limited: Trop de requêtes
+      record: élément
+      required: est obligatoire
+      too_many_suggestions: Acceptez au plus %{max} suggestions à la fois
+      unknown_route: Route inconnue
+      unreadable_file: Le fichier ne peut pas être lu

@@ -95,4 +95,12 @@ RSpec.describe BookFilter do
     expect(described_class.new(author_id: 0)).to be_stale
     expect(described_class.new(series_id: 0)).to be_stale
   end
+
+  it "names the keys whose value is invalid, blank ones aside" do
+    valid = { "library_ids" => [ "1", 2, nil ], "formats" => %w[ epub ], "author_id" => "3", "has_cover" => false, "added_since" => "2026-01-31", "status" => "", "evil" => "1" }
+    expect(described_class.rejected_keys(valid)).to eq([])
+    invalid = { "library_ids" => [ 1, "x" ], "formats" => %w[ epub exe ], "author_id" => "3x", "series_id" => { "a" => 1 }, "has_cover" => "wat",
+                "added_since" => "yesterday", "language" => "x" * 21, "sort" => "drop_table", "length" => [ "short" ] }
+    expect(described_class.rejected_keys(invalid)).to match_array(invalid.keys)
+  end
 end

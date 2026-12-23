@@ -25,7 +25,7 @@ module Api
       # Only the suggestions the client names, so nothing is accepted unseen.
       def accept_all
         ids = Array(params.expect(book_ids: [])).map(&:to_i).uniq
-        return unprocessable("Accept at most #{MAX_ACCEPTED} suggestions at a time") if ids.size > MAX_ACCEPTED
+        return unprocessable(I18n.t("api.errors.too_many_suggestions", max: MAX_ACCEPTED)) if ids.size > MAX_ACCEPTED
 
         @accepted, @refused = Book.awaiting_review.where(id: ids).order(:id).partition { |book| Books::Review.accept(book) }
       end

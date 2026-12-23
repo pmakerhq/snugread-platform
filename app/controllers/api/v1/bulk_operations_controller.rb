@@ -10,10 +10,10 @@ module Api
 
       def create
         operation = params[:operation].to_s
-        return forbidden("Admins only") if operation.in?(BulkOperation::ADMIN_ACTIONS) && !Current.user.admin?
+        return forbidden(I18n.t("api.errors.admins_only")) if operation.in?(BulkOperation::ADMIN_ACTIONS) && !Current.user.admin?
 
         missing = missing_fields(operation)
-        return unprocessable("Missing: #{missing.to_sentence}", details: missing.index_with { [ "is required" ] }) if missing.any?
+        return unprocessable(I18n.t("api.errors.missing_values", names: missing.to_sentence), details: missing.index_with { [ I18n.t("api.errors.required") ] }) if missing.any?
 
         @bulk_operation = BulkOperation.build_for(Current.user, operation, attributes)
         return unprocessable(@bulk_operation.errors.messages.values.flatten.to_sentence, details: error_details) unless @bulk_operation.save

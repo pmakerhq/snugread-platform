@@ -7,6 +7,7 @@
 #  locator    :json             not null
 #  note       :text
 #  text       :text             not null
+#  uuid       :string(36)
 #  created_at :datetime         not null
 #  updated_at :datetime         not null
 #  book_id    :integer          not null
@@ -14,8 +15,10 @@
 #
 # Indexes
 #
-#  index_annotations_on_book_id              (book_id)
-#  index_annotations_on_user_id_and_book_id  (user_id,book_id)
+#  index_annotations_on_book_id                 (book_id)
+#  index_annotations_on_user_id_and_book_id     (user_id,book_id)
+#  index_annotations_on_user_id_and_updated_at  (user_id,updated_at)
+#  index_annotations_on_user_id_and_uuid        (user_id,uuid) UNIQUE
 #
 # Foreign Keys
 #
