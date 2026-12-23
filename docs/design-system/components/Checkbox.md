@@ -61,6 +61,8 @@ Groups: `Sr::CheckboxGroupComponent.new(legend:)` renders `<fieldset>` and `<leg
 - "Select all" with indeterminate: `checkbox-select-all` from stimulus-components; it sets `indeterminate` and `checked` on the parent box as children change.
 - Bulk selection in the library grid reveals a bulk action bar; the bar listens to the same controller's change events. Submitting goes through a form with `name="book_ids[]"`, the response is a Turbo Stream.
 
+- Range selection (`bulk-selection`): Shift+click on a checkbox or a cover ticks every book from the last one ticked. Shift+Up and Shift+Down on a checkbox grow or shrink the range by one visual row. An `.sr-help` hint next to "Select all" says so, on devices with a fine pointer only.
+
 ## Accessibility
 
 - The `<label>` wraps the input: one click target, 44px high, name from the label text.

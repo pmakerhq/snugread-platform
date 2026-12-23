@@ -58,6 +58,40 @@ RSpec.describe BookFilter do
     expect(titles(described_class.new(added_since: 3.days.ago.to_date.iso8601))).to eq([ "Emma", "Le Comte" ])
   end
 
+  it "filters by an inclusive range of added dates" do # rubocop:disable RSpec/MultipleExpectations
+    Book.find_by!(title: "Emma").update_column(:created_at, Time.zone.local(2026, 3, 10, 23, 59, 59))
+    Book.find_by!(title: "Le Comte").update_column(:created_at, Time.zone.local(2026, 3, 11))
+    Book.find_by!(title: "Les Misérables").update_column(:created_at, Time.zone.local(2026, 3, 1))
+    expect(titles(described_class.new(added_until: "2026-03-10"))).to eq([ "Emma", "Les Misérables" ])
+    expect(titles(described_class.new(added_since: "2026-03-10", added_until: "2026-03-10"))).to eq([ "Emma" ])
+    expect(titles(described_class.new(added_since: "2026-03-11", added_until: "2026-03-01"))).to eq([])
+  end
+
+  it "filters by publication years and by tag" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    Book.find_by!(title: "Emma").update_column(:published_on, "1815-12-31")
+    Book.find_by!(title: "Les Misérables").update_column(:published_on, "1862-01-01")
+    tag = Tag.create!(name: "Classic")
+    Book.find_by!(title: "Emma").tags << tag
+
+    expect(titles(described_class.new(published_from: "1815", published_to: "1815"))).to eq([ "Emma" ])
+    expect(titles(described_class.new(published_from: 1816))).to eq([ "Les Misérables" ])
+    expect(titles(described_class.new(published_to: 1862))).to eq([ "Emma", "Les Misérables" ])
+    expect(titles(described_class.new(tag_id: tag.id))).to eq([ "Emma" ])
+    expect(described_class.new(tag_id: 0)).to be_stale
+    expect(described_class.new(published_from: "0", published_to: "12x").to_params).to eq({})
+    expect(described_class.rejected_keys("published_from" => "10000", "published_to" => "1900", "added_until" => "soon")).to eq(%w[ added_until published_from ])
+  end
+
+  it "sorts by publication date, page count and file size, unknown values last" do # rubocop:disable RSpec/MultipleExpectations
+    Book.find_by!(title: "Emma").update_columns(published_on: "1815-01-01", page_count: 500, file_size: 3)
+    Book.find_by!(title: "Les Misérables").update_columns(published_on: "1862-01-01", page_count: 100, file_size: 1)
+    Book.find_by!(title: "Le Comte").update_columns(published_on: nil, page_count: nil, file_size: 2)
+    expect(titles(described_class.new(sort: "published"))).to eq([ "Emma", "Les Misérables", "Le Comte" ])
+    expect(titles(described_class.new(sort: "published", direction: "desc"))).to eq([ "Les Misérables", "Emma", "Le Comte" ])
+    expect(titles(described_class.new(sort: "pages"))).to eq([ "Les Misérables", "Emma", "Le Comte" ])
+    expect(titles(described_class.new(sort: "size", direction: "desc"))).to eq([ "Emma", "Le Comte", "Les Misérables" ])
+  end
+
   it "combines filters" do
     expect(titles(described_class.new(language: "fr", formats: [ "pdf" ], library_ids: [ novels.id ]))).to eq([ "Le Comte" ])
   end

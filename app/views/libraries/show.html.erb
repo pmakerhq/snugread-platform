@@ -38,6 +38,7 @@
         <%= select_tag :review, options_for_select([ [ t("review_filter.all"), "" ], *LibrariesController::REVIEW_FILTERS.map { [ t("review_filter.#{_1}"), _1 ] } ], @review), class: "sr-select w-auto", data: { action: "auto-submit#submit" } %>
       <% end %>
       <%= button_tag t("browse.sort.apply"), type: :submit, name: nil, class: "sr-btn sr-btn--secondary", data: { auto_submit_target: "button" } %>
+      <%= link_to t("browse.library.all_filters"), books_path(library_ids: [ @library.id ]), class: "sr-link", data: { turbo_frame: "_top" } %>
     <% end %>
 
     <% if @pagy.count.zero? %>

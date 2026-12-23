@@ -1133,6 +1133,12 @@ paths:
           type: integer
           format: int64
         required: false
+      - name: tag_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
       - name: language
         in: query
         schema:
@@ -1167,6 +1173,29 @@ paths:
           type: string
           format: date
         required: false
+      - name: added_until
+        in: query
+        schema:
+          type: string
+          format: date
+        required: false
+        description: Inclusive
+      - name: published_from
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9999
+        required: false
+        description: Publication year, inclusive
+      - name: published_to
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9999
+        required: false
+        description: Publication year, inclusive
       - name: sort
         in: query
         schema:
@@ -6450,6 +6479,9 @@ components:
       - series
       - added
       - reading_time
+      - published
+      - pages
+      - size
     SortDirection:
       type: string
       enum:
@@ -6461,12 +6493,16 @@ components:
       - library_ids
       - author_id
       - series_id
+      - tag_id
       - language
       - formats
       - length
       - status
       - has_cover
       - added_since
+      - added_until
+      - published_from
+      - published_to
       - sort
       - direction
       properties:
@@ -6480,6 +6516,10 @@ components:
           format: int64
           nullable: true
         series_id:
+          type: integer
+          format: int64
+          nullable: true
+        tag_id:
           type: integer
           format: int64
           nullable: true
@@ -6505,6 +6545,20 @@ components:
         added_since:
           type: string
           format: date
+          nullable: true
+        added_until:
+          type: string
+          format: date
+          nullable: true
+        published_from:
+          type: integer
+          minimum: 1
+          maximum: 9999
+          nullable: true
+        published_to:
+          type: integer
+          minimum: 1
+          maximum: 9999
           nullable: true
         sort:
           "$ref": "#/components/schemas/BookSort"
@@ -6529,6 +6583,10 @@ components:
           type: integer
           format: int64
           nullable: true
+        tag_id:
+          type: integer
+          format: int64
+          nullable: true
         language:
           type: string
           maxLength: 20
@@ -6552,6 +6610,20 @@ components:
         added_since:
           type: string
           format: date
+          nullable: true
+        added_until:
+          type: string
+          format: date
+          nullable: true
+        published_from:
+          type: integer
+          minimum: 1
+          maximum: 9999
+          nullable: true
+        published_to:
+          type: integer
+          minimum: 1
+          maximum: 9999
           nullable: true
         sort:
           nullable: true

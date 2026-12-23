@@ -59,6 +59,41 @@ RSpec.describe "Bulk actions", :library_roots, type: :system do
     expect(page).to have_no_checked_field
   end
 
+  def selected_titles = page.all(".sr-book-select input:checked").map { |box| box["data-title"] }
+
+  it "selects a range with Shift and a click on a checkbox or a cover" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    sign_in(create(:user, :admin))
+    visit library_path(library.slug)
+
+    check "Select Bravo"
+    find_field("Select Delta").click(:shift)
+    expect(page).to have_css("[role=status]", text: "3 books selected")
+    expect(selected_titles).to eq(%w[ Bravo Charlie Delta ])
+
+    click_button "Clear selection"
+    check "Select Charlie"
+    find(".sr-book__title", text: "Alpha").click(:shift)
+    expect(page).to have_css("[role=status]", text: "3 books selected")
+    expect(selected_titles).to eq(%w[ Alpha Bravo Charlie ])
+    expect(page).to have_current_path(library_path(library.slug))
+
+    find(".sr-book__title", text: "Alpha").click
+    expect(page).to have_css("h1", text: "Alpha")
+  end
+
+  it "grows and shrinks the selection by one row with Shift and the arrows" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    sign_in(create(:user, :admin))
+    page.current_window.resize_to(390, 844) # two covers per row
+    visit library_path(library.slug)
+
+    check "Select Alpha"
+    find_field("Select Alpha").send_keys(%i[ shift down ])
+    expect(page).to have_css("[role=status]", text: "4 books selected")
+    page.send_keys(%i[ shift up ])
+    expect(page).to have_css("[role=status]", text: "1 book selected")
+    expect(selected_titles).to eq(%w[ Alpha ])
+  end
+
   it "confirms removal with the count and what happens to the files, and closes with Escape" do # rubocop:disable RSpec/ExampleLength
     sign_in(create(:user, :admin))
     visit library_path(library.slug)

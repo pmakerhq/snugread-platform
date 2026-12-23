@@ -29,6 +29,10 @@
     <%= select_tag :series_id, options_for_select(common_series(filter.series_id), filter.series_id), include_blank: t("books.index.any"), class: "sr-select" %>
   </div>
   <div class="sr-field">
+    <%= label_tag :tag_id, t("books.index.fields.tag"), class: "sr-label" %>
+    <%= select_tag :tag_id, options_for_select(common_tags(filter.tag_id), filter.tag_id), include_blank: t("books.index.any"), class: "sr-select" %>
+  </div>
+  <div class="sr-field">
     <%= label_tag :language, t("books.index.fields.language"), class: "sr-label" %>
     <%= select_tag :language, options_for_select(([ filter.language ].compact | languages), filter.language), include_blank: t("books.index.any"), class: "sr-select" %>
   </div>
@@ -47,6 +51,18 @@
   <div class="sr-field">
     <%= label_tag :added_since, t("books.index.fields.added_since"), class: "sr-label" %>
     <%= date_field_tag :added_since, filter.added_since, class: "sr-input" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :added_until, t("books.index.fields.added_until"), class: "sr-label" %>
+    <%= date_field_tag :added_until, filter.added_until, class: "sr-input" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :published_from, t("books.index.fields.published_from"), class: "sr-label" %>
+    <%= number_field_tag :published_from, filter.published_from, min: BookFilter::YEARS.min, max: BookFilter::YEARS.max, inputmode: "numeric", class: "sr-input" %>
+  </div>
+  <div class="sr-field">
+    <%= label_tag :published_to, t("books.index.fields.published_to"), class: "sr-label" %>
+    <%= number_field_tag :published_to, filter.published_to, min: BookFilter::YEARS.min, max: BookFilter::YEARS.max, inputmode: "numeric", class: "sr-input" %>
   </div>
   <div class="sr-field">
     <%= label_tag :sort, t("books.index.fields.sort"), class: "sr-label" %>

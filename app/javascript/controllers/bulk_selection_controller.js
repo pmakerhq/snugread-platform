@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 // Selection mode on book lists, next to checkbox-select-all (which owns "select all"). Shows the action
 // bar and the count, copies the checked ids into every dialog form, and fills the remove dialog.
 export default class extends Controller {
-  static targets = [ "checkbox", "status", "bar", "count", "ids", "summary", "titles", "readOnly", "readOnlyTitles", "removeButton" ]
+  static targets = [ "checkbox", "item", "status", "bar", "count", "ids", "summary", "titles", "readOnly", "readOnlyTitles", "removeButton" ]
   static values = {
     selectedOne: String, selectedOther: String, removeOne: String, removeOther: String,
     summaryOne: String, summaryOther: String, more: String
@@ -21,7 +21,11 @@ export default class extends Controller {
 
   get selected() { return this.checkboxTargets.filter(box => box.checked) }
 
-  update() {
+  update(event) {
+    if (this.checkboxTargets.includes(event?.target)) {
+      this.anchor = event.target.value
+      this.head = null
+    }
     const selected = this.selected
     this.chosen = new Set(selected.map(box => box.value))
     const label = this.plural(selected.length, this.selectedOneValue, this.selectedOtherValue)
@@ -40,6 +44,70 @@ export default class extends Controller {
     this.element.querySelectorAll("[data-checkbox-select-all-target=checkboxAll]").forEach(box => { box.checked = false; box.indeterminate = false })
     this.update()
   }
+
+  // Shift+click on a checkbox or a cover: tick every book from the last one ticked to this one.
+  selectRange(event) {
+    const box = this.shiftClicked(event)
+    if (!box) return
+
+    // The browser toggles the checkbox itself; elsewhere, stop the link and the label.
+    if (event.target !== box) event.preventDefault()
+    const boxes = this.checkboxTargets
+    const anchor = boxes.find(other => other.value === this.anchor && other.checked) || box
+    this.tick(this.between(anchor, box), true)
+    box.focus({ preventScroll: true })
+    this.changed(box)
+  }
+
+  // Shift+mousedown would select the text between the two clicks.
+  keepTextUnselected(event) {
+    if (this.shiftClicked(event)) event.preventDefault()
+  }
+
+  // Shift+Up/Down on a checkbox: grow or shrink the range by one visual row (a line of covers in a grid).
+  extendByRow(event) {
+    const boxes = this.checkboxTargets
+    const box = event.target
+    if (!event.shiftKey || ![ "ArrowUp", "ArrowDown" ].includes(event.key) || !boxes.includes(box)) return
+
+    event.preventDefault()
+    const anchor = (this.head === box.value && boxes.find(other => other.value === this.anchor)) || box
+    const row = this.nextRow(boxes, box, event.key === "ArrowDown" ? 1 : -1)
+    const head = row.includes(anchor) ? anchor : (boxes.indexOf(row[0]) > boxes.indexOf(anchor) ? row.at(-1) : row[0])
+
+    this.tick(this.between(anchor, box), false)
+    this.tick(this.between(anchor, head), true)
+    head.focus()
+    this.changed(head)
+    this.anchor = anchor.value
+    this.head = head.value
+  }
+
+  shiftClicked({ shiftKey, button, target }) {
+    if (!shiftKey || button !== 0 || !target.closest("a, label")) return
+    const item = this.itemTargets.find(item => item.contains(target))
+    return this.checkboxTargets.find(box => item?.contains(box))
+  }
+
+  // The row above or below the box's own; its own row at either end of the list.
+  nextRow(boxes, box, step) {
+    const top = other => Math.round(other.getBoundingClientRect().top)
+    const rows = [ ...new Set(boxes.map(top)) ]
+    const index = rows.indexOf(top(box))
+    const next = rows[index + step]
+    return next === undefined ? [ box ] : boxes.filter(other => top(other) === next)
+  }
+
+  between(first, last) {
+    const boxes = this.checkboxTargets
+    const [ from, to ] = [ boxes.indexOf(first), boxes.indexOf(last) ].sort((a, b) => a - b)
+    return boxes.slice(from, to + 1)
+  }
+
+  tick(boxes, checked) { boxes.forEach(box => { box.checked = checked }) }
+
+  // One change event keeps this controller and checkbox-select-all in step.
+  changed(box) { box.dispatchEvent(new Event("change", { bubbles: true })) }
 
   // Phone "More" menu: close it, then open the action's dialog; focus returns to the menu button when it closes.
   openDialog({ currentTarget, params: { dialog } }) {
