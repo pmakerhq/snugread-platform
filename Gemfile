@@ -47,6 +47,9 @@ gem "pdf-reader", "~> 2.16"
 # Optional AI identification with Claude (Identification::Claude)
 gem "anthropic", "~> 2.23"
 
+# Chunked, resumable book uploads (ResumableUpload)
+gem "tus-server", "~> 3.0", require: "tus/server"
+
 gem "active_storage_validations"
 gem "litestream"
 # File watching for libraries (LibraryWatcher)
