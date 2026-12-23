@@ -11,7 +11,7 @@ module Api
         scope = Current.user.reading_progresses.order(:updated_at, :id)
         since = updated_since
         scope = scope.where(ReadingProgress.arel_table[:updated_at].gt(since)) if since
-        @server_time = Time.current
+        @server_time = sync_time
         @progresses = paginate(scope)
       end
 
