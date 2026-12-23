@@ -53,6 +53,7 @@ module BookMetadata
       end
       if writable.("tags", result.subjects, user && result.subjects.map { Tag.normalize(_1) }.to_set != tags.map(&:normalized_name).to_set)
         self.tags = result.subjects.map { Tag.for_name(_1) }.uniq
+        self.updated_at = Time.current # a removed tag alone changes no column, and clients sync by updated_at
       end
       assign_cover(result.cover) if writable.("cover", result.cover, user && !result.try(:keeps_cover?) && (result.cover.present? || cover.attached?))
 

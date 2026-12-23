@@ -90,8 +90,6 @@ module Api
         def metadata_params
           attributes = params.permit(:title, :sort_title, :language, :publisher, :published_on, :isbn, :description, :series_name, :series_position,
                                      subjects: [], unlock: [], authors: %i[ name role ]).to_h.compact.symbolize_keys
-          subjects = attributes.delete(:subjects)
-          attributes[:tag_list] = subjects.join(",") if subjects
           attributes[:authors] = attributes[:authors].filter_map { |author| author_attributes(author) } if attributes[:authors]
           attributes
         end
