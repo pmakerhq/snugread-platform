@@ -41,6 +41,8 @@ Rails.application.routes.draw do
         resource :progress, only: %i[ show update ]
       end
       resources :progresses, only: :index
+      resources :libraries, only: :index
+      resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all
     end
   end

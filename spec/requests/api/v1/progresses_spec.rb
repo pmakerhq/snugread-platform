@@ -10,47 +10,37 @@ RSpec.describe "API v1 reading progress" do
   let(:book_id) { book.id }
   let(:locator) { { "href" => "ch1.xhtml", "locations" => { "totalProgression" => 0.42, "cfi" => "epubcfi(/6/2)" } } }
 
-  progress_schema = {
-    type: :object, required: %w[ book_id locator percentage updated_at ],
-    properties: {
-      book_id: { type: :integer },
-      locator: { type: :object, description: "Readium Locator; `href` or `locations` is required. See docs/decisions/0001-web-reader.md" },
-      percentage: { type: :number, minimum: 0, maximum: 1 },
-      device_name: { type: :string, nullable: true },
-      updated_at: { type: :string, format: "date-time", description: "ISO 8601 with milliseconds" }
-    }
-  }
-
   path "/api/v1/books/{book_id}/progress" do
-    parameter name: :book_id, in: :path, type: :integer
+    parameter name: :book_id, in: :path, schema: { type: :integer, format: :int64 }
 
     get "Read the current user's progress for a book" do
+      operationId "getBookProgress"
       tags "Progress"
       produces "application/json"
       security [ { bearer: [] } ]
 
       response "200", "progress" do
-        schema progress_schema
+        schema "$ref" => "#/components/schemas/Progress"
         before { create(:reading_progress, user: user, book: book, locator: locator, percentage: 0.42, device_name: "Pixel 8") }
 
         run_test! { |response| expect(response.parsed_body).to include("book_id" => book.id, "percentage" => 0.42, "device_name" => "Pixel 8", "locator" => locator) }
       end
 
       response "401", "missing or invalid token" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:Authorization) { "Bearer nope" }
 
         run_test!
       end
 
       response "404", "unknown book, or no progress yet" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
 
         run_test!
       end
 
-      response "404", "another user's progress is invisible" do
-        schema "$ref" => "#/components/schemas/error"
+      response "404", "another user's progress is invisible", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
         before { create(:reading_progress, book: book) }
 
         run_test!
@@ -58,18 +48,16 @@ RSpec.describe "API v1 reading progress" do
     end
 
     put "Save the current user's progress for a book (last write wins)" do
+      operationId "updateBookProgress"
       tags "Progress"
       consumes "application/json"
       produces "application/json"
       security [ { bearer: [] } ]
-      parameter name: :payload, in: :body, schema: {
-        type: :object, required: %w[ locator percentage ],
-        properties: { locator: { type: :object }, percentage: { type: :number, minimum: 0, maximum: 1 }, device_name: { type: :string, maxLength: 100 } }
-      }
+      parameter name: :payload, in: :body, required: true, schema: { "$ref" => "#/components/schemas/ProgressUpdate" }
       let(:payload) { { locator: locator, percentage: 0.42, device_name: "Pixel 8" } }
 
       response "200", "saved" do
-        schema progress_schema
+        schema "$ref" => "#/components/schemas/Progress"
 
         run_test! do |response|
           expect(response.parsed_body).to include("book_id" => book.id, "percentage" => 0.42, "device_name" => "Pixel 8")
@@ -78,43 +66,43 @@ RSpec.describe "API v1 reading progress" do
         end
       end
 
-      response "200", "second write replaces the first" do
-        schema progress_schema
+      response "200", "second write replaces the first", document: false do
+        schema "$ref" => "#/components/schemas/Progress"
         before { create(:reading_progress, user: user, book: book, percentage: 0.1) }
 
         run_test! { expect(user.reading_progresses.sole.percentage).to eq(0.42) }
       end
 
       response "401", "missing or invalid token" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:Authorization) { "Bearer nope" }
 
         run_test!
       end
 
       response "404", "unknown book" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:book_id) { 0 }
 
         run_test!
       end
 
       response "422", "invalid payload" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:payload) { { locator: "text", percentage: 3 } }
 
         run_test! { |response| expect(response.parsed_body.dig("error", "code")).to eq("unprocessable") }
       end
 
-      response "422", "oversized locator" do
-        schema "$ref" => "#/components/schemas/error"
+      response "422", "oversized locator", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:payload) { { locator: { href: "a", title: "x" * 11_000 }, percentage: 0.1 } }
 
         run_test!
       end
 
       response "429", "rate limited (120 writes per minute)" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         before { allow(Api::V1::ProgressesController.cache_store).to receive(:increment).and_return(121) }
 
         run_test! { |response| expect(response.parsed_body.dig("error", "code")).to eq("rate_limited") }
@@ -124,11 +112,12 @@ RSpec.describe "API v1 reading progress" do
 
   path "/api/v1/progresses" do
     get "List the current user's progress changed since a date" do
+      operationId "listProgresses"
       tags "Progress"
       description "Ordered by `updated_at, id`. Store `meta.server_time` of the first page as the next `updated_since`."
       produces "application/json"
       security [ { bearer: [] } ]
-      parameter name: :updated_since, in: :query, type: :string, format: "date-time", required: false
+      parameter name: :updated_since, in: :query, schema: { type: :string, format: "date-time" }, required: false
       parameter name: :cursor, in: :query, type: :string, required: false, description: "Opaque, from meta.next_cursor"
       parameter name: :per_page, in: :query, type: :integer, required: false, description: "Default 100, clamped to 1..500"
       let(:updated_since) { nil }
@@ -136,20 +125,21 @@ RSpec.describe "API v1 reading progress" do
       let(:per_page) { nil }
 
       response "200", "progress records" do
-        schema type: :object, required: %w[ data meta ], properties: { data: { type: :array, items: progress_schema }, meta: { type: :object } }
+        schema "$ref" => "#/components/schemas/ProgressList"
+        before { create(:reading_progress, user: user, book: book, locator: locator, percentage: 0.42) }
 
-        run_test! { |response| expect(response.parsed_body["data"]).to eq([]) }
+        run_test! { |response| expect(response.parsed_body["data"].pluck("book_id")).to eq([ book.id ]) }
       end
 
       response "401", "missing or invalid token" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:Authorization) { "Bearer nope" }
 
         run_test!
       end
 
       response "422", "updated_since is not ISO 8601 or is in the future" do
-        schema "$ref" => "#/components/schemas/error"
+        schema "$ref" => "#/components/schemas/ApiError"
         let(:updated_since) { "yesterday" }
 
         run_test!
