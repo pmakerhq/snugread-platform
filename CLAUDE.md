@@ -184,15 +184,16 @@ radii, shadows or components outside it.
   https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4.
 
 ## Product scope
-The V1 product specification is `docs/v1.md`. Build only what it describes.
+The V1 product specification is `docs/v1.md`, extended by `docs/v2.md`, which wins where they disagree. Build
+only what they describe.
 Implementation order: pinned issue #51 (V1 roadmap), wave by wave. Every feature has a
 detailed GitHub issue in the `v1` milestone: read it before implementing, one branch
 and one pull request per issue.
 
 ## Out of scope (for now)
-- Everything listed as out of scope in `docs/v1.md` (OPDS, device sync, send by
+- Everything listed as out of scope in `docs/v2.md` (OPDS, Kobo device sync, send by
   email…). Do not build or propose anything about them.
-- No proposals for future phases: stick to the V1 specification.
+- No proposals for future phases: stick to the V1 and V2 specifications.
 
 ## API
 - REST JSON: server identifier, limits and features, book list (pagination, filter by update date), download, conversion for native clients (CBR to CBZ, MOBI and AZW3
