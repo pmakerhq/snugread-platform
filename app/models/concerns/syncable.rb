@@ -1,5 +1,6 @@
 # Records of one user that clients sync incrementally. Every destroy leaves a Deletion, whoever asks for it (the web,
-# the API, a deleted book), so these records must be destroyed, never removed with delete_all.
+# the API, a deleted book), so these records must be destroyed, never removed with delete_all. Destroy them in short
+# transactions: a deletion is dated when it is written, but clients only see it once committed.
 module Syncable
   extend ActiveSupport::Concern
 

@@ -219,7 +219,7 @@ Restoring in foliate-js: `view.goTo(cfi)` for `cfi`; `view.renderer.goTo({ index
 
 `text.before` and `text.after` hold about 30 characters each. Color and note live in separate `annotations` columns (#47), not in the locator.
 
-Native clients have no CFI: they send `href`, `locations.progression` and the same `text`, which the web reader uses to find the highlight again.
+Native clients have no CFI: they send `href`, `locations.progression` and the same `text`. The web reader looks for the text in the section of `href`, with its context first, then alone. In any other section it only accepts the text with its context. When neither matches, the highlight is listed as not found and is not drawn.
 
 ## 5. API progress payload (#44)
 

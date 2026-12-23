@@ -81,6 +81,14 @@ RSpec.describe "API v1 bookmarks" do
         run_test! { |response| expect(response.parsed_body).to include("uuid" => nil, "label" => "Page 12") }
       end
 
+      response "201", "without a label, for a French user", document: false do
+        schema "$ref" => "#/components/schemas/Bookmark"
+        let(:payload) { { book_id: book.id, locator: { href: "a.xhtml", locations: { progression: 0.5 } } } }
+        before { user.update!(locale: "fr") }
+
+        run_test! { |response| expect(response.parsed_body["label"]).to eq("Signet") }
+      end
+
       response "200", "already created with this uuid, or this page is already bookmarked: the existing bookmark, unchanged" do
         schema "$ref" => "#/components/schemas/Bookmark"
         let!(:existing) { create(:bookmark, user: user, book: book, uuid: uuid) }

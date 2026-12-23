@@ -65,6 +65,12 @@ RSpec.describe Bookmark do
       expect(create(:bookmark, label: nil, locator: { "href" => "a.xhtml", "locations" => { "totalProgression" => 0.256, "cfi" => "epubcfi(/6/2)" } }).label).to eq("26%")
     end
 
+    it "is in the language of the user, whatever the current locale" do
+      user = create(:user, locale: "fr")
+      locator = { "href" => "a.xhtml", "locations" => { "progression" => 0.5 } }
+      expect(create(:bookmark, user: user, label: nil, locator: locator).label).to eq("Signet")
+    end
+
     it "keeps a given label and restores the default when blanked" do
       bookmark = create(:bookmark, label: "  Best part ")
       expect(bookmark.label).to eq("Best part")
