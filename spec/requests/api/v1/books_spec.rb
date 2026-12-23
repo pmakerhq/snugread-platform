@@ -27,6 +27,8 @@ RSpec.describe "API v1 books", :library_roots do
         Without `updated_since`, only ready, non-removed books are listed. With it, every book changed after that time is listed:
         full records for any status (`pending` and `failed` books carry their `status` so clients can show or ignore them) and
         tombstones (`deleted: true`) for removed books, those deleted for good included. Store `meta.server_time` of the first page as the next `updated_since`.
+        A removed book can come back, restored or found again by a scan: hide what the user has on it, such as the progress, and
+        keep it, because it is not listed again.
       TEXT
       produces "application/json"
       security [ { bearer: [] } ]
