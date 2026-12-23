@@ -132,6 +132,26 @@ RSpec.describe MetadataWriteBackJob, :backup_root, :library_roots do
     expect(result.page_count).to eq(3)
   end
 
+  {
+    "without an information dictionary" => "",
+    "with the dictionary inside the trailer" => "/Info << /Title (scan) /Producer (Scanner) >>",
+    "whose information entry leads nowhere" => "/Info 99 0 R",
+    "whose information entry is not a dictionary" => "/Info [ 1 2 ]"
+  }.each do |description, info|
+    it "writes into a PDF #{description}" do
+      pdf = on_disk("scan.pdf") do |file|
+        sample_books.pdf(file, title: "scan")
+        file.binwrite(file.binread.sub("/Info 3 0 R", info))
+      end
+      pdf.update!(title: "Rocky Luke, banlieue West", locked_fields: [ "title" ])
+
+      expect { run(pdf) }.to change(FileBackup, :count).by(1)
+
+      result = Extractors::Pdf.call(Pathname(library.path).join("scan.pdf"))
+      expect(result).to have_attributes(title: "Rocky Luke, banlieue West", page_count: 3)
+    end
+  end
+
   it "writes corrections only with the setting on, and never an unconfirmed AI guess" do
     book.assign_metadata(Extractors::Result.new(publisher: "Found Press"), source: "open_library")
     book.assign_metadata(Extractors::Result.new(language: "fr"), source: "ai")
