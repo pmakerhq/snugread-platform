@@ -4,6 +4,920 @@ info:
   title: SnugRead API
   version: v1
 paths:
+  "/api/v1/admin/activity":
+    get:
+      summary: Read the background activity
+      operationId: getActivity
+      tags:
+      - 'Administration: activity'
+      description: What waits for an admin, and the background jobs. Each list holds
+        20 jobs at most; `attention.failed_jobs` counts all the failed ones.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the activity
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Activity"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/failed_jobs/{id}/retry":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      description: "`id` of a failed job of the activity"
+      required: true
+    post:
+      summary: Run a failed job again
+      operationId: retryFailedJob
+      tags:
+      - 'Administration: activity'
+      security:
+      - bearer: []
+      responses:
+        '202':
+          description: the job is queued
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown job, or a job that did not fail
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/failed_jobs/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      description: "`id` of a failed job of the activity"
+      required: true
+    delete:
+      summary: Delete a failed job
+      operationId: deleteFailedJob
+      tags:
+      - 'Administration: activity'
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown job, or a job that did not fail
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/libraries":
+    get:
+      summary: List libraries with their administration details
+      operationId: listAdminLibraries
+      tags:
+      - 'Administration: libraries'
+      description: Ordered by name.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of libraries
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminLibraryList"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Create a library
+      operationId: createLibrary
+      tags:
+      - 'Administration: libraries'
+      description: A managed library gets its own folder; an external one points at
+        an existing folder. A scan starts at once.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: the library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminLibrary"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: missing or taken name, unknown kind or refused path
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AdminLibraryCreate"
+        required: true
+  "/api/v1/admin/libraries/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Read a library
+      operationId: getAdminLibrary
+      tags:
+      - 'Administration: libraries'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminLibrary"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Update a library
+      operationId: updateLibrary
+      tags:
+      - 'Administration: libraries'
+      description: The kind and the folder of a library never change.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminLibrary"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: blank or taken name, or a folder the server cannot write to
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AdminLibraryUpdate"
+        required: true
+    delete:
+      summary: Delete a library
+      operationId: deleteLibrary
+      tags:
+      - 'Administration: libraries'
+      description: Removes the library, its books and their reading data from SnugRead.
+        The files stay on disk.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/libraries/{library_id}/rescan":
+    parameters:
+    - name: library_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    post:
+      summary: Scan a library again
+      operationId: rescanLibrary
+      tags:
+      - 'Administration: libraries'
+      description: Runs in the background. `last_scanned_at` changes when it is done.
+      security:
+      - bearer: []
+      responses:
+        '202':
+          description: the scan is queued
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: more than 10 requests in a minute
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/settings":
+    get:
+      summary: Read the server settings
+      operationId: getSettings
+      tags:
+      - 'Administration: settings'
+      description: Keys and internal addresses are never returned.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the settings
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminSettings"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Update the server settings
+      operationId: updateSettings
+      tags:
+      - 'Administration: settings'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated settings
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminSettings"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: AI identification without a configured backend
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AdminSettingsUpdate"
+        required: true
+  "/api/v1/admin/trash":
+    get:
+      summary: List removed books
+      operationId: listTrash
+      tags:
+      - 'Administration: trash'
+      description: Last removed first.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of entries
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TrashList"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/trash/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    delete:
+      summary: Delete a removed book for good
+      operationId: deleteTrashEntry
+      tags:
+      - 'Administration: trash'
+      description: 'Irreversible: deletes the file, the book and its reading data.'
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown entry, or already restored
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/trash/{id}/restore":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    post:
+      summary: Restore a removed book
+      operationId: restoreTrashEntry
+      tags:
+      - 'Administration: trash'
+      description: Puts the file back into its library, with the reading data of the
+        book.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: restored
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TrashRestoration"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown entry
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the book cannot be restored (`restore_refused`), the message
+            says why
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/users":
+    get:
+      summary: List users
+      operationId: listUsers
+      tags:
+      - 'Administration: users'
+      description: Ordered by email address.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of users
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminUserList"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Invite a user
+      operationId: createUser
+      tags:
+      - 'Administration: users'
+      description: Creates the account and returns the link where its owner chooses
+        a password. Nothing is emailed.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: the user and the invitation link
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminUserInvitation"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid or taken email address, or unknown role
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AdminUserCreate"
+        required: true
+  "/api/v1/admin/users/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Read a user
+      operationId: getUser
+      tags:
+      - 'Administration: users'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminUser"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Change the role of a user
+      operationId: updateUser
+      tags:
+      - 'Administration: users'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminUser"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown role, or the last active admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AdminUserUpdate"
+        required: true
+  "/api/v1/admin/users/{user_id}/disablement":
+    parameters:
+    - name: user_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    post:
+      summary: Disable a user
+      operationId: disableUser
+      tags:
+      - 'Administration: users'
+      description: Signs the user out everywhere. Their tokens answer 401 until the
+        account is enabled again.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminUser"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: your own account, or the last active admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    delete:
+      summary: Enable a disabled user
+      operationId: enableUser
+      tags:
+      - 'Administration: users'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the enabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/AdminUser"
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/admin/users/{user_id}/invitation":
+    parameters:
+    - name: user_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    post:
+      summary: Email the invitation of a user
+      operationId: sendUserInvitation
+      tags:
+      - 'Administration: users'
+      description: Emails a new link where the user chooses a password, valid 7 days.
+      security:
+      - bearer: []
+      responses:
+        '202':
+          description: the email is on its way
+        '401':
+          description: missing, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: the user is not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or disabled user (`not_found`), or a server that does
+            not send email (`mail_unavailable`)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/api_tokens":
+    get:
+      summary: List the current user's API tokens
+      operationId: listApiTokens
+      tags:
+      - Account
+      description: Newest first, revoked ones included. The token itself is never
+        returned.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of tokens
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiTokenList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/api_tokens/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    delete:
+      summary: Revoke one of the current user's API tokens
+      operationId: revokeApiToken
+      tags:
+      - Account
+      description: It stops working at once, the token of this request included.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: revoked
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown token, or the token of another user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books":
     get:
       summary: List books
@@ -271,6 +1185,40 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Update the current user
+      operationId: updateCurrentUser
+      tags:
+      - Account
+      description: The language of the account. Reader settings have their own operation.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/User"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unsupported language
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/AccountUpdate"
+        required: true
   "/api/v1/books/{book_id}/progress":
     parameters:
     - name: book_id
@@ -517,6 +1465,7 @@ components:
       - email_address
       - role
       - locale
+      - automatic_locale
       properties:
         id:
           type: integer
@@ -530,6 +1479,65 @@ components:
           - member
         locale:
           type: string
+          description: Language of the emails and of the labels sent by the server
+        automatic_locale:
+          type: boolean
+          description: 'True when the user never chose a language: `locale` is then
+            the default one'
+    AccountUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        locale:
+          type: string
+          enum:
+          - auto
+          - en
+          - fr
+          description: "`auto` clears the choice"
+    ApiToken:
+      type: object
+      required:
+      - id
+      - name
+      - current
+      - created_at
+      - last_used_at
+      - revoked_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        current:
+          type: boolean
+          description: The token of this request
+        created_at:
+          type: string
+          format: date-time
+        last_used_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: To the minute
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while the token works
+    ApiTokenList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ApiToken"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
     Library:
       type: object
       required:
@@ -827,6 +1835,592 @@ components:
             "$ref": "#/components/schemas/Progress"
         meta:
           "$ref": "#/components/schemas/SyncMeta"
+    AdminUser:
+      type: object
+      required:
+      - id
+      - email_address
+      - role
+      - disabled
+      - created_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        email_address:
+          type: string
+        role:
+          type: string
+          enum:
+          - admin
+          - member
+        disabled:
+          type: boolean
+          description: A disabled user cannot sign in, and their tokens answer 401
+        created_at:
+          type: string
+          format: date-time
+    AdminUserList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AdminUser"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    AdminUserCreate:
+      type: object
+      required:
+      - email_address
+      - role
+      properties:
+        email_address:
+          type: string
+        role:
+          type: string
+          enum:
+          - admin
+          - member
+    AdminUserUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        role:
+          type: string
+          enum:
+          - admin
+          - member
+    AdminUserInvitation:
+      type: object
+      required:
+      - user
+      - invitation_url
+      - can_send_email
+      properties:
+        user:
+          "$ref": "#/components/schemas/AdminUser"
+        invitation_url:
+          type: string
+          description: Single-use web link where the new user chooses a password,
+            valid 7 days. It cannot be read again.
+        can_send_email:
+          type: boolean
+          description: Whether the server can email the invitation (`sendUserInvitation`)
+    AdminLibrary:
+      type: object
+      required:
+      - id
+      - name
+      - slug
+      - kind
+      - path
+      - writable
+      - last_scanned_at
+      - book_counts
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        slug:
+          type: string
+        kind:
+          type: string
+          enum:
+          - managed
+          - external
+        path:
+          type: string
+          description: Folder on the server
+        writable:
+          type: boolean
+          description: Always true for a managed library
+        last_scanned_at:
+          type: string
+          format: date-time
+          nullable: true
+        book_counts:
+          "$ref": "#/components/schemas/LibraryBookCounts"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    LibraryBookCounts:
+      type: object
+      required:
+      - pending
+      - ready
+      - failed
+      - missing
+      description: Number of books by status
+      properties:
+        pending:
+          type: integer
+        ready:
+          type: integer
+        failed:
+          type: integer
+        missing:
+          type: integer
+    AdminLibraryList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AdminLibrary"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    AdminLibraryCreate:
+      type: object
+      required:
+      - name
+      - kind
+      properties:
+        name:
+          type: string
+        kind:
+          type: string
+          enum:
+          - managed
+          - external
+        path:
+          type: string
+          description: 'Required for an external library: an existing folder inside
+            the allowed roots. Ignored for a managed one.'
+        writable:
+          type: boolean
+          description: External libraries only, false by default
+    AdminLibraryUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        name:
+          type: string
+        writable:
+          type: boolean
+          description: Ignored for a managed library
+    AdminSettings:
+      type: object
+      required:
+      - ai_identification
+      - write_corrections
+      - ai_backend
+      - public_url
+      properties:
+        ai_identification:
+          type: boolean
+        write_corrections:
+          type: boolean
+          description: Write metadata corrections into the book files
+        ai_backend:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/AiBackend"
+          description: 'Configured on the server. Null: AI identification cannot be
+            turned on.'
+        public_url:
+          type: string
+          nullable: true
+          description: Public address configured on the server
+    AiBackend:
+      type: string
+      enum:
+      - claude
+      - ollama
+    AdminSettingsUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        ai_identification:
+          type: boolean
+        write_corrections:
+          type: boolean
+    TrashEntry:
+      type: object
+      required:
+      - id
+      - title
+      - book_id
+      - library_id
+      - path
+      - cover
+      - file_size
+      - removed_at
+      - removed_by
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Null when only the file was kept
+        library_id:
+          type: integer
+          format: int64
+          nullable: true
+        path:
+          type: string
+          description: Relative to the library, or the full path when `library_id`
+            is null
+        cover:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookCover"
+        file_size:
+          type: integer
+          format: int64
+        removed_at:
+          type: string
+          format: date-time
+        removed_by:
+          type: string
+          nullable: true
+          description: Email address of the user
+    TrashMeta:
+      type: object
+      required:
+      - next_cursor
+      - per_page
+      - total_count
+      - total_size
+      - retention_days
+      properties:
+        next_cursor:
+          type: string
+          nullable: true
+          description: Null on the last page
+        per_page:
+          type: integer
+        total_count:
+          type: integer
+        total_size:
+          type: integer
+          format: int64
+          description: Bytes
+        retention_days:
+          type: integer
+          description: Older entries are deleted for good
+    TrashList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/TrashEntry"
+        meta:
+          "$ref": "#/components/schemas/TrashMeta"
+    TrashRestoration:
+      type: object
+      required:
+      - book_id
+      - path
+      properties:
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Null when the book is created again by a scan of the library
+        path:
+          type: string
+          description: Relative to the library. It differs from the original path
+            when that one was taken.
+    Activity:
+      type: object
+      required:
+      - attention
+      - available
+      - running
+      - waiting
+      - scheduled
+      - failed
+      - finished
+      properties:
+        attention:
+          "$ref": "#/components/schemas/ActivityAttention"
+        available:
+          type: boolean
+          description: 'False when the server keeps no job queue: every list is then
+            empty'
+        running:
+          type: array
+          items:
+            "$ref": "#/components/schemas/RunningJob"
+        waiting:
+          type: array
+          items:
+            "$ref": "#/components/schemas/WaitingJobs"
+        scheduled:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ScheduledJob"
+        failed:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FailedJob"
+        finished:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FinishedJob"
+    ActivityAttention:
+      type: object
+      required:
+      - reviews
+      - duplicates
+      - problem_files
+      - failed_jobs
+      description: What waits for an admin
+      properties:
+        reviews:
+          type: integer
+        duplicates:
+          type: integer
+        problem_files:
+          type: integer
+        failed_jobs:
+          type: integer
+    QueuedJob:
+      type: object
+      required:
+      - id
+      - kind
+      - label
+      - book_id
+      - library_id
+      - subject_name
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          description: Stable name, such as `library_scan_job`. New kinds may appear.
+        label:
+          type: string
+          description: What the job does, in the language of the account
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+        library_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Only for a job about a whole library
+        subject_name:
+          type: string
+          nullable: true
+          description: Title of the book or name of the library
+    WaitingJobs:
+      type: object
+      required:
+      - kind
+      - label
+      - count
+      - jobs
+      properties:
+        kind:
+          type: string
+          description: Stable name, such as `library_scan_job`. New kinds may appear.
+        label:
+          type: string
+          description: What the job does, in the language of the account
+        count:
+          type: integer
+          description: All the jobs of this kind, `jobs` holds the first ones
+        jobs:
+          type: array
+          items:
+            "$ref": "#/components/schemas/QueuedJob"
+    RunningJob:
+      type: object
+      required:
+      - id
+      - kind
+      - label
+      - book_id
+      - library_id
+      - subject_name
+      - started_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          description: Stable name, such as `library_scan_job`. New kinds may appear.
+        label:
+          type: string
+          description: What the job does, in the language of the account
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+        library_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Only for a job about a whole library
+        subject_name:
+          type: string
+          nullable: true
+          description: Title of the book or name of the library
+        started_at:
+          type: string
+          format: date-time
+    ScheduledJob:
+      type: object
+      required:
+      - id
+      - kind
+      - label
+      - book_id
+      - library_id
+      - subject_name
+      - wait_reason
+      - scheduled_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          description: Stable name, such as `library_scan_job`. New kinds may appear.
+        label:
+          type: string
+          description: What the job does, in the language of the account
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+        library_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Only for a job about a whole library
+        subject_name:
+          type: string
+          nullable: true
+          description: Title of the book or name of the library
+        wait_reason:
+          type: string
+          enum:
+          - cooling_down
+          - database_busy
+          - file_busy
+          - retrying
+          - later
+        scheduled_at:
+          type: string
+          format: date-time
+    FailedJob:
+      type: object
+      required:
+      - id
+      - kind
+      - label
+      - book_id
+      - library_id
+      - subject_name
+      - failure_reason
+      - technical_error
+      - failed_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          description: Stable name, such as `library_scan_job`. New kinds may appear.
+        label:
+          type: string
+          description: What the job does, in the language of the account
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+        library_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Only for a job about a whole library
+        subject_name:
+          type: string
+          nullable: true
+          description: Title of the book or name of the library
+        failure_reason:
+          type: string
+          enum:
+          - database_busy
+          - unreachable
+          - missing_file
+          - permission
+          - unexpected
+        technical_error:
+          type: string
+        failed_at:
+          type: string
+          format: date-time
+    FinishedJob:
+      type: object
+      required:
+      - id
+      - kind
+      - label
+      - book_id
+      - library_id
+      - subject_name
+      - finished_at
+      - duration
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          description: Stable name, such as `library_scan_job`. New kinds may appear.
+        label:
+          type: string
+          description: What the job does, in the language of the account
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+        library_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Only for a job about a whole library
+        subject_name:
+          type: string
+          nullable: true
+          description: Title of the book or name of the library
+        finished_at:
+          type: string
+          format: date-time
+        duration:
+          type: number
+          format: double
+          description: Seconds, waiting time included
     ReaderFont:
       type: string
       enum:

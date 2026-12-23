@@ -4,9 +4,7 @@ module Admin
       before_action :set_user
 
       def create
-        if @user == Current.user
-          redirect_to admin_users_path, alert: t(".self")
-        elsif disable_user
+        if @user.disable(by: Current.user)
           redirect_to admin_users_path, notice: t(".disabled")
         else
           redirect_to admin_users_path, alert: @user.errors.full_messages.to_sentence
@@ -21,12 +19,6 @@ module Admin
       private
         def set_user
           @user = User.find(params[:user_id])
-        end
-
-        def disable_user
-          @user.disable!
-        rescue ActiveRecord::RecordInvalid
-          false
         end
     end
   end

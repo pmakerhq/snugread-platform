@@ -182,6 +182,17 @@ RSpec.describe User do
       expect { admin.disable! }.to raise_error(ActiveRecord::RecordInvalid)
     end
 
+    it "gives the reason when an admin tries to disable the last admin or themselves" do
+      other = create(:user, :admin)
+      expect(other.disable(by: other)).to be(false)
+      expect(other.errors).to be_of_kind(:base, :own_account)
+
+      other.update_columns(role: "member") # demoted while their request was running
+      expect(admin.disable(by: other)).to be(false)
+      expect(admin.errors).to be_of_kind(:base, :last_admin)
+      expect(admin.reload).to be_active
+    end
+
     it "allows it when another active admin exists" do
       create(:user, :admin)
       expect(admin.update(role: :member)).to be(true)

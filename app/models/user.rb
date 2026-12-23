@@ -132,6 +132,16 @@ class User < ApplicationRecord
     end
   end
 
+  # What an admin does to an account. False, with the reason in the errors, when it must stay active.
+  def disable(by:)
+    return disable! if self != by
+
+    errors.add(:base, :own_account)
+    false
+  rescue ActiveRecord::RecordInvalid
+    false
+  end
+
   def enable!
     update!(disabled_at: nil)
   end
