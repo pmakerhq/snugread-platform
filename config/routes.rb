@@ -33,15 +33,19 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       get "me", to: "me#show"
-      resources :books, only: %i[ index show ] do
+      resources :books, only: %i[ index show update destroy ] do
         member do
           get :download
           get :cover
         end
+        resource :cover, only: %i[ update destroy ], controller: "book_covers"
+        resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
         resource :progress, only: %i[ show update ]
       end
       resources :progresses, only: :index
-      resources :libraries, only: :index
+      resources :libraries, only: :index do
+        resources :uploads, only: :create
+      end
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all
     end

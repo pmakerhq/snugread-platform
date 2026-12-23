@@ -108,6 +108,102 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Edit a book's metadata
+      operationId: updateBook
+      tags:
+      - Books
+      description: Admins only. Edited fields are locked, then saved into the file
+        and its place in the library as an edit on the web is.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the updated book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Book"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid values; nothing is saved
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BookUpdate"
+        required: true
+    delete:
+      summary: Move a book to the trash
+      operationId: deleteBook
+      tags:
+      - Books
+      description: Admins only. The file waits in the trash, from where it can be
+        restored with its reading data; clients see a tombstone on their next sync.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '204':
+          description: moved to the trash
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id, or already removed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the file could not be moved; it stays in place
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books/{id}/download":
     get:
       summary: Download the original file
@@ -205,6 +301,191 @@ paths:
                 "$ref": "#/components/schemas/ApiError"
         '422':
           description: unknown size
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    put:
+      summary: Replace the cover
+      operationId: replaceBookCover
+      tags:
+      - Books
+      description: 'Admins only. JPEG, PNG or WebP, under 10 MB and at least 100 x
+        100 pixels. The cover is locked: scans and lookups no longer change it.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the book with its new cover
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Book"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: not an accepted image; the current cover stays
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - cover
+              properties:
+                cover:
+                  type: string
+                  format: binary
+        required: true
+    delete:
+      summary: Remove the cover
+      operationId: deleteBookCover
+      tags:
+      - Books
+      description: Admins only. The cover is locked, so scans and lookups do not bring
+        one back until `cover` is unlocked.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '204':
+          description: removed
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/enrichment":
+    get:
+      summary: Read the state of a book's metadata lookup
+      operationId: getBookEnrichment
+      tags:
+      - Books
+      description: Admins only.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the state
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookEnrichment"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, removed or failed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Look up a book's missing metadata
+      operationId: startBookEnrichment
+      tags:
+      - Books
+      description: |
+        Admins only. Runs in the background and never replaces an edited value or one read from the file. Read the state until `enriched_at` differs from the value
+        returned here, then read the book again. Rate limited to 10 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '202':
+          description: queued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookEnrichment"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, removed or failed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (10 per minute)
           content:
             application/json:
               schema:
@@ -454,6 +735,74 @@ paths:
             schema:
               "$ref": "#/components/schemas/ReaderSettingsUpdate"
         required: true
+  "/api/v1/libraries/{library_id}/uploads":
+    post:
+      summary: Upload a book file
+      operationId: uploadBook
+      tags:
+      - Libraries
+      description: |
+        One file per request, into a managed library (an external library is a 404): EPUB, PDF, CBZ, CBR, MOBI or AZW3, recognized by content.
+        A new book is `pending` until its file is analyzed: read it again until its `status` is `ready` or `failed`.
+        A file already in SnugRead is a 200 with the existing book, so an upload can safely be sent again. Rate limited to 120 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: library_id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '201':
+          description: the file is stored
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UploadResult"
+        '200':
+          description: the file is a duplicate; the book already there
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UploadResult"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or external library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: not a supported book file, empty or too large
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (120 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+        required: true
 components:
   schemas:
     ApiError:
@@ -639,6 +988,11 @@ components:
         word_count:
           type: integer
           nullable: true
+        locked_fields:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookMetadataField"
+          description: 'Edited by hand: never replaced by a scan or a lookup'
         cover:
           nullable: true
           allOf:
@@ -699,6 +1053,127 @@ components:
           type: string
         thumb_url:
           type: string
+    BookMetadataField:
+      type: string
+      enum:
+      - title
+      - sort_title
+      - authors
+      - series
+      - series_position
+      - language
+      - publisher
+      - published_on
+      - isbn
+      - description
+      - tags
+      - cover
+    BookUpdate:
+      type: object
+      description: An omitted or null field keeps its current value; an empty string
+        or list clears it. Edited fields are locked.
+      properties:
+        title:
+          type: string
+          nullable: true
+          description: Cannot be cleared
+        sort_title:
+          type: string
+          nullable: true
+          description: Derived from the title when empty
+        authors:
+          type: array
+          nullable: true
+          items:
+            "$ref": "#/components/schemas/BookAuthorInput"
+          description: The whole list, in display order
+        series_name:
+          type: string
+          nullable: true
+          description: Clearing it clears the position too
+        series_position:
+          type: string
+          nullable: true
+          example: '1.5'
+        language:
+          type: string
+          nullable: true
+          description: ISO 639-1 code
+          example: en
+        publisher:
+          type: string
+          nullable: true
+        published_on:
+          type: string
+          nullable: true
+          description: ISO 8601 date, not in the future
+          example: '1815-12-23'
+        isbn:
+          type: string
+          nullable: true
+          description: ISBN-10 or ISBN-13
+        description:
+          type: string
+          nullable: true
+        subjects:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: The whole list; a comma separates two subjects
+        unlock:
+          type: array
+          nullable: true
+          items:
+            "$ref": "#/components/schemas/BookMetadataField"
+          description: Fields scans and lookups may update again; their values are
+            kept
+    BookAuthorInput:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          type: string
+        role:
+          type: string
+          nullable: true
+          description: "`author` when omitted"
+    BookEnrichment:
+      type: object
+      required:
+      - book_id
+      - running
+      - enriched_at
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        running:
+          type: boolean
+          description: A lookup is running now; false while it is queued or waits
+            for a rate-limited source
+        enriched_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: End of the last lookup, whether or not it found anything
+    UploadResult:
+      type: object
+      required:
+      - status
+      - message
+      - book
+      properties:
+        status:
+          type: string
+          enum:
+          - created
+          - duplicate
+        message:
+          type: string
+        book:
+          "$ref": "#/components/schemas/Book"
     BookList:
       type: object
       required:

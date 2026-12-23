@@ -66,6 +66,11 @@ module Api
           render_error :unauthorized, "unauthorized", "Invalid or missing API token"
         end
 
+        # Same rule as the web, where members get a 403 for the actions of admins.
+        def require_admin
+          forbidden "Admins only" unless Current.user.admin?
+        end
+
         def forbidden(message = "Forbidden")
           render_error :forbidden, "forbidden", message
         end

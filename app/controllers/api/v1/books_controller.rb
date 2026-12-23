@@ -7,8 +7,9 @@ module Api
       }.freeze
 
       self.default_rate_limit = false
-      api_rate_limit to: 600, name: "read", except: :download
+      api_rate_limit to: 600, name: "read", only: %i[ index show cover ]
       api_rate_limit to: 60, name: "download", only: :download
+      api_rate_limit to: 120, name: "write", only: %i[ update destroy ]
 
       include RangeFileSending
 
@@ -18,7 +19,8 @@ module Api
         render_error :unprocessable_content, "invalid_updated_since", "updated_since must be an ISO 8601 time that is not in the future"
       end
 
-      before_action :set_book, only: %i[ show download cover ]
+      before_action :require_admin, only: %i[ update destroy ]
+      before_action :set_book, only: %i[ show update download cover ]
 
       def index
         server_time = Time.current
@@ -35,6 +37,28 @@ module Api
 
       def show
         stale?(etag: @book, last_modified: @book.updated_at)
+      end
+
+      # Generated clients send null for the fields they leave out, so null means unchanged and an empty value clears.
+      def update
+        form = Books::MetadataForm.new(@book)
+        form.assign_attributes(metadata_params)
+        if form.save
+          set_book
+          render :show
+        else
+          render_error :unprocessable_content, "unprocessable", form.errors.full_messages.to_sentence, details: form.errors.to_hash
+        end
+      end
+
+      # Moves the file to the trash; clients see a tombstone on their next sync.
+      def destroy
+        Trash.move!(Book.listable.find(params[:id]), by: Current.user)
+        head :no_content
+      rescue Trash::Refused => e
+        render_error :forbidden, "read_only_library", e.message
+      rescue FileBackups::Error, SystemCallError => e
+        render_error :unprocessable_content, "unprocessable", e.message
       end
 
       def download
@@ -61,6 +85,20 @@ module Api
       private
         def set_book
           @book = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).find(params[:id])
+        end
+
+        def metadata_params
+          attributes = params.permit(:title, :sort_title, :language, :publisher, :published_on, :isbn, :description, :series_name, :series_position,
+                                     subjects: [], unlock: [], authors: %i[ name role ]).to_h.compact.symbolize_keys
+          subjects = attributes.delete(:subjects)
+          attributes[:tag_list] = subjects.join(",") if subjects
+          attributes[:authors] = attributes[:authors].filter_map { |author| author_attributes(author) } if attributes[:authors]
+          attributes
+        end
+
+        def author_attributes(author)
+          name = author["name"].to_s.squish
+          { name: name, role: author["role"].presence || "author" } if name.present?
         end
 
         def index_scope

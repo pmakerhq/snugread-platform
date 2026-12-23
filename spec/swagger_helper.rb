@@ -78,6 +78,7 @@ RSpec.configure do |config|
               isbn: { type: :string, nullable: true }, description: { type: :string, nullable: true }, subjects: { type: :array, items: { type: :string } },
               format: { type: :string, enum: Book.formats.keys }, file_size: { type: :integer, format: :int64 }, checksum: { type: :string, description: 'SHA-256 of the file' },
               page_count: { type: :integer, nullable: true }, word_count: { type: :integer, nullable: true },
+              locked_fields: { type: :array, items: { '$ref' => '#/components/schemas/BookMetadataField' }, description: 'Edited by hand: never replaced by a scan or a lookup' },
               cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] },
               download_url: { type: :string }, created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' },
@@ -95,6 +96,36 @@ RSpec.configure do |config|
           BookCover: {
             type: :object, required: %w[ full_url thumb_url ],
             properties: { full_url: { type: :string }, thumb_url: { type: :string } }
+          },
+          BookMetadataField: { type: :string, enum: %w[ title sort_title authors series series_position language publisher published_on isbn description tags cover ] },
+          BookUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value; an empty string or list clears it. Edited fields are locked.',
+            properties: {
+              title: { type: :string, nullable: true, description: 'Cannot be cleared' }, sort_title: { type: :string, nullable: true, description: 'Derived from the title when empty' },
+              authors: { type: :array, nullable: true, items: { '$ref' => '#/components/schemas/BookAuthorInput' }, description: 'The whole list, in display order' },
+              series_name: { type: :string, nullable: true, description: 'Clearing it clears the position too' },
+              series_position: { type: :string, nullable: true, example: '1.5' },
+              language: { type: :string, nullable: true, description: 'ISO 639-1 code', example: 'en' }, publisher: { type: :string, nullable: true },
+              published_on: { type: :string, nullable: true, description: 'ISO 8601 date, not in the future', example: '1815-12-23' },
+              isbn: { type: :string, nullable: true, description: 'ISBN-10 or ISBN-13' }, description: { type: :string, nullable: true },
+              subjects: { type: :array, nullable: true, items: { type: :string }, description: 'The whole list; a comma separates two subjects' },
+              unlock: { type: :array, nullable: true, items: { '$ref' => '#/components/schemas/BookMetadataField' }, description: 'Fields scans and lookups may update again; their values are kept' }
+            }
+          },
+          BookAuthorInput: {
+            type: :object, required: %w[ name ],
+            properties: { name: { type: :string }, role: { type: :string, nullable: true, description: '`author` when omitted' } }
+          },
+          BookEnrichment: {
+            type: :object, required: %w[ book_id running enriched_at ],
+            properties: {
+              book_id: { type: :integer, format: :int64 }, running: { type: :boolean, description: 'A lookup is running now; false while it is queued or waits for a rate-limited source' },
+              enriched_at: { type: :string, format: 'date-time', nullable: true, description: 'End of the last lookup, whether or not it found anything' }
+            }
+          },
+          UploadResult: {
+            type: :object, required: %w[ status message book ],
+            properties: { status: { type: :string, enum: %w[ created duplicate ] }, message: { type: :string }, book: { '$ref' => '#/components/schemas/Book' } }
           },
           BookList: {
             type: :object, required: %w[ data meta ],
