@@ -36,6 +36,26 @@ RSpec.describe Comics::Archive, :library_roots do
     expect(archive(rar_as_cbz, format: "cbz").page(1)).to eq(comic_page(1))
   end
 
+  it "gives the size of every page as a browser shows it, past the 300th too" do
+    turned = Vips::Image.black(30, 20).copy(interpretation: :srgb).mutate { _1.set_type!(GObject::GINT_TYPE, "orientation", 6) }.write_to_buffer(".jpg")
+    entries = (1..301).to_h { [ format("p%03d.png", _1), comic_page(_1) ] }.merge("q1.jpg" => turned, "q2.png" => "broken")
+    pages = archive(build_cbz(root.join("a.cbz"), entries:)).pages
+
+    expect(pages.last(3).map { _1.values_at(:width, :height) }).to eq([ [ 20, 30 ], [ 20, 30 ], [ nil, nil ] ])
+  end
+
+  it "reads the size from the header only, and the whole image when the header is not enough" do
+    page = textured_page(1)
+    path = build_cbz(root.join("a.cbz"), entries: { "p1.png" => page })
+    stub_const("#{described_class}::HEADER_BYTES", 10)
+
+    expect(archive(path).pages.first).to include(width: 64, height: 64)
+  end
+
+  it "gives the size of the pages of a CBR" do
+    expect(archive(build_cbr(root.join("a.cbr")), format: "cbr").pages).to all(include(width: 20, height: 30))
+  end
+
   it "refuses an entry above the size limit" do
     stub_const("Extractors::ComicArchive::MAX_ENTRY_BYTES", 10)
     path = build_cbz(root.join("big.cbz"))

@@ -2274,6 +2274,85 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/comic_settings":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Read how the current user reads this comic
+      operationId: getComicSettings
+      tags:
+      - Reader settings
+      description: CBZ and CBR books only. `direction` and `layout` are shared by
+        every volume of the series. The direction is the user's choice, else the one
+        the file states (ComicInfo `Manga`), else `ltr`.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the settings, with defaults for the ones never chosen
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ComicSettings"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or not a comic
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Update how the current user reads this comic
+      operationId: updateComicSettings
+      tags:
+      - Reader settings
+      description: Shared with the web reader. Omitted or null fields keep their current
+        value. `direction` and `layout` apply to the whole series; `standalone_pages`
+        replaces the list of this book, an empty list puts every page back in pairs.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated settings
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ComicSettings"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or not a comic
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid value
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ComicSettingsUpdate"
+        required: true
   "/api/v1/duplicate_groups":
     get:
       summary: List duplicates
@@ -7964,6 +8043,20 @@ components:
       - narrow
       - normal
       - wide
+    ComicDirection:
+      type: string
+      enum:
+      - ltr
+      - rtl
+      description: 'Side the next page comes from: `ltr` right, `rtl` left'
+    ComicLayout:
+      type: string
+      enum:
+      - single
+      - double
+      - scroll
+      description: "`single` one page, `double` two facing pages, `scroll` one strip
+        without gaps"
     ReaderSettings:
       type: object
       required:
@@ -7983,6 +8076,43 @@ components:
           "$ref": "#/components/schemas/ReaderTheme"
         margins:
           "$ref": "#/components/schemas/ReaderMargins"
+    ComicSettings:
+      type: object
+      required:
+      - direction
+      - layout
+      - standalone_pages
+      properties:
+        direction:
+          "$ref": "#/components/schemas/ComicDirection"
+        layout:
+          "$ref": "#/components/schemas/ComicLayout"
+        standalone_pages:
+          type: array
+          maxItems: 500
+          items:
+            type: integer
+            minimum: 1
+          description: Pages (Locator `position`) shown alone in the `double` layout,
+            besides the first page and the wide ones. The pages after one pair up
+            again, which fixes a badly cut scan.
+    ComicSettingsUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        direction:
+          "$ref": "#/components/schemas/ComicDirection"
+        layout:
+          "$ref": "#/components/schemas/ComicLayout"
+        standalone_pages:
+          type: array
+          maxItems: 500
+          items:
+            type: integer
+            minimum: 1
+          description: Pages (Locator `position`) shown alone in the `double` layout,
+            besides the first page and the wide ones. The pages after one pair up
+            again, which fixes a badly cut scan.
     ReaderSettingsUpdate:
       type: object
       description: An omitted or null field keeps its current value.

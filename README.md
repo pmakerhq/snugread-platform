@@ -10,7 +10,8 @@
 
 ## Features
 
-- **Formats**: EPUB, MOBI, AZW3, PDF, CBZ and CBR, read in the browser.
+- **Formats**: EPUB, MOBI, AZW3, PDF, CBZ and CBR, read in the browser. Comics read left to right or right to left,
+  one page, two pages or as one long strip.
 - **Web reader**: resumes where you stopped, progress synced across devices, bookmarks, highlights and
   annotations (reflowable formats), display settings (font, size, theme, margins). Installable as a PWA.
 - **Libraries**: several libraries, each bound to a folder and shown as a card with a shelf of its covers.

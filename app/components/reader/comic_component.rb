@@ -1,5 +1,5 @@
 module Reader
-  # Comic reader body (CBZ, CBR): toolbar with bookmarks, display settings, the mode and fit toggles, page stage,
+  # Comic reader body (CBZ, CBR): toolbar with bookmarks, display settings and the page layout panel, page stage,
   # page slider. Pages are fetched by reader_comic_controller from Books::PagesController.
   class ComicComponent < ApplicationComponent
     def initialize(book:, bookmarks:, progress:, resume_locator:, resume_percentage:, user:, device_name:)

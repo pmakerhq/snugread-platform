@@ -193,7 +193,8 @@ Restoring in foliate-js: `view.goTo(cfi)` for `cfi`; `view.renderer.goTo({ index
 
 - `position` is the 1-based index in the natural-sorted page list from `Extractors::ComicArchive`. `href` is the archive entry name of that page (Readium comics use the entry path as href), `type` its image media type.
 - `totalProgression` uses the same formula as PDF. Restoring: find the entry by `href`; if absent (archive changed), use `position`; if out of range, use `totalProgression`.
-- Spreads and reading direction are display settings (#45), not part of the locator.
+- Spreads and reading direction are display settings (`ComicSetting`, #160), not part of the locator: changing them never moves the reader. With two pages on screen, `position` is the page that was navigated to and `totalProgression` counts the last page shown, so the last pair finishes the book.
+- `progression` is 0, except in the scroll layout: how far down the page (0 to 1) the middle of the screen is. Clients that show whole pages ignore it.
 
 ### 4.4 Highlight ranges (annotations, #47)
 

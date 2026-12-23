@@ -3,6 +3,7 @@ en:
   reader:
     comic:
       announce: Page {page} of {count}
+      announce_pair: Pages {first} and {last} of {count}
       broken: Page {page} could not be loaded
       controls: Page controls
       errors:
@@ -10,11 +11,31 @@ en:
         archive_no_images: No images found in this archive
         title: This comic could not be opened
       first: First page
-      fit_width: Fit width
       last: Last page
+      layout:
+        close: Close page layout
+        direction:
+          label: Direction
+          ltr: Left to right
+          rtl: Right to left
+        fit:
+          height: Whole page
+          label: Fit
+          width: Full width
+        layout:
+          double: Two pages
+          label: Pages
+          scroll: Scroll
+          single: One page
+        series: Pages and direction are remembered for the whole series
+        shift:
+          help: When facing pages do not match
+          label: Shift pages by one
+          'off': 'Off'
+          'on': 'On'
+        title: Page layout
+        upright: Two pages show when the screen is wider than it is tall
       loading: Opening the comic
-      mode_continuous: Continuous scroll
       page: Page
       page_alt: Page {page} of {count}
       retry: Try again
-      slider: Page {page} of {count}

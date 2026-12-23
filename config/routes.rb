@@ -56,6 +56,7 @@ Rails.application.routes.draw do
         resources :file_restores, only: :create
         resource :progress, only: %i[ show update ]
         resource :read_status, only: %i[ show update destroy ]
+        resource :comic_settings, only: %i[ show update ]
         resource :readable_file, only: %i[ show create ] do
           get :download
         end
@@ -201,6 +202,7 @@ Rails.application.routes.draw do
     resource :progress, only: :update
     resources :annotations, only: %i[ index create update destroy ]
     resource :read_status, only: %i[ update destroy ]
+    resource :comic_settings, only: :update
     resources :bookmarks, only: %i[ index create edit update destroy ]
     resource :file, only: :show, module: :books
     resource :cover, only: %i[ update destroy ], module: :books

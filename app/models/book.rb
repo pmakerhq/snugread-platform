@@ -130,6 +130,7 @@ class Book < ApplicationRecord
 
   scope :present, -> { where.not(status: "missing") }
   scope :browsable, -> { ready.where(removed_at: nil) }
+  scope :comics, -> { where(format: %w[ cbz cbr ]) }
   scope :problem_files, -> { failed.where(removed_at: nil) }
   scope :verified, -> { where.not(verified_at: nil) }
   # The review queue: AI suggestions waiting for an admin.
