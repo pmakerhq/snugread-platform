@@ -74,6 +74,8 @@ RSpec.describe "API v1 admin trash", :backup_root, :library_roots do
         run_test! do
           expect(Book.exists?(emma.id)).to be(false)
           expect(File.exist?(entry.backup_path)).to be(false)
+          get "/api/v1/books", params: { updated_since: 1.minute.ago.iso8601 }, headers: { "Authorization" => self.Authorization }
+          expect(response.parsed_body["data"]).to contain_exactly(include("id" => emma.id, "deleted" => true))
         end
       end
 

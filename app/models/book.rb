@@ -151,6 +151,11 @@ class Book < ApplicationRecord
   # Library grids and the book page also list failed books, so a broken file shows its Failed pill.
   scope :listable, -> { where(removed_at: nil, status: %w[pending ready failed]) }
   scope :with_card_data, -> { includes(:library, :series, :authors).with_attached_cover }
+  # What clients sync: books changed after a time, and those deleted for good since, with removed_at set.
+  scope :changed_since, lambda { |time|
+    changed = unscoped.where(arel_table[:updated_at].gt(time)).select(*column_names)
+    from(Arel::Nodes::As.new(changed.arel.union(:all, BookDeletion.as_books_since(time).arel), arel_table))
+  }
   # Whitelisted keys only: the values are static SQL.
   scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }
   # Books by the user's read status: to_read, reading, read, or none (no row).
@@ -190,6 +195,7 @@ class Book < ApplicationRecord
   SEARCH_COLUMNS = %w[ title description series_id status removed_at analyzed_at ].freeze
 
   after_update_commit :index_later, if: -> { saved_changes.keys.intersect?(SEARCH_COLUMNS) }
+  after_destroy { BookDeletion.create!(book_id: id, library_id:, deleted_at: Time.current) }
   after_destroy_commit { BookSearchEntry.delete_for(id) }
   # A user edit (metadata form, cover upload; the bulk job goes through assign_metadata too) is saved into the EPUB.
   after_update_commit :write_back_later, if: :write_back_requested

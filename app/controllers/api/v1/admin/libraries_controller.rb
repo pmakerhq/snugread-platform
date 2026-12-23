@@ -29,10 +29,10 @@ module Api
           render :show
         end
 
-        # Database records only: files are never removed.
+        # Database records only: files are never removed. In the background: a large library takes minutes.
         def destroy
-          @library.destroy!
-          head :no_content
+          LibraryDeletionJob.perform_later(@library)
+          head :accepted
         end
 
         private

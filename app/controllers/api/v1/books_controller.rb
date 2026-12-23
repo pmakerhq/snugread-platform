@@ -67,7 +67,7 @@ module Api
           scope = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).order(:updated_at, :id)
           scope = scope.where(library_id: params[:library_id]) if params[:library_id].present?
           if params[:updated_since].present?
-            scope.where(Book.arel_table[:updated_at].gt(updated_since))
+            scope.changed_since(updated_since)
           else
             scope.ready.where(removed_at: nil)
           end

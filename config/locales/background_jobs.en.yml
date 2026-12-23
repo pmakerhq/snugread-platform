@@ -64,6 +64,7 @@ en:
       database_backup_job: Backing up the database
       duplicate_detection_job: Looking for duplicates
       epub_repair_job: Repairing an EPUB
+      library_deletion_job: Deleting a library
       library_scan_job: Scanning a library
       live_updates_job: Refreshing open pages
       metadata_enrichment_job: Looking up metadata

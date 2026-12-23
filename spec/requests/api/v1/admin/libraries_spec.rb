@@ -159,17 +159,25 @@ RSpec.describe "API v1 admin libraries", :library_roots do
     delete "Delete a library" do
       operationId "deleteLibrary"
       tags "Administration: libraries"
-      description "Removes the library, its books and their reading data from SnugRead. The files stay on disk."
+      description <<~TEXT
+        Removes the library, its books and their reading data from SnugRead. The files stay on disk. Runs in the background, which can take
+        minutes for a large library: the library is listed until it is done, then answers 404. Its books become tombstones in `listBooks`.
+      TEXT
       produces "application/json"
       security [ { bearer: [] } ]
 
-      response "204", "deleted" do
+      response "202", "the deletion is queued" do
         let(:file) { File.join(library.path, "book.epub") }
+        let!(:book) { create(:book, library: library, relative_path: "book.epub", status: "ready") }
         before { FileUtils.touch(file) }
 
         run_test! do
+          expect(LibraryDeletionJob).to have_been_enqueued.with(library)
+          perform_enqueued_jobs(only: LibraryDeletionJob)
           expect(Library.exists?(library.id)).to be(false)
           expect(File.exist?(file)).to be(true)
+          get "/api/v1/books", params: { updated_since: 1.minute.ago.iso8601 }, headers: { "Authorization" => self.Authorization }
+          expect(response.parsed_body["data"]).to contain_exactly(include("id" => book.id, "deleted" => true))
         end
       end
 
