@@ -2,6 +2,10 @@ module Api
   module V1
     class BaseController < ActionController::API
       include ActionController::HttpAuthentication::Token::ControllerMethods
+      include Localization
+
+      # Set around the whole action instead (process_action): rescue_from answers after the callbacks.
+      skip_around_action :switch_locale
 
       DEFAULT_PER_PAGE = 100
       MAX_PER_PAGE = 500
@@ -12,7 +16,7 @@ module Api
       # Per token when the token is valid, per IP otherwise, so unauthenticated attempts are limited too.
       def self.api_rate_limit(to:, **options)
         rate_limit to: to, within: 1.minute, by: -> { api_token&.id || request.remote_ip },
-          with: -> { render_error :too_many_requests, "rate_limited", "Too many requests" }, **options
+          with: -> { render_error :too_many_requests, "rate_limited", I18n.t("api.errors.rate_limited") }, **options
       end
 
       # Declared first so unauthenticated attempts are limited before anything else runs.
@@ -24,23 +28,31 @@ module Api
       class InvalidCursor < StandardError; end
 
       rescue_from InvalidCursor do
-        render_error :unprocessable_content, "invalid_cursor", "Invalid cursor"
+        render_error :unprocessable_content, "invalid_cursor", I18n.t("api.errors.invalid_cursor")
       end
 
       rescue_from ActiveRecord::RecordNotFound do |error|
-        render_error :not_found, "not_found", "#{error.model&.titleize || "Record"} not found"
+        render_error :not_found, "not_found", I18n.t("api.errors.not_found", model: error.model&.safe_constantize&.model_name&.human || I18n.t("api.errors.record"))
       end
       rescue_from ActionController::ParameterMissing do |error|
-        render_error :bad_request, "bad_request", error.message
+        render_error :bad_request, "bad_request", I18n.t("api.errors.missing_parameter", name: error.param)
       end
       rescue_from ActionDispatch::Http::Parameters::ParseError do
-        render_error :bad_request, "bad_request", "Malformed JSON body"
+        render_error :bad_request, "bad_request", I18n.t("api.errors.malformed_json")
       end
       rescue_from ActiveRecord::RecordInvalid do |error|
         render_error :unprocessable_content, "unprocessable", error.message, details: error.record.errors.to_hash
       end
 
       private
+        def process_action(*)
+          switch_locale { super }
+        end
+
+        # The rules of the web (Localization), with the user of the token and no session.
+        def user_locale = api_token&.user&.locale&.to_sym
+        def session_locale = nil
+
         # Raises on a malformed JSON body (rescued as 400) before anything else reads the params.
         def parse_body
           request.request_parameters
@@ -61,17 +73,17 @@ module Api
           @api_token = authenticate_with_http_token { |plaintext, _options| ApiToken.authenticate(plaintext) }
         end
 
-        def unauthorized
+        def unauthorized(code = "unauthorized", message = "Invalid or missing API token")
           response.headers["WWW-Authenticate"] = 'Bearer realm="SnugRead"'
-          render_error :unauthorized, "unauthorized", "Invalid or missing API token"
+          render_error :unauthorized, code, message
         end
 
         # Same rule as the web, where members get a 403 for the actions of admins.
         def require_admin
-          forbidden "Admins only" unless Current.user.admin?
+          forbidden I18n.t("api.errors.admins_only") unless Current.user.admin?
         end
 
-        def forbidden(message = "Forbidden")
+        def forbidden(message = I18n.t("api.errors.forbidden"))
           render_error :forbidden, "forbidden", message
         end
 
@@ -79,15 +91,40 @@ module Api
           render status: status, json: { error: { code: code, message: message, details: details }.compact }
         end
 
+        # Refused request values, by name, in the format of validation errors.
+        def render_invalid(keys)
+          render_error :unprocessable_content, "unprocessable", I18n.t("api.errors.invalid_values", names: keys.to_sentence),
+            details: keys.index_with { [ I18n.t("api.errors.invalid_value") ] }
+        end
+
+        # A Readium Locator is free-form JSON: the models check its shape.
+        def locator_param
+          locator = params[:locator]
+          locator.is_a?(ActionController::Parameters) ? locator.to_unsafe_h : locator
+        end
+
         # Keyset pagination: scope must have a stable order ending with id. Sets @pagy for api/v1/shared/_pagination.
         def paginate(scope)
           cursor = params[:cursor].presence
-          raise InvalidCursor if cursor && !Pagy::Keyset.decode(cursor).is_a?(Array)
+          raise InvalidCursor unless cursor.nil? || cursor.is_a?(String)
 
           # Cursor times keep their microseconds: the default JSON precision is 3 digits, which makes the last row of a page come back on the next one.
           @pagy = Pagy::Keyset.new(scope, limit: per_page, page: cursor,
                                           pre_serialize: ->(attributes) { attributes.transform_values! { _1.respond_to?(:utc) ? _1.utc.iso8601(6) : _1 } })
+          # Pagy starts again from the first page when it cannot read the cursor, or when it comes from another list.
+          raise InvalidCursor if cursor && @pagy.page.nil?
+
           @pagy.records
+        end
+
+        # Offset pagination behind the same cursor contract, for the sorts a keyset cannot express (SQL expressions).
+        # The cursor is a page number; a page past the end, when rows were removed meanwhile, is empty.
+        def paginate_by_offset(scope)
+          cursor = params[:cursor].presence || "1"
+          raise InvalidCursor unless cursor.is_a?(String) && cursor.match?(/\A[1-9]\d{0,8}\z/)
+
+          @pagy = Pagy::Offset::Countless.new(limit: per_page, page: cursor.to_i, raise_range_error: false)
+          @pagy.records(scope)
         end
 
         def per_page

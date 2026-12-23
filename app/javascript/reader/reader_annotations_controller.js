@@ -39,13 +39,17 @@ const rangeFromOffsets = (root, start, end) => {
   return null
 }
 
-// First match of the highlighted text, preferring the one with the same surrounding words.
-const findText = (doc, { before = "", highlight = "", after = "" } = {}) => {
+// First match of the highlighted text, preferring the one with the same surrounding words. With `contextOnly`,
+// a match without these words does not count.
+const findText = (doc, text, { contextOnly = false } = {}) => {
+  // Native clients may send null for the parts they do not have.
+  const [ before, highlight, after ] = [ text.before ?? "", text.highlight ?? "", text.after ?? "" ]
   const body = doc.body
-  if (!body || !highlight) return null
+  if (!body || !highlight || (contextOnly && !before && !after)) return null
   const full = textOf(body)
   let at = full.indexOf(before + highlight + after)
-  at = at >= 0 ? at + before.length : full.indexOf(highlight)
+  if (at >= 0) at += before.length
+  else if (!contextOnly) at = full.indexOf(highlight)
   return at >= 0 ? rangeFromOffsets(body, at, at + highlight.length) : null
 }
 
@@ -120,11 +124,12 @@ export default class extends Controller {
   }
 
   // Resolves where an annotation lives now. Stored range first; if the text there differs (the file
-  // changed), search the text, the hinted section first; if nothing matches it stays "missing".
+  // changed), search the text, the hinted section first; if nothing matches it stays "missing". Without a CFI
+  // (native clients) the hint is the section of the href, and other sections must also match the surrounding words.
   async anchor(annotation) {
     const { cfi, totalProgression } = annotation.locator.locations
-    const resolved = this.resolve(cfi)
-    const hint = resolved?.index
+    const resolved = cfi ? this.resolve(cfi) : null
+    const hint = cfi ? resolved?.index : await this.sectionIndex(annotation.locator.href)
     const order = [ hint, ...this.view.book.sections.keys() ].filter((index, at, all) => index != null && index >= 0 && all.indexOf(index) === at)
     const text = annotation.locator.text ?? {}
     annotation.value = cfi
@@ -135,12 +140,12 @@ export default class extends Controller {
       const doc = await this.sectionDoc(index)
       if (!doc) continue
       let range = null
-      if (index === hint) {
+      if (resolved && index === hint) {
         try { range = resolved.anchor(doc) } catch { range = null }
         if (range && text.highlight && !matches(range, text.highlight)) range = null
       }
       const stored = range !== null
-      range ??= findText(doc, text)
+      range ??= findText(doc, text, { contextOnly: !cfi && index !== hint })
       if (!range) continue
 
       annotation.index = index
@@ -157,6 +162,16 @@ export default class extends Controller {
 
   resolve(cfi) {
     try { return this.view.resolveNavigation(cfi) } catch { return null }
+  }
+
+  // The section a locator href names (docs/decisions/0001-web-reader.md, 4.1), null when unknown.
+  async sectionIndex(href) {
+    const path = String(href).replace(/^\//, "")
+    const { book } = this.view
+    const index = book.sections.findIndex(({ id }, at) => (typeof id === "string" ? id : `section/${at}`) === path)
+    if (index >= 0) return index
+    // Percent-encoded path or fragment.
+    try { return (await book.resolveHref(path))?.index ?? null } catch { return null }
   }
 
   async sectionDoc(index) {

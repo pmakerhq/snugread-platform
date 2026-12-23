@@ -27,6 +27,15 @@ class Series < ApplicationRecord
   # { series_id => browsable book count } for a page of series.
   def self.book_counts(ids) = Book.browsable.where(series_id: ids).group(:series_id).count
 
+  # The first browsable volume of each series, whose cover stands for the series.
+  def self.first_volumes(ids)
+    ranked = Book.browsable.where(series_id: ids).select(
+      "books.id, ROW_NUMBER() OVER (PARTITION BY books.series_id ORDER BY " \
+      "books.series_position IS NULL, books.series_position, books.sort_title COLLATE NOCASE, books.id) AS volume_rank"
+    )
+    Book.where(id: Book.unscoped.from(ranked, :ranked).where("ranked.volume_rank = 1").select("ranked.id"))
+  end
+
   before_validation { self.sort_name = SortName.title(name) if sort_name.blank? }
   validates :sort_name, presence: true
 end

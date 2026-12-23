@@ -4,7 +4,7 @@ class SeriesController < ApplicationController
   def index
     @pagy, @series = pagy(:offset, Series.browsable.order(Arel.sql("sort_name COLLATE NOCASE, id")), limit: 48)
     @counts = Series.book_counts(@series.map(&:id))
-    @covers = Book.browsable.where(series_id: @series.map(&:id)).in_series_order.with_card_data.group_by(&:series_id).transform_values(&:first)
+    @covers = Series.first_volumes(@series.map(&:id)).with_card_data.index_by(&:series_id)
   end
 
   # Turbo Frame content of the lazy "Duplicated pages by volume" report.

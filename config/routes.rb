@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   resource :magic_link, only: %i[ new create ]
   get "magic_link/:token", to: "magic_links#show", as: :magic_link_token
   post "magic_link/:token", to: "magic_links#update"
+  get "native_sign_in/:token", to: "native_sign_ins#show", as: :native_sign_in
+  post "native_sign_in/:token", to: "native_sign_ins#update"
   resource :account, only: %i[ edit update ]
   resource :reader_settings, only: :update
   resources :passwords, param: :token, only: %i[ new create edit update ]
@@ -32,19 +34,45 @@ Rails.application.routes.draw do
 
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
+      resource :session, only: %i[ create destroy ]
+      resource :magic_link, only: :create do
+        post :exchange
+      end
       get "me", to: "me#show"
       resources :books, only: %i[ index show update destroy ] do
         member do
           get :download
           get :cover
         end
+        get :filter, on: :collection
         resource :cover, only: %i[ update destroy ], controller: "book_covers"
         resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
         resource :progress, only: %i[ show update ]
+        resource :read_status, only: %i[ show update destroy ]
       end
       resources :progresses, only: :index
+      resources :read_statuses, only: :index
+      resources :bookmarks, only: %i[ index create update destroy ]
+      resources :highlights, only: %i[ index create update destroy ]
+      resources :collections, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "collection_books"
+      end
+      resources :reading_lists, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "reading_list_books"
+      end
       resources :libraries, only: :index do
         resources :uploads, only: :create
+      end
+      resources :series, :authors, only: %i[ index show ] do
+        get :books, on: :member
+      end
+      resources :shelves, only: :index do
+        get :books, on: :member
+      end
+      resources :saved_filters, only: %i[ index show create update destroy ]
+      resource :stats, only: :show do
+        get :books
+        get :export
       end
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all
