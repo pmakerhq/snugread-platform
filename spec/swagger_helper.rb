@@ -201,6 +201,34 @@ RSpec.configure do |config|
           SavedFilterUpdate: {
             type: :object, required: %w[ name ], properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' } }
           },
+          StatsPeriod: { type: :string, enum: ReadingStats::PERIODS, description: 'The last 7 days, 30 days or 12 months, today included, or everything' },
+          ReadingStats: {
+            type: :object, required: %w[ period books_finished seconds pages streak granularity buckets ],
+            properties: {
+              period: { '$ref' => '#/components/schemas/StatsPeriod' }, books_finished: { type: :integer },
+              seconds: { type: :integer, format: :int64, description: 'Reading time; sessions of several devices that overlap add up' }, pages: { type: :integer },
+              streak: { type: :integer, description: 'Consecutive days with reading, whatever the period, ending today or yesterday' },
+              granularity: { type: :string, enum: %w[ day month year ], description: 'What one bucket covers' },
+              buckets: { type: :array, items: { '$ref' => '#/components/schemas/ReadingStatsBucket' }, description: 'Oldest first, zero-filled' }
+            }
+          },
+          ReadingStatsBucket: {
+            type: :object, required: %w[ date seconds ],
+            properties: { date: { type: :string, format: :date, description: 'First day of the bucket' }, seconds: { type: :integer, format: :int64 } }
+          },
+          ReadBook: {
+            type: :object, required: %w[ id title authors cover seconds ], description: 'A book read in the period; it may have been removed from its library since.',
+            properties: {
+              id: { type: :integer, format: :int64 }, title: { type: :string, description: 'The file name when the book has no title' },
+              authors: { type: :array, items: { '$ref' => '#/components/schemas/BookAuthor' } },
+              cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] },
+              seconds: { type: :integer, format: :int64, description: 'Reading time in the period' }
+            }
+          },
+          ReadBookList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadBook' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
           Locator: {
             type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most. See docs/decisions/0001-web-reader.md',
             properties: {
