@@ -9,6 +9,7 @@ RSpec.describe RetryFailedWriteBacks do
     described_class.new.tap { it.verbose = false }.up
 
     expect(SolidQueue::FailedExecution.pluck(:job_id)).to eq([ other.id ])
-    expect(SolidQueue::ReadyExecution.pluck(:job_id)).to eq([ write_back.id ])
+    # Queued again: blocked, not ready, because the helper never releases the per-library limit it took.
+    expect(SolidQueue::BlockedExecution.pluck(:job_id)).to eq([ write_back.id ])
   end
 end
