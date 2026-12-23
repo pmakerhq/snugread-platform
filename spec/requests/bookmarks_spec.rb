@@ -38,6 +38,16 @@ RSpec.describe "Bookmarks" do
       expect(user.bookmarks.sole).to have_attributes(book: book, locator: locator, label: "Chapter 2")
     end
 
+    it "keeps the time and the uuid of a bookmark made offline, and deletes it by uuid" do
+      book.update!(created_at: 1.month.ago)
+      uuid = SecureRandom.uuid
+      2.times { post book_bookmarks_path(book), params: { locator:, uuid:, created_at: 2.days.ago.iso8601 }.to_json, headers: json }
+      expect(user.bookmarks.sole).to have_attributes(uuid:, created_at: be_within(1.second).of(2.days.ago))
+
+      delete "/books/#{book.id}/bookmarks/#{uuid}", headers: json
+      expect(user.bookmarks).to be_none
+    end
+
     it "does not create a second bookmark on the same page" do
       post book_bookmarks_path(book), params: { locator: locator }.to_json, headers: json
       expect { post book_bookmarks_path(book), params: { locator: locator }.to_json, headers: json }.not_to change(Bookmark, :count)

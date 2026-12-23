@@ -1,5 +1,6 @@
 # One reading position per user and book, stored as a Readium Locator (docs/decisions/0001-web-reader.md).
-# Conflicts between devices: the last write wins. Every write also feeds ReadingSessions::Recorder.
+# Conflicts between devices: the position read last wins, whatever the order of arrival. Every write also feeds
+# ReadingSessions::Recorder.
 # == Schema Information
 #
 # Table name: reading_progresses
@@ -8,6 +9,7 @@
 #  device_name :string(100)
 #  locator     :json             not null
 #  percentage  :decimal(5, 4)    default(0.0), not null
+#  read_at     :datetime
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
 #  book_id     :integer          not null
@@ -34,25 +36,46 @@ class ReadingProgress < ApplicationRecord
   validates :book_id, uniqueness: { scope: :user_id }
   validates :locator, locator: true
 
-  after_save_commit { ReadStatus.record_progress(user:, book:, percentage:) }
+  after_save_commit { ReadStatus.record_progress(user:, book:, percentage:, at: read_at) }
 
-  # Creates or updates the single row of this user and book. Two simultaneous first writes race on the
-  # unique index: the loser retries once and updates the winner's row.
-  def self.save_for!(user:, book:, **attributes)
+  # The position of another device that this write went against, either way: replaced, or kept because it is later.
+  # Only set for a device that says what it knew (`known_at`), so that it can offer the other place to the reader.
+  attr_reader :other
+
+  # Older rows only know when they were written. In milliseconds, like the times clients send back.
+  def read_at = super || updated_at&.floor(3)
+
+  # Saves the position of this user and book, and the reading time that led to it.
+  # read_at: when it was read, now by default. trail: the positions before it that the device could not send, oldest
+  # first ({ locator:, percentage:, read_at: }). known_at: read_at of the last position the device saw from the server.
+  def self.save_for!(user:, book:, read_at: nil, trail: [], known_at: nil, **attributes)
     attempts = 0
     begin
-      find_or_initialize_by(user: user, book: book).tap do |progress|
-        previous = progress.persisted? ? progress.slice(:percentage, :locator) : {}
-        transaction do
-          progress.update!(attributes)
-          ReadingSessions::Recorder.record(user: user, book: book, percentage: progress.percentage, locator: progress.locator,
-            previous_percentage: previous[:percentage], previous_locator: previous[:locator], device_name: progress.device_name)
+      # The read is inside the transaction (immediate in SQLite): two devices are compared one after the other.
+      transaction do
+        find_or_initialize_by(user: user, book: book).tap do |progress|
+          progress.receive!(attributes, read_at: (read_at || Time.current).floor(3), trail: trail, known_at: known_at)
         end
       end
     rescue ActiveRecord::RecordNotUnique
       attempts += 1
       retry if attempts < 2
       raise
+    end
+  end
+
+  def receive!(attributes, read_at:, trail:, known_at:)
+    stored = persisted? ? { locator: locator, percentage: percentage, read_at: self.read_at, device_name: device_name } : nil
+    assign_attributes(attributes)
+    validate!
+    steps = trail + [ { locator: locator, percentage: percentage, read_at: read_at } ]
+    record_reading(steps, stored)
+    @other = stored if stored && known_at && stored[:read_at] > known_at && steps.none? { _1[:read_at] == stored[:read_at] }
+
+    if stored && stored[:read_at] > read_at
+      restore_attributes
+    else
+      update!(read_at: read_at)
     end
   end
 
@@ -76,4 +99,17 @@ class ReadingProgress < ApplicationRecord
     end
     [ browser, system ].compact.join(" on ").presence if browser || system
   end
+
+  private
+    # The first step continues from the stored position, unless that one was read later, on another device.
+    def record_reading(steps, stored)
+      previous = stored if stored.nil? || stored[:read_at] <= steps.first[:read_at]
+      previous ||= steps.first if stored
+      steps.each do |step|
+        ReadingSessions::Recorder.record(user: user, book: book, percentage: step[:percentage], locator: step[:locator], now: step[:read_at],
+          previous_percentage: previous&.dig(:percentage), previous_locator: previous&.dig(:locator), device_name: device_name)
+        ReadStatus.record_progress(user: user, book: book, percentage: step[:percentage], at: step[:read_at])
+        previous = step
+      end
+    end
 end

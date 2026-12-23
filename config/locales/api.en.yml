@@ -33,6 +33,7 @@ en:
       invalid_cursor: Invalid cursor
       invalid_position: position must be an integer
       invalid_size: size must be thumb or full
+      invalid_offline_time: A time must be in ISO 8601, and trail a list of positions with their percentage and time
       invalid_updated_since: updated_since must be an ISO 8601 time that is not in the future
       invalid_value: is invalid
       invalid_values: Invalid %{names}

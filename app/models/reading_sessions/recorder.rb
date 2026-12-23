@@ -1,6 +1,7 @@
 module ReadingSessions
   # Turns one successful progress write into reading time: extends the user's latest session of the book
-  # when it ended less than GAP ago, starts a new one otherwise.
+  # when it ended less than GAP ago, starts a new one otherwise. A position read offline arrives late, with its own time
+  # (`now`), and can arrive twice when the answer was lost: a time already inside a session of the device changes nothing.
   class Recorder
     GAP = 10.minutes
     MINIMUM_DURATION = 1.minute
@@ -22,8 +23,9 @@ module ReadingSessions
     end
 
     def record
-      session = latest_session
-      if session && session.ended_at > @now - GAP
+      return if recorded?
+
+      if (session = open_session)
         session.assign_attributes(ended_at: @now, progress_delta: session.progress_delta + delta)
         session.pages_read = pages_for(session)
         session.finished ||= crossed_finish?
@@ -38,7 +40,12 @@ module ReadingSessions
     end
 
     private
-      def latest_session = @user.reading_sessions.where(book: @book).order(:ended_at, :id).last
+      def sessions = @user.reading_sessions.where(book: @book)
+
+      def recorded? = sessions.where(device_name: @device_name, started_at: ..@now, ended_at: @now..).exists?
+
+      # A session that ended just before; one that ended after was read on another device meanwhile.
+      def open_session = sessions.where(ended_at: (@now - GAP + 0.000001)..@now).order(:ended_at, :id).last
 
       def raw_delta
         return (@percentage < JUMP ? @percentage : 0) unless @previous_percentage

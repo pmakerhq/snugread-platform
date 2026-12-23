@@ -1,10 +1,12 @@
 # The current user's bookmarks of one book. Every lookup goes through Current.user, so another user's
 # bookmark is a 404.
 class BookmarksController < ApplicationController
+  include ClientTimes
+
   before_action :set_book
   before_action :set_bookmark, only: %i[ edit update destroy ]
 
-  rescue_from ActionDispatch::Http::Parameters::ParseError do
+  rescue_from ActionDispatch::Http::Parameters::ParseError, ClientTimes::Invalid do
     head :unprocessable_content
   end
 
@@ -16,7 +18,8 @@ class BookmarksController < ApplicationController
   def create
     locator = params[:locator]
     locator = locator.to_unsafe_h if locator.is_a?(ActionController::Parameters)
-    @bookmark = Bookmark.place!(user: Current.user, book: @book, locator: locator, label: params[:label])
+    @bookmark = Bookmark.place!(user: Current.user, book: @book, locator: locator, label: params[:label], uuid: params[:uuid],
+      created_at: client_time(params[:created_at], @book))
     respond_to do |format|
       format.turbo_stream { render_list }
       format.html { redirect_to book_path(@book) }
@@ -55,7 +58,7 @@ class BookmarksController < ApplicationController
     end
 
     def set_bookmark
-      @bookmark = Current.user.bookmarks.where(book: @book).find(params[:id])
+      @bookmark = Current.user.bookmarks.where(book: @book).find_by_reference!(params[:id])
     end
 
     def bookmarks

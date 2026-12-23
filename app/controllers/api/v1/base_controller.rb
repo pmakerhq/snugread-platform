@@ -40,6 +40,9 @@ module Api
       rescue_from ActionDispatch::Http::Parameters::ParseError do
         render_error :bad_request, "bad_request", I18n.t("api.errors.malformed_json")
       end
+      rescue_from ClientTimes::Invalid do
+        render_error :unprocessable_content, "unprocessable", I18n.t("api.errors.invalid_offline_time")
+      end
       rescue_from ActiveRecord::RecordInvalid do |error|
         render_error :unprocessable_content, "unprocessable", error.message, details: error.record.errors.to_hash
       end

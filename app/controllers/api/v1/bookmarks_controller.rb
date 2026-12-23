@@ -2,6 +2,7 @@ module Api
   module V1
     class BookmarksController < BaseController
       include IncrementalSync
+      include ClientTimes
 
       self.default_rate_limit = false
       api_rate_limit to: 600, name: "read", only: :index
@@ -15,7 +16,7 @@ module Api
 
       def create
         book = Book.browsable.find(params.expect(:book_id))
-        @bookmark = Bookmark.place!(user: Current.user, book: book, locator: locator_param, **params.permit(:uuid, :label).to_h.symbolize_keys)
+        @bookmark = Bookmark.place!(user: Current.user, book: book, locator: locator_param, created_at: client_time(params[:created_at], book), **params.permit(:uuid, :label).to_h.symbolize_keys)
         render :show, status: @bookmark.previously_new_record? ? :created : :ok
       end
 
