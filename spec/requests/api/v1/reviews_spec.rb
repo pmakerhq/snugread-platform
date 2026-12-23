@@ -39,6 +39,25 @@ RSpec.describe "API v1 reviews", :backup_root, :library_roots do
         end
       end
 
+      it "runs the same number of queries whatever the number of suggestions" do
+        count = lambda do
+          queries = []
+          callback = ->(*, payload) { queries << payload[:sql] unless payload[:name].in?(%w[ SCHEMA TRANSACTION ]) }
+          ActiveSupport::Notifications.subscribed(callback, "sql.active_record") { get "/api/v1/reviews", headers: { "Authorization" => self.Authorization } }
+          expect(response).to have_http_status(:ok)
+          queries.size
+        end
+        count.call
+        few = count.call
+        %w[ Ann Bob Cid ].each do |name|
+          create(:book, library: library, relative_path: "Unknown/#{name}.epub", status: "ready", ai_suggestion: book.ai_suggestion.except("authors"))
+            .book_authors.create!(author: Author.for_name(name), position: 0)
+        end
+
+        expect(count.call).to eq(few)
+        expect(response.parsed_body["data"].size).to eq(4)
+      end
+
       it_behaves_like "an admin operation"
 
       response "422", "invalid cursor" do

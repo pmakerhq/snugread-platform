@@ -8,7 +8,7 @@ module Api
       before_action :set_book, only: %i[ accept reject ]
 
       def index
-        @books = paginate(Book.awaiting_review.includes(:library).with_api_data.order(:updated_at, :id))
+        @books = paginate(Book.awaiting_review.includes(:library, :authors).with_api_data.order(:updated_at, :id))
       end
 
       def accept
