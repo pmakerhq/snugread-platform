@@ -124,7 +124,9 @@ RSpec.describe "API v1 reading progress" do
     get "List the current user's progress changed since a date" do
       operationId "listProgresses"
       tags "Progress"
-      description "Ordered by `updated_at, id`. Store `meta.server_time` of the first page as the next `updated_since`."
+      description "Ordered by `updated_at, id`. Store `meta.server_time` of the first page as the next `updated_since`. " \
+                  "A progress only goes away with its book, so it has no tombstone: hide it while its book is one in `listBooks`, and keep it. " \
+                  "A removed book can come back, and `updated_since` does not list its progress again."
       produces "application/json"
       security [ { bearer: [] } ]
       parameter name: :updated_since, in: :query, schema: { type: :string, format: "date-time" }, required: false
@@ -160,10 +162,12 @@ RSpec.describe "API v1 reading progress" do
   describe "incremental sync" do
     let(:books) { create_list(:book, 3, status: "ready") }
 
-    def ids(params = {})
+    def progresses(params = {})
       get "/api/v1/progresses", params: params, headers: headers
-      response.parsed_body["data"].pluck("book_id")
+      response.parsed_body["data"]
     end
+
+    def ids(params = {}) = progresses(params).pluck("book_id")
 
     it "returns only the user's records changed after updated_since, in updated_at then id order", :aggregate_failures do
       old, recent, newest = books
@@ -175,6 +179,19 @@ RSpec.describe "API v1 reading progress" do
       expect(ids).to eq([ old.id, recent.id, newest.id ])
       expect(ids(updated_since: 150.minutes.ago.iso8601(3))).to eq([ recent.id, newest.id ])
       expect(ids(per_page: 2)).to eq([ old.id, recent.id ])
+    end
+
+    # Clients hide it with the book instead of dropping it: its date stays the one of the last reading.
+    it "leaves the progress of a book untouched when the book is removed, then comes back", :aggregate_failures do
+      create(:reading_progress, user: user, book: book, locator: locator, percentage: 0.42).update_columns(updated_at: 1.hour.ago)
+      synced = progresses
+      expect(synced.sole).to include("book_id" => book.id, "percentage" => 0.42)
+
+      book.update!(status: :missing, removed_at: Time.current)
+      expect(progresses).to eq(synced)
+      book.update!(status: :ready, removed_at: nil)
+      expect(progresses).to eq(synced)
+      expect(progresses(updated_since: 1.minute.ago.iso8601(3))).to be_empty
     end
 
     it "rejects a future updated_since" do

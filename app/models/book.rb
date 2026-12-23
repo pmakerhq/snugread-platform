@@ -64,6 +64,8 @@
 #
 class Book < ApplicationRecord
   include BookMetadata
+  include Syncable
+  self.sync_owner = :library_id
 
   belongs_to :library
   belongs_to :series, optional: true
@@ -79,7 +81,7 @@ class Book < ApplicationRecord
   has_many :file_backups, dependent: :nullify
   has_many :epub_repairs, dependent: :destroy
   has_many :reading_list_items, dependent: :delete_all
-  has_many :read_statuses, dependent: :delete_all
+  has_many :read_statuses, dependent: :destroy
   has_many :annotations, dependent: :destroy
   has_many :book_changes, -> { order(created_at: :desc, id: :desc) }, dependent: :delete_all
 

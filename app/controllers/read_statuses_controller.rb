@@ -9,7 +9,7 @@ class ReadStatusesController < ApplicationController
   end
 
   def destroy
-    Current.user.read_statuses.where(book: @book).delete_all
+    ReadStatus.clear(user: Current.user, book: @book)
     respond nil
   end
 

@@ -26,7 +26,9 @@ RSpec.describe "API v1 books", :library_roots do
       description <<~TEXT
         Without `updated_since`, only ready, non-removed books are listed. With it, every book changed after that time is listed:
         full records for any status (`pending` and `failed` books carry their `status` so clients can show or ignore them) and
-        tombstones (`deleted: true`) for removed books. Store `meta.server_time` of the first page as the next `updated_since`.
+        tombstones (`deleted: true`) for removed books, those deleted for good included. Store `meta.server_time` of the first page as the next `updated_since`.
+        A removed book can come back, restored or found again by a scan: hide what the user has on it, such as the progress, and
+        keep it, because it is not listed again.
       TEXT
       produces "application/json"
       security [ { bearer: [] } ]
@@ -79,7 +81,8 @@ RSpec.describe "API v1 books", :library_roots do
 
         run_test! do |response|
           expect(response.parsed_body["error"]["code"]).to eq("invalid_updated_since")
-          [ { updated_since: 1.day.from_now.iso8601 }, { cursor: "tampered" } ].each do |params|
+          [ { updated_since: 1.day.from_now.iso8601 }, { cursor: "tampered" }, { cursor: [ "x" ] },
+            { cursor: Pagy::B64.urlsafe_encode([ 1 ].to_json) } ].each do |params|
             get "/api/v1/books", params: params, headers: headers
             expect(response).to have_http_status(:unprocessable_content)
           end
@@ -123,6 +126,25 @@ RSpec.describe "API v1 books", :library_roots do
       book.reload.update!(status: "ready", removed_at: nil)
       get "/api/v1/books", params: { updated_since: since }, headers: headers
       expect(response.parsed_body["data"].find { _1["id"] == book.id }).to include("title" => "Café Society")
+    end
+
+    it "lists books deleted for good as tombstones, in the same order and pages", :aggregate_failures do
+      gone = create(:book, library: library)
+      create(:book, library: create(:library)).destroy!
+      travel_to(1.minute.from_now) { gone.destroy! }
+      travel_to(2.minutes.from_now) do
+        other.touch
+        since = { updated_since: 90.seconds.ago.iso8601, library_id: library.id }
+        expect(ids(since)).to eq([ gone.id, other.id ])
+        expect(response.parsed_body["data"].first).to match("id" => gone.id, "deleted" => true, "removed_at" => String, "updated_at" => String)
+        expect(ids(since.merge(per_page: 1))).to eq([ gone.id ])
+        expect(ids(since.merge(per_page: 1, cursor: response.parsed_body.dig("meta", "next_cursor")))).to eq([ other.id ])
+      end
+    end
+
+    it "keeps listing the books of a deleted library, for clients that filter by library" do
+      library.destroy!
+      expect(ids(updated_since: 1.minute.ago.iso8601, library_id: library.id)).to eq([ book.id, other.id ])
     end
 
     it "lists pending and failed books only with updated_since, with their status", :aggregate_failures do

@@ -19,6 +19,7 @@ require "rails_helper"
 #  index_read_statuses_on_user_id                            (user_id)
 #  index_read_statuses_on_user_id_and_book_id                (user_id,book_id) UNIQUE
 #  index_read_statuses_on_user_id_and_status_and_updated_at  (user_id,status,updated_at)
+#  index_read_statuses_on_user_id_and_updated_at             (user_id,updated_at)
 #
 # Foreign Keys
 #
