@@ -9,10 +9,9 @@ class ProblemFilesController < ApplicationController
     @pagy, @books = pagy(:offset, filtered.includes(:library).order(analyzed_at: :desc, id: :desc), limit: 25)
   end
 
-  # Atomic pending switch: a book that is already queued (double click, other tab) is not enqueued twice.
   def retry
     book = Book.find(params[:id])
-    BookAnalysisJob.perform_later(book) if Book.problem_files.where(id: book.id).update_all(status: "pending", updated_at: Time.current).positive?
+    book.retry_analysis
     target = helpers.dom_id(book, :problem)
     respond_to do |format|
       format.turbo_stream do
@@ -23,15 +22,8 @@ class ProblemFilesController < ApplicationController
     end
   end
 
-  # Batches keep memory flat with thousands of rows; the page answers as soon as the jobs are enqueued.
   def retry_all
-    count = 0
-    filtered.in_batches(of: 1000) do |batch|
-      books = batch.to_a
-      batch.update_all(status: "pending", updated_at: Time.current)
-      ActiveJob.perform_all_later(books.map { |book| BookAnalysisJob.new(book) })
-      count += books.size
-    end
+    count = filtered.retry_analyses
     redirect_to problem_files_path(library_id: params[:library_id].presence), notice: t(".queued", count: count)
   end
 

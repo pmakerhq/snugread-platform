@@ -3,6 +3,8 @@ Rails.application.routes.draw do
   resource :magic_link, only: %i[ new create ]
   get "magic_link/:token", to: "magic_links#show", as: :magic_link_token
   post "magic_link/:token", to: "magic_links#update"
+  get "native_sign_in/:token", to: "native_sign_ins#show", as: :native_sign_in
+  post "native_sign_in/:token", to: "native_sign_ins#update"
   resource :account, only: %i[ edit update ]
   resource :reader_settings, only: :update
   resources :passwords, param: :token, only: %i[ new create edit update ]
@@ -32,20 +34,95 @@ Rails.application.routes.draw do
 
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
-      get "me", to: "me#show"
-      resources :books, only: %i[ index show ] do
+      resource :session, only: %i[ create destroy ]
+      resource :magic_link, only: :create do
+        post :exchange
+      end
+      resource :me, only: %i[ show update ], controller: "me"
+      resources :api_tokens, only: %i[ index destroy ]
+      resources :books, only: %i[ index show update destroy ] do
         member do
           get :download
           get :cover
         end
+        get :filter, on: :collection
+        resource :cover, only: %i[ update destroy ], controller: "book_covers"
+        resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
+        resource :epub_diagnosis, only: :show
+        resources :epub_repairs, only: :create
+        resource :pdf_repair, only: %i[ show create ]
+        resources :file_backups, only: :index
+        resources :file_restores, only: :create
         resource :progress, only: %i[ show update ]
+        resource :read_status, only: %i[ show update destroy ]
         resource :readable_file, only: %i[ show create ] do
           get :download
         end
       end
       resources :progresses, only: :index
-      resources :libraries, only: :index
+      resources :read_statuses, only: :index
+      resources :bookmarks, only: %i[ index create update destroy ]
+      resources :highlights, only: %i[ index create update destroy ]
+      resources :collections, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "collection_books"
+      end
+      resources :reading_lists, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "reading_list_books"
+      end
+      resources :libraries, only: :index do
+        resources :uploads, only: :create
+        resources :epub_repairs, only: :create, controller: "library_epub_repairs"
+      end
+      resources :series, :authors, only: %i[ index show ] do
+        get :books, on: :member
+      end
+      resources :shelves, only: :index do
+        get :books, on: :member
+      end
+      resources :saved_filters, only: %i[ index show create update destroy ]
+      resource :stats, only: :show do
+        get :books
+        get :export
+      end
+      resources :epub_repairs, only: %i[ index show ]
+      resources :duplicate_groups, only: %i[ index show ] do
+        member do
+          patch :keep
+          patch :keep_only
+          patch :ignore
+          patch :reopen
+        end
+      end
+      resources :reviews, only: :index do
+        member do
+          patch :accept
+          patch :reject
+        end
+        patch :accept_all, on: :collection
+      end
+      resources :problem_files, only: :index do
+        post :retry, on: :member
+        post :retry_all, on: :collection
+      end
+      resources :bulk_operations, only: %i[ show create ]
       resource :reader_settings, only: %i[ show update ]
+      namespace :admin do
+        resource :activity, only: :show
+        resources :failed_jobs, only: :destroy do
+          post :retry, on: :member
+        end
+        resource :settings, only: %i[ show update ]
+        resources :trash, only: %i[ index destroy ] do
+          post :restore, on: :member
+        end
+        resources :libraries, only: %i[ index show create update destroy ] do
+          resource :rescan, only: :create, module: :libraries
+        end
+        resources :users, only: %i[ index show create update ] do
+          resource :disablement, only: %i[ create destroy ], module: :users
+          resource :invitation, only: :create, module: :users
+        end
+      end
       match "*path", to: "errors#not_found", via: :all
     end
   end

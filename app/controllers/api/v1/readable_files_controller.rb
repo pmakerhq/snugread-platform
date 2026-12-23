@@ -23,7 +23,7 @@ module Api
       def download
         file = ReadableFile.for(@book)
         path = file.path if file.ready?
-        return render_error :conflict, "not_ready", "The readable file is not ready" unless path
+        return render_error :conflict, "not_ready", I18n.t("api.errors.not_ready") unless path
         return unless stale?(etag: file.checksum)
 
         file.record_access
@@ -33,7 +33,7 @@ module Api
       private
         def set_book
           @book = Book.find(params[:book_id])
-          render_error :not_found, "not_found", "File not available" unless @book.readable_path
+          render_error :not_found, "not_found", I18n.t("api.errors.file_unavailable") unless @book.readable_path
         end
     end
   end

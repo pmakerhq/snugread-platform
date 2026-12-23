@@ -1,4 +1,3 @@
-json.id @user.id
-json.email_address @user.email_address
-json.role @user.role
+json.(Current.user, :id, :email_address, :role)
 json.locale I18n.locale
+json.automatic_locale Current.user.locale.nil?

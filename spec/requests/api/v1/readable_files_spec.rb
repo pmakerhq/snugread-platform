@@ -78,6 +78,9 @@ RSpec.describe "API v1 readable files", :library_roots do
         run_test! do |response|
           expect(response.parsed_body).to include("status" => "failed", "download_url" => nil,
                                                   "error" => { "code" => "drm_protected", "message" => "The book is protected by DRM and cannot be read." })
+          User.sole.update!(locale: "fr")
+          get "/api/v1/books/#{book.id}/readable_file", headers: { "Authorization" => self.Authorization }
+          expect(self.response.parsed_body.dig("error", "message")).to eq(I18n.t("extractors.errors.drm_protected", locale: :fr))
         end
       end
 

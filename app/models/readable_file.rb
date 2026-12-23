@@ -1,6 +1,6 @@
 # The file native clients read. EPUB, PDF and CBZ books are read as they are; the other formats are converted on request
 # (CBR to CBZ, MOBI and AZW3 to EPUB) by ReadableFileJob, into storage/cache/readable/ (disposable, cleaned by
-# ComicCacheCleanupJob, also after each conversion). The book file itself is never touched. See docs/decisions/0002-readable-files.md.
+# ComicCacheCleanupJob, also after each conversion). The book file itself is never touched. See docs/decisions/0003-readable-files.md.
 # == Schema Information
 #
 # Table name: readable_files
@@ -62,6 +62,13 @@ class ReadableFile < ApplicationRecord
   def format = book.readable_format
 
   def converted? = format != book.format
+
+  # Why it failed, in the current language. The few messages that name an entry or a limit stay as stored, in English.
+  def error_reason
+    I18n.t(error_code, scope: "extractors.errors", default: error_message)
+  rescue I18n::MissingInterpolationArgument
+    error_message
+  end
 
   # Path to serve: the book file, or the converted file when it is in the cache.
   def path

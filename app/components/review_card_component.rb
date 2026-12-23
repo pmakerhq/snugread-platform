@@ -8,18 +8,7 @@ class ReviewCardComponent < ApplicationComponent
     @book = book
   end
 
-  # Where the file goes once accepted; nil when its library is read-only and the file stays put.
-  def new_path
-    return unless book.organizable?
-
-    attributes = book.layout_attributes.merge(
-      title: suggestion["title"].presence || book.layout_attributes[:title],
-      author: Array(suggestion["authors"]).first || book.layout_attributes[:author],
-      series: suggestion["series"].presence || book.series&.name,
-      series_position: suggestion["series_position"].presence || book.series_position
-    )
-    BookLayout.relative_path(**attributes)
-  end
+  def new_path = Books::Review.new_path(book)
 
   private
     attr_reader :book

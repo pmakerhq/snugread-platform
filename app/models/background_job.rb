@@ -33,10 +33,20 @@ class BackgroundJob
     def scheduled = wrap(SolidQueue::ScheduledExecution.includes(:job).where.not(job: { class_name: HIDDEN }).order(:scheduled_at).limit(LISTED))
     def failed = wrap(SolidQueue::FailedExecution.includes(:job).order(created_at: :desc).limit(LISTED))
     def failed_count = available? ? SolidQueue::FailedExecution.count : 0
+
+    # A job that failed for good, by job id.
+    def find_failed(id)
+      execution = SolidQueue::FailedExecution.find_by(job_id: id)
+      new(execution.job, execution:) if execution
+    end
+
     def finished = wrap(SolidQueue::Job.finished.where.not(class_name: HIDDEN).order(finished_at: :desc).limit(LISTED))
 
+    # Stable name of a job class, also its label key.
+    def kind_for(class_name) = class_name.underscore.tr("/", "_")
+
     def label_for(class_name)
-      I18n.t(class_name.underscore.tr("/", "_"), scope: "background_jobs.kinds", default: class_name.demodulize.underscore.humanize)
+      I18n.t(kind_for(class_name), scope: "background_jobs.kinds", default: class_name.demodulize.underscore.humanize)
     end
 
     private
@@ -78,6 +88,17 @@ class BackgroundJob
     when Book then subject.title.presence || File.basename(subject.relative_path, ".*")
     when Library then subject.name
     end
+  end
+
+  # Both take a failed job off the list.
+  def retry
+    execution.retry
+    Attention.changed
+  end
+
+  def discard
+    execution.discard
+    Attention.changed
   end
 
   # Why a scheduled job waits: a metadata provider cooling down, a busy database or file, a retry, or a plain delay.

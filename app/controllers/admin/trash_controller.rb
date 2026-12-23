@@ -7,7 +7,7 @@ module Admin
     def index
       @pagy, @entries = pagy(:offset, Trash.entries.includes(book: [ :library, { cover_attachment: :blob } ]).order(created_at: :desc, id: :desc), limit: 25)
       @size = Trash.size
-      @removers = User.where(id: @entries.filter_map { it.details["removed_by_id"] }).index_by(&:id)
+      @removers = Trash.removers(@entries)
     end
 
     def restore
@@ -28,6 +28,6 @@ module Admin
         @entry = Trash.entries.find(params[:id])
       end
 
-      def title_for(entry) = entry.book&.title.presence || entry.details["title"].presence || File.basename(entry.original_path)
+      def title_for(entry) = Trash.title_for(entry)
   end
 end

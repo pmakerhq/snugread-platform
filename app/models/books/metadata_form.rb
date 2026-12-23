@@ -28,6 +28,7 @@ module Books
 
     def initialize(book, params = nil)
       @book = book
+      @tag_names = book.tags.map(&:name)
       super(params ? normalize(params) : defaults)
     end
 
@@ -53,7 +54,12 @@ module Books
     def series = series_name.presence
     # No series, no position; "1,5" is read as 1.5.
     def series_position = (super&.tr(",", ".") if series)
-    def subjects = tag_list.to_s.split(",").map(&:squish).compact_blank.uniq { Tag.normalize(_1) }
+    # A tag may contain a comma, so the list is only split once it was edited.
+    def subjects = @subjects || (tag_list == @tag_names.join(", ") ? @tag_names : clean_tags(tag_list.to_s.split(",")))
+    # Whole names, for callers that do not go through the text field.
+    def subjects=(names)
+      @subjects = clean_tags(names)
+    end
     def cover = nil
     def keeps_cover? = true # the cover has its own forms
     def page_count = nil
@@ -61,10 +67,12 @@ module Books
     def locked?(field) = book.locked_fields.include?(field.to_s)
 
     private
+      def clean_tags(names) = names.map { _1.to_s.squish }.compact_blank.uniq { Tag.normalize(_1) }
+
       def defaults
         { title: book.title, sort_title: book.sort_title, language: book.language, publisher: book.publisher,
           published_on: book.published_on&.iso8601, isbn: book.isbn, description: book.description,
-          series_name: book.series&.name, series_position: book.series_position_label, tag_list: book.tags.map(&:name).join(", "),
+          series_name: book.series&.name, series_position: book.series_position_label, tag_list: @tag_names.join(", "),
           authors: book.book_authors.includes(:author).map { { name: _1.author.name, role: _1.role } } }
       end
 

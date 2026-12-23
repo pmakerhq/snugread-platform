@@ -1,9 +1,9 @@
-# 0002. Files that native clients can read
+# 0003: Files that native clients can read
 
 - Status: accepted
 - Date: 2026-12-23
 
-Native reading toolkits (Readium on Android and iOS) open EPUB, PDF and CBZ. They open neither RAR archives (CBR) nor
+Native reading toolkits (such as Readium) open EPUB, PDF and CBZ. They open neither RAR archives (CBR) nor
 Kindle files (MOBI, AZW3), which the web reader handles in its own way (0001). The API therefore serves a converted copy
 of these three formats. Sizes and dates below were measured or read on 2026-12-23.
 

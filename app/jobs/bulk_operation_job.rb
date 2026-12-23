@@ -62,8 +62,8 @@ class BulkOperationJob < ApplicationJob
       when "set_authors" then edit(book) { it.authors = authors_param }
       when "add_author" then edit(book) { |form| form.authors += authors_param.reject { |new| form.authors.any? { Author.normalize(it[:name]) == Author.normalize(new[:name]) } } }
       when "set_language" then edit(book) { it.language = param(:language).to_s.strip.downcase }
-      when "add_tags" then edit(book) { |form| form.tag_list = (form.subjects + tags_param).uniq { Tag.normalize(it) }.join(", ") }
-      when "remove_tags" then edit(book) { |form| form.tag_list = form.subjects.reject { |tag| tags_param.any? { Tag.normalize(it) == Tag.normalize(tag) } }.join(", ") }
+      when "add_tags" then edit(book) { |form| form.subjects += tags_param }
+      when "remove_tags" then edit(book) { |form| form.subjects = form.subjects.reject { |tag| tags_param.any? { Tag.normalize(it) == Tag.normalize(tag) } } }
       when "identify" then identify(book)
       when "add_to_collection" then add_to_collection(book)
       when "remove_from_library" then remove(book)

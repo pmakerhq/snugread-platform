@@ -14,12 +14,12 @@ en:
           attributes:
             base:
               last_admin: There must be at least one active admin
+              own_account: You cannot disable your own account
   admin:
     users:
       disablements:
         create:
           disabled: User disabled
-          self: You cannot disable your own account
         destroy:
           enabled: User enabled
       edit:

@@ -64,6 +64,7 @@ fr:
       database_backup_job: Sauvegarde de la base de données
       duplicate_detection_job: Recherche de doublons
       epub_repair_job: Réparation d’un EPUB
+      library_deletion_job: Suppression d’une bibliothèque
       library_scan_job: Analyse d’une bibliothèque
       live_updates_job: Rafraîchissement des pages ouvertes
       metadata_enrichment_job: Recherche des métadonnées

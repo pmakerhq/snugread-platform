@@ -1,6 +1,6 @@
 # Books flagged as the same file (checksum) or the same book (ISBN, or title key). Members are
 # never stored: they are looked up from match_key, so membership follows books as they come and go.
-# Resolving a group only records a decision; no book or file is ever touched.
+# Resolving a group only records a decision; no book or file is ever touched, except by keep_only!.
 # == Schema Information
 #
 # Table name: duplicate_groups
@@ -50,6 +50,14 @@ class DuplicateGroup < ApplicationRecord
       keys.reject { |_, key| key.blank? }
     end
 
+    # Books of several groups, by group id, with one query per kind of match. `books` adds what to preload.
+    def books_by_group(groups, books = Book.all)
+      groups.group_by { |group| group.match.first }.flat_map { |column, alike|
+        members = books.where(removed_at: nil, column => alike.map { |group| group.match.last }).order(:id).group_by(&column)
+        alike.map { |group| [ group.id, members.fetch(group.match.last, []) ] }
+      }.to_h
+    end
+
     # Destroys groups left with fewer than two live members. Limited to match_keys when given.
     def prune!(match_keys = nil)
       scope = match_keys ? where(match_key: match_keys) : all
@@ -58,10 +66,12 @@ class DuplicateGroup < ApplicationRecord
   end
 
   def books
-    value = match_key.delete_prefix(ISBN_PREFIX)
-    column = same_file? ? :checksum : (isbn? ? :isbn : :duplicate_key)
+    column, value = match
     Book.where(removed_at: nil, column => value)
   end
+
+  # The column of books its members share, and its value.
+  def match = [ same_file? ? :checksum : (isbn? ? :isbn : :duplicate_key), match_key.delete_prefix(ISBN_PREFIX) ]
 
   def isbn? = same_book? && match_key.start_with?(ISBN_PREFIX)
 
@@ -85,6 +95,19 @@ class DuplicateGroup < ApplicationRecord
 
   def keep!(book, user)
     update!(resolution: :kept, kept_book: book, resolved_by: user, resolved_at: Time.current)
+  end
+
+  # Explicit, never automatic: keeps one book and moves the other members to the trash. Books of a
+  # read-only library stay where they are. Returns the trashed and the skipped books.
+  def keep_only!(book, user)
+    others = books.where.not(id: book.id).includes(:library).to_a
+    keep!(book, user)
+    others.partition do |other|
+      Trash.move!(other, by: user)
+      true
+    rescue Trash::Refused, FileBackups::Error, SystemCallError
+      false
+    end
   end
 
   def ignore!(user)

@@ -1,23 +1,21 @@
 module Admin
   # Retry or discard a background job that failed for good, from the Activity page.
   class FailedJobsController < BaseController
-    before_action :set_execution
+    before_action :set_job
 
     def retry
-      @execution.retry
-      Attention.changed
+      @job.retry
       redirect_to admin_activity_path, notice: t(".queued")
     end
 
     def destroy
-      @execution.discard
-      Attention.changed
+      @job.discard
       redirect_to admin_activity_path, notice: t(".discarded")
     end
 
     private
-      def set_execution
-        @execution = SolidQueue::FailedExecution.find_by!(job_id: params[:id])
+      def set_job
+        @job = BackgroundJob.find_failed(params[:id]) or raise ActiveRecord::RecordNotFound
       end
   end
 end
