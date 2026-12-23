@@ -3,6 +3,7 @@ fr:
   reader:
     comic:
       announce: Page {page} sur {count}
+      announce_pair: Pages {first} et {last} sur {count}
       broken: La page {page} n'a pas pu être chargée
       controls: Contrôles de page
       errors:
@@ -10,11 +11,31 @@ fr:
         archive_no_images: Aucune image trouvée dans cette archive
         title: Cette bande dessinée n'a pas pu être ouverte
       first: Première page
-      fit_width: Ajuster à la largeur
       last: Dernière page
+      layout:
+        close: Fermer la mise en page
+        direction:
+          label: Sens de lecture
+          ltr: Gauche à droite
+          rtl: Droite à gauche
+        fit:
+          height: Page entière
+          label: Ajustement
+          width: Pleine largeur
+        layout:
+          double: Deux pages
+          label: Pages
+          scroll: Défilement
+          single: Une page
+        series: Les pages et le sens de lecture sont retenus pour toute la série
+        shift:
+          help: Quand les pages en vis-à-vis ne vont pas ensemble
+          label: Décaler d'une page
+          'off': Désactivé
+          'on': Activé
+        title: Mise en page
+        upright: Les deux pages s'affichent quand l'écran est plus large que haut
       loading: Ouverture de la bande dessinée
-      mode_continuous: Défilement continu
       page: Page
       page_alt: Page {page} sur {count}
       retry: Réessayer
-      slider: Page {page} sur {count}

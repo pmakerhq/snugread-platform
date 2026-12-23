@@ -74,6 +74,7 @@ class Book < ApplicationRecord
   has_many :book_tags, dependent: :destroy
   has_many :reading_progresses, dependent: :destroy
   has_many :comic_pages, -> { order(:position) }, dependent: :delete_all
+  has_many :sections, -> { order(:position) }, class_name: "BookSection", dependent: :delete_all
   has_many :bookmarks, dependent: :destroy
   has_many :reading_sessions, dependent: :destroy
   has_many :tags, through: :book_tags
@@ -130,6 +131,7 @@ class Book < ApplicationRecord
 
   scope :present, -> { where.not(status: "missing") }
   scope :browsable, -> { ready.where(removed_at: nil) }
+  scope :comics, -> { where(format: %w[ cbz cbr ]) }
   scope :problem_files, -> { failed.where(removed_at: nil) }
   scope :verified, -> { where.not(verified_at: nil) }
   # The review queue: AI suggestions waiting for an admin.

@@ -10,22 +10,26 @@ module Extractors
       PALMDOC = 2
       MAX_BYTES = 50.megabytes
 
-      def initialize(db, header)
+      # start: record of the header, 0 except for the KF8 half of a combined file.
+      def initialize(db, header, start: 0)
         @db = db
         @header = header
+        @start = start
       end
 
-      def html
+      def html = @header.decode(bytes)
+
+      def bytes
         raise Unsupported if @header.drm? || ![ NO_COMPRESSION, PALMDOC ].include?(@header.compression)
         raise UnreadableFile.new(:mobi_malformed) if @header.text_length > MAX_BYTES
 
         text = +"".b
-        (1..[ @header.text_records, @db.count - 1 ].min).each do |index|
-          record = strip_trailing(@db.record(index))
+        (1..[ @header.text_records, @db.count - @start - 1 ].min).each do |index|
+          record = strip_trailing(@db.record(@start + index))
           text << (@header.compression == PALMDOC ? inflate(record) : record)
           raise UnreadableFile.new(:mobi_malformed) if text.bytesize > MAX_BYTES
         end
-        @header.decode(text)
+        text
       end
 
       private

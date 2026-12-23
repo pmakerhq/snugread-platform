@@ -1,24 +1,42 @@
 # Keeps the full-text index (book_search_entries) in sync with a book: metadata columns plus extracted
 # body text. Idempotent: the row is replaced in one short transaction keyed by rowid. The body is only
 # re-read from the file when the file changed since the last indexing; a metadata change reuses it.
+# The same pass records where each section of the book starts (BookSection).
 class SearchIndexJob < ApplicationJob
   queue_as :search
   # Lowest priority: Solid Queue runs smaller numbers first, so indexing never starves analysis.
   queue_with_priority 50
 
-  # Body text kept per book (characters); the rest stays searchable by metadata only.
-  MAX_BODY_CHARS = 2_000_000
+  # Body text kept per book (characters); the rest stays searchable by metadata only, and Books::ReadText does
+  # not have it. Above the longest novels (about 3.5 million); only omnibus editions are cut.
+  MAX_BODY_CHARS = 5_000_000
+
+  # Reads again every book indexed before its sections were recorded.
+  def self.fill_sections
+    books = Book.browsable.where(format: %w[ epub pdf mobi azw3 ]).where.not(id: BookSection.select(:book_id))
+    books.in_batches(of: 500) do |batch|
+      ids = batch.ids
+      Book.where(id: ids).update_all(search_indexed_at: nil)
+      ActiveJob.perform_all_later(ids.map { new(_1) })
+    end
+  end
 
   # A destroyed or non browsable book loses its row; nothing else to do.
   def perform(book_id)
     book = Book.find_by(id: book_id)
     unless book&.browsable?
       BookSearchEntry.delete_for(book_id)
+      BookSection.where(book_id:).delete_all
       book&.update_columns(search_indexed_at: nil)
       return
     end
 
-    BookSearchEntry.replace(book.id, metadata(book), body: (extract_body(book) if body_stale?(book)))
+    body, sections = extract(book) if body_stale?(book)
+    metadata = metadata(book)
+    BookSearchEntry.transaction do
+      BookSearchEntry.replace(book.id, metadata, body:)
+      BookSection.replace(book.id, sections) if sections
+    end
     book.update_columns(search_indexed_at: Time.current)
   end
 
@@ -28,13 +46,21 @@ class SearchIndexJob < ApplicationJob
     book.search_indexed_at.nil? || book.search_indexed_at <= book.file_mtime || !BookSearchEntry.indexed?(book.id)
   end
 
-  def extract_body(book)
+  # The body and its sections (none for a book without any text).
+  def extract(book)
     body = +""
-    Books::TextExtractor.each_chunk(book) do |chunk|
-      body << chunk << "\n"
-      break if body.length >= MAX_BODY_CHARS
+    offset = 0
+    sections = Books::TextExtractor.each_section(book).with_index.map do |section, position|
+      text = section.text.to_s.first(MAX_BODY_CHARS - offset)
+      row = { position:, href: section.href, title: section.title, size: section.size, text_offset: offset, characters: text.length }
+      if text.present?
+        text = "#{text}\n".first(MAX_BODY_CHARS - offset)
+        body << text
+        offset += text.length
+      end
+      row
     end
-    body.first(MAX_BODY_CHARS)
+    [ body, body.empty? ? [] : sections ]
   end
 
   def metadata(book)

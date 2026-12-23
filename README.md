@@ -10,7 +10,8 @@
 
 ## Features
 
-- **Formats**: EPUB, MOBI, AZW3, PDF, CBZ and CBR, read in the browser.
+- **Formats**: EPUB, MOBI, AZW3, PDF, CBZ and CBR, read in the browser. Comics read left to right or right to left,
+  one page, two pages or as one long strip.
 - **Web reader**: resumes where you stopped, progress synced across devices, bookmarks, highlights and
   annotations (reflowable formats), display settings (font, size, theme, margins). Installable as a PWA.
 - **Libraries**: several libraries, each bound to a folder and shown as a card with a shelf of its covers.
@@ -134,6 +135,11 @@ Upgrading from 0.3.5 or earlier:
 
 - MOBI and AZW3 books, imported until now with a wrong title and without author or cover, are analyzed again
   in the background. Fields you edited are kept.
+
+Upgrading from 0.5.2 or earlier:
+
+- EPUB, PDF, MOBI and AZW3 books are read again once in the background, after all other work, to record where
+  each of their sections starts. Search keeps working meanwhile, and the text itself is not stored twice.
 
 In managed and writable libraries, books that end up better identified are then moved to their place in
 the folder tree. Expect some background activity, and requests to the online catalogues, after the first

@@ -8,7 +8,7 @@ module Api
         end
 
         def update
-          @setting.update!(params.permit(:ai_identification, :write_corrections).compact)
+          @setting.update!(params.permit(:ai_identification, :write_corrections, :reading_assistant, :reading_assistant_cloud).compact)
           render :show
         end
       end

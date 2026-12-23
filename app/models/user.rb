@@ -41,6 +41,7 @@ class User < ApplicationRecord
   has_many :read_statuses, dependent: :delete_all
   has_many :reading_sessions, dependent: :destroy
   has_many :annotations, dependent: :destroy
+  has_many :comic_settings, dependent: :delete_all
   has_one :koreader_credential, dependent: :delete
   has_many :koreader_positions, dependent: :delete_all
 
