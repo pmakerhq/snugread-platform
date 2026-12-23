@@ -1,0 +1,18 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<section class="mx-auto grid w-full max-w-md gap-6 rounded-xl bg-surface p-6 shadow-md sm:p-8">
+  <h1 class="font-display text-display-md text-balance"><%= t(".title") %></h1>
+
+  <% if @sign_in %>
+    <div class="grid gap-2">
+      <p class="font-semibold wrap-anywhere"><%= @sign_in.user.email_address %></p>
+      <p class="text-ink-muted"><%= t(".intro") %></p>
+    </div>
+    <%# Full page response: it hands a single-use code to the app, which Turbo must not cache. %>
+    <%= form_with url: native_sign_in_path(params[:token]), class: "grid gap-4", data: { turbo: false } do %>
+      <%= render(Sr::ButtonComponent.new(type: :submit, block: true)) { t(".submit") } %>
+    <% end %>
+  <% else %>
+    <p role="alert"><%= t(".invalid") %></p>
+  <% end %>
+</section>

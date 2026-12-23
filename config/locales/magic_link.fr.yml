@@ -38,6 +38,17 @@ fr:
       submit: Se connecter en tant que %{email}
       submitting: Connexion en cours
       title: Connexion
+  native_sign_ins:
+    show:
+      intro: Confirmez que vous voulez vous connecter à l'application SnugRead sur cet appareil. Continuez seulement si vous avez demandé ce lien vous-même dans l'application.
+      invalid: Ce lien de connexion est invalide, déjà utilisé ou expiré. Demandez-en un nouveau dans l'application.
+      submit: Se connecter
+      title: Connexion à l'application
+    update:
+      intro: L'application devrait s'ouvrir toute seule. Sinon, utilisez le bouton ci-dessous dans les %{duration}.
+      open: Ouvrir SnugRead
+      title: Retournez dans l'application
+      wrong_device: Rien ne se passe ? L'application doit être sur cet appareil. Demandez un nouveau lien dans l'application et ouvrez l'e-mail sur celui-ci.
   sessions:
     new:
       magic_link: Recevoir un lien de connexion par e-mail
