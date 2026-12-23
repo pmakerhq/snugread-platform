@@ -2,6 +2,7 @@ require "rails_helper"
 
 RSpec.describe Extractors::Mobi::Header do
   # Record 0 built by hand: PalmDOC header, 232-byte MOBI header, EXTH block.
+  # Offsets are counted from the start of record 0.
   def record_zero(exth: [], encryption: 0, encoding: 65001, flags: 0x40, length: 232, name: "Full Name", locale: 12)
     exth_block = if flags.anybits?(0x40)
       body = exth.map { |type, value| [ type, value.bytesize + 8 ].pack("NN") + value.b }.join
@@ -9,18 +10,30 @@ RSpec.describe Extractors::Mobi::Header do
     else
       ""
     end
-    mobi = [ "MOBI", length, 2, encoding ].pack("a4NNN").ljust(length, "\0".b)
-    mobi[0x54, 8] = [ 16 + length + exth_block.bytesize, name.bytesize ].pack("NN")
-    mobi[0x5C, 4] = [ locale ].pack("N")
-    mobi[0x6C, 4] = [ 5 ].pack("N")
-    mobi[0x80, 4] = [ flags ].pack("N") if length >= 0x84
-    ([ 2, 0, 0, 1, 0, encryption, 0 ].pack("nnNnnnn") + mobi + exth_block + name).b
+    record = ([ 2, 0, 0, 1, 0, encryption, 0 ].pack("nnNnnnn") + [ "MOBI", length, 2, encoding ].pack("a4NNN")).b.ljust(16 + length, "\0".b)
+    record[0x54, 8] = [ 16 + length + exth_block.bytesize, name.bytesize ].pack("NN")
+    record[0x5C, 4] = [ locale ].pack("N")
+    record[0x6C, 4] = [ 5 ].pack("N")
+    record[0x80, 4] = [ flags ].pack("N")
+    (record + exth_block + name).b
   end
 
   it "reads the PalmDOC and MOBI header fields" do
     header = described_class.new(record_zero(encryption: 2))
     expect(header).to have_attributes(encryption: 2, first_image: 5, full_name: "Full Name", locale_language: "fr")
     expect(header).to be_drm
+  end
+
+  # The first bytes of record 0 (headers, EXTH, full name) of two Project Gutenberg files converted by calibre:
+  # checks the layout against another writer than the specs' own.
+  it "reads the record 0 of real MOBI and KF8 files" do
+    mobi = described_class.new(file_fixture("mobi/pg13951_mobi_record0.bin").binread)
+    expect(mobi).to have_attributes(full_name: "Les trois mousquetaires", locale_language: "fr", first_image: 461)
+    expect(mobi.texts(100)).to eq([ "Alexandre Dumas", "Auguste Maquet" ])
+
+    kf8 = described_class.new(file_fixture("mobi/pg1342_kf8_record0.bin").binread)
+    expect(kf8).to have_attributes(full_name: "Pride and Prejudice", locale_language: "en", first_image: 271)
+    expect(kf8.texts(100)).to eq([ "Jane Austen" ])
   end
 
   it "groups EXTH records by type and keeps duplicates in order" do
