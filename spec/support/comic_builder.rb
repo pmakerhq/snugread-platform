@@ -3,8 +3,8 @@ require "zip"
 # Builds small CBZ / CBR archives from generated PNG pages: nothing committed.
 module ComicBuilder
   # A distinct tiny PNG per index.
-  def comic_page(index)
-    Vips::Image.black(20, 30).new_from_image([ (index * 37) % 256, (index * 91) % 256, 120 ]).copy(interpretation: :srgb).write_to_buffer(".png")
+  def comic_page(index, width: 20, height: 30)
+    Vips::Image.black(width, height).new_from_image([ (index * 37) % 256, (index * 91) % 256, 120 ]).copy(interpretation: :srgb).write_to_buffer(".png")
   end
 
   # A textured (non-uniform) PNG page, identical for the same seed and unrelated for another one.

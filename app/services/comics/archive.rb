@@ -11,11 +11,20 @@ module Comics
   class Archive
     EXTRACT_TIMEOUT = 300
     MAX_EXTRACTED_BYTES = 4.gigabytes
-    MAX_DIMENSION_PAGES = 300 # ponytail: past this, width/height are left null; upgrade: compute at import
+    HEADER_BYTES = 64.kilobytes # enough for the size of nearly every image; the others are read whole
 
     class PageNotFound < StandardError; end
 
     def self.cache_root = Rails.root.join("storage/cache/comics")
+
+    # Whether the file itself says it reads from right to left. False when it cannot be opened.
+    def self.right_to_left?(book)
+      path = book.readable_path or return false
+
+      Rails.cache.fetch("comics/right_to_left/#{book.checksum}") { Extractors::ComicArchive.for(path).right_to_left? }
+    rescue Extractors::UnreadableFile, SystemCallError
+      false
+    end
 
     # extract_to: where to extract a CBR that the web reader has not already extracted.
     def initialize(book, extract_to: self.class.cache_root)
@@ -28,9 +37,8 @@ module Comics
 
     # [{ number:, name:, width:, height: }], cached under the book checksum.
     def pages
-      @pages ||= Rails.cache.fetch("comics/pages/#{@book.id}/#{@book.checksum}") do
-        names.each_with_index.map do |name, index|
-          width, height = dimensions(index) if names.size <= MAX_DIMENSION_PAGES
+      @pages ||= Rails.cache.fetch("comics/pages/v2/#{@book.id}/#{@book.checksum}") do
+        names.zip(dimensions).each_with_index.map do |(name, (width, height)), index|
           { number: index + 1, name: name.scrub, width:, height: }
         end
       end
@@ -62,10 +70,31 @@ module Comics
       rar? ? read_extracted(index) : read_zip(index)
     end
 
-    def dimensions(index)
-      image = Vips::Image.new_from_buffer(read(index), "")
-      [ image.width, image.height ]
-    rescue Vips::Error, Extractors::UnreadableFile, Extractors::ComicArchive::TooLarge
+    # [width, height] of every page as a browser shows it, nil when unreadable. The reader needs them before any image
+    # loads (pairs of pages, a scroll that does not jump), so only the header of each image is read, in one pass.
+    def dimensions
+      if rar?
+        root = extraction_dir
+        return names.map { |name| size_of { |max| File.binread(page_file(root, name), max) } }
+      end
+
+      Zip::File.open(@path) do |zip|
+        names.map { |name| size_of { |max| zip.find_entry(name)&.get_input_stream&.read(max) } }
+      end
+    rescue Zip::Error
+      []
+    end
+
+    def size_of
+      [ HEADER_BYTES, Extractors::ComicArchive::MAX_ENTRY_BYTES ].each do |max|
+        image = Vips::Image.new_from_buffer(yield(max).to_s.b, "")
+        turned = image.get_typeof("orientation").nonzero? && image.get("orientation") > 4
+        return turned ? [ image.height, image.width ] : [ image.width, image.height ]
+      rescue Vips::Error
+        next
+      end
+      nil
+    rescue Zip::Error, Zlib::Error, PageNotFound, Extractors::UnreadableFile
       nil
     end
 
@@ -88,12 +117,19 @@ module Comics
 
     def read_extracted(index)
       root = extraction_dir
-      file = File.realpath(File.join(root, names[index]))
-      raise PageNotFound unless file.start_with?("#{File.realpath(root)}/") && File.file?(file) && !File.symlink?(file)
+      file = page_file(root, names[index])
       raise Extractors::UnreadableFile.new(:entry_too_large, name: names[index].scrub.truncate(80)) if File.size(file) > Extractors::ComicArchive::MAX_ENTRY_BYTES
 
       FileUtils.touch(root) # last access, used by ComicCacheCleanupJob
       File.binread(file)
+    end
+
+    # Path of an extracted page, never outside the extraction directory.
+    def page_file(root, name)
+      file = File.realpath(File.join(root, name))
+      raise PageNotFound unless file.start_with?("#{File.realpath(root)}/") && File.file?(file) && !File.symlink?(file)
+
+      file
     rescue Errno::ENOENT
       raise PageNotFound
     end

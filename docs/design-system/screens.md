@@ -40,7 +40,7 @@ Canvas: https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4 (board name in bracket
 | --- | --- | --- | --- |
 | EPUB reader | `ScreenReaderEpub` | sepia | Minimal top bar, book text in Newsreader 20/32 at 65ch, progress footer, display settings panel: theme swatches, font (including OpenDyslexic), size, line height, margins, justify, page turns or scroll. |
 | PDF reader | `ScreenReaderPdf` | dark | Page number input, zoom, fit width, thumbnail rail, light page on the dark ground. |
-| Comic reader | `ScreenReaderComic` | dark | Full-bleed spread, reading direction, single or double page, fit, page scrubber. |
+| Comic reader | `ScreenReaderComic` | dark | Full-bleed spread, page scrubber mirrored for right to left. "Page layout" panel without a scrim: one page, two pages or scroll, direction, fit, shift by one page. See components/ComicReader.md. |
 | EPUB reader, mobile | `ScreenReaderMobile` | dark, 390 x 844 | Display settings as a bottom sheet. |
 | Reading stats | `ScreenStats` | light | One main chart (minutes per day, current week in accent), three figures, most-read authors with thin bars, finished shelf. |
 | Sign in | `ScreenSignIn` | light | Magic link form, "Check your inbox" with resend countdown, invalid email state. |

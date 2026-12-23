@@ -49,6 +49,9 @@ module Extractors
       nil
     end
 
+    # ComicInfo `Manga`: "Yes" alone does not say which way the pages turn.
+    def right_to_left? = guard { comic_info&.then { field(_1, "Manga") }.to_s.casecmp?("YesAndRightToLeft") }
+
     def call
       guard do
         raise UnreadableFile.new(:archive_no_images) if pages.empty?

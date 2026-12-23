@@ -13,7 +13,7 @@ module Books
 
     def index
       pages = @archive.pages.map { |page| page.slice(:number, :name, :width, :height).merge(url: book_page_path(@book, page[:number])) }
-      render json: { count: pages.size, pages: }
+      render json: { count: pages.size, pages:, settings: ComicSetting.for(user: Current.user, book: @book) }
     end
 
     def show
@@ -33,7 +33,7 @@ module Books
       def cache_forever = expires_in(365.days, public: false, immutable: true)
 
       def set_archive
-        @book = Book.browsable.where(format: %w[cbz cbr]).find(params[:book_id])
+        @book = Book.browsable.comics.find(params[:book_id])
         @archive = Comics::Archive.new(@book)
       end
   end
