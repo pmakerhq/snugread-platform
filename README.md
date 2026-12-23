@@ -306,7 +306,8 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 REST JSON API under `/api/v1`: book list (paginated, `updated_since` for incremental sync), download,
 cover, reading progress (Readium Locator format), series, authors, smart shelves, book filters and saved
 filters. Create a token in your account settings under API
-tokens and send it as `Authorization: Bearer <token>`. Interactive OpenAPI documentation, generated from
+tokens and send it as `Authorization: Bearer <token>`. A native client gets its own token by signing in with
+a password or a [magic link](docs/decisions/0002-native-sign-in.md). Interactive OpenAPI documentation, generated from
 the specs, is served at `/api-docs`.
 
 ## Development

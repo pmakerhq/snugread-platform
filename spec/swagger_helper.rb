@@ -70,6 +70,30 @@ RSpec.configure do |config|
             type: :object, required: %w[ id email_address role locale ],
             properties: { id: { type: :integer, format: :int64 }, email_address: { type: :string }, role: { type: :string, enum: User.roles.keys }, locale: { type: :string } }
           },
+          SessionCreate: {
+            type: :object, required: %w[ email_address password name ],
+            properties: { email_address: { type: :string }, password: { type: :string }, name: { '$ref' => '#/components/schemas/TokenName' } }
+          },
+          TokenName: { type: :string, maxLength: 100, description: "Name of the token in the account's token list, usually the device", example: 'Living room tablet' },
+          SessionToken: {
+            type: :object, required: %w[ token name ],
+            properties: { token: { type: :string, description: 'Send it as `Authorization: Bearer <token>`. It cannot be read again.' }, name: { type: :string } }
+          },
+          MagicLinkRequest: {
+            type: :object, required: %w[ email_address code_challenge ],
+            properties: {
+              email_address: { type: :string },
+              code_challenge: { type: :string, minLength: 43, maxLength: 43, description: 'Unpadded base64url of the SHA-256 of the code verifier' }
+            }
+          },
+          MagicLinkExchange: {
+            type: :object, required: %w[ code code_verifier name ],
+            properties: {
+              code: { type: :string, description: 'The `code` parameter received by the client' },
+              code_verifier: { type: :string, minLength: 43, maxLength: 128, description: 'Random, new for every request. Letters, digits, `-`, `.`, `_` and `~`.' },
+              name: { '$ref' => '#/components/schemas/TokenName' }
+            }
+          },
           Library: {
             type: :object, required: %w[ id name slug kind ],
             properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, slug: { type: :string }, kind: { type: :string, enum: Library.kinds.keys } }
@@ -222,7 +246,7 @@ RSpec.configure do |config|
           ReaderSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: reader_settings }
         },
         securitySchemes: {
-          bearer: { type: :http, scheme: :bearer, description: 'Personal API token created on the account page' }
+          bearer: { type: :http, scheme: :bearer, description: 'API token returned by a sign-in, or created on the account page' }
         }
       },
       servers: [
