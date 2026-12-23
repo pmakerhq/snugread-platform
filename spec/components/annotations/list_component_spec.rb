@@ -24,7 +24,7 @@ RSpec.describe Annotations::ListComponent, type: :component do
     expect(page).to have_text("Chapter 1")
     expect(page).to have_css("blockquote", text: "an <i>excerpt</i>")
     expect(page).to have_text("<script>x</script> note")
-    expect(page).to have_css("a[data-cfi='#{annotation.cfi}'][href*='/reader?cfi=']")
+    expect(page).to have_css("a[data-cfi='#{annotation.cfi}'][href$='/reader?highlight=#{annotation.id}']")
     expect(page).to have_css("[data-annotation-missing][hidden]", text: "Location not found in this version of the book", visible: :all)
     expect(page).to have_link("Export (Markdown)", href: "/books/#{book.id}/annotations.md")
     expect(page).to have_button("Delete highlight")

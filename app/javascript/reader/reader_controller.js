@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
+import { locate } from "./text_quote"
 import "foliate-js/view.js"
+import { sectionIndex } from "./section_index"
 
 const MARGINS = { narrow: { gap: "3%", inlineSize: "960px" }, normal: { gap: "6%", inlineSize: "720px" }, wide: { gap: "12%", inlineSize: "560px" } }
 // Whitelisted stacks: nothing user-supplied reaches the book's CSS.
@@ -99,7 +101,7 @@ export default class extends Controller {
     renderer.addEventListener("relocate", ({ detail }) => this.relocated(detail))
 
     this.publishToc(view.book.toc)
-    await view.init({ lastLocation: this.resumeTarget(view), showTextStart: true })
+    await view.init({ lastLocation: await this.resumeTarget(view), showTextStart: true })
     this.loadingTarget.hidden = true
     this.stageTarget.focus()
     this.dispatch("layout", { detail: { fixed: view.isFixedLayout } })
@@ -119,7 +121,21 @@ export default class extends Controller {
   // Where to reopen the book: the exact CFI, else the book-wide fraction (the file may have changed, or
   // the locator may come from another reader), else the stored percentage, else the beginning.
   resumeTarget(view) {
-    return this.locatorTarget(view, this.resumeValue, this.resumePercentageValue)
+    return this.quoteTarget(view).then(target => target ?? this.locatorTarget(view, this.resumeValue, this.resumePercentageValue))
+  }
+
+  // A highlight without a CFI (native clients) opens the book at its words.
+  async quoteTarget(view) {
+    const { href, text, locations } = this.resumeValue
+    if (locations?.cfi || !text?.highlight) return null
+    try {
+      const index = await sectionIndex(view.book, href)
+      const doc = await view.book.sections[index].createDocument()
+      const range = locate(doc.body, text, { progression: locations?.progression })
+      return range && view.getCFI(index, range)
+    } catch {
+      return null
+    }
   }
 
   // Opens a bookmark of the panel: same resolution as resuming, the beginning when nothing resolves.

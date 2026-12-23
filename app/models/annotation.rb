@@ -1,6 +1,7 @@
 # A highlight of a reflowable book with an optional note, per user. The locator is a Readium Locator with the selected
-# text and its context under `text`. The web reader writes a CFI range in `locations.cfi`; native clients have no CFI and
-# send `href` and `locations.progression` (docs/decisions/0001-web-reader.md, 4.4).
+# text and its context under `text`: every reader finds the highlight by these words (docs/decisions/0004-text-anchor.md).
+# The web reader also writes a CFI range in `locations.cfi`; native clients have no CFI and send `href` and
+# `locations.progression`.
 # == Schema Information
 #
 # Table name: annotations
@@ -34,7 +35,7 @@ class Annotation < ApplicationRecord
 
   MAX_TEXT_LENGTH = 5_000
   MAX_NOTE_LENGTH = 10_000
-  MAX_LOCATOR_BYTES = 10.kilobytes
+  MAX_LOCATOR_BYTES = 32.kilobytes # holds the whole excerpt, in any script
 
   belongs_to :user
   belongs_to :book

@@ -14,6 +14,6 @@ module Annotations
 
       def book = annotation.book
 
-      def href = book_reader_path(book, cfi: annotation.cfi)
+      def href = book_reader_path(book, highlight: annotation.id)
   end
 end

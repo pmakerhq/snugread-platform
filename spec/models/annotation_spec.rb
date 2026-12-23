@@ -89,8 +89,11 @@ RSpec.describe Annotation do
       end
     end
 
-    it "is limited to 10 KB" do
-      annotation.locator = annotation.locator.merge("padding" => "x" * 11_000)
+    it "holds the longest excerpt in any script, and is limited to 32 KB" do
+      annotation.locator = annotation.locator.merge("text" => { "before" => "界" * 200, "highlight" => "界" * 5_000, "after" => "界" * 200 })
+      expect(annotation).to be_valid
+
+      annotation.locator = annotation.locator.merge("padding" => "x" * 33_000)
       expect(annotation).not_to be_valid
       expect(annotation.errors.details[:locator]).to include(error: :too_large)
     end

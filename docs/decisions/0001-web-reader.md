@@ -105,7 +105,7 @@ Readium Locator, stored as-is in `reading_progresses.locator`, `bookmarks.locato
 
 Rules:
 
-- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB. For progress and bookmarks, the server also rejects a key listed above whose value has another type (null is accepted). Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
+- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB (32 KB for a highlight). For progress and bookmarks, the server also rejects a key listed above whose value has another type (null is accepted). Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
 - `totalProgression` is always written. It is the cross-device and cross-version fallback.
 - `position` is a convenience for display ("page 57"). It is not comparable across engines: foliate-js counts 1500-byte locations of section text, Readium counts 1024-byte positions of the archive. Never compare it between clients.
 - `cfi` is a full EPUB CFI as produced by foliate-js (`view.getCFI(index, range)`), including the spine step. Native clients ignore it. Readium has no CFI resolver in its navigators, so keeping it in a separate key costs nothing.
@@ -217,9 +217,9 @@ Restoring in foliate-js: `view.goTo(cfi)` for `cfi`; `view.renderer.goTo({ index
 }
 ```
 
-`text.before` and `text.after` hold about 30 characters each. Color and note live in separate `annotations` columns (#47), not in the locator.
+`text.before` and `text.after` hold about 200 characters each. Color and note live in separate `annotations` columns (#47), not in the locator.
 
-Native clients have no CFI: they send `href`, `locations.progression` and the same `text`. The web reader looks for the text in the section of `href`, with its context first, then alone. In any other section it only accepts the text with its context. When neither matches, the highlight is listed as not found and is not drawn.
+Native clients have no CFI: they send `href`, `locations.progression` and the same `text`. How a highlight is found by its text, and what clients send and read, is decided in [0004](0004-text-anchor.md).
 
 ## 5. API progress payload (#44)
 
@@ -275,7 +275,7 @@ A native-written EPUB locator has no `cfi`; the web reader resumes from `href` +
 
 - Create: the reader listens to the `load` event to attach a `selectionchange` / `mouseup` / `touchend` handler to each section document. On a non-collapsed selection it builds the locator with `CFI.fromRange(range)` joined to the section base CFI (`view.getCFI(index, range)` does both) and `text` from the selection plus context from the section text, then shows the highlight toolbar.
 - Draw: on `create-overlay` (fired each time a section is loaded) the reader calls `view.addAnnotation({ value: cfi })` for every stored annotation of that section, and handles `draw-annotation` with `draw(Overlayer.highlight, { color })`. Overlays are SVG on top of the iframe, nothing is injected in the book DOM, and they are redrawn on re-layout.
-- Re-anchor after reload: `resolveCFI` + `CFI.toRange` rebuilds the range. If it fails or `range.toString()` differs from `text.highlight` (whitespace-normalized), search the section text for `before + highlight + after`, then for `highlight` alone, and re-anchor on the first match. If nothing matches, show the annotation in the list as "could not be placed" (still readable and deletable).
+- Re-anchor after reload: `resolveCFI` + `CFI.toRange` rebuilds the range. If it fails or `range.toString()` differs from `text.highlight`, search by the text ([0004](0004-text-anchor.md)). If nothing matches, show the annotation in the list as "could not be placed" (still readable and deletable).
 - File changed (different checksum): all stored CFIs are suspect. Run the same text-based re-anchor for each annotation on first open and store the new CFI when it succeeds. Do not delete annotations that fail.
 - PDF and comics: no highlights in V1 (PDF.js text-layer anchoring and image regions are out of scope). The UI hides the highlight actions for those formats. Bookmarks (#46) still work for every format because they only need a locator.
 

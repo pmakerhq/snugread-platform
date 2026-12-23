@@ -64,6 +64,6 @@ class AnnotationsController < ApplicationController
     end
 
     def payload(annotation)
-      annotation.slice(:id, :locator, :color, :note)
+      annotation.slice(:id, :locator, :text, :color, :note)
     end
 end

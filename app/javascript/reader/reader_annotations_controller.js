@@ -1,63 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
+import { sectionIndex } from "./section_index"
+import { locate, quote, sameText } from "./text_quote"
 
 const SVG = "http://www.w3.org/2000/svg"
-const CONTEXT = 30
 const MAX_TEXT = 5000
-const MAX_HIGHLIGHT_IN_LOCATOR = 1000
 const MIN_SELECTION = 2
-
-const normalize = text => text.replace(/\s+/g, " ").trim()
-const textOf = root => {
-  const range = root.ownerDocument.createRange()
-  range.selectNodeContents(root)
-  return range.toString()
-}
-const offsetOf = (root, node, offset) => {
-  const range = root.ownerDocument.createRange()
-  range.selectNodeContents(root)
-  range.setEnd(node, offset)
-  return range.toString().length
-}
-const rangeFromOffsets = (root, start, end) => {
-  const doc = root.ownerDocument
-  const range = doc.createRange()
-  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  let position = 0
-  let started = false
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const next = position + node.length
-    if (!started && start < next) {
-      range.setStart(node, start - position)
-      started = true
-    }
-    if (started && end <= next) {
-      range.setEnd(node, end - position)
-      return range
-    }
-    position = next
-  }
-  return null
-}
-
-// First match of the highlighted text, preferring the one with the same surrounding words. With `contextOnly`,
-// a match without these words does not count.
-const findText = (doc, text, { contextOnly = false } = {}) => {
-  // Native clients may send null for the parts they do not have.
-  const [ before, highlight, after ] = [ text.before ?? "", text.highlight ?? "", text.after ?? "" ]
-  const body = doc.body
-  if (!body || !highlight || (contextOnly && !before && !after)) return null
-  const full = textOf(body)
-  let at = full.indexOf(before + highlight + after)
-  if (at >= 0) at += before.length
-  else if (!contextOnly) at = full.indexOf(highlight)
-  return at >= 0 ? rangeFromOffsets(body, at, at + highlight.length) : null
-}
-
-const matches = (range, highlight) => {
-  const expected = normalize(highlight)
-  const actual = normalize(range.toString())
-  return highlight.length >= MAX_HIGHLIGHT_IN_LOCATOR ? actual.startsWith(expected) : actual === expected
-}
 
 // Highlight fill plus a solid underline in the same color, so color is never the only signal.
 // ponytail: horizontal writing only; vertical text gets the same bars, upgrade with the engine's writingMode option.
@@ -115,7 +62,7 @@ export default class extends Controller {
       const response = await fetch(this.urlValue, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       if (!response.ok) return
       this.annotations = await response.json()
-      await Promise.all(this.annotations.map(annotation => this.anchor(annotation)))
+      await Promise.all(this.annotations.map(annotation => this.anchor(annotation).catch(console.error)))
       this.drawAll()
       this.markMissing()
     } catch (error) {
@@ -123,37 +70,40 @@ export default class extends Controller {
     }
   }
 
-  // Resolves where an annotation lives now. Stored range first; if the text there differs (the file
-  // changed), search the text, the hinted section first; if nothing matches it stays "missing". Without a CFI
-  // (native clients) the hint is the section of the href, and other sections must also match the surrounding words.
+  // Resolves where an annotation lives now. Stored CFI first; if there is none (native clients) or the text there
+  // differs (the file changed), the quoted words: in the section of the href, then in the others, where the words
+  // around them must match too. When nothing matches it stays "missing".
   async anchor(annotation) {
-    const { cfi, totalProgression } = annotation.locator.locations
-    const resolved = cfi ? this.resolve(cfi) : null
-    const hint = cfi ? resolved?.index : await this.sectionIndex(annotation.locator.href)
-    const order = [ hint, ...this.view.book.sections.keys() ].filter((index, at, all) => index != null && index >= 0 && all.indexOf(index) === at)
-    const text = annotation.locator.text ?? {}
-    annotation.value = cfi
     annotation.missing = true
-    annotation.fraction = totalProgression
+    const { href, text, locations } = annotation.locator
+    const words = { ...text, highlight: text?.highlight || annotation.text }
+    annotation.value = locations.cfi
+    annotation.fraction = locations.totalProgression
 
+    const stored = locations.cfi ? this.resolve(locations.cfi) : null
+    if (stored && await this.holds(stored, words.highlight)) return this.found(annotation, stored.index)
+
+    const home = await sectionIndex(this.view.book, href) ?? stored?.index
+    const order = [ home, ...this.view.book.sections.keys() ].filter((index, at, all) => index != null && index >= 0 && all.indexOf(index) === at)
     for (const index of order) {
       const doc = await this.sectionDoc(index)
-      if (!doc) continue
-      let range = null
-      if (resolved && index === hint) {
-        try { range = resolved.anchor(doc) } catch { range = null }
-        if (range && text.highlight && !matches(range, text.highlight)) range = null
+      const range = doc?.body && locate(doc.body, words, { progression: locations.progression, contextOnly: index !== home })
+      if (range) {
+        annotation.value = this.cfiFor(index, range, locations.cfi)
+        return this.found(annotation, index)
       }
-      const stored = range !== null
-      range ??= findText(doc, text, { contextOnly: !cfi && index !== hint })
-      if (!range) continue
-
-      annotation.index = index
-      annotation.value = stored ? cfi : this.cfiFor(index, range, cfi)
-      annotation.missing = false
-      this.byValue.set(annotation.value, annotation)
-      return
     }
+  }
+
+  async holds({ index, anchor }, highlight) {
+    const doc = await this.sectionDoc(index)
+    try { return sameText(anchor(doc).toString(), highlight) } catch { return false }
+  }
+
+  found(annotation, index) {
+    annotation.index = index
+    annotation.missing = false
+    this.byValue.set(annotation.value, annotation)
   }
 
   cfiFor(index, range, fallback) {
@@ -162,16 +112,6 @@ export default class extends Controller {
 
   resolve(cfi) {
     try { return this.view.resolveNavigation(cfi) } catch { return null }
-  }
-
-  // The section a locator href names (docs/decisions/0001-web-reader.md, 4.1), null when unknown.
-  async sectionIndex(href) {
-    const path = String(href).replace(/^\//, "")
-    const { book } = this.view
-    const index = book.sections.findIndex(({ id }, at) => (typeof id === "string" ? id : `section/${at}`) === path)
-    if (index >= 0) return index
-    // Percent-encoded path or fragment.
-    try { return (await book.resolveHref(path))?.index ?? null } catch { return null }
   }
 
   async sectionDoc(index) {
@@ -247,10 +187,9 @@ export default class extends Controller {
     const selection = doc.getSelection()
     if (!selection || selection.isCollapsed || !selection.rangeCount) return null
     const range = selection.getRangeAt(0)
-    const text = range.toString()
-    if (normalize(text).length < MIN_SELECTION) return null
+    if (range.toString().trim().length < MIN_SELECTION) return null
     const content = this.view.renderer.getContents().find(entry => entry.doc === doc)
-    return content ? { doc, index: content.index, range: range.cloneRange(), text } : null
+    return content ? { doc, index: content.index, range: range.cloneRange() } : null
   }
 
   offer(doc) {
@@ -351,11 +290,8 @@ export default class extends Controller {
   }
 
   async create(color) {
-    const { doc, index, range, text } = this.pending
-    const body = doc.body
-    const full = textOf(body)
-    const start = offsetOf(body, range.startContainer, range.startOffset)
-    const end = start + text.length
+    const { doc, index } = this.pending
+    const { range, progression, text: words } = quote(doc.body, this.pending.range, MAX_TEXT)
     const section = this.view.book.sections[index]
     const location = this.view.lastLocation ?? {}
     const title = location.tocItem?.label?.trim()
@@ -365,10 +301,10 @@ export default class extends Controller {
       href: isEpub ? section.id : `section/${index}`,
       type: isEpub ? "application/xhtml+xml" : "text/html",
       ...(title && { title }),
-      locations: { ...(typeof location.fraction === "number" && { totalProgression: location.fraction }), cfi },
-      text: { before: full.slice(Math.max(0, start - CONTEXT), start), highlight: text.slice(0, MAX_HIGHLIGHT_IN_LOCATOR), after: full.slice(end, end + CONTEXT) }
+      locations: { progression, ...(typeof location.fraction === "number" && { totalProgression: location.fraction }), cfi },
+      text: words
     }
-    const saved = await this.send("POST", this.urlValue, { text: text.slice(0, MAX_TEXT), color, locator })
+    const saved = await this.send("POST", this.urlValue, { text: words.highlight, color, locator })
     if (!saved) return null
 
     Object.assign(saved, { index, value: cfi, missing: false, fraction: locator.locations.totalProgression })
