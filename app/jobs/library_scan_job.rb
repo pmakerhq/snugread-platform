@@ -12,6 +12,7 @@ class LibraryScanJob < ApplicationJob
   SKIPPED_NAMES = %w[ @eaDir #recycle ].freeze
   SETTLE_SECONDS = 10
   BATCH_SIZE = 1000
+  STALLED_AFTER = 1.hour
   NO_CHECKSUM = "0" * 64
 
   def perform(library)
@@ -30,6 +31,7 @@ class LibraryScanJob < ApplicationJob
     resolve_fresh
     flush_new_rows
     mark_missing
+    resume_stalled
     library.update_columns(last_scanned_at: Time.current)
     library.broadcast_refresh_later # update_columns skips callbacks; open admin pages refresh
     self.class.set(wait: 30.seconds).perform_later(library) if @settling
@@ -149,5 +151,24 @@ class LibraryScanJob < ApplicationJob
       end
       Book.where(id: gone).update_all(status: "missing", removed_at: Time.current, updated_at: Time.current)
       Books::LiveUpdates.notify
+    end
+
+    # A book stays pending when its analysis used up its retries or its worker was killed, and its
+    # unchanged file is skipped above: analyze it again unless a job still waits or runs for it.
+    def resume_stalled
+      return unless BackgroundJob.available?
+
+      stalled = @library.books.pending.where(removed_at: nil, updated_at: ...STALLED_AFTER.ago).select { @seen.include?(_1.relative_path) }
+      return if stalled.empty?
+
+      jobs = SolidQueue::Job.where(class_name: "BookAnalysisJob", finished_at: nil).includes(:failed_execution)
+                            .group_by { _1.arguments["arguments"].first["_aj_globalid"] }
+      stalled.each do |book|
+        failed, live = jobs.fetch(book.to_global_id.to_s, []).partition(&:failed?)
+        next if live.any?
+
+        BookAnalysisJob.perform_later(book)
+        failed.each(&:discard)
+      end
     end
 end
