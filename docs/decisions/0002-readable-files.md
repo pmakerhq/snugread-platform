@@ -46,7 +46,7 @@ about 0.2 s for a short novel.
 
 - Arguments are passed as an array, never through a shell. The Python process gets no variable of the application environment.
 - Limits: 120 s, 2 GB of memory (Linux), 500 MB per file and in total for an EPUB; 300 s and 4 GB for a comic archive.
-- Output goes to a temporary directory of `storage/cache/readable/`; the file appears there, renamed, once complete.
+- Output, and the pages extracted from a CBR, go to a temporary directory of `storage/cache/readable/`; the file appears there, renamed, once complete.
 - DRM is detected before the tool runs and reported (`drm_protected`). It is never removed.
 - The book file is only read.
 
@@ -60,8 +60,10 @@ about 0.2 s for a short novel.
 - Conversion happens on request, not at import: converting a whole library would double its size on disk.
 - `status` is `not_converted`, `pending`, `ready` or `failed`, with an `error` in the last case. A conversion lost with its worker
   stays `pending`; repeating the `POST` starts it again after 15 minutes.
-- Converted files are disposable. The daily cleanup deletes those not downloaded for 7 days, then the oldest above
-  `SNUGREAD_READABLE_CACHE_MAX_MB`. The same input normally gives the same bytes. The exception is an AZW3 with obfuscated
+- Converted files are disposable. A cleanup, daily and after each conversion, deletes those not downloaded for 7
+  days, then the least recently used above `SNUGREAD_READABLE_CACHE_MAX_MB`, never the one just converted. A client that
+  wants many books converts and downloads them a few at a time. Each book has its own converted file, even when two sources
+  are identical. The same input normally gives the same bytes. The exception is an AZW3 with obfuscated
   fonts, whose identifier is random. `source_checksum` is the value that tells whether the book changed.
 
 ## Reading positions

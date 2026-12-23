@@ -8,7 +8,8 @@ module Comics
     TIME = Zip::DOSTime.new(2020, 1, 1) # fixed, so that the same pages give the same checksum
 
     def self.call(book, target)
-      archive = Archive.new(book)
+      # Extracted beside the target, which the caller cleans up: a conversion adds nothing to the web reader's cache.
+      archive = Archive.new(book, extract_to: File.dirname(target))
       info = Extractors::ComicArchive.for(book.readable_path).comic_info_xml
       written = 0
       Zip::OutputStream.open(target.to_s) do |zip|

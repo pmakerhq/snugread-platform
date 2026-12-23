@@ -13,6 +13,7 @@ class ReadableFileJob < ApplicationJob
     return unless file&.pending? && file.current?
 
     file.convert!
+    ComicCacheCleanupJob.new.clean_readable(keep: file.cache_path)
   rescue *LOCK_ERRORS
     raise # retried by ApplicationJob
   rescue Extractors::UnreadableFile => e

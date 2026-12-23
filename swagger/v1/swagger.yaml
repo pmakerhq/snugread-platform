@@ -445,7 +445,8 @@ paths:
       description: |
         Starts the conversion when one is needed. Repeat this request every few seconds until `status` is `ready` or `failed`: a running
         conversion is never started twice, and one that was lost is started again. After `failed`, it tries again: only repeat it when the
-        user asks. Rate limited to 120 per minute.
+        user asks. Converted files are cleaned from a cache of limited size, least recently used first: download each one once ready, and
+        ask for a few at a time. Rate limited to 120 per minute.
       security:
       - bearer: []
       responses:

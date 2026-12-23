@@ -32,6 +32,40 @@ RSpec.describe ReadableFileJob, :library_roots do
     expect(cache.join("readable").children).to eq([ Pathname(file.path) ])
   end
 
+  it "keeps the converted files under their cap, least recently read first, and never drops the new one", :aggregate_failures do
+    stub_const("ENV", ENV.to_h.merge("SNUGREAD_READABLE_CACHE_MAX_MB" => "0"))
+    readable = cache.join("readable").tap(&:mkpath)
+    readable.join("1-old.cbz").write("old")
+    running = readable.join("tmp-running").tap(&:mkpath)
+
+    expect(convert).to be_ready
+    expect(readable.children).to contain_exactly(running, Pathname(ReadableFile.for(book).path))
+  end
+
+  it "leaves no extracted pages behind, but keeps those of the web reader", :aggregate_failures do
+    convert
+    expect(cache.join("comics")).not_to exist
+
+    Comics::Archive.new(book).page(1)
+    FileUtils.rm(ReadableFile.for(book).path)
+    convert
+    expect(cache.join("comics", book.checksum)).to be_directory
+  end
+
+  it "keeps one converted file per book, even for identical sources", :aggregate_failures do
+    twin = create(:book, library:, relative_path: "twin.cbr", format: "cbr", status: "ready", checksum: book.checksum)
+    FileUtils.cp(source, twin.absolute_path)
+    contents = %w[ first second ]
+    allow(Comics::CbzWriter).to receive(:call) { |_, output| File.write(output, contents.shift) }
+
+    [ book, twin ].each do |copy|
+      ReadableFile.request_for(copy)
+      described_class.perform_now(copy.reload)
+    end
+
+    [ book, twin ].map { ReadableFile.for(_1) }.each { |file| expect(Digest::SHA256.file(file.path).hexdigest).to eq(file.checksum) }
+  end
+
   it "is asked for once while it runs, again once lost" do
     ReadableFile.request_for(book)
     expect { ReadableFile.request_for(book) }.not_to have_enqueued_job(described_class)

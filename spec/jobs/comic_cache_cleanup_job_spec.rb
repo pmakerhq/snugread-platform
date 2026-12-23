@@ -41,6 +41,17 @@ RSpec.describe ComicCacheCleanupJob do
     expect(newer).to exist
   end
 
+  it "leaves the folder of a running extraction alone, until it is stale", :aggregate_failures do
+    stub_const("ENV", ENV.to_h.merge("SNUGREAD_COMIC_CACHE_MAX_MB" => "0"))
+    running = cache_dir("a.tmp-42", age: 1.minute)
+    crashed = cache_dir("b.tmp-43", age: 8.days)
+
+    described_class.perform_now
+
+    expect(running).to exist
+    expect(crashed).not_to exist
+  end
+
   it "does nothing without a cache directory" do
     FileUtils.rm_rf(root)
     expect { described_class.perform_now }.not_to raise_error

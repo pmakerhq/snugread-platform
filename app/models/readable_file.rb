@@ -1,6 +1,29 @@
 # The file native clients read. EPUB, PDF and CBZ books are read as they are; the other formats are converted on request
 # (CBR to CBZ, MOBI and AZW3 to EPUB) by ReadableFileJob, into storage/cache/readable/ (disposable, cleaned by
-# ComicCacheCleanupJob). The book file itself is never touched. See docs/decisions/0002-readable-files.md.
+# ComicCacheCleanupJob, also after each conversion). The book file itself is never touched. See docs/decisions/0002-readable-files.md.
+# == Schema Information
+#
+# Table name: readable_files
+#
+#  id              :integer          not null, primary key
+#  checksum        :string(64)
+#  error_code      :string
+#  error_message   :string
+#  file_size       :bigint
+#  source_checksum :string(64)       not null
+#  status          :string           default("not_converted"), not null
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  book_id         :integer          not null
+#
+# Indexes
+#
+#  index_readable_files_on_book_id  (book_id) UNIQUE
+#
+# Foreign Keys
+#
+#  book_id  (book_id => books.id) ON DELETE => cascade
+#
 class ReadableFile < ApplicationRecord
   # A conversion still pending after this long was lost (killed worker): the next request starts it again.
   LOST_AFTER = 15.minutes
@@ -47,11 +70,12 @@ class ReadableFile < ApplicationRecord
     cache_path.to_s if cache_path.file?
   end
 
-  def cache_path = self.class.cache_root.join("#{source_checksum}.#{format}")
+  # Per book: identical sources can convert to different bytes, and each row describes its own file.
+  def cache_path = self.class.cache_root.join("#{book_id}-#{source_checksum}.#{format}")
 
   # The modification time of a cached file is its last access (ComicCacheCleanupJob).
   def record_access
-    FileUtils.touch(cache_path) if converted?
+    FileUtils.touch(cache_path, nocreate: true) if converted?
   end
 
   # Runs the conversion (ReadableFileJob). The result only appears in the cache once complete.
