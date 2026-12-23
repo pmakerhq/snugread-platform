@@ -17,13 +17,19 @@ RSpec.describe "API v1 uploads", :library_roots do
         One file per request, into a managed library (an external library is a 404): EPUB, PDF, CBZ, CBR, MOBI or AZW3, recognized by content.
         A new book is `pending` until its file is analyzed: read it again until its `status` is `ready` or `failed`.
         A file already in SnugRead is a 200 with the existing book, so an upload can safely be sent again. Rate limited to 120 per minute.
+
+        Send either `file`, or `upload_id` and `filename` for a file sent before in chunks. Prefer chunks: proxies often cap the size of a request (100 MB on Cloudflare).
+        Chunks follow the tus 1.0.0 protocol (https://tus.io) at `/uploads`, with the same bearer token and at most 50 MB per request. `upload_id` is the last segment of the `Location` tus returns.
+        An unfinished upload expires after a day. Each `upload_id` works once: on `upload_incomplete` (unknown, expired, unfinished or already used), send the file again from the start.
       TEXT
       consumes "multipart/form-data"
       produces "application/json"
       security [ { bearer: [] } ]
       parameter name: :library_id, in: :path, schema: { type: :integer, format: :int64 }
       parameter name: :file, in: :formData, required: true,
-                schema: { type: :object, required: [ "file" ], properties: { file: { type: :string, format: :binary } } }
+                schema: { type: :object, properties: { file: { type: :string, format: :binary },
+                                                       upload_id: { type: :string, description: "A finished tus upload, instead of file" },
+                                                       filename: { type: :string, description: "Required with upload_id" } } }
       let(:library_id) { library.id }
       let(:file) do
         sample_books.epub(dir.join("emma.epub"), title: "Emma", author: "Jane Austen")
@@ -89,6 +95,41 @@ RSpec.describe "API v1 uploads", :library_roots do
 
         run_test!
       end
+    end
+  end
+
+  describe "a file sent in chunks" do
+    let(:cache) { Pathname(Dir.mktmpdir("snugread-chunks")) }
+    let(:bearer) { { "Authorization" => "Bearer #{plaintext}" } }
+    let(:tus) { bearer.merge("Tus-Resumable" => "1.0.0") }
+    let(:bytes) { dir.join("emma.epub").tap { sample_books.epub(_1, title: "Emma", author: "Jane Austen") }.binread }
+
+    before { allow(ResumableUpload).to receive(:root).and_return(cache) }
+    after { FileUtils.rm_rf(cache) }
+
+    def add(id) = post("/api/v1/libraries/#{library.id}/uploads", params: { upload_id: id, filename: "emma.epub" }, headers: bearer, as: :json)
+
+    it "is added once with the token that sent it" do
+      post "/uploads", headers: tus.merge("Upload-Length" => bytes.bytesize.to_s)
+      location = response.headers["Location"]
+      expect(location).to match(%r{\A/uploads/\h{32}\z})
+      patch location, params: bytes, headers: tus.merge("Upload-Offset" => "0", "Content-Type" => "application/offset+octet-stream")
+      add(location.split("/").last)
+
+      expect(response).to have_http_status(:created)
+      expect(library.books.sole.checksum).to eq(Digest::SHA256.hexdigest(bytes))
+
+      add(location.split("/").last)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body.dig("error", "code")).to eq("upload_incomplete")
+    end
+
+    it "refuses chunks with a revoked token" do
+      tus
+      ApiToken.last.revoke!
+      post "/uploads", headers: tus.merge("Upload-Length" => "10")
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 end

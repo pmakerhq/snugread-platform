@@ -27,6 +27,7 @@ fr:
       disk_full: Le disque est plein. Libérez de la place et réessayez.
       duplicate: 'Déjà dans %{library} : %{title}'
       empty: Le fichier est vide.
+      incomplete: L'envoi est incomplet ou a expiré. Renvoyez le fichier.
       no_file: Choisissez au moins un fichier à envoyer.
       not_writable: Le dossier de la bibliothèque n'est pas modifiable. Vérifiez ses permissions.
       too_large: Ce fichier dépasse %{max}. Découpez-le ou augmentez SNUGREAD_MAX_UPLOAD_SIZE.

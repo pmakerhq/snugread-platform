@@ -69,11 +69,83 @@ RSpec.describe "Uploads", :library_roots do
       expect(response).to have_http_status(:not_found)
     end
 
+    context "with a file sent in chunks" do
+      let(:cache) { Pathname(Dir.mktmpdir("snugread-chunks")) }
+      let(:bytes) { sample_books.epub(dir.join("a.epub"), title: "A", author: "Jane Doe").then { dir.join("a.epub").binread } }
+
+      before { allow(ResumableUpload).to receive(:root).and_return(cache) }
+      after { FileUtils.rm_rf(cache) }
+
+      def start(length)
+        post "/uploads", headers: { "Tus-Resumable" => "1.0.0", "Upload-Length" => length.to_s }
+        response.headers["Location"]
+      end
+
+      def send_chunk(url, offset, data)
+        patch url, params: data, headers: { "Tus-Resumable" => "1.0.0", "Upload-Offset" => offset.to_s, "Content-Type" => "application/offset+octet-stream" }
+      end
+
+      def finish(url, filename: "a.epub")
+        post library_uploads_path(library, format: :json), params: { upload_id: url.split("/").last, filename: filename }, as: :json
+      end
+
+      it "stores the reassembled file and empties the cache" do
+        url = start(bytes.bytesize)
+        send_chunk(url, 0, bytes.byteslice(0, 100))
+        send_chunk(url, 100, bytes.byteslice(100..))
+        finish(url)
+
+        expect(response).to have_http_status(:created)
+        expect(library.books.sole).to have_attributes(checksum: Digest::SHA256.hexdigest(bytes), title: "a")
+        expect(cache.children).to be_empty
+      end
+
+      it "refuses an incomplete file and keeps it for the next chunk" do
+        url = start(bytes.bytesize)
+        send_chunk(url, 0, bytes.byteslice(0, 100))
+        finish(url)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(library.books).to be_empty
+        expect(cache.children).not_to be_empty
+      end
+
+      it "refuses unknown ids, paths and oversized files" do
+        [ "0" * 32, "../../secret" ].each do |id|
+          post library_uploads_path(library, format: :json), params: { upload_id: id, filename: "a.epub" }, as: :json
+          expect(response).to have_http_status(:unprocessable_content)
+        end
+
+        start(BookUpload.max_size + 1)
+        expect(response).to have_http_status(:content_too_large)
+      end
+
+      it "purges uploads abandoned for a day" do
+        url = start(10)
+        travel_to(2.days.from_now) { ResumableUpload.expire! }
+
+        send_chunk(url, 0, "x")
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
     it "rate limits uploads" do
       121.times { post library_uploads_path(library, format: :json) }
 
       expect(response).to have_http_status(:too_many_requests)
     end
+  end
+
+  it "refuses chunks from guests and disabled users" do
+    headers = { "Tus-Resumable" => "1.0.0", "Upload-Length" => "10" }
+    user = create(:user)
+    post "/uploads", headers: headers
+    expect(response).to have_http_status(:unauthorized)
+
+    sign_in_as(user)
+    user.update_columns(disabled_at: Time.current)
+    post "/uploads", headers: headers
+    expect(response).to have_http_status(:unauthorized)
   end
 
   it "redirects guests to sign in" do

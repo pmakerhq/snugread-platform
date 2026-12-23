@@ -131,6 +131,7 @@ Rails.application.routes.draw do
     resources :uploads, only: %i[ new create ]
     resources :epub_repairs, only: :create, module: :libraries
   end
+  mount ResumableUpload => "/uploads", as: :resumable_uploads
   resources :epub_repairs, only: %i[ index show ]
   resource :search, only: :show
 

@@ -31,6 +31,23 @@ RSpec.describe "Uploads", :library_roots, type: :system do
     expect(library.books.count).to eq(2)
   end
 
+  it "sends a file in several chunks and resumes after a failed one" do
+    stub_const("ResumableUpload::CHUNK_SIZE", 500)
+    failed = false
+    allow_any_instance_of(ResumableUpload).to receive(:upload_data!).and_wrap_original do |original, *args| # rubocop:disable RSpec/AnyInstance
+      next original.call(*args) if failed || args.last.offset.zero?
+
+      failed = true
+      original.receiver.send(:error!, 503, "try again")
+    end
+    visit new_library_upload_path(library)
+    attach_file "files[]", dir.join("first.epub").to_s, make_visible: true
+
+    expect(page).to have_css(".sr-upload--done", text: "first.epub", wait: 15)
+    expect(failed).to be(true)
+    expect(library.books.sole.checksum).to eq(Digest::SHA256.file(dir.join("first.epub")).hexdigest)
+  end
+
   it "waits out the upload rate limit instead of failing the file" do
     limited = true
     allow_any_instance_of(UploadsController).to receive(:create).and_wrap_original do |original, *args| # rubocop:disable RSpec/AnyInstance
