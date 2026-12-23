@@ -2,6 +2,7 @@ module Extractors
   class Mobi
     # Record 0 of a MOBI/AZW3: PalmDOC header, MOBI header and the optional EXTH block. Parses a
     # binary string; every offset and length is bounds-checked, anything off raises mobi_malformed.
+    # Offsets are counted from the start of record 0, as in https://wiki.mobileread.com/wiki/MOBI.
     class Header
       NONE = 0xFFFFFFFF
       MOBI_START = 16
@@ -24,18 +25,18 @@ module Extractors
         raise malformed if @length < 0x74 || MOBI_START + @length > @bytes.bytesize
 
         @encoding = u32(MOBI_START + 12)
-        @locale = u32(MOBI_START + 0x5C)
-        @first_image = u32(MOBI_START + 0x6C)
-        @extra_flags = @length >= 0xE4 ? u16(0xF2) : 0 # offset in record 0
+        @locale = u32(0x5C)
+        @first_image = u32(0x6C)
+        @extra_flags = @length >= 0xE4 ? u16(0xF2) : 0
         @exth = Hash.new { |hash, key| hash[key] = [] }
-        parse_exth if @length >= 0x84 && u32(MOBI_START + 0x80).anybits?(EXTH_FLAG)
+        parse_exth if u32(0x80).anybits?(EXTH_FLAG)
       end
 
       def drm? = encryption != 0
 
       def full_name
-        offset = u32(MOBI_START + 0x54)
-        length = u32(MOBI_START + 0x58)
+        offset = u32(0x54)
+        length = u32(0x58)
         return if length.zero?
         raise malformed if offset + length > @bytes.bytesize
 
