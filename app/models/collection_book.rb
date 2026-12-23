@@ -20,7 +20,8 @@
 #  collection_id  (collection_id => collections.id) ON DELETE => cascade
 #
 class CollectionBook < ApplicationRecord
-  belongs_to :collection, counter_cache: true
+  # Touched so that clients syncing collections see the change of books.
+  belongs_to :collection, counter_cache: true, touch: true
   belongs_to :book
 
   validates :book_id, uniqueness: { scope: :collection_id }

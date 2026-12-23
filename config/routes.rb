@@ -45,6 +45,12 @@ Rails.application.routes.draw do
       resources :read_statuses, only: :index
       resources :bookmarks, only: %i[ index create update destroy ]
       resources :highlights, only: %i[ index create update destroy ]
+      resources :collections, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "collection_books"
+      end
+      resources :reading_lists, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "reading_list_books"
+      end
       resources :libraries, only: :index
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all

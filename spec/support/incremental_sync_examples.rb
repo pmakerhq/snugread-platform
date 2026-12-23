@@ -1,6 +1,7 @@
 # The incremental sync contract shared by the lists of a user's records. The including group defines `token_user`,
-# `headers`, `list_path`, `create_record` (called with a user, makes a record on a new book) and `key` (the JSON identifier).
-RSpec.shared_examples "an incremental sync list" do
+# `headers`, `list_path`, `create_record` (called with a user, makes a record, on a new book when `of_a_book`) and `key` (the
+# JSON identifier).
+RSpec.shared_examples "an incremental sync list" do |of_a_book: true|
   def sync(params = {})
     get list_path, params: params, headers: headers
     expect(response).to have_http_status(:ok)
@@ -47,7 +48,7 @@ RSpec.shared_examples "an incremental sync list" do
     expect(pages.size).to eq(3)
   end
 
-  it "records the deletions of a deleted book" do
+  it "records the deletions of a deleted book", if: of_a_book do
     record = create_record.call(token_user)
     record.book.destroy!
 

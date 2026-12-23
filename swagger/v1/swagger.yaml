@@ -391,6 +391,239 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/collections":
+    get:
+      summary: List the current user's collections changed since a date
+      operationId: listCollections
+      tags:
+      - Collections
+      description: Ordered by `updated_at, id`. Store `meta.server_time` of the first
+        page as the next `updated_since`. With `updated_since`, deleted collections
+        are listed too, as tombstones. A change of books lists the whole collection
+        again.
+      security:
+      - bearer: []
+      parameters:
+      - name: updated_since
+        in: query
+        schema:
+          type: string
+          format: date-time
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: collections
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CollectionList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: updated_since is not ISO 8601 or is in the future, or the cursor
+            is invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Create a collection
+      operationId: createCollection
+      tags:
+      - Collections
+      description: 'Send a `uuid` to retry safely after a lost response: the second
+        request returns the first collection.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Collection"
+        '200':
+          description: 'already created with this uuid: the existing collection, unchanged'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Collection"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: blank, too long or already used name, or invalid uuid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (120 writes per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CollectionCreate"
+        required: true
+  "/api/v1/collections/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    patch:
+      summary: Change the name or the description of a collection
+      operationId: updateCollection
+      tags:
+      - Collections
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated collection
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Collection"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown collection
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: blank, too long or already used name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CollectionUpdate"
+        required: true
+    delete:
+      summary: Delete a collection
+      operationId: deleteCollection
+      tags:
+      - Collections
+      description: The books stay in their libraries. After a lost response, a 404
+        means it is already deleted.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown collection
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/collections/{collection_id}/books/{book_id}":
+    parameters:
+    - name: collection_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    put:
+      summary: Add a book to a collection
+      operationId: addCollectionBook
+      tags:
+      - Collections
+      description: Also succeeds when the book is already in it.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the collection with the book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Collection"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown collection or book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    delete:
+      summary: Remove a book from a collection
+      operationId: deleteCollectionBook
+      tags:
+      - Collections
+      description: After a lost response, a 404 means it is already removed.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: removed
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown collection, or book not in it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/highlights":
     get:
       summary: List the current user's highlights changed since a date
@@ -972,6 +1205,253 @@ paths:
             schema:
               "$ref": "#/components/schemas/ReaderSettingsUpdate"
         required: true
+  "/api/v1/reading_lists":
+    get:
+      summary: List the current user's reading lists changed since a date
+      operationId: listReadingLists
+      tags:
+      - Reading lists
+      description: Ordered by `updated_at, id`. Store `meta.server_time` of the first
+        page as the next `updated_since`. With `updated_since`, deleted reading lists
+        are listed too, as tombstones. A change of books lists the whole reading list
+        again.
+      security:
+      - bearer: []
+      parameters:
+      - name: updated_since
+        in: query
+        schema:
+          type: string
+          format: date-time
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: reading lists
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingListList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: updated_since is not ISO 8601 or is in the future, or the cursor
+            is invalid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Create a reading list
+      operationId: createReadingList
+      tags:
+      - Reading lists
+      description: 'Send a `uuid` to retry safely after a lost response: the second
+        request returns the first reading list.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: created
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingList"
+        '200':
+          description: 'already created with this uuid: the existing reading list,
+            unchanged'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: blank, too long or already used name, or invalid uuid
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (120 writes per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReadingListCreate"
+        required: true
+  "/api/v1/reading_lists/{id}":
+    parameters:
+    - name: id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    patch:
+      summary: Change the name or the description of a reading list
+      operationId: updateReadingList
+      tags:
+      - Reading lists
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated reading list
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown reading list
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: blank, too long or already used name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReadingListUpdate"
+        required: true
+    delete:
+      summary: Delete a reading list
+      operationId: deleteReadingList
+      tags:
+      - Reading lists
+      description: The books stay in their libraries. After a lost response, a 404
+        means it is already deleted.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: deleted
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown reading list
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/reading_lists/{reading_list_id}/books/{book_id}":
+    parameters:
+    - name: reading_list_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    put:
+      summary: Add a book to a reading list, or move it
+      operationId: putReadingListBook
+      tags:
+      - Reading lists
+      description: Moving a book shifts the others. Safe to retry.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the reading list with the book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingList"
+        '422':
+          description: position is not an integer
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown reading list or book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReadingListBookUpdate"
+        required: true
+    delete:
+      summary: Remove a book from a reading list
+      operationId: deleteReadingListBook
+      tags:
+      - Reading lists
+      description: After a lost response, a 404 means it is already removed.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: removed
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown reading list, or book not in it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
 components:
   schemas:
     ApiError:
@@ -1575,6 +2055,178 @@ components:
             "$ref": "#/components/schemas/ReadStatus"
         meta:
           "$ref": "#/components/schemas/SyncMeta"
+    Collection:
+      type: object
+      required:
+      - id
+      - updated_at
+      description: 'A collection, or the tombstone of a deleted one (`deleted: true`).
+        A tombstone only has `id`, `deleted` and `updated_at`; a collection has every
+        field except `deleted`.'
+      properties:
+        id:
+          type: integer
+          format: int64
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: Given by the client that created it; null when created on the
+            web
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: 'In no particular order. Can hold removed books: they come
+            back when the book is restored.'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          description: Also changes when its books do
+        deleted:
+          type: boolean
+          description: Only present, and true, on a tombstone
+    CollectionCreate:
+      type: object
+      required:
+      - name
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Generated by the client, unique per user: makes the create
+            safe to retry'
+        name:
+          type: string
+          maxLength: 100
+          description: Unique per user, ignoring case
+        description:
+          type: string
+          nullable: true
+    CollectionUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Unique per user, ignoring case
+        description:
+          type: string
+          description: An empty description removes it
+    CollectionList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Collection"
+        meta:
+          "$ref": "#/components/schemas/SyncMeta"
+    ReadingList:
+      type: object
+      required:
+      - id
+      - updated_at
+      description: 'A reading list, or the tombstone of a deleted one (`deleted: true`).
+        A tombstone only has `id`, `deleted` and `updated_at`; a reading list has
+        every field except `deleted`.'
+      properties:
+        id:
+          type: integer
+          format: int64
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: Given by the client that created it; null when created on the
+            web
+        name:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+          nullable: true
+        book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: 'In reading order. Can hold removed books: they come back when
+            the book is restored.'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          description: Also changes when its books do
+        deleted:
+          type: boolean
+          description: Only present, and true, on a tombstone
+    ReadingListCreate:
+      type: object
+      required:
+      - name
+      properties:
+        uuid:
+          type: string
+          format: uuid
+          nullable: true
+          description: 'Generated by the client, unique per user: makes the create
+            safe to retry'
+        name:
+          type: string
+          maxLength: 100
+          description: Unique per user, ignoring case
+        description:
+          type: string
+          nullable: true
+    ReadingListUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          description: Unique per user, ignoring case
+        description:
+          type: string
+          description: An empty description removes it
+    ReadingListList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingList"
+        meta:
+          "$ref": "#/components/schemas/SyncMeta"
+    ReadingListBookUpdate:
+      type: object
+      properties:
+        position:
+          type: integer
+          nullable: true
+          description: '1 is the first; clamped to the list. Null: a new book goes
+            last, a book already there stays'
     ReaderFont:
       type: string
       enum:
