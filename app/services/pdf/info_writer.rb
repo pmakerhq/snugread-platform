@@ -37,13 +37,16 @@ module Pdf
       header, trailer = objects("trailer")
       trailer = trailer.fetch("trailer").fetch("value")
       info_ref = trailer["/Info"]
-      info = info_ref ? objects(info_ref.delete_suffix(" R").tr(" ", ",")).last.values.first.fetch("value") : {}
-      updates = [ header.slice("jsonversion", "pushedinheritedpageresources", "calledgetallpages", "maxobjectid") ]
-      unless info_ref
+      info = info_ref.is_a?(String) ? objects(info_ref.delete_suffix(" R").tr(" ", ",")).last.values.first.fetch("value") : info_ref
+      # qpdf wants exactly two entries: the header, then every object to update in one hash.
+      changes = {}
+      unless info_ref.is_a?(String)
         info_ref = "#{header.fetch('maxobjectid') + 1} 0 R"
-        updates << { "trailer" => { "value" => trailer.merge("/Info" => info_ref) } }
+        changes["trailer"] = { "value" => trailer.merge("/Info" => info_ref) }
       end
-      updates << { "obj:#{info_ref}" => { "value" => merged(info, fields) } }
+      # A damaged file can point at something else than a dictionary: start from an empty one.
+      changes["obj:#{info_ref}"] = { "value" => merged(info.is_a?(Hash) ? info : {}, fields) }
+      updates = [ header.slice("jsonversion", "pushedinheritedpageresources", "calledgetallpages", "maxobjectid"), changes ]
       Dir.mktmpdir("snugread-pdf-info") do |dir|
         update = File.join(dir, "update.json")
         File.write(update, { "qpdf" => updates }.to_json)
@@ -74,7 +77,7 @@ module Pdf
     # qpdf exits 3 when it only warned: the output is still complete.
     def run(*command)
       out, err, status = Extractors::Pdf.run(*command, timeout: TIMEOUT)
-      raise Error, "qpdf failed: #{err.to_s.strip.truncate(200)}" unless status && [ 0, 3 ].include?(status.exitstatus)
+      raise Error, "qpdf failed: #{err.to_s.strip.truncate(400)}" unless status && [ 0, 3 ].include?(status.exitstatus)
 
       out
     end
