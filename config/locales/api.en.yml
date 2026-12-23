@@ -6,14 +6,19 @@ en:
       api_token: API token
       book: Book
       bookmark: Bookmark
+      collection: Collection
+      collection_book: Book of the collection
       library: Library
       read_status: Read status
+      reading_list: Reading list
+      reading_list_item: Book of the reading list
       reading_progress: Reading progress
   api:
     errors:
       file_unavailable: File not available
       forbidden: Forbidden
       invalid_cursor: Invalid cursor
+      invalid_position: position must be an integer
       invalid_size: size must be thumb or full
       invalid_updated_since: updated_since must be an ISO 8601 time that is not in the future
       malformed_json: Malformed JSON body

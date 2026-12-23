@@ -77,10 +77,10 @@ class Book < ApplicationRecord
   has_many :bookmarks, dependent: :destroy
   has_many :reading_sessions, dependent: :destroy
   has_many :tags, through: :book_tags
-  has_many :collection_books, dependent: :delete_all
+  has_many :collection_books, dependent: :destroy
   has_many :file_backups, dependent: :nullify
   has_many :epub_repairs, dependent: :destroy
-  has_many :reading_list_items, dependent: :delete_all
+  has_many :reading_list_items, dependent: :destroy
   has_many :read_statuses, dependent: :destroy
   has_many :annotations, dependent: :destroy
   has_many :book_changes, -> { order(created_at: :desc, id: :desc) }, dependent: :delete_all

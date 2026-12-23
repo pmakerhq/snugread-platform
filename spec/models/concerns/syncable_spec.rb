@@ -33,5 +33,16 @@ RSpec.describe Syncable do
       expect(Bookmark.where(id: bookmarks)).to be_none
       expect(listed_books - Book.changed_since(server_time).select(&:deleted).map(&:id)).to be_empty
     end
+
+    it "gets every collection and reading list that lost books in its next sync" do
+      collection = create(:collection, user: user).tap { |record| books.each { |book| record.add(book) } }
+      reading_list = create(:reading_list, user: user).tap { |record| books.each { |book| record.add(book) } }
+
+      server_time, *listed = sync_during_deletion { [ Time.current, collection.reload.book_ids, reading_list.reload.book_ids ] }
+
+      synced = [ Collection, ReadingList ].map { |model| model.sync_for(user, since: server_time).to_a }
+      expect(listed.flatten).to be_empty.or(satisfy { synced == [ [ collection ], [ reading_list ] ] })
+      expect([ collection, reading_list ].map { |record| record.reload.book_ids }).to eq([ [], [] ])
+    end
   end
 end
