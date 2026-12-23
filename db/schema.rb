@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_170001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -100,6 +100,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.datetime "created_at", null: false
     t.index ["book_id", "created_at"], name: "index_book_changes_on_book_id_and_created_at"
     t.index ["file_backup_id"], name: "index_book_changes_on_file_backup_id"
+  end
+
+  create_table "book_digests", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.string "kind", null: false
+    t.string "digest", limit: 32, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "kind", "digest"], name: "index_book_digests_on_book_id_and_kind_and_digest", unique: true
+    t.index ["digest"], name: "index_book_digests_on_digest"
   end
 
   create_table "book_sections", force: :cascade do |t|
@@ -317,6 +327,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
     t.index ["created_at"], name: "index_file_backups_on_created_at"
   end
 
+  create_table "koreader_credentials", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "key_digest", limit: 64, null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_koreader_credentials_on_user_id", unique: true
+  end
+
+  create_table "koreader_positions", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "document", limit: 64, null: false
+    t.string "progress", null: false
+    t.float "percentage", null: false
+    t.string "device", null: false
+    t.string "device_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "document"], name: "index_koreader_positions_on_user_id_and_document", unique: true
+    t.index ["user_id", "updated_at"], name: "index_koreader_positions_on_user_id_and_updated_at"
+  end
+
   create_table "libraries", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -485,6 +517,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
   add_foreign_key "book_authors", "books"
   add_foreign_key "book_changes", "books", on_delete: :cascade
   add_foreign_key "book_changes", "file_backups", on_delete: :nullify
+  add_foreign_key "book_digests", "books", on_delete: :cascade
   add_foreign_key "book_sections", "books", on_delete: :cascade
   add_foreign_key "book_tags", "books"
   add_foreign_key "book_tags", "tags"
@@ -507,6 +540,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
   add_foreign_key "epub_repairs", "file_backups"
   add_foreign_key "epub_repairs", "users"
   add_foreign_key "file_backups", "books", on_delete: :nullify
+  add_foreign_key "koreader_credentials", "users", on_delete: :cascade
+  add_foreign_key "koreader_positions", "users", on_delete: :cascade
   add_foreign_key "read_statuses", "books", on_delete: :cascade
   add_foreign_key "read_statuses", "users", on_delete: :cascade
   add_foreign_key "readable_files", "books", on_delete: :cascade

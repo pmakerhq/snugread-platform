@@ -1,0 +1,51 @@
+---
+en:
+  account:
+    koreader:
+      destroy:
+        turned_off: KOReader sync turned off
+      show:
+        address: Server address
+        address_html: On the e-reader, open a book and tap the top of the screen. In the tools menu, choose <strong>Progress sync</strong>, then <strong>Custom sync server</strong>, and type this address.
+        address_title: Give KOReader the address
+        automatic_html: In the same menu, turn on <strong>Automatically keep documents in sync</strong>. When you have read further elsewhere, KOReader asks before it moves.
+        automatic_title: Let it sync by itself
+        confirm_off: Turn off KOReader sync? Your devices will be signed out.
+        confirm_replace: Create a new password? Your devices will have to sign in again with it.
+        connected: Connected
+        copied: Copied
+        copy: Copy
+        create: Create the password
+        hidden: Created on %{date}. For your safety, it cannot be shown again.
+        intro: Read on an e-reader with KOReader and pick up at the same place here, and the other way round.
+        last_sync: Last sync %{time} ago
+        last_sync_from: Last sync %{time} ago, from “%{device}”
+        local: An e-reader cannot reach it. Open SnugRead at its address on your network or on the internet, then come back to this page.
+        local_title: This address only works on this computer
+        none: KOReader gets its own password, so yours never leaves SnugRead.
+        'off': Your devices stop syncing. Your books and your place in them stay in SnugRead.
+        off_title: Turn off KOReader sync
+        once: 'It is shown only this once: type it before you leave this page. Small letters only, no spaces.'
+        password: Password
+        replace: Create a new password
+        sign_in_html: Still in <strong>Progress sync</strong>, choose <strong>Register / Login</strong>. Type the username and the password, then tap <strong>Login</strong>.
+        sign_in_title: Sign in
+        title: KOReader sync
+        turn_off: Turn off
+        unmatched_html: The file on the e-reader is not the one in your library. Copy it again from SnugRead, or in <strong>Progress sync</strong> set <strong>Document matching method</strong> to <strong>Filename</strong> and keep the same file name.
+        unmatched_title: If KOReader finds no progress for a book
+        username: Username
+        waiting: No device yet
+        waiting_help: The first sync will show here.
+  accounts:
+    edit:
+      koreader_manage: Manage KOReader
+      koreader_set_up: Set up KOReader
+  koreader:
+    errors:
+      invalid_request: Invalid request
+      missing_document: Field 'document' not provided.
+      rate_limited: Too many requests. Wait a minute, then try again.
+      registration_disabled: Accounts are not created from KOReader. Create your KOReader password on your account page in SnugRead, then choose Login here.
+      unauthorized: Wrong username or password. Use your SnugRead email address and the KOReader password from your account page.
+      unservable_document: Field 'document' contains characters that are not supported.

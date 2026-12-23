@@ -85,6 +85,7 @@ class Book < ApplicationRecord
   has_many :read_statuses, dependent: :destroy
   has_many :annotations, dependent: :destroy
   has_one :readable_file, dependent: :delete
+  has_many :book_digests, dependent: :delete_all
   has_many :book_changes, -> { order(created_at: :desc, id: :desc) }, dependent: :delete_all
 
   # Covers live on the disposable `images` service, regenerable from the book file.
@@ -144,6 +145,7 @@ class Book < ApplicationRecord
   scope :needs_review, -> { where.not(status: "failed").where(NEEDS_REVIEW_SQL) }
 
   before_save { self.duplicate_key = Books::DuplicateKey.for(self) }
+  after_save -> { BookDigest.record(self) }, if: -> { saved_change_to_checksum? || saved_change_to_relative_path? }
   after_update_commit :detect_duplicates_later, if: -> { saved_changes.keys.intersect?(%w[ checksum isbn duplicate_key removed_at ]) }
   after_update_commit :broadcast_library_refresh, if: :saved_change_to_status?
   after_create_commit { Books::LiveUpdates.notify }

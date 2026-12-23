@@ -203,6 +203,22 @@ RSpec.configure do |config|
               error: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ApiErrorDetail' } ], description: 'Null unless `failed`' }
             }
           },
+          KoreaderSync: {
+            type: :object, required: %w[ enabled server_address username password_created_at last_used_at last_device ],
+            properties: {
+              enabled: { type: :boolean, description: 'Whether a KOReader password exists' },
+              server_address: { type: :string, description: 'The custom sync server to type in KOReader' },
+              username: { type: :string, description: 'The email address of the account' },
+              password_created_at: { type: :string, format: 'date-time', nullable: true },
+              last_used_at: { type: :string, format: 'date-time', nullable: true, description: 'Last request of a device, to the minute' },
+              last_device: { type: :string, nullable: true, description: 'Name KOReader gives the device of the latest position' }
+            }
+          },
+          KoreaderPassword: {
+            type: :object, required: %w[ password ],
+            allOf: [ { '$ref' => '#/components/schemas/KoreaderSync' } ],
+            properties: { password: { type: :string, pattern: '^[a-z]{16}$' } }
+          },
           BookAuthor: {
             type: :object, required: %w[ id name role ],
             properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, role: { type: :string, description: 'Free text, usually `author`' } }

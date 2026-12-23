@@ -1,0 +1,77 @@
+<% content_for :title, "#{t("account.koreader.show.title")} · #{t("app_name")}" %>
+
+<div class="mb-4 -ml-3">
+  <%= render(Sr::ButtonComponent.new(variant: :ghost, href: edit_account_path, icon: "arrow-left")) { t("shared.account") } %>
+</div>
+<h1 class="font-display text-display-md sm:text-display-lg"><%= t("account.koreader.show.title") %></h1>
+<p class="mt-2 max-w-2xl text-pretty text-ink-muted"><%= t("account.koreader.show.intro") %></p>
+
+<% if @credential %>
+  <p class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+    <% if @credential.last_used_at %>
+      <span class="sr-pill sr-pill--success"><%= sr_icon "check-circle" %><%= t("account.koreader.show.connected") %></span>
+      <span class="text-ink-muted"><%= @credential.last_device ? t("account.koreader.show.last_sync_from", time: time_ago_in_words(@credential.last_used_at), device: @credential.last_device) : t("account.koreader.show.last_sync", time: time_ago_in_words(@credential.last_used_at)) %></span>
+    <% else %>
+      <span class="sr-pill"><%= sr_icon "clock" %><%= t("account.koreader.show.waiting") %></span>
+      <span class="text-ink-muted"><%= t("account.koreader.show.waiting_help") %></span>
+    <% end %>
+  </p>
+<% end %>
+
+<% if @address.local? %>
+  <div class="sr-banner sr-banner--warning mt-6 max-w-2xl">
+    <%= sr_icon "exclamation-triangle" %>
+    <div class="sr-banner__body"><p class="sr-banner__title"><%= t("account.koreader.show.local_title") %></p><%= t("account.koreader.show.local") %></div>
+  </div>
+<% end %>
+
+<ol class="mt-8 grid max-w-2xl gap-10">
+  <%= render layout: "step", locals: { number: 1, title: t("account.koreader.show.address_title") } do %>
+    <p><%= t("account.koreader.show.address_html") %></p>
+    <div class="rounded-xl bg-surface p-5 shadow-sm">
+      <%= render(layout: "value", locals: { label: t("account.koreader.show.address"), value: @address }) { safe_join(@address.to_s.split(%r{(?=/koreader\z)}), tag.wbr) } %>
+    </div>
+  <% end %>
+
+  <%= render layout: "step", locals: { number: 2, title: t("account.koreader.show.sign_in_title") } do %>
+    <p><%= t("account.koreader.show.sign_in_html") %></p>
+    <div class="grid gap-5 rounded-xl bg-surface p-5 shadow-sm">
+      <%= render(layout: "value", locals: { label: t("account.koreader.show.username"), value: Current.user.email_address }) { safe_join(Current.user.email_address.split(/(?=@)/), tag.wbr) } %>
+      <% if @password %>
+        <div class="grid gap-3 rounded-md" tabindex="-1" autofocus id="password">
+          <%= render(layout: "value", locals: { label: t("account.koreader.show.password"), value: @password }) do %>
+            <%= safe_join(@password.scan(/.{4}/).map { tag.span(it, class: "mr-3 inline-block") }) %>
+          <% end %>
+          <p class="flex gap-2 text-warning"><%= sr_icon "exclamation-triangle", class: "sr-icon mt-0.5 shrink-0" %><%= t("account.koreader.show.once") %></p>
+        </div>
+      <% else %>
+        <div class="grid justify-items-start gap-3">
+          <div>
+            <p class="text-body-sm text-ink-muted"><%= t("account.koreader.show.password") %></p>
+            <p class="mt-1"><%= @credential ? t("account.koreader.show.hidden", date: l(@credential.updated_at.to_date, format: :long)) : t("account.koreader.show.none") %></p>
+          </div>
+          <%# Full page response: the password is rendered once, never redirected. %>
+          <%= button_to account_koreader_path(anchor: "password"), class: class_names("sr-btn", "sr-btn--secondary": @credential), form: { data: { turbo: false } },
+                data: ({ turbo_confirm: t("account.koreader.show.confirm_replace") } if @credential) do %><%= sr_icon "key" %><%= @credential ? t("account.koreader.show.replace") : t("account.koreader.show.create") %><% end %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <%= render layout: "step", locals: { number: 3, title: t("account.koreader.show.automatic_title") } do %>
+    <p><%= t("account.koreader.show.automatic_html") %></p>
+  <% end %>
+</ol>
+
+<section class="mt-12 max-w-2xl border-t border-line pt-8" aria-labelledby="koreader_unmatched">
+  <h2 class="font-display text-display-xs" id="koreader_unmatched"><%= t("account.koreader.show.unmatched_title") %></h2>
+  <p class="mt-2 text-ink-muted"><%= t("account.koreader.show.unmatched_html") %></p>
+</section>
+
+<% if @credential %>
+  <section class="mt-8 max-w-2xl border-t border-line pt-8" aria-labelledby="koreader_off">
+    <h2 class="font-display text-display-xs" id="koreader_off"><%= t("account.koreader.show.off_title") %></h2>
+    <p class="mt-2 mb-4 text-ink-muted"><%= t("account.koreader.show.off") %></p>
+    <%= button_to account_koreader_path, method: :delete, class: "sr-btn sr-btn--secondary", data: { turbo_confirm: t("account.koreader.show.confirm_off") } do %><%= sr_icon "no-symbol" %><%= t("account.koreader.show.turn_off") %><% end %>
+  </section>
+<% end %>

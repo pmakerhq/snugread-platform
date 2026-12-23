@@ -1,0 +1,51 @@
+---
+fr:
+  account:
+    koreader:
+      destroy:
+        turned_off: Synchronisation KOReader désactivée
+      show:
+        address: Adresse du serveur
+        address_html: Sur la liseuse, ouvrez un livre et touchez le haut de l’écran. Dans le menu des outils, choisissez <strong>Synchronisation de la progression</strong>, puis <strong>Serveur de synchronisation personnalisé</strong>, et saisissez cette adresse.
+        address_title: Donnez l’adresse à KOReader
+        automatic_html: Dans le même menu, activez <strong>Maintenir automatiquement la synchronisation des documents</strong>. Si vous avez lu plus loin ailleurs, KOReader demande avant de se déplacer.
+        automatic_title: Laissez-le synchroniser tout seul
+        confirm_off: Désactiver la synchronisation KOReader ? Vos appareils seront déconnectés.
+        confirm_replace: Nouveau mot de passe ? Vos appareils devront s’identifier à nouveau avec celui-ci.
+        connected: Connecté
+        copied: Copié
+        copy: Copier
+        create: Créer le mot de passe
+        hidden: Créé le %{date}. Pour votre sécurité, il ne peut plus être affiché.
+        intro: Lisez sur une liseuse avec KOReader et reprenez ici au même endroit, et inversement.
+        last_sync: Dernière synchronisation il y a %{time}
+        last_sync_from: Dernière synchronisation il y a %{time}, depuis « %{device} »
+        local: Une liseuse ne peut pas l’atteindre. Ouvrez SnugRead à son adresse sur votre réseau ou sur Internet, puis revenez sur cette page.
+        local_title: Cette adresse ne fonctionne que sur cet ordinateur
+        none: KOReader a son propre mot de passe, le vôtre ne quitte donc jamais SnugRead.
+        'off': Vos appareils cessent de se synchroniser. Vos livres et votre progression restent dans SnugRead.
+        off_title: Désactiver la synchronisation KOReader
+        once: 'Il n’est affiché que cette fois : saisissez-le avant de quitter cette page. Lettres minuscules seulement, sans espaces.'
+        password: Mot de passe
+        replace: Nouveau mot de passe
+        sign_in_html: Toujours dans <strong>Synchronisation de la progression</strong>, choisissez <strong>S’inscrire / S’identifier</strong>. Saisissez l’identifiant et le mot de passe, puis touchez <strong>S’identifier</strong>.
+        sign_in_title: Identifiez-vous
+        title: Synchronisation KOReader
+        turn_off: Désactiver
+        unmatched_html: Le fichier de la liseuse n’est pas celui de votre bibliothèque. Copiez-le à nouveau depuis SnugRead ou, dans <strong>Synchronisation de la progression</strong>, réglez <strong>Méthode d’identification du document</strong> sur <strong>Nom de fichier</strong> et gardez le même nom de fichier.
+        unmatched_title: Si KOReader ne trouve pas la progression d’un livre
+        username: Identifiant
+        waiting: Aucun appareil pour l’instant
+        waiting_help: La première synchronisation apparaîtra ici.
+  accounts:
+    edit:
+      koreader_manage: Gérer KOReader
+      koreader_set_up: Configurer KOReader
+  koreader:
+    errors:
+      invalid_request: Requête invalide
+      missing_document: Le champ « document » est absent.
+      rate_limited: Trop de requêtes. Attendez une minute, puis réessayez.
+      registration_disabled: Les comptes ne se créent pas depuis KOReader. Créez votre mot de passe KOReader sur la page de votre compte dans SnugRead, puis choisissez S’identifier ici.
+      unauthorized: Identifiant ou mot de passe incorrect. Utilisez votre adresse e-mail SnugRead et le mot de passe KOReader créé sur la page de votre compte.
+      unservable_document: Le champ « document » contient des caractères non pris en charge.

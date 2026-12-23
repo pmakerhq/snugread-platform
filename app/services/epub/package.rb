@@ -31,6 +31,9 @@ module Epub
     def names = @zip.entries.select(&:file?).map(&:name)
     def include?(name) = @additions.key?(name) || @zip.find_entry(name)&.file? || false
 
+    # Uncompressed size of an entry of the archive, 0 when absent.
+    def size(name) = @zip.find_entry(name)&.size.to_i
+
     # Bytes of an entry (binary), as replaced if it was.
     def read(name, max: MAX_TEXT_BYTES)
       return @replacements[name] if @replacements.key?(name)
@@ -62,10 +65,11 @@ module Epub
     def changed? = @replacements.any? || @additions.any?
 
     # Writes the archive to `path` (never the archive being read).
+    # No Zip64 fields: rubyzip adds them whatever the size, and CREngine (KOReader) refuses such an EPUB.
     def write(path)
       raise Error, "refusing to overwrite the source archive" if File.exist?(path) && File.identical?(path, @zip.name)
 
-      Zip::OutputStream.open(path.to_s) do |out|
+      Zip::OutputStream.open(path.to_s, suppress_extra_fields: :zip64) do |out|
         ordered_entries.each { |entry| copy(entry, out) }
         @additions.each do |name, bytes|
           out.put_next_entry(name)

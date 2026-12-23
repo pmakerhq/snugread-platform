@@ -43,6 +43,7 @@ Canvas: https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4 (board name in bracket
 | Comic reader | `ScreenReaderComic` | dark | Full-bleed spread, page scrubber mirrored for right to left. "Page layout" panel without a scrim: one page, two pages or scroll, direction, fit, shift by one page. See components/ComicReader.md. |
 | EPUB reader, mobile | `ScreenReaderMobile` | dark, 390 x 844 | Display settings as a bottom sheet. |
 | Reading stats | `ScreenStats` | light | One main chart (minutes per day, current week in accent), three figures, most-read authors with thin bars, finished shelf. |
+| KOReader sync | Account page | light, dark | Opened from a card of the account page. State pill ("No device yet", "Connected" with the last sync and its device), then three numbered steps (`.sr-step__mark` with the number), each naming the KOReader menus in bold. What has to be typed on the e-reader sits in a surface card at the step that needs it: label, 20px mono value, Copy. The password is created in step 2, shown once in groups of four letters, takes the focus, and is replaced by its creation date afterwards. A warning banner when the address only works on this computer. Help for an unmatched book and "Turn off" close the page. |
 | Sign in | `ScreenSignIn` | light | Magic link form, "Check your inbox" with resend countdown, invalid email state. |
 | First-run setup | `ScreenSetup` | light | Steps named Your account, First library, Ready; managed or external folder radio cards, folder path with validation, what happens next. |
 
