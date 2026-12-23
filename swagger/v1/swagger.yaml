@@ -195,7 +195,7 @@ paths:
       description: |
         Without `updated_since`, only ready, non-removed books are listed. With it, every book changed after that time is listed:
         full records for any status (`pending` and `failed` books carry their `status` so clients can show or ignore them) and
-        tombstones (`deleted: true`) for removed books. Store `meta.server_time` of the first page as the next `updated_since`.
+        tombstones (`deleted: true`) for removed books, those deleted for good included. Store `meta.server_time` of the first page as the next `updated_since`.
       security:
       - bearer: []
       parameters:

@@ -64,6 +64,8 @@
 #
 class Book < ApplicationRecord
   include BookMetadata
+  include Syncable
+  self.sync_owner = :library_id
 
   belongs_to :library
   belongs_to :series, optional: true

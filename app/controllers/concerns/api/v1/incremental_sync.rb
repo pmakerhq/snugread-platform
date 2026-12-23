@@ -8,7 +8,7 @@ module Api
 
       included do
         rescue_from InvalidUpdatedSince do
-          render_error :unprocessable_content, "invalid_updated_since", "updated_since must be an ISO 8601 time that is not in the future"
+          render_error :unprocessable_content, "invalid_updated_since", I18n.t("api.errors.invalid_updated_since")
         end
       end
 
