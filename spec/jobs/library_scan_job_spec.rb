@@ -198,6 +198,39 @@ RSpec.describe LibraryScanJob, :library_roots do
     expect { create(:library) }.to have_enqueued_job(described_class)
   end
 
+  describe "a book left pending" do
+    before do
+      add_epub("one")
+      scan
+      book("one").update_columns(updated_at: 2.hours.ago)
+      ActiveJob::Base.queue_adapter.enqueued_jobs.clear
+    end
+
+    it "is analyzed again when its analysis is gone" do
+      expect { scan }.to have_enqueued_job(BookAnalysisJob).with(book("one")).once
+    end
+
+    it "is analyzed again when its analysis gave up, replacing the failed job" do
+      failed = solid_queue_job(BookAnalysisJob.new(book("one")), :failed)
+
+      expect { scan }.to have_enqueued_job(BookAnalysisJob).with(book("one")).once
+      expect(SolidQueue::Job.exists?(failed.id)).to be(false)
+    end
+
+    it "is left alone while its analysis waits or runs" do
+      %i[ ready running ].each do |state|
+        job = solid_queue_job(BookAnalysisJob.new(book("one")), state)
+        expect { scan }.not_to have_enqueued_job(BookAnalysisJob)
+        job.destroy!
+      end
+    end
+
+    it "is left alone when its file is not there" do
+      dir.join("one.epub").delete
+      expect { scan }.not_to have_enqueued_job(BookAnalysisJob)
+    end
+  end
+
   it "indexes the generated sample library" do
     paths = sample_books.populate(dir)
     settle(paths)
