@@ -180,11 +180,12 @@ module Snugread
       name_offset = 16 + header_length + exth_block.bytesize
       mobi_header = [ "MOBI", header_length, 2, encoding, 0, 6 ].pack("a4NNNNN").b
       mobi_header = mobi_header.ljust(header_length, "\0".b)
-      mobi_header[0x54, 8] = [ name_offset, name.bytesize ].pack("NN")
-      mobi_header[0x5C, 4] = [ 9 ].pack("N")
-      mobi_header[0x6C, 4] = [ text_records.size + 1 ].pack("N")
-      mobi_header[0x80, 4] = [ with_exth ? 0x40 : 0 ].pack("N")
-      mobi_header[0xE2, 2] = [ 2 ].pack("n") if trailing
+      # Offsets from the start of record 0, whose first 16 bytes are the PalmDOC header.
+      mobi_header[0x54 - 16, 8] = [ name_offset, name.bytesize ].pack("NN")
+      mobi_header[0x5C - 16, 4] = [ 9 ].pack("N")
+      mobi_header[0x6C - 16, 4] = [ text_records.size + 1 ].pack("N")
+      mobi_header[0x80 - 16, 4] = [ with_exth ? 0x40 : 0 ].pack("N")
+      mobi_header[0xF2 - 16, 2] = [ 2 ].pack("n") if trailing
       record0 = [ compression, 0, body_text.bytesize, text_records.size, 4096, encryption, 0 ].pack("nnNnnnn") + mobi_header + exth_block + name + "\0\0".b
       images = cover ? [ cover_image(title, authors.first.to_s, format: ".jpg", width: 300, height: 450) ] : []
       bodies = [ record0, *text_records, *images ]
