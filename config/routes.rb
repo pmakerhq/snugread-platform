@@ -46,8 +46,18 @@ Rails.application.routes.draw do
         end
         get :filter, on: :collection
         resource :progress, only: %i[ show update ]
+        resource :read_status, only: %i[ show update destroy ]
       end
       resources :progresses, only: :index
+      resources :read_statuses, only: :index
+      resources :bookmarks, only: %i[ index create update destroy ]
+      resources :highlights, only: %i[ index create update destroy ]
+      resources :collections, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "collection_books"
+      end
+      resources :reading_lists, only: %i[ index create update destroy ] do
+        resources :books, only: %i[ update destroy ], param: :book_id, controller: "reading_list_books"
+      end
       resources :libraries, only: :index
       resources :series, :authors, only: %i[ index show ] do
         get :books, on: :member

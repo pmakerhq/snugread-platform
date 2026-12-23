@@ -118,6 +118,13 @@ class Library < ApplicationRecord
     managed? || super
   end
 
+  # Each book goes in its own transaction. In a single long one, clients syncing before the commit would store a
+  # server_time later than the changes they could not see yet, and never receive them (see Syncable).
+  def destroy
+    books.find_each(&:destroy!)
+    super
+  end
+
   private
     def set_slug
       base = name.to_s.parameterize.presence || "library"
