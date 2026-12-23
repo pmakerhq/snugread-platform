@@ -9,6 +9,13 @@ reader_settings = {
   margins: { '$ref' => '#/components/schemas/ReaderMargins' }
 }
 
+comic_settings = {
+  direction: { '$ref' => '#/components/schemas/ComicDirection' },
+  layout: { '$ref' => '#/components/schemas/ComicLayout' },
+  standalone_pages: { type: :array, maxItems: ComicSetting::MAX_STANDALONE_PAGES, items: { type: :integer, minimum: 1 },
+                      description: 'Pages (Locator `position`) shown alone in the `double` layout, besides the first page and the wide ones. The pages after one pair up again, which fixes a badly cut scan.' }
+}
+
 job = {
   id: { type: :integer, format: :int64 }, kind: { type: :string, description: 'Stable name, such as `library_scan_job`. New kinds may appear.' },
   label: { type: :string, description: 'What the job does, in the language of the account' },
@@ -777,7 +784,11 @@ RSpec.configure do |config|
           ReaderFont: { type: :string, enum: User::READER_FONTS },
           ReaderTheme: { type: :string, enum: User::READER_THEMES },
           ReaderMargins: { type: :string, enum: User::READER_MARGINS },
+          ComicDirection: { type: :string, enum: ComicSetting::DIRECTIONS, description: 'Side the next page comes from: `ltr` right, `rtl` left' },
+          ComicLayout: { type: :string, enum: ComicSetting::LAYOUTS, description: '`single` one page, `double` two facing pages, `scroll` one strip without gaps' },
           ReaderSettings: { type: :object, required: %w[ font font_size theme margins ], properties: reader_settings },
+          ComicSettings: { type: :object, required: %w[ direction layout standalone_pages ], properties: comic_settings },
+          ComicSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: comic_settings },
           ReaderSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: reader_settings }
         },
         securitySchemes: {

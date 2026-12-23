@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_160000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -230,6 +230,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
     t.index ["book_id", "position"], name: "index_comic_pages_on_book_id_and_position", unique: true
     t.index ["dhash"], name: "index_comic_pages_on_dhash"
     t.index ["sha256"], name: "index_comic_pages_on_sha256"
+  end
+
+  create_table "comic_settings", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "series_id"
+    t.integer "book_id"
+    t.string "direction"
+    t.string "layout"
+    t.json "standalone_pages", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_comic_settings_on_book_id"
+    t.index ["series_id"], name: "index_comic_settings_on_series_id"
+    t.index ["user_id", "book_id"], name: "index_comic_settings_on_user_id_and_book_id", unique: true
+    t.index ["user_id", "series_id"], name: "index_comic_settings_on_user_id_and_series_id", unique: true
+    t.check_constraint "(series_id IS NULL) <> (book_id IS NULL)", name: "comic_settings_series_or_book"
   end
 
   create_table "deletions", force: :cascade do |t|
@@ -466,6 +482,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_090000) do
   add_foreign_key "collection_books", "collections", on_delete: :cascade
   add_foreign_key "collections", "users", on_delete: :cascade
   add_foreign_key "comic_pages", "books", on_delete: :cascade
+  add_foreign_key "comic_settings", "books", on_delete: :cascade
+  add_foreign_key "comic_settings", "series", on_delete: :cascade
+  add_foreign_key "comic_settings", "users", on_delete: :cascade
   add_foreign_key "deletions", "users", on_delete: :cascade
   add_foreign_key "duplicate_groups", "books", column: "kept_book_id", on_delete: :nullify
   add_foreign_key "duplicate_groups", "users", column: "resolved_by_id", on_delete: :nullify

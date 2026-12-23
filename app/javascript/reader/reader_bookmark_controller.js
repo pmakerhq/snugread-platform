@@ -12,9 +12,10 @@ export default class extends Controller {
   static targets = [ "button", "item" ]
   static values = { url: String }
 
-  relocated({ detail: { locator, span } }) {
+  relocated({ detail: { locator, span, positions } }) {
     this.locator = locator
     this.span = span ?? 0
+    this.positions = positions ?? [ locator.locations?.position ]
     this.refresh()
   }
 
@@ -57,7 +58,8 @@ export default class extends Controller {
   }
 
   // Reflowable books: same CFI, or the saved spot lies within the page the engine reports (a page is
-  // `span` of the section, so a bookmark survives a change of font size). Page-based books: same position.
+  // `span` of the section, so a bookmark survives a change of font size). Page-based books: one of the pages on
+  // screen (two facing pages of a comic).
   onCurrentPage(saved) {
     const here = this.locator.locations ?? {}
     const there = saved.locations ?? {}
@@ -66,6 +68,6 @@ export default class extends Controller {
       if (saved.href !== this.locator.href || typeof there.progression !== "number" || typeof here.progression !== "number") return false
       return there.progression >= here.progression - EPSILON && there.progression < here.progression + this.span - EPSILON
     }
-    return Number.isInteger(here.position) && here.position === there.position
+    return Number.isInteger(there.position) && this.positions.includes(there.position)
   }
 }
