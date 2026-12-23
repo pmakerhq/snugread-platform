@@ -50,6 +50,10 @@ Rails.application.routes.draw do
         get :books, on: :member
       end
       resources :saved_filters, only: %i[ index show create update destroy ]
+      resource :stats, only: :show do
+        get :books
+        get :export
+      end
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all
     end
