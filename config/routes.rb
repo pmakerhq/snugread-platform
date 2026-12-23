@@ -38,7 +38,8 @@ Rails.application.routes.draw do
       resource :magic_link, only: :create do
         post :exchange
       end
-      get "me", to: "me#show"
+      resource :me, only: %i[ show update ], controller: "me"
+      resources :api_tokens, only: %i[ index destroy ]
       resources :books, only: %i[ index show update destroy ] do
         member do
           get :download
@@ -102,6 +103,23 @@ Rails.application.routes.draw do
       end
       resources :bulk_operations, only: %i[ show create ]
       resource :reader_settings, only: %i[ show update ]
+      namespace :admin do
+        resource :activity, only: :show
+        resources :failed_jobs, only: :destroy do
+          post :retry, on: :member
+        end
+        resource :settings, only: %i[ show update ]
+        resources :trash, only: %i[ index destroy ] do
+          post :restore, on: :member
+        end
+        resources :libraries, only: %i[ index show create update destroy ] do
+          resource :rescan, only: :create, module: :libraries
+        end
+        resources :users, only: %i[ index show create update ] do
+          resource :disablement, only: %i[ create destroy ], module: :users
+          resource :invitation, only: :create, module: :users
+        end
+      end
       match "*path", to: "errors#not_found", via: :all
     end
   end

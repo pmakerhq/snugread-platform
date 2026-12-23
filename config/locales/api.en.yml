@@ -20,6 +20,7 @@ en:
       reading_progress: Reading progress
       saved_filter: Saved filter
       series: Series
+      user: User
   api:
     errors:
       admins_only: Admins only
@@ -31,6 +32,7 @@ en:
       invalid_updated_since: updated_since must be an ISO 8601 time that is not in the future
       invalid_value: is invalid
       invalid_values: Invalid %{names}
+      mail_unavailable: This server does not send email
       malformed_json: Malformed JSON body
       missing_parameter: 'param is missing or the value is empty or invalid: %{name}'
       missing_values: 'Missing: %{names}'
@@ -42,5 +44,6 @@ en:
       record: Record
       required: is required
       too_many_suggestions: Accept at most %{max} suggestions at a time
+      unknown_failed_job: Failed job not found
       unknown_route: Route not found
       unreadable_file: The file cannot be read

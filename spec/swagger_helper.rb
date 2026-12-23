@@ -9,6 +9,12 @@ reader_settings = {
   margins: { '$ref' => '#/components/schemas/ReaderMargins' }
 }
 
+job = {
+  id: { type: :integer, format: :int64 }, kind: { type: :string, description: 'Stable name, such as `library_scan_job`. New kinds may appear.' },
+  label: { type: :string, description: 'What the job does, in the language of the account' },
+  book_id: { type: :integer, format: :int64, nullable: true }, library_id: { type: :integer, format: :int64, nullable: true, description: 'Only for a job about a whole library' },
+  subject_name: { type: :string, nullable: true, description: 'Title of the book or name of the library' }
+}
 ids = { type: :array, items: { type: :integer, format: :int64 } }
 epub_issues = { type: :array, items: { '$ref' => '#/components/schemas/EpubIssue' } }
 book_file = {
@@ -77,8 +83,28 @@ RSpec.configure do |config|
                           server_time: { type: :string, format: 'date-time' } }
           },
           User: {
-            type: :object, required: %w[ id email_address role locale ],
-            properties: { id: { type: :integer, format: :int64 }, email_address: { type: :string }, role: { type: :string, enum: User.roles.keys }, locale: { type: :string } }
+            type: :object, required: %w[ id email_address role locale automatic_locale ],
+            properties: {
+              id: { type: :integer, format: :int64 }, email_address: { type: :string }, role: { type: :string, enum: User.roles.keys },
+              locale: { type: :string, description: 'Language of the texts sent by the server' },
+              automatic_locale: { type: :boolean, description: 'True when the user never chose a language: `locale` then follows the `Accept-Language` header' }
+            }
+          },
+          AccountUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value.',
+            properties: { locale: { type: :string, enum: [ 'auto', *I18n.available_locales.map(&:to_s) ], description: '`auto` clears the choice' } }
+          },
+          ApiToken: {
+            type: :object, required: %w[ id name current created_at last_used_at revoked_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string }, current: { type: :boolean, description: 'The token of this request' },
+              created_at: { type: :string, format: 'date-time' }, last_used_at: { type: :string, format: 'date-time', nullable: true, description: 'To the minute' },
+              revoked_at: { type: :string, format: 'date-time', nullable: true, description: 'Null while the token works' }
+            }
+          },
+          ApiTokenList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ApiToken' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
           },
           SessionCreate: {
             type: :object, required: %w[ email_address password name ],
@@ -419,6 +445,145 @@ RSpec.configure do |config|
           ProgressList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Progress' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          AdminUser: {
+            type: :object, required: %w[ id email_address role disabled created_at ],
+            properties: { id: { type: :integer, format: :int64 }, email_address: { type: :string }, role: { type: :string, enum: User.roles.keys },
+                          disabled: { type: :boolean, description: 'A disabled user cannot sign in, and their tokens answer 401' },
+                          created_at: { type: :string, format: 'date-time' } }
+          },
+          AdminUserList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/AdminUser' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          AdminUserCreate: {
+            type: :object, required: %w[ email_address role ],
+            properties: { email_address: { type: :string }, role: { type: :string, enum: User.roles.keys } }
+          },
+          AdminUserUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value.',
+            properties: { role: { type: :string, enum: User.roles.keys } }
+          },
+          AdminUserInvitation: {
+            type: :object, required: %w[ user invitation_url can_send_email ],
+            properties: {
+              user: { '$ref' => '#/components/schemas/AdminUser' },
+              invitation_url: { type: :string, description: 'Single-use web link where the new user chooses a password, valid 7 days. It cannot be read again.' },
+              can_send_email: { type: :boolean, description: 'Whether the server can email the invitation (`sendUserInvitation`)' }
+            }
+          },
+          AdminLibrary: {
+            type: :object, required: %w[ id name slug kind path writable last_scanned_at book_counts created_at updated_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string }, slug: { type: :string }, kind: { type: :string, enum: Library.kinds.keys },
+              path: { type: :string, description: 'Folder on the server' }, writable: { type: :boolean, description: 'Always true for a managed library' },
+              last_scanned_at: { type: :string, format: 'date-time', nullable: true }, book_counts: { '$ref' => '#/components/schemas/LibraryBookCounts' },
+              created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' }
+            }
+          },
+          LibraryBookCounts: {
+            type: :object, required: Book.statuses.keys, description: 'Number of books by status',
+            properties: Book.statuses.keys.to_h { |status| [ status, { type: :integer } ] }
+          },
+          AdminLibraryList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/AdminLibrary' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          AdminLibraryCreate: {
+            type: :object, required: %w[ name kind ],
+            properties: {
+              name: { type: :string }, kind: { type: :string, enum: Library.kinds.keys },
+              path: { type: :string, description: 'Required for an external library: an existing folder inside the allowed roots. Ignored for a managed one.' },
+              writable: { type: :boolean, description: 'External libraries only, false by default' }
+            }
+          },
+          AdminLibraryUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value.',
+            properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
+          },
+          AdminSettings: {
+            type: :object, required: %w[ ai_identification write_corrections ai_backend public_url ],
+            properties: {
+              ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
+              ai_backend: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AiBackend' } ], description: 'Configured on the server. Null: AI identification cannot be turned on.' },
+              public_url: { type: :string, nullable: true, description: 'Public address configured on the server' }
+            }
+          },
+          AiBackend: { type: :string, enum: %w[ claude ollama ] },
+          AdminSettingsUpdate: {
+            type: :object, description: 'An omitted or null field keeps its current value.',
+            properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean } }
+          },
+          TrashEntry: {
+            type: :object, required: %w[ id title book_id library_id path cover file_size removed_at removed_by ],
+            properties: {
+              id: { type: :integer, format: :int64 }, title: { type: :string },
+              book_id: { type: :integer, format: :int64, nullable: true, description: 'Null when only the file was kept' },
+              library_id: { type: :integer, format: :int64, nullable: true },
+              path: { type: :string, description: 'Relative to the library, or the full path when `library_id` is null' },
+              cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] }, file_size: { type: :integer, format: :int64 },
+              removed_at: { type: :string, format: 'date-time' }, removed_by: { type: :string, nullable: true, description: 'Email address of the user' }
+            }
+          },
+          TrashMeta: {
+            type: :object, required: %w[ next_cursor per_page total_count total_size retention_days ],
+            properties: {
+              next_cursor: { type: :string, nullable: true, description: 'Null on the last page' }, per_page: { type: :integer },
+              total_count: { type: :integer }, total_size: { type: :integer, format: :int64, description: 'Bytes' },
+              retention_days: { type: :integer, description: 'Older entries are deleted for good' }
+            }
+          },
+          TrashList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/TrashEntry' } }, meta: { '$ref' => '#/components/schemas/TrashMeta' } }
+          },
+          TrashRestoration: {
+            type: :object, required: %w[ book_id path ],
+            properties: {
+              book_id: { type: :integer, format: :int64, nullable: true, description: 'Null when the book is created again by a scan of the library' },
+              path: { type: :string, description: 'Relative to the library. It differs from the original path when that one was taken.' }
+            }
+          },
+          Activity: {
+            type: :object, required: %w[ attention available running waiting scheduled failed finished ],
+            properties: {
+              attention: { '$ref' => '#/components/schemas/ActivityAttention' },
+              available: { type: :boolean, description: 'False when the server keeps no job queue: every list is then empty' },
+              running: { type: :array, items: { '$ref' => '#/components/schemas/RunningJob' } },
+              waiting: { type: :array, items: { '$ref' => '#/components/schemas/WaitingJobs' } },
+              scheduled: { type: :array, items: { '$ref' => '#/components/schemas/ScheduledJob' } },
+              failed: { type: :array, items: { '$ref' => '#/components/schemas/FailedJob' } },
+              finished: { type: :array, items: { '$ref' => '#/components/schemas/FinishedJob' } }
+            }
+          },
+          ActivityAttention: {
+            type: :object, required: Attention::KINDS.map(&:to_s), description: 'What waits for an admin',
+            properties: Attention::KINDS.to_h { |kind| [ kind, { type: :integer } ] }
+          },
+          QueuedJob: { type: :object, required: job.keys.map(&:to_s), properties: job },
+          WaitingJobs: {
+            type: :object, required: %w[ kind label count jobs ],
+            properties: { kind: job[:kind], label: job[:label], count: { type: :integer, description: 'All the jobs of this kind, `jobs` holds the first ones' },
+                          jobs: { type: :array, items: { '$ref' => '#/components/schemas/QueuedJob' } } }
+          },
+          RunningJob: {
+            type: :object, required: [ *job.keys.map(&:to_s), 'started_at' ],
+            properties: job.merge(started_at: { type: :string, format: 'date-time' })
+          },
+          ScheduledJob: {
+            type: :object, required: [ *job.keys.map(&:to_s), 'wait_reason', 'scheduled_at' ],
+            properties: job.merge(wait_reason: { type: :string, enum: %w[ cooling_down database_busy file_busy retrying later ] },
+                                  scheduled_at: { type: :string, format: 'date-time' })
+          },
+          FailedJob: {
+            type: :object, required: [ *job.keys.map(&:to_s), 'failure_reason', 'technical_error', 'failed_at' ],
+            properties: job.merge(failure_reason: { type: :string, enum: %w[ database_busy unreachable missing_file permission unexpected ] },
+                                  technical_error: { type: :string }, failed_at: { type: :string, format: 'date-time' })
+          },
+          FinishedJob: {
+            type: :object, required: [ *job.keys.map(&:to_s), 'finished_at', 'duration' ],
+            properties: job.merge(finished_at: { type: :string, format: 'date-time' },
+                                  duration: { type: :number, format: :double, description: 'Seconds, waiting time included' })
           },
           # Same flat shape as Book for a record and its tombstone.
           Bookmark: {

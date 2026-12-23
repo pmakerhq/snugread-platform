@@ -24,7 +24,7 @@ RSpec.describe "Admin user disablements" do
     create(:user, :admin)
     post admin_user_disablement_path(admin)
     expect(admin.reload).to be_active
-    expect(flash[:alert]).to eq(I18n.t("admin.users.disablements.create.self"))
+    expect(flash[:alert]).to eq("You cannot disable your own account")
   end
 
   it "cannot disable the last active admin" do

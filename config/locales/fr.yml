@@ -14,12 +14,12 @@ fr:
           attributes:
             base:
               last_admin: Il doit rester au moins un administrateur actif
+              own_account: Vous ne pouvez pas désactiver votre propre compte
   admin:
     users:
       disablements:
         create:
           disabled: Utilisateur désactivé
-          self: Vous ne pouvez pas désactiver votre propre compte
         destroy:
           enabled: Utilisateur réactivé
       edit:

@@ -20,6 +20,7 @@ fr:
       reading_progress: Progression de lecture
       saved_filter: Filtre enregistré
       series: Série
+      user: Utilisateur
   api:
     errors:
       admins_only: Réservé aux administrateurs
@@ -31,6 +32,7 @@ fr:
       invalid_updated_since: updated_since doit être une date ISO 8601 qui n’est pas dans le futur
       invalid_value: n’est pas valide
       invalid_values: 'Valeur invalide : %{names}'
+      mail_unavailable: Ce serveur n’envoie pas d’e-mails
       malformed_json: Corps JSON mal formé
       missing_parameter: 'paramètre absent, vide ou invalide : %{name}'
       missing_values: 'Valeur manquante : %{names}'
@@ -42,5 +44,6 @@ fr:
       record: élément
       required: est obligatoire
       too_many_suggestions: Acceptez au plus %{max} suggestions à la fois
+      unknown_failed_job: Tâche en échec introuvable
       unknown_route: Route inconnue
       unreadable_file: Le fichier ne peut pas être lu
