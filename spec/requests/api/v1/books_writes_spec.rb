@@ -56,6 +56,18 @@ RSpec.describe "API v1 book management", :backup_root, :library_roots do
         end
       end
 
+      response "200", "a subject with a comma stays whole", document: false do
+        schema "$ref" => "#/components/schemas/Book"
+        let(:payload) { { publisher: "John Murray" } }
+        before { book.tags = [ Tag.for_name("Fiction, historical") ] }
+
+        run_test! do |response|
+          expect(response.parsed_body).to include("subjects" => [ "Fiction, historical" ], "locked_fields" => [ "publisher" ])
+          patch "/api/v1/books/#{id}", params: { subjects: [ "Fiction, historical", " Romance ", "romance", "" ] }, headers: { "Authorization" => self.Authorization }, as: :json
+          expect(self.response.parsed_body["subjects"]).to contain_exactly("Fiction, historical", "Romance")
+        end
+      end
+
       response "200", "empty values clear, unlock keeps the value", document: false do
         schema "$ref" => "#/components/schemas/Book"
         let(:payload) { { authors: [], subjects: [], publisher: "", series_position: "", unlock: [ "language" ] } }
@@ -114,6 +126,16 @@ RSpec.describe "API v1 book management", :backup_root, :library_roots do
           expect(book.reload.removed_at).to be_present
           expect(Trash.entries.sole).to have_attributes(book: book, details: include("removed_by_id" => user.id))
           expect(File.read(Trash.entries.sole.backup_path)).to eq("the only copy")
+        end
+      end
+
+      response "204", "the file is already gone from the folder; synced clients still learn about it", document: false do
+        before { File.delete(book.absolute_path) }
+
+        run_test! do
+          get "/api/v1/books", params: { updated_since: 1.minute.ago.iso8601 }, headers: { "Authorization" => self.Authorization }
+          expect(response.parsed_body["data"]).to contain_exactly(include("id" => id, "deleted" => true))
+          expect(Trash.entries).to be_empty
         end
       end
 

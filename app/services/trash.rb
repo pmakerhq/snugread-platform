@@ -27,14 +27,15 @@ module Trash
   def size = entries.sum(:file_size)
 
   # Moves the book's file to the trash. A missing book has no file to keep: its row is deleted.
-  # A read-only library keeps its file (the next scan would import it again).
+  # A read-only library keeps its file (the next scan would import it again). A file that is already gone
+  # leaves the row as the next scan would, so that syncing clients learn about the removal.
   def move!(book, by: nil)
     return if book.removed_at? && all.exists?(book_id: book.id)
     return book.destroy! if book.missing?
     raise Refused, I18n.t("trash.errors.read_only") unless book.library.writable?
 
     path = book.absolute_path
-    return book.destroy! unless File.file?(path)
+    return book.update!(status: :missing, removed_at: Time.current) unless File.file?(path)
 
     backup = FileBackups.stash!(path, reason: "removed", details: { book_id: book.id, title: book.title, removed_by_id: by&.id })
     backup.update!(book: book)
