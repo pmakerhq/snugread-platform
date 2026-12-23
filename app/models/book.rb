@@ -151,6 +151,8 @@ class Book < ApplicationRecord
   # Library grids and the book page also list failed books, so a broken file shows its Failed pill.
   scope :listable, -> { where(removed_at: nil, status: %w[pending ready failed]) }
   scope :with_card_data, -> { includes(:library, :series, :authors).with_attached_cover }
+  # What a book of the API needs (api/v1/books/_book).
+  scope :with_api_data, -> { includes(:series, :tags, book_authors: :author, cover_attachment: :blob) }
   # Whitelisted keys only: the values are static SQL.
   scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }
   # Books by the user's read status: to_read, reading, read, or none (no row).
@@ -259,6 +261,24 @@ class Book < ApplicationRecord
   end
 
   def verified? = verified_at.present?
+
+  # Analyzes a problem file again. Atomic pending switch: a book that is already queued (double click,
+  # other tab) is not enqueued twice.
+  def retry_analysis
+    BookAnalysisJob.perform_later(self) if Book.problem_files.where(id: id).update_all(status: "pending", updated_at: Time.current).positive?
+  end
+
+  # Every problem file of the current scope; returns how many. Batches keep memory flat with thousands of rows.
+  def self.retry_analyses
+    count = 0
+    problem_files.in_batches(of: 1000) do |batch|
+      books = batch.to_a
+      batch.update_all(status: "pending", updated_at: Time.current)
+      ActiveJob.perform_all_later(books.map { |book| BookAnalysisJob.new(book) })
+      count += books.size
+    end
+    count
+  end
 
   # True when the file was organized elsewhere after this record was loaded.
   def moved? = Book.where(id:).where.not(relative_path:).exists?

@@ -23,22 +23,13 @@ class DuplicateGroupsController < ApplicationController
     resolved t(".kept", title: book.title.presence || book.relative_path), tab
   end
 
-  # Explicit, never automatic: keeps one book and moves the other members to the trash. Books of a
-  # read-only library stay where they are.
   def keep_only
     book = @group.books.find_by(id: params[:keep_book_id])
     return head :unprocessable_content unless book
 
     tab = list_tab
-    others = @group.books.where.not(id: book.id).includes(:library).to_a
-    @group.keep!(book, Current.user)
-    skipped = others.count do |other|
-      Trash.move!(other, by: Current.user)
-      false
-    rescue Trash::Refused, FileBackups::Error, SystemCallError
-      true
-    end
-    message = t(".trashed", title: book.title.presence || book.relative_path, count: others.size - skipped)
+    trashed, skipped = @group.keep_only!(book, Current.user).map(&:size)
+    message = t(".trashed", title: book.title.presence || book.relative_path, count: trashed)
     message = "#{message} #{t(".skipped", count: skipped)}" if skipped.positive?
     resolved message, tab, tone: skipped.positive? ? :warning : :success
   end

@@ -304,7 +304,7 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 ## API
 
 REST JSON API under `/api/v1`: book list (paginated, `updated_since` for incremental sync), download,
-cover, reading progress (Readium Locator format), upload, and metadata editing for admins. Create a token in your account settings under API
+cover, reading progress (Readium Locator format), upload, and for admins metadata editing and library care (duplicates, reviews, problem files, repairs, bulk operations). Create a token in your account settings under API
 tokens and send it as `Authorization: Bearer <token>`. Interactive OpenAPI documentation, generated from
 the specs, is served at `/api-docs`.
 

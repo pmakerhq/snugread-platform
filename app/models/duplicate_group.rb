@@ -1,6 +1,6 @@
 # Books flagged as the same file (checksum) or the same book (ISBN, or title key). Members are
 # never stored: they are looked up from match_key, so membership follows books as they come and go.
-# Resolving a group only records a decision; no book or file is ever touched.
+# Resolving a group only records a decision; no book or file is ever touched, except by keep_only!.
 # == Schema Information
 #
 # Table name: duplicate_groups
@@ -85,6 +85,19 @@ class DuplicateGroup < ApplicationRecord
 
   def keep!(book, user)
     update!(resolution: :kept, kept_book: book, resolved_by: user, resolved_at: Time.current)
+  end
+
+  # Explicit, never automatic: keeps one book and moves the other members to the trash. Books of a
+  # read-only library stay where they are. Returns the trashed and the skipped books.
+  def keep_only!(book, user)
+    others = books.where.not(id: book.id).includes(:library).to_a
+    keep!(book, user)
+    others.partition do |other|
+      Trash.move!(other, by: user)
+      true
+    rescue Trash::Refused, FileBackups::Error, SystemCallError
+      false
+    end
   end
 
   def ignore!(user)

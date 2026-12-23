@@ -75,6 +75,14 @@ module Api
           render_error :forbidden, "forbidden", message
         end
 
+        def read_only_library(message = I18n.t("books.file_restores.read_only"))
+          render_error :forbidden, "read_only_library", message
+        end
+
+        def unprocessable(message, details: nil)
+          render_error :unprocessable_content, "unprocessable", message, details: details
+        end
+
         def render_error(status, code, message, details: nil)
           render status: status, json: { error: { code: code, message: message, details: details }.compact }
         end

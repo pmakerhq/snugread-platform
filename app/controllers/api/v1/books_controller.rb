@@ -56,7 +56,7 @@ module Api
         Trash.move!(Book.listable.find(params[:id]), by: Current.user)
         head :no_content
       rescue Trash::Refused => e
-        render_error :forbidden, "read_only_library", e.message
+        read_only_library e.message
       rescue FileBackups::Error, SystemCallError => e
         render_error :unprocessable_content, "unprocessable", e.message
       end
@@ -84,7 +84,7 @@ module Api
 
       private
         def set_book
-          @book = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).find(params[:id])
+          @book = Book.with_api_data.find(params[:id])
         end
 
         def metadata_params
@@ -102,7 +102,7 @@ module Api
         end
 
         def index_scope
-          scope = Book.includes(:series, :tags, book_authors: :author, cover_attachment: :blob).order(:updated_at, :id)
+          scope = Book.with_api_data.order(:updated_at, :id)
           scope = scope.where(library_id: params[:library_id]) if params[:library_id].present?
           if params[:updated_since].present?
             scope.where(Book.arel_table[:updated_at].gt(updated_since))
