@@ -505,8 +505,14 @@
 @keyframes sr-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes sr-breathe { 50% { opacity: 0.55; } }
 
+/* ---------- Page loading bar (Turbo) ---------- */
+/* Outside @layer: Turbo injects its own unlayered rule, which would beat any layered one. */
+.turbo-progress-bar {
+  height: 3px; border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sr-btn, .sr-book__cover, .sr-series__stack > *, .sr-toggle__track::after, .sr-progress__fill, .sr-ring__fill { transition: none; }
+  .sr-btn, .sr-book__cover, .sr-series__stack > *, .sr-toggle__track::after, .sr-progress__fill, .sr-ring__fill, .turbo-progress-bar { transition: none; }
   .sr-btn:active { transform: none; }
   .sr-book:hover .sr-book__cover, .sr-book:focus-visible .sr-book__cover { transform: none; }
   .sr-series:is(:hover, :focus-visible) .sr-series__stack > :nth-child(2) { transform: rotate(2deg); }
