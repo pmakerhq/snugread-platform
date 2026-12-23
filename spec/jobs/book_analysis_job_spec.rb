@@ -304,6 +304,19 @@ RSpec.describe BookAnalysisJob, :library_roots do
         end
       end
 
+      it "looks the repaired books up online again, unless a user set their title and authors" do
+        ready = garbage_book("ready.mobi", enriched_at: 1.day.ago)
+        malformed = garbage_book("malformed.azw3", enriched_at: 1.day.ago, status: :failed, error_message: "extractors.errors.mobi_malformed")
+        retitled = garbage_book("retitled.mobi", enriched_at: 1.day.ago, title: "Mine", locked_fields: %w[title], metadata_sources: { "title" => "user" })
+        edited = garbage_book("edited.mobi", enriched_at: 1.day.ago, title: "Mine", locked_fields: %w[title authors],
+                                             metadata_sources: { "title" => "user", "authors" => "user" })
+
+        described_class.reanalyze_mobi_books
+        perform_enqueued_jobs(only: described_class)
+        [ ready, malformed, retitled ].each { expect(MetadataEnrichmentJob).to have_been_enqueued.with(_1.id) }
+        expect(MetadataEnrichmentJob).not_to have_been_enqueued.with(edited.id)
+      end
+
       it "drops a wrong language the file does not declare, and keeps what a user edited" do
         silent = garbage_book("silent.mobi")
         bytes = File.binread(silent.absolute_path)

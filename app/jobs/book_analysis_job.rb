@@ -75,6 +75,9 @@ class BookAnalysisJob < ApplicationJob
     books = Book.where(format: %w[ mobi azw3 ])
     books.where("json_extract(metadata_sources, '$.language') = 'file'")
          .update_all("language = NULL, metadata_sources = json_remove(metadata_sources, '$.language')")
+    # Without a title or an author, the online lookup asked no provider: it runs again, unless a user set both.
+    books.where("json_extract(metadata_sources, '$.title') IS NOT 'user' OR json_extract(metadata_sources, '$.authors') IS NOT 'user'")
+         .update_all(enriched_at: nil)
     # Ready books stay ready, so they can be opened while they wait.
     books.ready.where(removed_at: nil).in_batches(of: 500) { |batch| ActiveJob.perform_all_later(batch.map { new(_1) }) }
     books.problem_files.where(error_message: "extractors.errors.mobi_malformed").in_batches(of: 500) do |batch|
