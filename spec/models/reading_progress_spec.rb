@@ -47,6 +47,28 @@ RSpec.describe ReadingProgress do
     expect([ {}, "text", [ 1 ], nil, { "title" => "x" } ].map { |value| build(:reading_progress, locator: value).valid? }).to all(be false)
   end
 
+  it "accepts null and unknown locator fields" do
+    progress.locator = { "href" => "a", "type" => nil, "text" => nil, "extra" => 1,
+                         "locations" => { "progression" => 0, "totalProgression" => 0.5, "position" => 3, "fragments" => [ "page=3" ], "cfi" => nil, "other" => [] } }
+    expect(progress).to be_valid
+  end
+
+  {
+    "href" => { "href" => 1 }, "type" => { "type" => [] }, "title" => { "title" => {} },
+    "locations" => { "locations" => "str" }, "text" => { "text" => [ "a" ] }, "text.highlight" => { "text" => { "highlight" => 1 } },
+    "locations.progression" => { "locations" => { "progression" => "0.1" } },
+    "locations.totalProgression" => { "locations" => { "totalProgression" => "abc" } },
+    "locations.position" => { "locations" => { "position" => 3.5 } },
+    "locations.fragments" => { "locations" => { "fragments" => [ "page=3", 3 ] } },
+    "locations.cfi" => { "locations" => { "cfi" => true } }
+  }.each do |field, wrong|
+    it "rejects a locator whose #{field} has the wrong type" do
+      progress.locator = { "href" => "a" }.merge(wrong)
+      progress.validate
+      expect(progress.errors.details[:locator]).to eq([ { error: :wrong_type, field: field } ])
+    end
+  end
+
   it "rejects a locator over 10 KB" do
     progress.locator = { "href" => "a.xhtml", "title" => "x" * 11.kilobytes }
     expect(progress).not_to be_valid

@@ -9,6 +9,7 @@ en:
               missing_position: must have an href or locations
               not_an_object: must be an object
               too_large: is too large (10 KB maximum)
+              wrong_type: has a value of the wrong type in %{field}
   reading_progress:
     continue: Continue reading (%{percent}%)
     continued_from: Continued from %{device}
