@@ -105,7 +105,7 @@ Readium Locator, stored as-is in `reading_progresses.locator`, `bookmarks.locato
 
 Rules:
 
-- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB. Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
+- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB. For progress and bookmarks, the server also rejects a key listed above whose value has another type (null is accepted). Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
 - `totalProgression` is always written. It is the cross-device and cross-version fallback.
 - `position` is a convenience for display ("page 57"). It is not comparable across engines: foliate-js counts 1500-byte locations of section text, Readium counts 1024-byte positions of the archive. Never compare it between clients.
 - `cfi` is a full EPUB CFI as produced by foliate-js (`view.getCFI(index, range)`), including the spine step. Native clients ignore it. Readium has no CFI resolver in its navigators, so keeping it in a separate key costs nothing.

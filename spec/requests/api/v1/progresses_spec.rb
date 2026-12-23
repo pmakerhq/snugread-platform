@@ -101,6 +101,16 @@ RSpec.describe "API v1 reading progress" do
         run_test!
       end
 
+      response "422", "locator field of the wrong type", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:payload) { { locator: { href: "a", locations: { position: "3" } }, percentage: 0.1 } }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "message")).to include("locations.position")
+          expect(user.reading_progresses).to be_none
+        end
+      end
+
       response "429", "rate limited (120 writes per minute)" do
         schema "$ref" => "#/components/schemas/ApiError"
         before { allow(Api::V1::ProgressesController.cache_store).to receive(:increment).and_return(121) }

@@ -9,6 +9,7 @@ fr:
               missing_position: doit contenir un href ou des locations
               not_an_object: doit être un objet
               too_large: est trop volumineux (10 Ko maximum)
+              wrong_type: contient une valeur du mauvais type dans %{field}
   bookmarks:
     button:
       add: Ajouter cette page aux signets
