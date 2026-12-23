@@ -124,7 +124,8 @@ RSpec.describe "API v1 reading progress" do
     get "List the current user's progress changed since a date" do
       operationId "listProgresses"
       tags "Progress"
-      description "Ordered by `updated_at, id`. Store `meta.server_time` of the first page as the next `updated_since`."
+      description "Ordered by `updated_at, id`. Store `meta.server_time` of the first page as the next `updated_since`. " \
+                  "A progress only goes away with its book, so it has no tombstone: drop it with the tombstone of the book in `listBooks`."
       produces "application/json"
       security [ { bearer: [] } ]
       parameter name: :updated_since, in: :query, schema: { type: :string, format: "date-time" }, required: false
