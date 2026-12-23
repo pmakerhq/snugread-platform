@@ -7,9 +7,7 @@ module Libraries
       library = Library.find(params[:library_id])
       return head :forbidden unless library.writable?
 
-      books = EpubRepair.unrepaired_books(library)
-      ActiveJob.perform_all_later(books.map { |book| EpubRepairJob.new(book, Current.user) })
-      redirect_to library_path(library.slug), notice: t(".queued", count: books.size)
+      redirect_to library_path(library.slug), notice: t(".queued", count: EpubRepair.enqueue_all(library, Current.user))
     end
   end
 end

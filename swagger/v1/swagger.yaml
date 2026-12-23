@@ -916,6 +916,96 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/bulk_operations":
+    post:
+      summary: Start an operation on several books
+      operationId: startBulkOperation
+      tags:
+      - Bulk operations
+      description: |
+        Runs in the background, book by book: read the operation again until its `status` is `completed` or `failed`. Every operation but `add_to_collection` is for admins.
+        `identify` asks the AI and puts its answers in the review queue. `remove_from_library` moves files to the trash, except in a read-only library. Rate limited to 20 per minute.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '202':
+          description: the pending operation
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BulkOperation"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: someone else's collection
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown operation, missing field, no book or more than 100
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (20 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BulkOperationCreate"
+        required: true
+  "/api/v1/bulk_operations/{id}":
+    get:
+      summary: Follow a bulk operation
+      operationId: getBulkOperation
+      tags:
+      - Bulk operations
+      description: The user's own operations, kept for 30 days.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the operation
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BulkOperation"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or another user's
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/collections":
     get:
       summary: List the current user's collections changed since a date
@@ -1145,6 +1235,293 @@ paths:
                 "$ref": "#/components/schemas/ApiError"
         '404':
           description: unknown collection, or book not in it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/duplicate_groups":
+    get:
+      summary: List duplicates
+      operationId: listDuplicateGroups
+      tags:
+      - Duplicates
+      description: Admins only. Last changed first.
+      security:
+      - bearer: []
+      parameters:
+      - name: resolution
+        in: query
+        schema:
+          type: string
+          enum:
+          - open
+          - resolved
+        required: false
+        description: Default open; resolved means kept or ignored
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default and maximum 50
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of groups with their books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DuplicateGroupList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/duplicate_groups/{id}":
+    get:
+      summary: Read a duplicate group
+      operationId: getDuplicateGroup
+      tags:
+      - Duplicates
+      description: Admins only.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the group
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DuplicateGroup"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/duplicate_groups/{id}/keep":
+    patch:
+      summary: Mark one book as the one to keep
+      operationId: keepDuplicateGroupBook
+      tags:
+      - Duplicates
+      description: Admins only. Records the decision; no book or file is touched.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the resolved group
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DuplicateGroup"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the book is not in the group
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/DuplicateGroupKeep"
+        required: true
+  "/api/v1/duplicate_groups/{id}/keep_only":
+    patch:
+      summary: Keep one book and move the others to the trash
+      operationId: keepOnlyDuplicateGroupBook
+      tags:
+      - Duplicates
+      description: |
+        Admins only. Every other book of the group goes to the trash, except in a read-only library, where it stays in place. Ask for a confirmation first.
+        The group may no longer exist afterwards.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: what was moved and what stayed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DuplicateGroupKeepOnlyResult"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the book is not in the group; nothing is moved
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/DuplicateGroupKeep"
+        required: true
+  "/api/v1/duplicate_groups/{id}/ignore":
+    patch:
+      summary: Mark a group as not duplicates
+      operationId: ignoreDuplicateGroup
+      tags:
+      - Duplicates
+      description: Admins only.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the resolved group
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DuplicateGroup"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/duplicate_groups/{id}/reopen":
+    patch:
+      summary: Reopen a resolved group
+      operationId: reopenDuplicateGroup
+      tags:
+      - Duplicates
+      description: Admins only. Books already in the trash stay there.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the open group
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DuplicateGroup"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
           content:
             application/json:
               schema:
@@ -1500,6 +1877,156 @@ paths:
                 "$ref": "#/components/schemas/User"
         '401':
           description: missing, malformed, unknown or revoked token, or disabled user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/problem_files":
+    get:
+      summary: List files that could not be read
+      operationId: listProblemFiles
+      tags:
+      - Problem files
+      description: Admins only. Last failed first.
+      security:
+      - bearer: []
+      parameters:
+      - name: library_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of problem files
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ProblemFileList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/problem_files/{id}/retry":
+    post:
+      summary: Read a file again
+      operationId: retryProblemFile
+      tags:
+      - Problem files
+      description: 'Admins only. The book is `pending` until its file is read: read
+        it again until its `status` is `ready` or `failed`. A book already queued
+        is not queued twice.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '202':
+          description: the queued book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Book"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/problem_files/retry_all":
+    post:
+      summary: Read every problem file again
+      operationId: retryAllProblemFiles
+      tags:
+      - Problem files
+      description: Admins only. The problem files list empties at once; files that
+        fail again come back to it. Rate limited to 5 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: library_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      responses:
+        '202':
+          description: queued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/QueuedCount"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (5 per minute)
           content:
             application/json:
               schema:
@@ -2091,6 +2618,665 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/epub_diagnosis":
+    get:
+      summary: Check an EPUB
+      operationId: getEpubDiagnosis
+      tags:
+      - Repairs
+      description: Admins only. Reads the file and changes nothing.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: what is wrong with the file, if anything
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EpubDiagnosis"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book, or not an EPUB
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the file cannot be read
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/epub_repairs":
+    post:
+      summary: Repair an EPUB
+      operationId: startEpubRepair
+      tags:
+      - Repairs
+      description: |
+        Admins only. The original is backed up first and replaced only once the new file can be read. Read the repair again until its `status` is no longer `pending`.
+        A read-only library is a 403 `read_only_library`. Rate limited to 10 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '202':
+          description: the pending repair
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EpubRepair"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book, or not an EPUB
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (10 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/libraries/{id}/epub_repairs":
+    post:
+      summary: Repair every EPUB of a library
+      operationId: startLibraryEpubRepairs
+      tags:
+      - Repairs
+      description: Admins only. Books already repaired and unchanged since are skipped.
+        Each book gets its own repair, listed once it starts. Rate limited to 10 per
+        minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '202':
+          description: queued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/QueuedCount"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown library
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (10 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/epub_repairs":
+    get:
+      summary: List EPUB repairs
+      operationId: listEpubRepairs
+      tags:
+      - Repairs
+      description: Admins only. Newest first.
+      security:
+      - bearer: []
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - pending
+          - repaired
+          - nothing_to_fix
+          - skipped_read_only
+          - failed
+        required: false
+      - name: library_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of repairs
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EpubRepairList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/epub_repairs/{id}":
+    get:
+      summary: Read an EPUB repair
+      operationId: getEpubRepair
+      tags:
+      - Repairs
+      description: Admins only.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the repair
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/EpubRepair"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/pdf_repair":
+    get:
+      summary: Read the state of a PDF repair
+      operationId: getPdfRepair
+      tags:
+      - Repairs
+      description: Admins only.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the state
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PdfRepair"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Repair a damaged PDF
+      operationId: startPdfRepair
+      tags:
+      - Repairs
+      description: |
+        Admins only, for a book whose file is damaged. The original is backed up first and replaced only once the new file can be read.
+        Read the state until `running` is false: `repairable` is then false after a success, whose file is read again, and still true after a failure.
+        A read-only library is a 403 `read_only_library`. Rate limited to 10 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '202':
+          description: queued
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/PdfRepair"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: not a damaged PDF
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (10 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/file_backups":
+    get:
+      summary: List the earlier versions of a book file
+      operationId: listFileBackups
+      tags:
+      - Repairs
+      description: Admins only. Copies made before SnugRead wrote metadata into the
+        file, newest first.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of backups
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/FileBackupList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/file_restores":
+    post:
+      summary: Restore an earlier version of a book file
+      operationId: restoreFileBackup
+      tags:
+      - Repairs
+      description: |
+        Admins only. The current file is backed up first. The restored file's own metadata is then read again in the background and reaches clients on their next sync.
+        A read-only library is a 403 `read_only_library`. Rate limited to 10 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the book, its file restored
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Book"
+        '400':
+          description: no file_backup_id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or a backup of another book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the backup or the book file is missing
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (10 per minute)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/FileRestoreCreate"
+        required: true
+  "/api/v1/reviews":
+    get:
+      summary: List suggestions to review
+      operationId: listReviews
+      tags:
+      - Reviews
+      description: Admins only. AI suggestions no catalogue confirmed, beside the
+        current metadata of their book.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of suggestions
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReviewList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/reviews/{id}/accept":
+    patch:
+      summary: Accept a suggestion
+      operationId: acceptReview
+      tags:
+      - Reviews
+      description: 'Admins only. The values become an edit by the admin: locked, written
+        into the file, and the file is organized.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the updated book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Book"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: no suggestion waits for this book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the values cannot be saved; edit the book instead
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/reviews/{id}/reject":
+    patch:
+      summary: Reject a suggestion
+      operationId: rejectReview
+      tags:
+      - Reviews
+      description: Admins only. Values the AI had already set on its own are cleared
+        too; the title goes back to the file name.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Book"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: no suggestion waits for this book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/reviews/accept_all":
+    patch:
+      summary: Accept several suggestions
+      operationId: acceptAllReviews
+      tags:
+      - Reviews
+      description: 'Admins only. Only the listed books, 100 at most: send those the
+        user has seen. Books without a suggestion are ignored.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: what was accepted and what was refused
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReviewAcceptAllResult"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '400':
+          description: no book_ids
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: more than 100 books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ReviewAcceptAll"
+        required: true
   "/api/v1/saved_filters":
     get:
       summary: List saved filters
@@ -3161,6 +4347,581 @@ components:
           type: string
         book:
           "$ref": "#/components/schemas/Book"
+    DuplicateGroup:
+      type: object
+      required:
+      - id
+      - kind
+      - resolution
+      - kept_book_id
+      - resolved_at
+      - updated_at
+      - books
+      properties:
+        id:
+          type: integer
+          format: int64
+        kind:
+          type: string
+          enum:
+          - same_file
+          - same_book
+          description: Identical files, or the same ISBN or title
+        resolution:
+          type: string
+          enum:
+          - open
+          - kept
+          - ignored
+        kept_book_id:
+          type: integer
+          format: int64
+          nullable: true
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+        books:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookFile"
+    BookFile:
+      type: object
+      required:
+      - book
+      - relative_path
+      - writable
+      properties:
+        book:
+          "$ref": "#/components/schemas/Book"
+        relative_path:
+          type: string
+          description: Path of the file in its library
+        writable:
+          type: boolean
+          description: False in a read-only library, whose files are never changed,
+            moved or removed
+    DuplicateGroupList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/DuplicateGroup"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    DuplicateGroupKeep:
+      type: object
+      required:
+      - book_id
+      properties:
+        book_id:
+          type: integer
+          format: int64
+          description: A book of the group
+    DuplicateGroupKeepOnlyResult:
+      type: object
+      required:
+      - kept_book_id
+      - trashed_book_ids
+      - skipped_book_ids
+      properties:
+        kept_book_id:
+          type: integer
+          format: int64
+        trashed_book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        skipped_book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: 'Left in place: their library is read-only, or their file could
+            not be moved'
+    Review:
+      type: object
+      required:
+      - id
+      - book
+      - relative_path
+      - writable
+      - new_path
+      - suggestion
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: The id of the book
+        book:
+          "$ref": "#/components/schemas/Book"
+        relative_path:
+          type: string
+          description: Path of the file in its library
+        writable:
+          type: boolean
+          description: False in a read-only library, whose files are never changed,
+            moved or removed
+        new_path:
+          type: string
+          nullable: true
+          description: Where the file moves once accepted; null when it stays in place
+        suggestion:
+          "$ref": "#/components/schemas/ReviewSuggestion"
+    ReviewSuggestion:
+      type: object
+      description: A null or empty field suggests nothing.
+      required:
+      - title
+      - authors
+      - series
+      - series_position
+      - language
+      - isbn
+      - publisher
+      - confidence
+      - confirmed_by
+      properties:
+        title:
+          type: string
+          nullable: true
+        authors:
+          type: array
+          items:
+            type: string
+        series:
+          type: string
+          nullable: true
+        series_position:
+          type: number
+          format: double
+          nullable: true
+        language:
+          type: string
+          nullable: true
+        isbn:
+          type: string
+          nullable: true
+        publisher:
+          type: string
+          nullable: true
+        confidence:
+          type: string
+          enum:
+          - high
+          - medium
+          - low
+        confirmed_by:
+          type: string
+          nullable: true
+          description: The catalogue that confirmed it, such as `open_library`
+    ReviewList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Review"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    ReviewAcceptAll:
+      type: object
+      required:
+      - book_ids
+      properties:
+        book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          maxItems: 100
+    ReviewAcceptAllResult:
+      type: object
+      required:
+      - accepted_book_ids
+      - refused_book_ids
+      properties:
+        accepted_book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+        refused_book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: 'Still in the queue: their values could not be saved'
+    ProblemFile:
+      type: object
+      required:
+      - id
+      - book
+      - relative_path
+      - writable
+      - reason
+      - detail
+      - repairable
+      - analyzed_at
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: The id of the book
+        book:
+          "$ref": "#/components/schemas/Book"
+        relative_path:
+          type: string
+          description: Path of the file in its library
+        writable:
+          type: boolean
+          description: False in a read-only library, whose files are never changed,
+            moved or removed
+        reason:
+          type: string
+          nullable: true
+        detail:
+          type: string
+          nullable: true
+          description: Technical detail, when the reason is a generic one
+        repairable:
+          type: boolean
+          description: A damaged PDF that can be repaired
+        analyzed_at:
+          type: string
+          format: date-time
+          nullable: true
+    ProblemFileList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ProblemFile"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    QueuedCount:
+      type: object
+      required:
+      - queued_count
+      properties:
+        queued_count:
+          type: integer
+    EpubIssue:
+      type: object
+      required:
+      - code
+      - entry
+      - detail
+      properties:
+        code:
+          type: string
+          enum:
+          - encoding_declaration
+          - broken_toc_link
+          - missing_language
+        entry:
+          type: string
+          description: File inside the EPUB
+        detail:
+          type: string
+    EpubDiagnosis:
+      type: object
+      required:
+      - book_id
+      - issues
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        issues:
+          type: array
+          items:
+            "$ref": "#/components/schemas/EpubIssue"
+    EpubRepair:
+      type: object
+      required:
+      - id
+      - book_id
+      - book_title
+      - status
+      - error
+      - issues
+      - fixes
+      - remaining
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        book_id:
+          type: integer
+          format: int64
+        book_title:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum:
+          - pending
+          - repaired
+          - nothing_to_fix
+          - skipped_read_only
+          - failed
+        error:
+          type: string
+          nullable: true
+          description: Why it failed; the original file is untouched
+        issues:
+          type: array
+          items:
+            "$ref": "#/components/schemas/EpubIssue"
+        fixes:
+          type: array
+          items:
+            "$ref": "#/components/schemas/EpubIssue"
+        remaining:
+          type: array
+          items:
+            "$ref": "#/components/schemas/EpubIssue"
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    EpubRepairList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/EpubRepair"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    PdfRepair:
+      type: object
+      required:
+      - book_id
+      - running
+      - repairable
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        running:
+          type: boolean
+          description: Queued or being repaired
+        repairable:
+          type: boolean
+          description: The file is still damaged and can be repaired
+    FileBackup:
+      type: object
+      required:
+      - id
+      - file_size
+      - changes
+      - restored_at
+      - created_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        file_size:
+          type: integer
+          format: int64
+        changes:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FileBackupChange"
+          description: What was written into the file after this copy was made
+        restored_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    FileBackupChange:
+      type: object
+      required:
+      - field
+      - old_value
+      - new_value
+      properties:
+        field:
+          type: string
+          enum:
+          - title
+          - authors
+          - series
+          - series_position
+          - language
+          - publisher
+          - published_on
+          - isbn
+          - description
+          - tags
+        old_value:
+          type: string
+          nullable: true
+        new_value:
+          type: string
+          nullable: true
+    FileBackupList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FileBackup"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    FileRestoreCreate:
+      type: object
+      required:
+      - file_backup_id
+      properties:
+        file_backup_id:
+          type: integer
+          format: int64
+    BulkOperationType:
+      type: string
+      enum:
+      - set_series
+      - set_authors
+      - add_author
+      - set_language
+      - add_tags
+      - remove_tags
+      - identify
+      - add_to_collection
+      - remove_from_library
+    BulkOperationCreate:
+      type: object
+      required:
+      - operation
+      - book_ids
+      description: Each operation needs its own fields, and ignores the others. An
+        empty string or list clears the field on every book.
+      properties:
+        operation:
+          "$ref": "#/components/schemas/BulkOperationType"
+        book_ids:
+          type: array
+          items:
+            type: integer
+            format: int64
+          maxItems: 100
+          description: Unknown books are ignored
+        series_name:
+          type: string
+          nullable: true
+          description: For `set_series`
+        number:
+          type: boolean
+          nullable: true
+          description: 'For `set_series`: also number the books, in the order of `book_ids`'
+        authors:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: For `set_authors` and `add_author`
+        language:
+          type: string
+          nullable: true
+          description: 'For `set_language`: ISO 639-1 code'
+        tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: For `add_tags` and `remove_tags`
+        collection_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: 'For `add_to_collection`: one of the user''s own collections'
+    BulkOperation:
+      type: object
+      required:
+      - id
+      - operation
+      - status
+      - book_count
+      - succeeded_count
+      - failed_count
+      - failures
+      - finished_at
+      - created_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        operation:
+          "$ref": "#/components/schemas/BulkOperationType"
+        status:
+          type: string
+          enum:
+          - pending
+          - running
+          - completed
+          - failed
+        book_count:
+          type: integer
+        succeeded_count:
+          type: integer
+        failed_count:
+          type: integer
+        failures:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BulkOperationFailure"
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+    BulkOperationFailure:
+      type: object
+      required:
+      - book_id
+      - title
+      - error
+      properties:
+        book_id:
+          type: integer
+          format: int64
+          nullable: true
+        title:
+          type: string
+          nullable: true
+        error:
+          type: string
     BookList:
       type: object
       required:

@@ -272,6 +272,24 @@ class Book < ApplicationRecord
 
   def verified? = verified_at.present?
 
+  # Analyzes a problem file again. Atomic pending switch: a book that is already queued (double click,
+  # other tab) is not enqueued twice.
+  def retry_analysis
+    BookAnalysisJob.perform_later(self) if Book.problem_files.where(id: id).update_all(status: "pending", updated_at: Time.current).positive?
+  end
+
+  # Every problem file of the current scope; returns how many. Batches keep memory flat with thousands of rows.
+  def self.retry_analyses
+    count = 0
+    problem_files.in_batches(of: 1000) do |batch|
+      books = batch.to_a
+      batch.update_all(status: "pending", updated_at: Time.current)
+      ActiveJob.perform_all_later(books.map { |book| BookAnalysisJob.new(book) })
+      count += books.size
+    end
+    count
+  end
+
   # True when the file was organized elsewhere after this record was loaded.
   def moved? = Book.where(id:).where.not(relative_path:).exists?
 

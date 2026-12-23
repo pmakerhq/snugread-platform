@@ -7,8 +7,12 @@ en:
       author: Author
       book: Book
       bookmark: Bookmark
+      bulk_operation: Bulk operation
       collection: Collection
       collection_book: Book of the collection
+      duplicate_group: Duplicate group
+      epub_repair: EPUB repair
+      file_backup: File backup
       library: Library
       read_status: Read status
       reading_list: Reading list
@@ -29,8 +33,14 @@ en:
       invalid_values: Invalid %{names}
       malformed_json: Malformed JSON body
       missing_parameter: 'param is missing or the value is empty or invalid: %{name}'
+      missing_values: 'Missing: %{names}'
       no_cover: Book has no cover
+      not_a_damaged_pdf: This book is not a damaged PDF
       not_found: "%{model} not found"
+      not_in_group: This book is not in the group
       rate_limited: Too many requests
       record: Record
+      required: is required
+      too_many_suggestions: Accept at most %{max} suggestions at a time
       unknown_route: Route not found
+      unreadable_file: The file cannot be read

@@ -47,6 +47,11 @@ Rails.application.routes.draw do
         get :filter, on: :collection
         resource :cover, only: %i[ update destroy ], controller: "book_covers"
         resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
+        resource :epub_diagnosis, only: :show
+        resources :epub_repairs, only: :create
+        resource :pdf_repair, only: %i[ show create ]
+        resources :file_backups, only: :index
+        resources :file_restores, only: :create
         resource :progress, only: %i[ show update ]
         resource :read_status, only: %i[ show update destroy ]
       end
@@ -62,6 +67,7 @@ Rails.application.routes.draw do
       end
       resources :libraries, only: :index do
         resources :uploads, only: :create
+        resources :epub_repairs, only: :create, controller: "library_epub_repairs"
       end
       resources :series, :authors, only: %i[ index show ] do
         get :books, on: :member
@@ -74,6 +80,27 @@ Rails.application.routes.draw do
         get :books
         get :export
       end
+      resources :epub_repairs, only: %i[ index show ]
+      resources :duplicate_groups, only: %i[ index show ] do
+        member do
+          patch :keep
+          patch :keep_only
+          patch :ignore
+          patch :reopen
+        end
+      end
+      resources :reviews, only: :index do
+        member do
+          patch :accept
+          patch :reject
+        end
+        patch :accept_all, on: :collection
+      end
+      resources :problem_files, only: :index do
+        post :retry, on: :member
+        post :retry_all, on: :collection
+      end
+      resources :bulk_operations, only: %i[ show create ]
       resource :reader_settings, only: %i[ show update ]
       match "*path", to: "errors#not_found", via: :all
     end

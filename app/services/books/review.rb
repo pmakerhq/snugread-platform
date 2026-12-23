@@ -38,6 +38,18 @@ module Books
       BookVerificationJob.perform_later(book)
     end
 
+    # Where the file goes once the suggestion is accepted; nil when its library is read-only and the file stays put.
+    def new_path(book)
+      return unless book.organizable?
+
+      suggestion = book.ai_suggestion
+      attributes = book.layout_attributes
+      BookLayout.relative_path(**attributes, title: suggestion["title"].presence || attributes[:title],
+                                             author: Array(suggestion["authors"]).first || attributes[:author],
+                                             series: suggestion["series"].presence || attributes[:series],
+                                             series_position: suggestion["series_position"].presence || attributes[:series_position])
+    end
+
     # The edit form with the suggested values in place of the current ones; the form itself.
     def prefill(form, suggestion)
       return false if suggestion.blank?

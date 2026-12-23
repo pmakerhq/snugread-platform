@@ -49,7 +49,7 @@ module Api
           set_book
           render :show
         else
-          render_error :unprocessable_content, "unprocessable", form.errors.full_messages.to_sentence, details: form.errors.to_hash
+          unprocessable form.errors.full_messages.to_sentence, details: form.errors.to_hash
         end
       end
 
@@ -58,9 +58,9 @@ module Api
         Trash.move!(Book.listable.find(params[:id]), by: Current.user)
         head :no_content
       rescue Trash::Refused => e
-        render_error :forbidden, "read_only_library", e.message
+        read_only_library e.message
       rescue FileBackups::Error, SystemCallError => e
-        render_error :unprocessable_content, "unprocessable", e.message
+        unprocessable e.message
       end
 
       def download
@@ -78,7 +78,7 @@ module Api
         target = case params[:size].presence || "full"
         when "full" then @book.cover
         when "thumb" then @book.cover.variant(:thumb)
-        else return render_error :unprocessable_content, "unprocessable", I18n.t("api.errors.invalid_size")
+        else return unprocessable I18n.t("api.errors.invalid_size")
         end
         expires_in 1.day
         redirect_to rails_storage_proxy_url(target), allow_other_host: true

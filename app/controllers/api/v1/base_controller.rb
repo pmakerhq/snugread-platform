@@ -87,14 +87,21 @@ module Api
           render_error :forbidden, "forbidden", message
         end
 
+        def read_only_library(message = I18n.t("books.file_restores.read_only"))
+          render_error :forbidden, "read_only_library", message
+        end
+
+        def unprocessable(message, details: nil)
+          render_error :unprocessable_content, "unprocessable", message, details: details
+        end
+
         def render_error(status, code, message, details: nil)
           render status: status, json: { error: { code: code, message: message, details: details }.compact }
         end
 
         # Refused request values, by name, in the format of validation errors.
         def render_invalid(keys)
-          render_error :unprocessable_content, "unprocessable", I18n.t("api.errors.invalid_values", names: keys.to_sentence),
-            details: keys.index_with { [ I18n.t("api.errors.invalid_value") ] }
+          unprocessable I18n.t("api.errors.invalid_values", names: keys.to_sentence), details: keys.index_with { [ I18n.t("api.errors.invalid_value") ] }
         end
 
         # A Readium Locator is free-form JSON: the models check its shape.

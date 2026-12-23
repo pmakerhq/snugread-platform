@@ -30,6 +30,10 @@ class BulkOperation < ApplicationRecord
   ACTIONS = %w[ set_series set_authors add_author set_language add_tags remove_tags identify add_to_collection remove_from_library ].freeze
   # Every action but filing books into one's own collections changes the shared library.
   ADMIN_ACTIONS = (ACTIONS - %w[ add_to_collection ]).freeze
+  # Request fields each action reads; anything else is dropped.
+  PARAMS = { "set_series" => %w[ series_name number ], "set_authors" => %w[ authors ], "add_author" => %w[ authors ],
+             "set_language" => %w[ language ], "add_tags" => %w[ tags ], "remove_tags" => %w[ tags ],
+             "identify" => [], "add_to_collection" => %w[ collection_id ], "remove_from_library" => [] }.freeze
   MAX_BOOKS = 100
   RETENTION = 30.days
 
@@ -42,6 +46,16 @@ class BulkOperation < ApplicationRecord
   validate :admin_only_actions_by_admins, on: :create
 
   scope :expired, -> { where(created_at: ...RETENTION.ago) }
+
+  # A new operation from the fields of a request, without the books that do not exist.
+  def self.build_for(user, action, attributes)
+    # Someone else's collection looks missing, as everywhere else.
+    user.collections.find(attributes["collection_id"]) if action == "add_to_collection"
+
+    ids = Array(attributes["book_ids"]).map(&:to_i).uniq
+    user.bulk_operations.new(action:, params: attributes.slice(*PARAMS.fetch(action, [])),
+                             book_ids: ids.size > MAX_BOOKS ? ids : ids & Book.where(id: ids).ids)
+  end
 
   def admin_action? = action.in?(ADMIN_ACTIONS)
 
