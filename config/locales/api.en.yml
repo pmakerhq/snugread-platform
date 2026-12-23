@@ -18,6 +18,7 @@ en:
       series: Series
   api:
     errors:
+      admins_only: Admins only
       file_unavailable: File not available
       forbidden: Forbidden
       invalid_cursor: Invalid cursor

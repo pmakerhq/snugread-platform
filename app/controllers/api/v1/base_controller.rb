@@ -78,6 +78,11 @@ module Api
           render_error :unauthorized, code, message
         end
 
+        # Same rule as the web, where members get a 403 for the actions of admins.
+        def require_admin
+          forbidden I18n.t("api.errors.admins_only") unless Current.user.admin?
+        end
+
         def forbidden(message = I18n.t("api.errors.forbidden"))
           render_error :forbidden, "forbidden", message
         end

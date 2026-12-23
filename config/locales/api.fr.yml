@@ -18,6 +18,7 @@ fr:
       series: Série
   api:
     errors:
+      admins_only: Réservé aux administrateurs
       file_unavailable: Fichier indisponible
       forbidden: Accès refusé
       invalid_cursor: Curseur invalide

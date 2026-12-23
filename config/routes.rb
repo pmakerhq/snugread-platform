@@ -39,12 +39,14 @@ Rails.application.routes.draw do
         post :exchange
       end
       get "me", to: "me#show"
-      resources :books, only: %i[ index show ] do
+      resources :books, only: %i[ index show update destroy ] do
         member do
           get :download
           get :cover
         end
         get :filter, on: :collection
+        resource :cover, only: %i[ update destroy ], controller: "book_covers"
+        resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
         resource :progress, only: %i[ show update ]
         resource :read_status, only: %i[ show update destroy ]
       end
@@ -58,7 +60,9 @@ Rails.application.routes.draw do
       resources :reading_lists, only: %i[ index create update destroy ] do
         resources :books, only: %i[ update destroy ], param: :book_id, controller: "reading_list_books"
       end
-      resources :libraries, only: :index
+      resources :libraries, only: :index do
+        resources :uploads, only: :create
+      end
       resources :series, :authors, only: %i[ index show ] do
         get :books, on: :member
       end

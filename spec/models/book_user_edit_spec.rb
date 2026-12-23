@@ -79,6 +79,22 @@ RSpec.describe Book, "#assign_metadata as user", :library_roots do # rubocop:dis
       edit(series_name: "")
       expect(book).to have_attributes(series: nil, series_position: nil)
     end
+
+    it "marks the book as changed when a tag is removed, even with tags already locked" do
+      edit(tag_list: "Sea, Ships")
+      book.update_columns(updated_at: 1.hour.ago)
+
+      edit(tag_list: "Sea")
+      expect(book.reload.updated_at).to be_within(1.minute).of(Time.current)
+    end
+
+    it "keeps a tag that contains a comma when the tag field was not edited", :aggregate_failures do
+      book.tags = [ Tag.for_name("Fiction, historical") ]
+
+      edit(publisher: "Penguin", tag_list: form_class.new(book).tag_list)
+      expect(book.tags.map(&:name)).to eq([ "Fiction, historical" ])
+      expect(book.locked_fields).to eq([ "publisher" ])
+    end
   end
 
   describe "validations" do
