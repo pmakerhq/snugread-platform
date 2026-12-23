@@ -177,6 +177,7 @@ ignore_unused:
   - "users.roles.*"
   - "uploads.results.*"
   - "reader.comic.errors.*"
+  - "koreader.errors.*"
   - "activerecord.*"
   - "annotations.colors.*"
   - "activemodel.*"

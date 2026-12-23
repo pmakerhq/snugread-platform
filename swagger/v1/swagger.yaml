@@ -2743,6 +2743,70 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/koreader":
+    get:
+      summary: KOReader sync of the current user
+      operationId: getKoreaderSync
+      tags:
+      - KOReader
+      description: 'What to type in KOReader, whose stock progress sync plugin talks
+        to `server_address`, and the last time a device did. Positions sent by KOReader
+        for a book of the library are ordinary progress: see `listProgresses`.'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the state of the sync
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/KoreaderSync"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Create the KOReader password
+      operationId: createKoreaderPassword
+      tags:
+      - KOReader
+      description: 'Turns the sync on. The generated password is in this answer only,
+        and replaces the previous one: devices have to sign in again. It opens nothing
+        but the sync.'
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: the password, and the state of the sync
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/KoreaderPassword"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    delete:
+      summary: Turn KOReader sync off
+      operationId: deleteKoreaderPassword
+      tags:
+      - KOReader
+      description: Revokes the password. The reading positions stay.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: off, or already off
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/libraries":
     get:
       summary: List libraries
@@ -5586,6 +5650,48 @@ components:
           allOf:
           - "$ref": "#/components/schemas/ApiErrorDetail"
           description: Null unless `failed`
+    KoreaderSync:
+      type: object
+      required:
+      - enabled
+      - server_address
+      - username
+      - password_created_at
+      - last_used_at
+      - last_device
+      properties:
+        enabled:
+          type: boolean
+          description: Whether a KOReader password exists
+        server_address:
+          type: string
+          description: The custom sync server to type in KOReader
+        username:
+          type: string
+          description: The email address of the account
+        password_created_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_used_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Last request of a device, to the minute
+        last_device:
+          type: string
+          nullable: true
+          description: Name KOReader gives the device of the latest position
+    KoreaderPassword:
+      type: object
+      required:
+      - password
+      allOf:
+      - "$ref": "#/components/schemas/KoreaderSync"
+      properties:
+        password:
+          type: string
+          pattern: "^[a-z]{16}$"
     BookAuthor:
       type: object
       required:

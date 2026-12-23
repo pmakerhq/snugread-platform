@@ -30,6 +30,15 @@ Rails.application.routes.draw do
 
   namespace :account do
     resources :api_tokens, only: %i[ index create destroy ]
+    resource :koreader, only: %i[ show create destroy ], controller: "koreader"
+  end
+
+  # The KOReader sync protocol, at the paths its plugin adds to the server address.
+  namespace :koreader, defaults: { format: :json }, format: false do
+    get "users/auth", to: "users#show"
+    post "users/create", to: "users#create"
+    put "syncs/progress", to: "progresses#update"
+    get "syncs/progress/:document", to: "progresses#show"
   end
 
   namespace :api, defaults: { format: :json } do
@@ -41,6 +50,7 @@ Rails.application.routes.draw do
       resource :server, only: :show
       resource :me, only: %i[ show update ], controller: "me"
       resources :api_tokens, only: %i[ index destroy ]
+      resource :koreader, only: %i[ show create destroy ], controller: "koreader"
       resources :books, only: %i[ index show update destroy ] do
         member do
           get :download

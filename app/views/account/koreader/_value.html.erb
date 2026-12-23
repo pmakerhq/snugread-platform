@@ -1,0 +1,10 @@
+<%# One value to type on another screen: large, monospaced, broken only where it is meant to be.
+    The gaps between the groups of the password are not characters, so a copy has no spaces. %>
+<div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2" data-controller="clipboard" data-clipboard-success-content-value="<%= t("account.koreader.show.copied") %>">
+  <dl class="min-w-0">
+    <dt class="text-body-sm text-ink-muted"><%= label %></dt>
+    <dd class="mt-1 font-mono text-xl leading-8 wrap-anywhere" translate="no"><%= yield %></dd>
+  </dl>
+  <input type="hidden" value="<%= value %>" data-clipboard-target="source">
+  <button type="button" class="sr-btn sr-btn--ghost -ml-3 sm:ml-0" data-action="clipboard#copy"><span data-clipboard-target="button"><%= t("account.koreader.show.copy") %></span><span class="sr-sr-only"> <%= label %></span></button>
+</div>

@@ -21,6 +21,14 @@ RSpec.describe Epub::Package do
     expect(after.except("OEBPS/chapter1.xhtml")).to eq(before.except("OEBPS/chapter1.xhtml"))
   end
 
+  # CREngine, the engine of KOReader, does not open an EPUB that has some.
+  it "writes no Zip64 field" do
+    output = dir.join("out.epub")
+    described_class.open(source) { |package| package.replace("OEBPS/chapter1.xhtml", "changed"); package.write(output) }
+    expect(Zip::File.open(output.to_s) { |zip| zip.entries.flat_map { it.extra.keys } }).to be_empty
+    expect(output.binread).not_to include("\x01\x00\x10\x00".b)
+  end
+
   it "moves mimetype first when the source had it elsewhere" do
     shuffled = dir.join("shuffled.epub")
     Zip::OutputStream.open(shuffled.to_s) do |zip|

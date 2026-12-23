@@ -60,6 +60,7 @@ fr:
       active_storage_purge_job: Suppression d’anciennes images
       active_storage_transform_job: Création des miniatures
       book_analysis_job: Lecture du fichier
+      book_digest_backfill_job: Reconnaissance des livres pour KOReader
       book_organize_job: Rangement des fichiers
       bulk_operation_job: Modification groupée
       comic_cache_cleanup_job: Nettoyage du cache des pages de BD

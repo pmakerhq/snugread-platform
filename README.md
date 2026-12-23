@@ -50,6 +50,9 @@
 - **Organization**: series, authors, collections, ordered reading lists, read status (to read, reading,
   read), filters (added dates, publication years, tag, format and more), saved filters and smart shelves.
 - **Search**: full-text search across book content and metadata (SQLite FTS5).
+- **KOReader sync**: an e-reader running KOReader shares its reading position with SnugRead, both ways, through
+  the progress sync plugin it ships with and a password made for it. Set it up in three steps from your account
+  page. How it works: [decision 0005](docs/decisions/0005-koreader-sync.md).
 - **Statistics**: reading activity over time, with CSV export.
 - **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their
   own progress, statuses, bookmarks, annotations and lists. Sign in with a password or a magic link.
@@ -311,7 +314,7 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 
 REST JSON API under `/api/v1`: server identifier, limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
 ([converted](docs/decisions/0003-readable-files.md) from CBR, MOBI and AZW3 when a native client needs it), cover, reading progress (Readium Locator format), bookmarks, highlights, read status, collections, reading lists,
-series, authors, smart shelves, book filters, saved filters, reading statistics, account, upload, and for admins
+series, authors, smart shelves, book filters, saved filters, reading statistics, KOReader sync, account, upload, and for admins
 metadata editing, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API
 tokens and send it as `Authorization: Bearer <token>`. A native client gets its own token by signing in with
 a password or a [magic link](docs/decisions/0002-native-sign-in.md). Interactive OpenAPI documentation, generated from
