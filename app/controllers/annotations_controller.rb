@@ -1,7 +1,7 @@
 # A user's highlights of one book. JSON feeds the reader (draw, create, edit, delete), HTML feeds the
 # reader panel and the book page, Markdown is the export. Everything is scoped to the current user.
 class AnnotationsController < ApplicationController
-  include ClientTimes
+  include OfflineWrites
 
   rate_limit to: 120, within: 1.minute, only: %i[ create update destroy ], by: -> { Current.user&.id || request.remote_ip },
     with: -> { head :too_many_requests }

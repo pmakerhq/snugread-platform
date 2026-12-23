@@ -59,18 +59,13 @@
     <p class="m-0 flex justify-between gap-4 text-body-sm tabular-nums text-ink-muted">
       <span class="truncate" data-reader-target="footChapter"></span>
       <span class="flex flex-none items-center gap-3">
-        <span class="sr-pill sr-pill--warning" role="status" data-reading-progress-target="error" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reading_progress.not_saved") %></span>
+        <%= render Reader::SyncPillsComponent.new %>
         <span><%= t("reader.percent_html", percent: tag.span("0", data: { reader_target: "percent" })) %></span>
       </span>
     </p>
   </footer>
 
-  <% if @progress&.device_name.present? && @progress.device_name != ReadingProgress.device_name_from(request.user_agent) %>
-    <div class="sr-toasts" id="toasts">
-      <%= render Sr::ToastComponent.new(tone: :info, title: t("reading_progress.continued_from", device: @progress.device_name),
-            body: t("reading_progress.continued_from_body", time: time_ago_in_words(@progress.updated_at)), timeout: 8000) %>
-    </div>
-  <% end %>
+  <%= render Reader::OfflineComponent.new(book: @book, progress: @progress, device_name: ReadingProgress.device_name_from(request.user_agent)) %>
 
   <div class="sr-sr-only" aria-live="polite" data-reader-target="announcer"></div>
   <%= render Reader::TocComponent.new %>

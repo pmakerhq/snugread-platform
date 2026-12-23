@@ -1,0 +1,63 @@
+<div data-controller="offline-reading" data-action="reader:relocate@document->offline-reading#relocated"
+     data-offline-reading-progress-value="<%= position.to_json %>"
+     data-offline-reading-page-value="<%= t("offline.place.page", **place(:number)) %>"
+     data-offline-reading-percent-value="<%= t("offline.place.percent", **place(:number)) %>">
+  <div class="sr-toasts" id="toasts" aria-live="polite" data-offline-reading-target="toasts">
+    <% if continued_from_other_device? %>
+      <%= render Sr::ToastComponent.new(tone: :info, title: t("reading_progress.continued_from", device: progress.device_name),
+            body: t("reading_progress.continued_from_body", time: helpers.time_ago_in_words(progress.read_at)), timeout: 8000) %>
+    <% end %>
+  </div>
+
+  <% { other: t("offline.reader.other", **place(:device)), somewhere: t("offline.reader.somewhere"), mine: t("offline.reader.mine") }.each do |name, title| %>
+    <template data-offline-reading-target="<%= name %>">
+      <%= render Sr::ToastComponent.new(tone: :info, title: title, body: "{time}", timeout: nil) do |toast| %>
+        <% toast.with_action do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { go: true })) { t("offline.reader.go_to", **place(:place)) } %>
+        <% end %>
+      <% end %>
+    </template>
+  <% end %>
+  <template data-offline-reading-target="signedOut">
+    <%= render Sr::ToastComponent.new(tone: :warning, title: t("offline.reader.signed_out.title"), body: t("offline.reader.signed_out.text"), timeout: nil) do |toast| %>
+      <% toast.with_action do %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: helpers.book_reader_path(book), data: { turbo: false })) { t("offline.reader.signed_out.action") } %>
+      <% end %>
+    <% end %>
+  </template>
+
+  <template data-reader-bookmark-target="none"><p class="m-0 p-3 text-ink-muted"><%= t("bookmarks.empty") %></p></template>
+  <template data-reader-bookmark-target="pending">
+    <ul class="m-0 flex list-none flex-col gap-1 p-0" aria-label="<%= t("bookmarks.list_label") %>">
+      <li class="flex items-center gap-1 rounded-md hover:bg-hover" data-reader-bookmark-target="item" data-page="<%= t("bookmarks.default_label.page", number: "{page}") %>">
+        <a href="<%= helpers.book_reader_path(book) %>" class="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-md px-3 py-1 text-ink no-underline"
+           data-turbo="false" data-action="click->reader-bookmark#jump click->bookmarks-dialog#close">
+          <span class="truncate font-semibold" data-label></span>
+          <span class="truncate text-body-sm text-ink-muted"><%= t("offline.reader.waiting") %></span>
+        </a>
+        <%= render Sr::IconButtonComponent.new(icon: "trash", label: t("offline.reader.delete_bookmark"), data: { action: "reader-bookmark#removePending" }) %>
+      </li>
+    </ul>
+  </template>
+
+  <% if book.reflowable? %>
+    <template data-reader-annotations-target="pending">
+      <ol class="m-0 flex list-none flex-col p-0">
+        <li class="sr-annot" data-annotation-id data-colors="<%= color_labels.to_json %>">
+          <a class="sr-annot__link" href="<%= helpers.book_reader_path(book) %>" data-turbo="false" data-action="reader-annotations#jump">
+            <span class="sr-annot__meta">
+              <span class="sr-annot__dot" aria-hidden="true"></span>
+              <span><span data-color></span> <span aria-hidden="true">·</span> <%= t("offline.reader.waiting") %></span>
+            </span>
+            <blockquote class="sr-annot__quote"></blockquote>
+            <span class="sr-annot__note" data-note hidden><span class="sr-sr-only"><%= t("annotations.note") %>: </span><span data-note-text></span></span>
+            <span class="sr-pill sr-pill--warning self-start" hidden data-annotation-missing>
+              <%= sr_icon "exclamation-triangle", small: true %><%= t("annotations.not_found") %>
+            </span>
+          </a>
+          <%= render Sr::IconButtonComponent.new(icon: "trash", label: t("annotations.delete"), data: { action: "reader-annotations#remove" }) %>
+        </li>
+      </ol>
+    </template>
+  <% end %>
+</div>

@@ -8,6 +8,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%= tag.meta name: "snugread-user", content: Current.user.id if Current.user&.onboarded? %>
 
     <meta property="og:site_name" content="SnugRead">
     <meta property="og:type" content="website">
@@ -49,6 +50,7 @@
     </main>
 
     <%= render Sr::ToastRegionComponent.new(flash: flash) %>
+    <%= render "shared/sign_out_dialog" if authenticated? %>
     <template id="sr_spinner"><%= sr_icon "arrow-path", class: "sr-icon sr-btn__spinner" %></template>
   </body>
 </html>

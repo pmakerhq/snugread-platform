@@ -206,6 +206,7 @@ Rails.application.routes.draw do
   end
 
   get "my_books", to: "my_books#index"
+  resources :kept_books, only: :index
   resource :tonight, only: :show, controller: "tonight" do
     resource :refusals, only: %i[ create destroy ], controller: "tonight_refusals"
   end

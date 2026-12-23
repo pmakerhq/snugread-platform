@@ -31,9 +31,9 @@ fr:
       invalid_code_challenge: doit être le SHA-256 du code_verifier, en base64url sans remplissage
       invalid_credentials: Adresse e-mail ou mot de passe incorrect
       invalid_cursor: Curseur invalide
+      invalid_offline_time: Une date doit être au format ISO 8601, et trail une liste de positions avec leur pourcentage et leur date
       invalid_position: position doit être un nombre entier
       invalid_size: size doit être thumb ou full
-      invalid_offline_time: Une date doit être au format ISO 8601, et trail une liste de positions avec leur pourcentage et leur date
       invalid_updated_since: updated_since doit être une date ISO 8601 qui n’est pas dans le futur
       invalid_value: n’est pas valide
       invalid_values: 'Valeur invalide : %{names}'

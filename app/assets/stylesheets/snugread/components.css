@@ -155,6 +155,7 @@
   .sr-toast__icon { margin-top: 2px; }
   .sr-toast__body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .sr-toast__title { font-weight: 600; }
+  .sr-toast__action { margin-top: 10px; }
   .sr-toast--success .sr-toast__icon { color: var(--success); }
   .sr-toast--danger .sr-toast__icon { color: var(--danger); }
   .sr-toast--info .sr-toast__icon { color: var(--info); }
@@ -182,6 +183,8 @@
   .sr-progress__fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--duration-base) var(--ease-out-soft); }
   .sr-progress__value { font: 600 14px/20px var(--font-sans); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
   .sr-progress--thin .sr-progress__track { height: 6px; }
+  .sr-gauge { height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--shelf) 28%, transparent); overflow: hidden; }
+  .sr-gauge__fill { width: 0; min-width: 4px; height: 100%; border-radius: inherit; background: var(--shelf); box-shadow: inset 0 2px 0 rgba(255,255,255,0.14); }
   .sr-ring { display: inline-flex; align-items: center; gap: 12px; }
   .sr-ring svg { width: 48px; height: 48px; transform: rotate(-90deg); }
   .sr-ring__track { fill: none; stroke: var(--line); stroke-width: 6; }

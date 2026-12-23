@@ -5,6 +5,8 @@ import Dialog from "@stimulus-components/dialog"
 import Notification from "@stimulus-components/notification"
 import "./reader/turbo_frames"
 import AutofocusController from "./controllers/autofocus_controller"
+import OfflineReadingController from "./reader/offline_reading_controller"
+import { prepare } from "./offline/reader"
 import ReaderBookmarkController from "./reader/reader_bookmark_controller"
 import ReadingProgressController from "./reader/reading_progress_controller"
 import ReaderAnnotationsController from "./reader/reader_annotations_controller"
@@ -17,7 +19,10 @@ import ReaderToolsController from "./reader/reader_tools_controller"
 // Turbo Frames load the highlights panel; the reader page itself is never navigated by Turbo.
 Turbo.session.drive = false
 
+await prepare()
+
 const application = Application.start()
+application.register("offline-reading", OfflineReadingController)
 application.register("dialog", Dialog)
 application.register("bookmarks-dialog", Dialog)
 application.register("autofocus", AutofocusController)

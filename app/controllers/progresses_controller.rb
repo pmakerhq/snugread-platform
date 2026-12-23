@@ -1,7 +1,7 @@
 # Saves the current user's reading position, called by the web reader (reading_progress Stimulus controller) and by the
 # service worker for what was read offline.
 class ProgressesController < ApplicationController
-  include ClientTimes
+  include OfflineWrites
 
   rate_limit to: 120, within: 1.minute, only: :update, by: -> { Current.user&.id || request.remote_ip },
     with: -> { head :too_many_requests }

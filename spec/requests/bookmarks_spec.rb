@@ -41,10 +41,13 @@ RSpec.describe "Bookmarks" do
     it "keeps the time and the uuid of a bookmark made offline, and deletes it by uuid" do
       book.update!(created_at: 1.month.ago)
       uuid = SecureRandom.uuid
-      2.times { post book_bookmarks_path(book), params: { locator:, uuid:, created_at: 2.days.ago.iso8601 }.to_json, headers: json }
+      device = json.merge("Accept" => "application/json")
+      2.times { post book_bookmarks_path(book), params: { locator:, uuid:, created_at: 2.days.ago.iso8601 }.to_json, headers: device }
+      expect(response).to have_http_status(:created)
       expect(user.bookmarks.sole).to have_attributes(uuid:, created_at: be_within(1.second).of(2.days.ago))
 
-      delete "/books/#{book.id}/bookmarks/#{uuid}", headers: json
+      delete "/books/#{book.id}/bookmarks/#{uuid}", headers: device
+      expect(response).to have_http_status(:no_content)
       expect(user.bookmarks).to be_none
     end
 

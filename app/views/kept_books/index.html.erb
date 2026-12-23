@@ -1,0 +1,94 @@
+<% content_for :title, "#{t("offline.page.title")} · #{t("app_name")}" %>
+<% texts = { size: t("offline.page.space.left", size: "{size}"), used: t("offline.page.space.used", size: "{size}"), partOf: t("offline.page.part_of", done: "{done}", total: "{total}"),
+             read: t("offline.page.read"), continue: t("offline.page.continue", percent: "{percent}"), percentRead: t("offline.page.read_percent", percent: "{percent}"),
+             remove: t("offline.page.remove", title: "{title}"), gone: t("offline.page.gone"), outdated: t("offline.page.outdated"), waiting: t("offline.keep.waiting"),
+             unsentOne: t("offline.page.unsent_one"), unsentOther: t("offline.page.unsent_many", count: "{count}"),
+             refusedOne: t("offline.page.refused_one"), refusedOther: t("offline.page.refused_many", count: "{count}"),
+             error_evicted: t("offline.errors.evicted"), error_gone: t("offline.errors.gone"), error_server: t("offline.errors.server"), error_space: t("offline.errors.space") } %>
+
+<div data-controller="kept-books" data-kept-books-texts-value="<%= texts.to_json %>">
+  <h1 class="font-display text-display-lg"><%= t("offline.page.title") %></h1>
+  <p class="mb-0 mt-2 max-w-prose text-ink-muted"><%= t("offline.page.intro") %></p>
+
+  <div class="mt-6 flex flex-col gap-3 empty:hidden">
+    <div class="sr-banner flex-wrap" data-kept-books-target="offline" hidden>
+      <%= sr_icon "signal-slash" %>
+      <div class="sr-banner__body min-w-48"><p class="sr-banner__title m-0"><%= t("offline.page.offline.title") %></p><p class="m-0"><%= t("offline.page.offline.text") %></p></div>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "arrow-path", data: { action: "kept-books#reload" })) { t("offline.page.offline.retry") } %>
+    </div>
+    <div class="sr-banner" data-kept-books-target="unsent" role="status" hidden>
+      <%= sr_icon "clock" %><div class="sr-banner__body"><p class="m-0" data-kept-books-target="unsentText"></p></div>
+    </div>
+    <div class="sr-banner sr-banner--warning flex-wrap" data-kept-books-target="refused" role="status" hidden>
+      <%= sr_icon "exclamation-triangle" %><div class="sr-banner__body min-w-48"><p class="m-0" data-kept-books-target="refusedText"></p></div>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "kept-books#discard" })) { t("offline.page.refused_action") } %>
+    </div>
+  </div>
+
+  <div data-kept-books-target="unsupported" hidden>
+    <%= render Sr::EmptyStateComponent.new(title: t("offline.page.unsupported.title"), text: t("offline.page.unsupported.text")) %>
+  </div>
+
+  <div data-kept-books-target="empty" hidden>
+    <%= render Sr::EmptyStateComponent.new(title: t("offline.page.empty.title"), text: t("offline.page.empty.text")) do %>
+      <div data-kept-books-target="browse"><%= render(Sr::ButtonComponent.new(href: books_path, icon: "book-open")) { t("offline.page.browse") } %></div>
+    <% end %>
+  </div>
+
+  <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14" data-kept-books-target="content" hidden>
+    <div class="min-w-0">
+      <section class="mb-8 grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-7" data-kept-books-target="current" hidden></section>
+      <ul class="m-0 list-none p-0" aria-label="<%= t("offline.page.title") %>" data-kept-books-target="list"></ul>
+    </div>
+
+    <aside class="flex flex-col gap-8">
+      <div data-kept-books-target="space" hidden>
+        <p class="m-0 mb-3 font-semibold" data-kept-books-target="left"></p>
+        <div class="sr-gauge" role="meter" aria-label="<%= t("offline.page.space.meter") %>" aria-valuemin="0" aria-valuemax="100" data-kept-books-target="gauge"><div class="sr-gauge__fill"></div></div>
+        <p class="m-0 mt-3 text-body-sm text-ink-muted" data-kept-books-target="used"></p>
+      </div>
+      <div>
+        <button type="button" class="sr-toggle" role="switch" aria-checked="false" aria-describedby="keep-next-help" data-kept-books-target="next" data-action="kept-books#toggleNext"
+                data-on="<%= t("offline.page.next.on") %>" data-off="<%= t("offline.page.next.off") %>">
+          <span class="sr-toggle__track"></span>
+          <span><%= t("offline.page.next.label") %></span>
+          <span class="sr-toggle__state" aria-hidden="true"><%= t("offline.page.next.off") %></span>
+        </button>
+        <p class="m-0 mt-2 text-body-sm text-ink-muted" id="keep-next-help"><%= t("offline.page.next.help") %></p>
+      </div>
+      <div data-kept-books-target="persist" hidden>
+        <p class="m-0 mb-3 text-body-sm text-ink-muted"><%= t("offline.page.persist.text") %></p>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "kept-books#persist" })) { t("offline.page.persist.action") } %>
+      </div>
+    </aside>
+  </div>
+
+  <template data-kept-books-target="currentTemplate">
+    <span class="sr-book__cover"><span class="sr-book__generated" aria-hidden="true"></span></span>
+    <div class="min-w-0">
+      <h2 class="m-0 line-clamp-3 font-display text-display-sm" data-title></h2>
+      <p class="m-0 mb-4 mt-1 text-body-sm text-ink-muted" data-meta></p>
+      <div class="flex flex-wrap items-center gap-2">
+        <%= render(Sr::ButtonComponent.new(href: "#", icon: "book-open", data: { turbo: false, read: true })) { tag.span("", data: { read_text: true }) } %>
+        <%= render Sr::IconButtonComponent.new(icon: "trash", label: "…", data: { action: "kept-books#remove", remove: true }) %>
+      </div>
+    </div>
+  </template>
+  <template data-kept-books-target="rowTemplate">
+    <li class="sr-row">
+      <span class="sr-row__thumb sr-book__cover"></span>
+      <span class="sr-row__main">
+        <a class="sr-row__title inline-flex min-h-6 text-ink" data-turbo="false" data-title></a>
+        <span class="sr-row__meta" data-meta></span>
+        <span class="flex items-start gap-1.5 text-body-sm text-warning" data-notice hidden><%= sr_icon "exclamation-triangle", small: true, class: "sr-icon mt-0.5 flex-none" %><span data-notice-text></span></span>
+        <span class="sr-progress sr-progress--thin" role="progressbar" aria-label="<%= t("offline.keep.downloading") %>" aria-valuemin="0" aria-valuemax="100" data-progress hidden>
+          <span class="sr-progress__track"><span class="sr-progress__fill"></span></span><span class="sr-progress__value"></span>
+        </span>
+      </span>
+      <span class="sr-row__end">
+        <%= render Sr::IconButtonComponent.new(icon: "arrow-path", label: t("offline.keep.retry"), data: { action: "kept-books#retry", retry: true }) %>
+        <%= render Sr::IconButtonComponent.new(icon: "trash", label: "…", data: { action: "kept-books#remove", remove: true }) %>
+      </span>
+    </li>
+  </template>
+</div>
