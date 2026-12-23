@@ -136,16 +136,16 @@ RSpec.describe "Uploads", :library_roots do
     end
   end
 
-  it "hides the chunk endpoint from guests and disabled users" do
+  it "refuses chunks from guests and disabled users" do
     headers = { "Tus-Resumable" => "1.0.0", "Upload-Length" => "10" }
     user = create(:user)
     post "/uploads", headers: headers
-    expect(response).to have_http_status(:not_found)
+    expect(response).to have_http_status(:unauthorized)
 
     sign_in_as(user)
     user.update_columns(disabled_at: Time.current)
     post "/uploads", headers: headers
-    expect(response).to have_http_status(:not_found)
+    expect(response).to have_http_status(:unauthorized)
   end
 
   it "redirects guests to sign in" do

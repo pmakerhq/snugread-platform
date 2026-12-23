@@ -1,6 +1,7 @@
 # Receives book files in chunks (tus protocol), so uploads pass proxies that cap the request body
-# (100 MB on Cloudflare) and resume after a network cut. Mounted for signed-in users only. The
-# finished file waits in the disposable cache until UploadsController hands it to BookUpload.
+# (100 MB on Cloudflare) and resume after a network cut. For signed-in users: the web session or an
+# API token. The finished file waits in the disposable cache until an uploads controller (web or
+# API) hands it to BookUpload.
 class ResumableUpload < Tus::Server
   CHUNK_SIZE = 50.megabytes
   EXPIRATION = 1.day
@@ -8,6 +9,12 @@ class ResumableUpload < Tus::Server
   opts[:expiration_time] = EXPIRATION
 
   class << self
+    def call(env)
+      return super if authenticated?(ActionDispatch::Request.new(env))
+
+      [ 401, { "content-type" => "text/plain", "www-authenticate" => 'Bearer realm="SnugRead"' }, [ "Unauthorized" ] ]
+    end
+
     def root = Rails.root.join("storage/cache/uploads")
     def storage = Tus::Storage::Filesystem.new(root)
     def expire! = storage.expire_files(EXPIRATION.ago)
@@ -27,8 +34,20 @@ class ResumableUpload < Tus::Server
     rescue Tus::NotFound
       nil
     end
+
+    private
+      def authenticated?(request)
+        token, = ActionController::HttpAuthentication::Token.token_and_options(request)
+        return ApiToken.authenticate(token).present? if token
+
+        id = request.cookie_jar.signed[:session_id]
+        id.present? && Session.find_by(id: id)&.user&.disabled? == false
+      end
   end
 
   def storage = self.class.storage
   def max_size = BookUpload.max_size
+
+  # A relative Location: the public scheme and host are not always known behind a proxy.
+  def created!(location) = super(URI(location).path)
 end

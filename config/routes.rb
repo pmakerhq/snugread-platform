@@ -128,8 +128,7 @@ Rails.application.routes.draw do
     resources :uploads, only: %i[ new create ]
     resources :epub_repairs, only: :create, module: :libraries
   end
-  signed_in = ->(request) { Session.find_by(id: request.cookie_jar.signed[:session_id])&.user&.disabled? == false }
-  constraints(signed_in) { mount ResumableUpload => "/uploads", as: :resumable_uploads }
+  mount ResumableUpload => "/uploads", as: :resumable_uploads
   resources :epub_repairs, only: %i[ index show ]
   resource :search, only: :show
 

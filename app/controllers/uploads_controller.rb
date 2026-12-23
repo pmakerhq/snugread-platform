@@ -17,7 +17,7 @@ class UploadsController < ApplicationController
         else
           ResumableUpload.take(params[:upload_id], filename: params[:filename]) { |file| store(file) }
         end
-        result ||= BookUpload::Result.new(:invalid, t("uploads.results.no_file"), nil)
+        result ||= BookUpload::Result.new(:invalid, t(params[:upload_id] ? "uploads.results.incomplete" : "uploads.results.no_file"), nil)
         render json: { status: result.status.to_s, message: result.message, book_id: result.book&.id },
                status: { created: :created, duplicate: :conflict, invalid: :unprocessable_content }.fetch(result.status)
       end

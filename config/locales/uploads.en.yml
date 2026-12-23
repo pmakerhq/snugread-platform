@@ -27,6 +27,7 @@ en:
       disk_full: The disk is full. Free some space and try again.
       duplicate: 'Already in %{library}: %{title}'
       empty: The file is empty.
+      incomplete: The upload is incomplete or has expired. Send the file again.
       no_file: Choose at least one file to upload.
       not_writable: The library folder is not writable. Check its permissions.
       too_large: This file is larger than %{max}. Split it or raise SNUGREAD_MAX_UPLOAD_SIZE.
