@@ -406,7 +406,7 @@ export default class extends Controller {
       href: entry.name,
       type: TYPES[entry.name.split(".").pop().toLowerCase()],
       // The last pair of pages finishes the book, wherever the locator points inside it.
-      locations: { progression: this.progression, totalProgression: visible.at(-1) / count, position: page }
+      locations: { progression: this.progression, totalProgression: count > 1 ? (visible.at(-1) - 1) / (count - 1) : 0, position: page }
     }
     this.dispatch("relocate", { prefix: "reader", detail: { locator, positions: visible } })
     if (!this.scrolling) this.prefetch()

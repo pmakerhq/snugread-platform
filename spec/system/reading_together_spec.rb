@@ -68,6 +68,23 @@ RSpec.describe "Reading together", :library_roots, type: :system do
     using_session(:ana) { expect(page).to have_no_content("Look at this").and have_css("#together_panel[open]") }
   end
 
+  it "opens a note of a native client, which has no CFI, in its chapter, and leaves the position as it was" do # rubocop:disable RSpec/ExampleLength
+    note = note_on(camille, book, "two", "Epsilon")
+    # Its share of the book was counted on other pages: the chapter is what it is sure of.
+    note.update!(locator: note.locator.merge("locations" => { "progression" => 0.5, "totalProgression" => 0.01 }))
+    read_to(ana, book, "three", share: 0.2)
+    saved = ana.reading_progresses.sole.locator
+
+    sign_in(ana)
+    open_reader
+    click_button "Camille left a note"
+    within("#together_panel[open]") { click_link "Open" }
+    expect(page).to have_css(".sr-return", text: "Back to")
+    expect(page.evaluate_script("document.querySelector('foliate-view').renderer.getContents()[0].index")).to eq(1)
+    visit book_path(book)
+    expect(ana.reading_progresses.sole.locator).to eq(saved)
+  end
+
   it "invites, then says who got there and nothing more" do # rubocop:disable RSpec/ExampleLength
     ana.update!(name: nil)
     using_session(:ana) do

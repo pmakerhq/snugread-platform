@@ -34,9 +34,8 @@ class SharedGoal::StoppingPoints
       return { percentage: 0 } unless pages && page.between?(1, pages)
       return { percentage: 1, page: } if page == pages
 
-      # The measure of each reader: a PDF starts at 0 on its first page, a comic counts the pages read.
-      share = @book.comic? ? page.fdiv(pages) : (page - 1).fdiv(pages - 1)
-      { percentage: [ share.floor(4), 0.0001 ].max, page: }
+      # The measure of the readers, which starts at 0 on the first page.
+      { percentage: [ (page - 1).fdiv(pages - 1).floor(4), 0.0001 ].max, page: }
     end
 
     # A chapter ends where the next one of the contents starts. Files without a title belong to the chapter before.

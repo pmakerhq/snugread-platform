@@ -114,6 +114,16 @@ RSpec.describe "Offline reading", :library_roots, type: :system do
     expect(page).to have_no_css(".sr-annot", text: "Waiting to be sent")
   end
 
+  it "resumes from the position of a native client, which has no CFI, as it does online" do
+    create(:reading_progress, user:, book: epub, percentage: 0.01, device_name: "Phone",
+      locator: { "href" => "OEBPS/chapter3.xhtml", "locations" => { "progression" => 0, "totalProgression" => 0.01 } })
+    keep_on_this_device(epub)
+    go_offline
+    navigate book_reader_path(epub)
+    expect_epub_open
+    expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
+  end
+
   it "opens a PDF kept on the device and resumes where it was read without network" do
     keep_on_this_device(pdf)
     go_offline
