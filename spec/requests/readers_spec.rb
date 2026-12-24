@@ -32,6 +32,27 @@ RSpec.describe "Reader", :library_roots, type: :request do
       end
     end
 
+    it "offers the dictionary only when there is one for the book, or when an admin allowed Wiktionary", :dictionaries do
+      book = add_book("emma.epub", format: "epub")
+      get book_reader_path(book)
+      expect(response.body).not_to include("dictionary_panel")
+
+      Setting.instance.update!(wiktionary_lookup: true)
+      get book_reader_path(book)
+      expect(response.body).to include("dictionary_panel").and include("look_up_action")
+    end
+
+    it "limits the search to the pages read, until the book is read" do
+      book = add_book("emma.epub", format: "epub")
+      get book_reader_path(book)
+      expect(response.body).to include("Include pages I haven’t read")
+
+      ReadStatus.create!(user:, book:, status: "read")
+      get book_reader_path(book)
+      expect(response.body).to include("search_panel")
+      expect(response.body).not_to include("Include pages I haven’t read")
+    end
+
     it "loads the reader bundle only on the reader page" do
       book = add_book("emma.epub", format: "epub")
 

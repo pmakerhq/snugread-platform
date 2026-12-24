@@ -11,7 +11,7 @@
       <div class="sr-search__box">
         <%= sr_icon "magnifying-glass" %>
         <input type="search" id="reader-search-query" class="sr-search__input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="200" autofocus
-               placeholder="<%= t("reader.search.placeholder") %>" data-reader-search-target="query" data-action="input->reader-search#type">
+               placeholder="<%= t("reader.search.placeholder") %>" data-reader-search-target="query" data-action="input->reader-search#type keydown.esc->dialog#close:prevent">
       </div>
       <% unless @finished %>
         <label class="sr-check">
@@ -35,7 +35,7 @@
 
     <template data-reader-search-target="chapter">
       <section class="sr-results">
-        <h3 class="sr-results__chapter"><span dir="auto"><%= t("reader.search.no_chapter") %></span> <span class="sr-results__count"></span></h3>
+        <h3 class="sr-results__chapter"><span dir="auto"><%= title %></span> <span class="sr-results__count"></span></h3>
         <ol class="sr-drawer__list"></ol>
         <button type="button" class="sr-btn sr-btn--ghost sr-btn--block" lang="<%= I18n.locale %>" hidden></button>
       </section>

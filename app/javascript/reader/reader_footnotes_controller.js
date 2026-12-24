@@ -151,6 +151,14 @@ export default class extends Controller {
     popover.style.top = `${bottom + GAP + height + GAP <= innerHeight ? bottom + GAP : Math.max(GAP, top - height - GAP)}px`
   }
 
+  // Resizing and restyling announce the same place again: the note only follows its reference.
+  relocated({ detail: { locator } }) {
+    const { cfi } = locator?.locations ?? {}
+    if (cfi === this.place) this.fit()
+    else this.hide()
+    this.place = cfi
+  }
+
   // Closed by the reader: the focus goes back to the reference.
   close() {
     const { reference } = this
@@ -158,7 +166,6 @@ export default class extends Controller {
     reference?.focus({ preventScroll: true })
   }
 
-  // The page moved, or another panel opened.
   hide() {
     if (this.open) this.popoverTarget.hidePopover()
   }

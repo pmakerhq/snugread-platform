@@ -10,6 +10,9 @@ module Reader
 
     private
 
+    # Heads the results found outside the chapters: a cover page, a book without a table of contents.
+    def title = @book.title.presence || File.basename(@book.relative_path, ".*")
+
     def controller_data
       { controller: "dialog reader-search",
         action: "reader:open@window->reader-search#attach reader:relocate@window->reader-search#relocated",

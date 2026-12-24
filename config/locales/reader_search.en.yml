@@ -15,7 +15,6 @@ en:
       more:
         one: Show %{number} more
         other: Show %{number} more
-      no_chapter: Before the first chapter
       none: No match
       none_read: No match in the pages you have read
       page: p. %{page}

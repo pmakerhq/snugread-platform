@@ -15,7 +15,6 @@ fr:
       more:
         one: En voir %{number} de plus
         other: En voir %{number} de plus
-      no_chapter: Avant le premier chapitre
       none: Aucun résultat
       none_read: Aucun résultat dans les pages que vous avez lues
       page: p. %{page}

@@ -1,5 +1,5 @@
 <div data-controller="reader-footnotes" data-frame-title="<%= t("reader.note.content") %>" data-reader-footnotes-label-value="<%= t("reader.note.title", label: "{label}") %>"
-     data-action="reader:open@window->reader-footnotes#attach reader:relocate@window->reader-footnotes#hide">
+     data-action="reader:open@window->reader-footnotes#attach reader:relocate@window->reader-footnotes#relocated">
   <div class="sr-note" popover="manual" role="dialog" aria-labelledby="reader-note-title" data-reader-footnotes-target="popover" data-action="toggle->reader-footnotes#toggled">
     <div class="sr-note__head">
       <h2 class="sr-note__title" id="reader-note-title" data-reader-footnotes-target="title"></h2>

@@ -67,6 +67,9 @@
   it. Nothing comes from pages you have not reached. An optional reading assistant (off by default, see
   [Privacy](#privacy)) adds a recap of each chapter and says who someone is so far. How it works:
   [decision 0008](docs/decisions/0008-story-so-far.md).
+- **While reading**: search in the book by chapter without going past the page you reached, footnotes in place,
+  a passage shared as an image or text, and words looked up in the [dictionaries](#dictionaries) you add to the
+  server.
 - **Statistics**: reading activity over time, with CSV export, and a private page per year with a poster to download.
 - **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their
   own progress, statuses, bookmarks, annotations and lists. Sign in with a password or a magic link.
@@ -100,8 +103,8 @@ and kept in the storage volume. Images are published to GitHub Container Registr
 ### Volumes
 
 A single volume, mounted at `/rails/storage`, holds everything SnugRead owns: the SQLite databases,
-managed libraries (`library/`), covers and thumbnails (`images/`), caches (`cache/`) and backups
-(`backups/`). Images and caches are disposable and can be regenerated from the books. External book
+managed libraries (`library/`), [dictionaries](#dictionaries) (`dictionaries/`), covers and thumbnails
+(`images/`), caches (`cache/`) and backups (`backups/`). Images and caches are disposable and can be regenerated from the books. External book
 folders are separate bind mounts, see [Libraries](#libraries).
 
 ### Upgrading
@@ -239,6 +242,26 @@ to it. All are optional.
 | `RAILS_MAX_THREADS` | `3` | Threads per process (web server and database pool). |
 | `WEB_CONCURRENCY` | `1` | Number of web server worker processes. |
 
+### Dictionaries
+
+SnugRead ships no dictionary. Drop [StarDict](https://en.wikipedia.org/wiki/StarDict) dictionaries, unpacked, in
+`dictionaries/` of the storage volume (`/rails/storage/dictionaries`), one folder each, and readers can look
+a selected word up without leaving the page. No restart is needed: a new dictionary is prepared in the background
+the next time a book or the **Settings** page is opened. Settings lists the dictionaries found and says what is
+wrong with the ones it cannot use.
+
+```
+storage/dictionaries/
+  en/my-english-dictionary/my-english-dictionary.ifo   used for books in English
+                          /my-english-dictionary.idx
+                          /my-english-dictionary.dict.dz
+  my-other-dictionary/...                              used for every book
+```
+
+A first folder named after a language code keeps a dictionary for the books in that language, and lets inflected
+words find their entry ("studies" finds "study"). The files are only read. The word index lives in
+`cache/dictionaries/` and is disposable.
+
 ### Privacy
 
 Everything runs on your server unless you enable a feature that needs a remote service.
@@ -248,6 +271,8 @@ Everything runs on your server unless you enable a feature that needs a remote s
 - **Catalogue lookups** (on unless `SNUGREAD_AUTO_ENRICH=false`, also run by "Find missing metadata"):
   the title, authors, series and ISBN of a book are sent to Open Library, Google Books and the BnF.
   No file and no text from the book.
+- **Wiktionary** (off by default, an admin turns it on under **Settings**): when no dictionary of the server knows
+  a word a reader looks up, that word is sent to Wiktionary. Never the reader, the book or the passage around it.
 - **AI identification** (off by default, an admin turns it on under **Settings** once a backend is
   configured): for each book it identifies, SnugRead sends at most four images it renders itself (the
   cover, plus the first pages of comics and PDFs; JPEG, at most 1024 px, metadata stripped), the file's
