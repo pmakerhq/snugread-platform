@@ -5,7 +5,7 @@
 <% end %>
 
 <div class="flex h-dvh flex-col" data-controller="reader-pdf reader-toc dialog bookmarks-dialog reader-bookmark reading-progress reader-tools"
-     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader:toc->reader-toc#load reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader-pdf#goTo reader-bookmark:goto->reader-pdf#goToLocator"
+     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader:toc->reader-toc#load reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader-pdf#goTo reader-bookmark:goto->reader-pdf#goToLocator reader-return:goto->reader-pdf#goToLocator reader:peek->reader-pdf#peek"
      data-reader-pdf-resume-value="<%= @resume_locator.to_json %>"
      data-reader-pdf-resume-percentage-value="<%= @resume_percentage %>"
      data-reader-bookmark-url-value="<%= book_bookmarks_path(@book) %>"
@@ -17,6 +17,7 @@
     <%= render Reader::BookmarkButtonComponent.new %>
     <%= render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys, reflowable: false) %>
     <%= render Reader::ToolsComponent.new do |tools| %>
+      <% tools.with_tool(icon: "magnifying-glass", label: t("reader.search.title"), panel: "search_panel", toolbar: true) %>
       <% if @recall %>
         <% tools.with_tool(icon: "queue-list", label: t("recaps.title"), panel: "story_panel") %>
         <% tools.with_tool(icon: "users", label: t("characters.title"), panel: "characters_panel") %>
@@ -58,6 +59,8 @@
       <div class="pdfViewer" data-reader-pdf-target="viewer"></div>
     </div>
 
+    <%= render Reader::ReturnComponent.new %>
+
     <div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-paper" data-reader-pdf-target="loading" role="status">
       <%= sr_icon "arrow-path", class: "sr-spin" %>
       <p class="m-0 text-ink-muted"><%= t("reader.loading_pdf") %> <span class="tabular-nums" data-reader-pdf-target="loadingPercent"></span></p>
@@ -81,5 +84,6 @@
   <div class="sr-sr-only" aria-live="polite" data-reader-pdf-target="announcer"></div>
   <%= render Reader::TocComponent.new %>
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
+  <%= render Reader::SearchPanelComponent.new(book: @book, finished: @finished) %>
   <%= render "readers/recall_panels", book: @book if @recall %>
 </div>

@@ -88,7 +88,7 @@ Always go through this event or `reader-tools#open`, never through `showModal()`
 
    The event comes before the popover is placed, so an action may set `this.element.hidden` to leave when it does not apply (a dictionary for a whole paragraph).
 
-An action that needs more room than its button opens a panel, which closes the popover. PDF and comics have no selection popover.
+An action that needs more room than its button opens a panel, which closes the popover: "Share quote" and "Look up" are a `Reader::SelectionActionComponent` with `reader-tools#open`, and their panel hears `reader:selection` on its own. A panel that has something to prepare listens to `reader-tools:opened`, dispatched on its dialog each time it opens. PDF and comics have no selection popover.
 
 ## States
 

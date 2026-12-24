@@ -67,6 +67,7 @@ Rails.application.routes.draw do
         resource :progress, only: %i[ show update ]
         resource :read_status, only: %i[ show update destroy ]
         resource :comic_settings, only: %i[ show update ]
+        resources :dictionaries, :definitions, only: :index
         resource :readable_file, only: %i[ show create ] do
           get :download
         end
@@ -251,6 +252,7 @@ Rails.application.routes.draw do
     resource :character, only: %i[ show create ], controller: "character"
     resources :bookmarks, only: %i[ index create edit update destroy ]
     resource :file, only: :show, module: :books
+    resources :definitions, only: :index, module: :books
     resource :cover, only: %i[ update destroy ], module: :books
     resource :epub_diagnosis, only: :show, module: :books
     resources :epub_repairs, only: :create, module: :books

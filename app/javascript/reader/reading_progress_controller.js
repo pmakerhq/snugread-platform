@@ -40,9 +40,10 @@ export default class extends Controller {
     clearTimeout(this.timer)
   }
 
-  async relocated({ detail: { locator, reason } }) {
+  async relocated({ detail: { locator, reason, held } }) {
     // The page was laid out again around the same place (fonts loaded, window resized): the reader did not move.
     if (reason === "anchor") return
+    if (held) return // Shown, not read: a search result, a note.
 
     const place = placeOf(locator)
     // The first position is where the book opened (resumed or start): not a reading action.

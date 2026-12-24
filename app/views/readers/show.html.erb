@@ -1,7 +1,7 @@
 <% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
 
 <div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog bookmarks-dialog reader-bookmark reading-progress reader-annotations reader-tools"
-     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader#goTo reader-bookmark:goto->reader#goToLocator reader:open->reader-annotations#attach reader:relocate->reader-annotations#close turbo:frame-load->reader-annotations#markMissing"
+     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader#goTo reader-bookmark:goto->reader#goToLocator reader-return:goto->reader#goToLocator reader:peek->reader#peek reader:open->reader-annotations#attach reader:relocate->reader-annotations#close turbo:frame-load->reader-annotations#markMissing"
      data-reader-dyslexic-url-value="<%= asset_path("opendyslexic-400.woff2") %>"
      data-reader-settings-value="<%= Current.user.reader_settings_with_defaults.to_json %>"
      data-reader-resume-value="<%= @resume_locator.to_json %>"
@@ -19,6 +19,7 @@
     <%= render Reader::BookmarkButtonComponent.new %>
     <%= render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys) %>
     <%= render Reader::ToolsComponent.new do |tools| %>
+      <% tools.with_tool(icon: "magnifying-glass", label: t("reader.search.title"), panel: "search_panel", toolbar: true) %>
       <% if @recall %>
         <% tools.with_tool(icon: "queue-list", label: t("recaps.title"), panel: "story_panel") %>
         <% tools.with_tool(icon: "users", label: t("characters.title"), panel: "characters_panel") %>
@@ -40,6 +41,8 @@
             aria-label="<%= t("reader.next_page") %>" data-reader-target="right" data-action="reader#goRight">
       <%= sr_icon "chevron-right" %>
     </button>
+
+    <%= render Reader::ReturnComponent.new %>
 
     <div class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-paper" data-reader-target="loading" role="status">
       <%= sr_icon "arrow-path", class: "sr-spin" %>
@@ -78,8 +81,15 @@
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
   <%= render "readers/recall_panels", book: @book if @recall %>
   <%= render "readers/annotations_panel", book: @book %>
+  <%= render Reader::NotePopoverComponent.new %>
+  <%= render Reader::SearchPanelComponent.new(book: @book, finished: @finished) %>
+  <% dictionary = Dictionaries.available_for?(@book) %>
+  <%= render Reader::DictionarySheetComponent.new(book: @book) if dictionary %>
+  <%= render Reader::QuoteSheetComponent.new(book: @book) %>
   <%= render Reader::AnnotationPopoverComponent.new do %>
+    <%= render Reader::SelectionActionComponent.new(id: "look_up_action", icon: "book-open", label: t("reader.lookup.action"), data: { action: "reader-tools#open", reader_tools_panel_param: "dictionary_panel" }) if dictionary %>
     <%= render Reader::CharacterActionComponent.new if @recall %>
+    <%= render Reader::SelectionActionComponent.new(icon: "share", label: t("reader.quote.action"), data: { action: "reader-tools#open", reader_tools_panel_param: "quote_panel" }) %>
     <%= render Reader::CopyTextComponent.new %>
   <% end %>
 </div>

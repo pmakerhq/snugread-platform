@@ -1,0 +1,8 @@
+---
+fr:
+  reader:
+    note:
+      close: Fermer la note
+      content: Texte de la note
+      go: Aller à la note
+      title: Note %{label}

@@ -7,6 +7,7 @@
 #  reading_assistant       :boolean          default(FALSE), not null
 #  reading_assistant_cloud :boolean          default(FALSE), not null
 #  server_identifier       :string(36)       not null
+#  wiktionary_lookup       :boolean          default(FALSE), not null
 #  write_corrections       :boolean          default(TRUE), not null
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
@@ -33,6 +34,8 @@ class Setting < ApplicationRecord
   def self.ai_identification? = AiIdentification.available? && instance.ai_identification?
   def self.reading_assistant? = ReadingAssistant.available? && instance.reading_assistant_allowed?
   def self.write_corrections? = instance.write_corrections?
+  # Whether words that no dictionary of the server knows are looked up on Wiktionary.
+  def self.wiktionary_lookup? = instance.wiktionary_lookup?
 
   # Turned on, and confirmed when the text leaves the server. False after a switch from Ollama to Anthropic.
   def reading_assistant_allowed? = reading_assistant? && (!LanguageModel.cloud? || reading_assistant_cloud?)

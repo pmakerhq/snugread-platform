@@ -1,0 +1,34 @@
+<turbo-frame id="definitions">
+  <% if !@lookup.valid? %>
+    <p class="m-0 text-ink-muted"><%= t(".invalid") %></p>
+  <% elsif @lookup.definitions.any? %>
+    <div class="grid gap-6">
+      <% @lookup.definitions.group_by(&:source).each do |source, definitions| %>
+        <section class="grid gap-3">
+          <% definitions.each do |definition| %>
+            <h3 class="sr-h3 break-words" lang="<%= @book.language.presence %>" dir="auto"><%= definition.headword %></h3>
+            <div class="sr-definition" dir="auto"><%= definition.html %></div>
+          <% end %>
+          <p class="m-0 text-body-sm text-ink-muted">
+            <% if (url = definitions.first.url) %>
+              <%= t(".wiktionary_html", link: link_to(source, url, target: "_blank", rel: "noopener noreferrer", class: "sr-link")) %>
+            <% else %>
+              <%= source %>
+            <% end %>
+          </p>
+        </section>
+      <% end %>
+    </div>
+  <% elsif @lookup.unavailable? %>
+    <div class="sr-banner sr-banner--warning">
+      <%= sr_icon "exclamation-triangle" %>
+      <div class="sr-banner__body">
+        <p class="sr-banner__title"><%= t(".unavailable") %></p>
+        <p class="m-0"><%= t(".unavailable_help") %></p>
+      </div>
+    </div>
+  <% else %>
+    <p class="m-0 font-semibold"><%= t(".none", word: @lookup.word) %></p>
+    <p class="m-0 mt-1 text-ink-muted"><%= t(".none_help") %></p>
+  <% end %>
+</turbo-frame>

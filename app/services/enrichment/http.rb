@@ -5,7 +5,7 @@ module Enrichment
   # every redirect (max 3, https only), 10 s timeouts, one request per provider every
   # Enrichment.min_interval seconds. Cover redirects of Open Library end on archive.org.
   module Http
-    ALLOWED_HOSTS = %w[ openlibrary.org covers.openlibrary.org www.googleapis.com books.google.com archive.org catalogue.bnf.fr ].freeze
+    ALLOWED_HOSTS = %w[ openlibrary.org covers.openlibrary.org www.googleapis.com books.google.com archive.org catalogue.bnf.fr en.wiktionary.org fr.wiktionary.org ].freeze
     ALLOWED_SUFFIXES = %w[ .archive.org ].freeze
     MAX_REDIRECTS = 3
     # The app has no release number yet.

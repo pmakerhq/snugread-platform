@@ -1,0 +1,47 @@
+<%# i18n-tasks-use t("reader.search.matches") %>
+<%# i18n-tasks-use t("reader.search.more") %>
+<%= tag.div data: controller_data do %>
+  <dialog id="search_panel" class="sr-drawer" aria-labelledby="search-title" data-dialog-target="dialog" data-reader-search-target="panel" data-action="click->dialog#backdropClose">
+    <div class="sr-drawer__head">
+      <h2 class="sr-h3" id="search-title"><%= t("reader.search.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.search.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <form role="search" class="grid flex-none gap-2 border-b border-line px-6 py-3" data-action="submit->reader-search#submit">
+      <label class="sr-sr-only" for="reader-search-query"><%= t("reader.search.title") %></label>
+      <div class="sr-search__box">
+        <%= sr_icon "magnifying-glass" %>
+        <input type="search" id="reader-search-query" class="sr-search__input" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="200" autofocus
+               placeholder="<%= t("reader.search.placeholder") %>" data-reader-search-target="query" data-action="input->reader-search#type keydown.esc->dialog#close:prevent">
+      </div>
+      <% unless @finished %>
+        <label class="sr-check">
+          <input type="checkbox" autocomplete="off" data-reader-search-target="whole" data-action="reader-search#search">
+          <%= t("reader.search.whole") %>
+        </label>
+      <% end %>
+      <div class="flex min-h-11 items-center justify-between gap-3 text-body-sm text-ink-muted" data-reader-search-target="summary" hidden>
+        <p class="m-0 tabular-nums"><span data-reader-search-target="count"></span> <span data-reader-search-target="progress" hidden></span></p>
+        <%= render(Sr::ButtonComponent.new(variant: :ghost, hidden: true, data: { reader_search_target: "stop", action: "reader-search#cancel" })) { t("reader.search.stop") } %>
+      </div>
+      <p class="sr-sr-only" role="status" data-reader-search-target="status"></p>
+    </form>
+    <div class="sr-drawer__body">
+      <div class="grid justify-items-start gap-3 p-3" data-reader-search-target="empty" hidden>
+        <p class="m-0 font-semibold" data-reader-search-target="emptyText"></p>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { reader_search_target: "more", action: "reader-search#searchWhole" })) { t("reader.search.search_whole") } %>
+      </div>
+      <div lang="<%= @book.language.presence %>" data-reader-search-target="results"></div>
+    </div>
+
+    <template data-reader-search-target="chapter">
+      <section class="sr-results">
+        <h3 class="sr-results__chapter"><span dir="auto"><%= title %></span> <span class="sr-results__count"></span></h3>
+        <ol class="sr-drawer__list"></ol>
+        <button type="button" class="sr-btn sr-btn--ghost sr-btn--block" lang="<%= I18n.locale %>" hidden></button>
+      </section>
+    </template>
+    <template data-reader-search-target="result">
+      <li><button type="button" class="sr-result"><span dir="auto"></span><span class="sr-result__page" lang="<%= I18n.locale %>"></span></button></li>
+    </template>
+  </dialog>
+<% end %>

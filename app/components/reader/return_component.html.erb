@@ -1,0 +1,8 @@
+<div data-controller="reader-return" data-reader-return-percent-value="<%= t("reader.return.percent", percent: "{percent}") %>" data-reader-return-page-value="<%= t("reader.return.page", page: "{page}") %>"
+     data-action="reader:relocate@window->reader-return#relocated reader-search:jump@window->reader-return#fromResults reader-footnotes:jump@window->reader-return#fromNote">
+  <div class="sr-return" role="group" aria-label="<%= t("reader.return.label") %>" data-reader-return-target="pill" hidden>
+    <button type="button" class="sr-return__button" data-action="reader-return#back"><%= sr_icon "arrow-uturn-left", small: true %><span data-reader-return-target="label"></span></button>
+    <button type="button" class="sr-return__button" aria-haspopup="dialog" data-action="reader-tools#open" data-reader-tools-panel-param="search_panel" data-reader-return-target="results"><%= t("reader.return.results") %></button>
+    <button type="button" class="sr-return__button sr-return__button--icon" aria-label="<%= t("reader.return.dismiss") %>" data-action="reader-return#dismiss"><%= sr_icon "x-mark", small: true %></button>
+  </div>
+</div>

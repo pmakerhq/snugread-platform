@@ -1,0 +1,46 @@
+---
+fr:
+  activerecord:
+    attributes:
+      setting:
+        wiktionary_lookup: Chercher les mots manquants sur le Wiktionnaire
+  admin:
+    settings:
+      dictionaries:
+        description: On sélectionne un mot et on lit sa définition sans quitter la page. SnugRead ne fournit aucun dictionnaire ; ceux que vous ajoutez restent sur votre serveur.
+        every_language: Tous les livres
+        folder_html: Décompressez des dictionnaires StarDict (fichiers .ifo, .idx et .dict ou .dict.dz) dans %{folder}, un dossier chacun. Placez-les sous un code de langue, par exemple %{example}, pour ne les utiliser que pour les livres dans cette langue et retrouver les mots accordés ou conjugués.
+        heading: Dictionnaires
+        none: Aucun dictionnaire trouvé.
+        ready: Prêt
+        unreadable: Inutilisable
+        waiting: En préparation
+        wiktionary: Désactivé par défaut. Quand aucun dictionnaire ne connaît un mot, il est envoyé au Wiktionnaire, un site public. Seul le mot quitte votre serveur, jamais le lecteur ni le livre.
+        words:
+          one: "%{number} mot"
+          other: "%{number} mots"
+  books:
+    definitions:
+      index:
+        invalid: Saisissez un mot ou une courte expression.
+        none: Aucune entrée pour « %{word} »
+        none_help: Essayez la forme du dictionnaire, par exemple le singulier ou l’infinitif.
+        unavailable: Le Wiktionnaire n’a pas répondu
+        unavailable_help: Les dictionnaires de ce serveur ne connaissent pas ce mot. Réessayez dans un instant.
+        wiktionary_html: "%{link}, CC BY-SA 4.0"
+  dictionaries:
+    errors:
+      damaged: Les fichiers sont endommagés ou incomplets
+      missing_file: Le fichier .idx ou .dict est absent
+      not_dictzip: Le fichier .dict.dz n’est pas au format dictzip ; décompressez-le en fichier .dict
+      too_large: La liste de mots est trop longue
+  reader:
+    lookup:
+      action: Définition
+      close: Fermer le dictionnaire
+      failed: Le dictionnaire n’a pas répondu. Réessayez.
+      field: Mot à chercher
+      loading: Recherche
+      offline_text: Les dictionnaires sont sur le serveur. La réponse s’ouvrira ici toute seule au retour du réseau.
+      submit: Chercher
+      title: Dictionnaire

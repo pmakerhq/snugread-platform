@@ -1,4 +1,4 @@
-const BLOCKS = "address, article, aside, blockquote, dd, div, dt, figcaption, figure, h1, h2, h3, h4, h5, h6, hr, li, p, pre, section, td, th, tr"
+export const BLOCKS = "address, article, aside, blockquote, dd, div, dt, figcaption, figure, h1, h2, h3, h4, h5, h6, hr, li, p, pre, section, td, th, tr"
 const LINE = "\u2028"
 const PARAGRAPH = "\u2029"
 
