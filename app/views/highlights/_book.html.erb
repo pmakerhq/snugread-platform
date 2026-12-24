@@ -1,0 +1,19 @@
+<% openable = book.removed_at.nil? && (book.ready? || book.pending?) %>
+<% title = book.title.presence || File.basename(book.relative_path, ".*") %>
+<section class="mt-10" aria-labelledby="highlights_of_<%= book.id %>">
+  <div class="flex items-start gap-4">
+    <span class="grid w-12 flex-none" aria-hidden="true"><%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: "48px", initial: true) %></span>
+    <div class="min-w-0">
+      <h2 class="sr-h3 break-words" id="highlights_of_<%= book.id %>"><%= openable ? link_to(title, book_path(book), class: "text-ink no-underline hover:underline") : title %></h2>
+      <p class="text-ink-muted"><%= [ book.authors.map(&:name).to_sentence.presence, t("highlights.index.count", count: @counts[book.id]) ].compact.join(" · ") %></p>
+      <% unless openable %>
+        <p class="mt-1"><span class="sr-pill"><%= sr_icon "book-open", small: true %><%= t("highlights.unavailable") %></span></p>
+      <% end %>
+    </div>
+  </div>
+  <ol class="mt-2 list-none p-0">
+    <% highlights.each do |highlight| %>
+      <%= render Annotations::PassageComponent.new(annotation: highlight, marked: @marked[highlight.id], openable:) %>
+    <% end %>
+  </ol>
+</section>

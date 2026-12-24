@@ -1,0 +1,30 @@
+---
+en:
+  highlights:
+    index:
+      all_books: All books
+      book: Book
+      clear: Show all highlights
+      count:
+        one: "%{count} highlight"
+        other: "%{count} highlights"
+      empty_text: Select a passage while reading and pick a color. It is kept here, with your note if you write one.
+      empty_title: Passages you highlight gather here
+      no_results_text: Try fewer words, or look in all books.
+      no_results_title: No highlight matches
+      search: Search
+      search_placeholder: Words of a passage or a note
+      submit: Search
+      title: Highlights
+    nav: Highlights
+    open: Open in the book
+    returning:
+      all: All highlights
+      date: "%B %-d"
+      dismiss: Not this one
+      dismissed: This one won't come back.
+      keep: Show again later
+      kept: You'll see it again on %{date}.
+      title: From your highlights
+      undo: Undo
+    unavailable: Book not available

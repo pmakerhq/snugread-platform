@@ -1,0 +1,30 @@
+---
+fr:
+  highlights:
+    index:
+      all_books: Tous les livres
+      book: Livre
+      clear: Voir tous les surlignages
+      count:
+        one: "%{count} surlignage"
+        other: "%{count} surlignages"
+      empty_text: Sélectionnez un passage pendant la lecture et choisissez une couleur. Il est gardé ici, avec votre note si vous en écrivez une.
+      empty_title: Les passages que vous surlignez se retrouvent ici
+      no_results_text: Essayez avec moins de mots, ou cherchez dans tous les livres.
+      no_results_title: Aucun surlignage ne correspond
+      search: Rechercher
+      search_placeholder: Mots d'un passage ou d'une note
+      submit: Rechercher
+      title: Surlignages
+    nav: Surlignages
+    open: Ouvrir dans le livre
+    returning:
+      all: Tous les surlignages
+      date: "%-d %B"
+      dismiss: Pas celui-ci
+      dismissed: Celui-ci ne reviendra pas.
+      keep: Revoir plus tard
+      kept: Vous le reverrez le %{date}.
+      title: Parmi vos surlignages
+      undo: Annuler
+    unavailable: Livre indisponible

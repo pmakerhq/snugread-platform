@@ -30,7 +30,10 @@ export default class extends Controller {
     clearTimeout(this.timer)
   }
 
-  relocated({ detail: { locator } }) {
+  relocated({ detail: { locator, reason } }) {
+    // The page was laid out again around the same place (fonts loaded, window resized): the reader did not move.
+    if (reason === "anchor") return
+
     const place = placeOf(locator)
     // The first position is where the book opened (resumed or start): not a reading action.
     if (this.baseline) {
