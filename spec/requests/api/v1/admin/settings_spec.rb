@@ -21,7 +21,7 @@ RSpec.describe "API v1 admin settings" do
 
         run_test! do |response|
           expect(response.parsed_body).to eq("ai_identification" => true, "write_corrections" => true, "reading_assistant" => false, "reading_assistant_cloud" => false,
-                                             "reading_assistant_available" => false, "ai_backend" => "claude", "public_url" => nil,
+                                             "reading_assistant_available" => true, "ai_backend" => "claude", "public_url" => nil,
                                              "identification_sources" => %w[ isbn_text ocr cover_match open_library google_books bnf ai ], "automatic_identification" => true)
           expect(response.body).not_to include("sk-test")
         end

@@ -68,7 +68,7 @@ class BookDigest < ApplicationRecord
       return books.first if books.one?
       return if books.empty? || matches.none?(&:file?)
 
-      read = user.reading_progresses.where(book: books).order(updated_at: :desc).pick(:book_id)
+      read = user.reading_progresses.where(book: books).order(Arel.sql("#{ReadingProgress::READ_AT} DESC")).pick(:book_id)
       books.find { it.id == read } || books.first
     end
   end

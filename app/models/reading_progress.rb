@@ -5,15 +5,16 @@
 #
 # Table name: reading_progresses
 #
-#  id          :integer          not null, primary key
-#  device_name :string(100)
-#  locator     :json             not null
-#  percentage  :decimal(5, 4)    default(0.0), not null
-#  read_at     :datetime
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  book_id     :integer          not null
-#  user_id     :integer          not null
+#  id               :integer          not null, primary key
+#  device_name      :string(100)
+#  locator          :json             not null
+#  percentage       :decimal(5, 4)    default(0.0), not null
+#  recap_offered_at :datetime
+#  read_at          :datetime
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  book_id          :integer          not null
+#  user_id          :integer          not null
 #
 # Indexes
 #
@@ -28,6 +29,9 @@
 #  user_id  (user_id => users.id)
 #
 class ReadingProgress < ApplicationRecord
+  # Away from a book for this long, a reader may want to know where the story was.
+  RECAP_AFTER = 14.days
+
   belongs_to :user
   belongs_to :book
 
@@ -41,6 +45,9 @@ class ReadingProgress < ApplicationRecord
   # The position of another device that this write went against, either way: replaced, or kept because it is later.
   # Only set for a device that says what it knew (`known_at`), so that it can offer the other place to the reader.
   attr_reader :other
+
+  # When the reader was last in the book, in SQL. Never updated_at: a position read without network arrives days later.
+  READ_AT = "COALESCE(reading_progresses.read_at, reading_progresses.updated_at)".freeze
 
   # Older rows only know when they were written. In milliseconds, like the times clients send back.
   def read_at = super || updated_at&.floor(3)
@@ -77,6 +84,14 @@ class ReadingProgress < ApplicationRecord
     else
       update!(read_at: read_at)
     end
+  end
+
+  # Whether to offer a recap to the reader who opens the book now. True once for each absence, whatever the
+  # number of devices.
+  def claim_recap_offer
+    return false if read_at > RECAP_AFTER.ago || percentage >= ReadStatus::FINISHED_AT || Books::ReadText.new(book:, user:).sections.empty?
+
+    self.class.where(id:).where("recap_offered_at IS NULL OR recap_offered_at < #{READ_AT}").update_all(recap_offered_at: Time.current).positive?
   end
 
   # "Firefox on macOS" from a User-Agent header; nil when nothing is recognizable.

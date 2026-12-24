@@ -179,7 +179,7 @@ async function keepPages(user, info, cache, { pdf_files: pdfFiles }) {
   const own = `/books/${info.id}`
   // What was sent before now is in the pages fetched below, and no longer has to be drawn over them.
   const sent = (await changesOf(user)).filter(change => change.book === info.id && change.sent)
-  const page = await get(`${own}/reader`, { headers: { Accept: "text/html" } })
+  const page = await get(`${own}/reader?keep=1`, { headers: { Accept: "text/html" } })
   const html = await page.clone().text()
   await keepAssets(html, info.format === "pdf" ? pdfFiles : [])
   if (info.cover) await get(info.cover, { redirect: "follow" }).then(cover => put(cache, `${own}/kept_cover`, cover), error => { if (error instanceof Stop) throw error })

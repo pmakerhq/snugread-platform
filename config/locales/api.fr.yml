@@ -25,6 +25,7 @@ fr:
     errors:
       admins_only: Réservé aux administrateurs
       already_joined: Cet utilisateur a déjà rejoint le serveur
+      assistant_off: L’assistant de lecture est désactivé sur ce serveur
       file_unavailable: Fichier indisponible
       forbidden: Accès refusé
       invalid_code: Code invalide, expiré ou déjà utilisé
@@ -46,6 +47,7 @@ fr:
       not_found: 'Introuvable : %{model}'
       not_in_group: Ce livre ne fait pas partie du groupe
       not_ready: Le fichier à lire n’est pas prêt
+      nothing_to_sum_up: 'Rien à résumer : rien n’a été lu, ou c’est déjà fait'
       rate_limited: Trop de requêtes
       record: élément
       required: est obligatoire
@@ -53,5 +55,6 @@ fr:
       too_many_suggestions: Acceptez au plus %{max} suggestions à la fois
       unauthorized: Jeton d’API invalide ou manquant
       unknown_failed_job: Tâche en échec introuvable
+      unknown_name: Ce nom n’est pas dans ce que vous avez lu
       unknown_route: Route inconnue
       unreadable_file: Le fichier ne peut pas être lu

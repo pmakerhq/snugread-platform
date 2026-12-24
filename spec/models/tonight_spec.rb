@@ -57,6 +57,12 @@ RSpec.describe Tonight, :library_roots do
     end
 
     it_suggests "Current", "You're 35% in. You last read it 2 days ago."
+
+    it "goes by the day a book was read, not by the day its position arrived" do
+      before = Book.find_by!(title: "Before")
+      ReadingProgress.save_for!(user:, book: before, locator: user.reading_progresses.find_by!(book: before).locator, percentage: 0.3, read_at: 4.days.ago)
+      expect(suggestion.book.title).to eq("Current")
+    end
   end
 
   context "with a book almost finished" do

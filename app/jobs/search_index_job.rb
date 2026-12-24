@@ -33,7 +33,9 @@ class SearchIndexJob < ApplicationJob
 
     body, sections = extract(book) if body_stale?(book)
     metadata = metadata(book)
+    changed = sections && BookSearchEntry.where(rowid: book.id).pick(:body) != body
     BookSearchEntry.transaction do
+      forget_answers(book) if changed
       BookSearchEntry.replace(book.id, metadata, body:)
       BookSection.replace(book.id, sections) if sections
     end
@@ -44,6 +46,12 @@ class SearchIndexJob < ApplicationJob
 
   def body_stale?(book)
     book.search_indexed_at.nil? || book.search_indexed_at <= book.file_mtime || !BookSearchEntry.indexed?(book.id)
+  end
+
+  # What the reading assistant wrote is about the text it read.
+  def forget_answers(book)
+    Recap.where(book:).delete_all
+    AssistantRequest.where(book:).delete_all
   end
 
   # The body and its sections (none for a book without any text).

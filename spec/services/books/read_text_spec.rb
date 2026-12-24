@@ -90,6 +90,12 @@ RSpec.describe Books::ReadText, :library_roots do
       travel 1.minute
       ReadStatus.find_by(user:, book:).touch
       expect(texts(book)).to eq(whole)
+
+      # Read before the mark, sent after it.
+      progress = user.reading_progresses.find_by!(book:)
+      travel 1.minute
+      ReadingProgress.save_for!(user:, book:, locator: progress.locator, percentage: 0.4, read_at: 90.seconds.ago)
+      expect(texts(book)).to eq(whole)
     end
 
     it "follows the position when the book became read by itself near the end" do

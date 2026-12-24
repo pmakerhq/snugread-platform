@@ -128,12 +128,18 @@ module Api
         end
 
         # Offset pagination behind the same cursor contract, for the sorts a keyset cannot express (SQL expressions).
-        # The cursor is a page number; a page past the end, when rows were removed meanwhile, is empty.
+        # The scope may be an Array. The cursor is a page number; a page past the end, when rows were removed meanwhile, is empty.
         def paginate_by_offset(scope)
           cursor = params[:cursor].presence || "1"
           raise InvalidCursor unless cursor.is_a?(String) && cursor.match?(/\A[1-9]\d{0,8}\z/)
 
-          @pagy = Pagy::Offset::Countless.new(limit: per_page, page: cursor.to_i, raise_range_error: false)
+          options = { limit: per_page, page: cursor.to_i, raise_range_error: false }
+          if scope.is_a?(Array)
+            @pagy = Pagy::Offset.new(count: scope.size, **options)
+            return scope[@pagy.offset, @pagy.limit] || []
+          end
+
+          @pagy = Pagy::Offset::Countless.new(**options)
           @pagy.records(scope)
         end
 

@@ -1,6 +1,7 @@
 module Reader
   # The toasts of a reader page, and what its controllers draw without the server: a conflict between two devices, an expired
-  # session, the bookmarks and highlights that wait to be sent. See docs/decisions/0006-offline-reading.md.
+  # session, the bookmarks and highlights that wait to be sent. Its content is a toast shown on opening, instead of
+  # "Continued from". See docs/decisions/0006-offline-reading.md.
   class OfflineComponent < ApplicationComponent
     def initialize(book:, progress:, device_name:)
       @book = book

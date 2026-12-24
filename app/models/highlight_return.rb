@@ -87,7 +87,7 @@ class HighlightReturn < ApplicationRecord
           .joins("LEFT JOIN read_statuses ON read_statuses.book_id = annotations.book_id AND read_statuses.user_id = annotations.user_id")
           .where(<<~SQL.squish, read: ReadStatus.statuses[:read], manual: ReadStatus.sources[:manual], rounding: 0.0001)
             (read_statuses.status = :read AND (reading_progresses.id IS NULL OR
-              (read_statuses.source = :manual AND read_statuses.updated_at > reading_progresses.updated_at)))
+              (read_statuses.source = :manual AND read_statuses.updated_at > #{ReadingProgress::READ_AT})))
             OR reading_progresses.percentage >= 1
             OR json_extract(annotations.locator, '$.locations.totalProgression') <= reading_progresses.percentage + :rounding
           SQL

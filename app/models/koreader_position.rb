@@ -60,13 +60,13 @@ class KoreaderPosition < ApplicationRecord
     position = user.koreader_positions.find_by(document:)
     book = BookDigest.book_for(user, document)
     reading = user.reading_progresses.find_by(book:) if book
-    return position if reading.nil? || (position && position.updated_at >= reading.updated_at)
+    return position if reading.nil? || (position && position.updated_at >= reading.read_at)
 
     progress, percentage = Koreader::Place.from_locator(book, reading.locator, reading.percentage.to_f)
     return unless progress
 
     new(user:, document:, progress:, percentage:, device: reading.device_name.presence || SERVER_DEVICE,
-      device_id: SERVER_DEVICE_ID, updated_at: reading.updated_at)
+      device_id: SERVER_DEVICE_ID, updated_at: reading.read_at)
   end
 
   def self.prune(user)

@@ -606,6 +606,18 @@
   @media (min-width: 1024px) { .sr-returning__item { flex: 1 1 0; } }
 }
 
+/* ---------- What was read so far (see docs/design-system/components/ReadingRecall.md) ---------- */
+@layer components {
+  .sr-excerpt { font: 400 18px/28px var(--font-reading); overflow-wrap: anywhere; }
+  .sr-excerpt > p { margin: 0; }
+  .sr-excerpt > p + p { margin-top: 12px; }
+  .sr-excerpt mark { padding: 1px 3px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
+  .sr-fold { border-bottom: 1px solid var(--line); }
+  .sr-fold > summary { min-height: 44px; box-sizing: border-box; padding: 10px 0; font-weight: 600; cursor: pointer; }
+  .sr-fold > summary:hover { color: var(--accent-ink); }
+  a.sr-drawer__item { box-sizing: border-box; text-decoration: none; }
+}
+
 /* ---------- Comic reader (see docs/design-system/components/ComicReader.md) ---------- */
 @layer components {
   .sr-comic { display: flex; flex-direction: column; height: 100dvh; }

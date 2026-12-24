@@ -278,6 +278,54 @@ RSpec.describe "Offline reading", :library_roots, type: :system do
     expect(page).to have_css("[data-book='#{pdf.id}']", text: "Guide", wait: 30)
   end
 
+  describe "the story so far and the characters, which the server makes" do
+    before do
+      read_until(user, novel, 2)
+      user.reading_progresses.update_all(updated_at: 15.days.ago)
+    end
+
+    def novel = @novel ||= started_book(library:, created_at: 2.months.ago) # rubocop:disable RSpec/InstanceVariable
+
+    it "keeps the reminder for the day the reader is back online, and opens the panels when the network returns" do # rubocop:disable RSpec/ExampleLength
+      keep_on_this_device(novel)
+      go_offline
+      navigate book_reader_path(novel)
+      expect_epub_open
+      expect(page).to have_no_css(".sr-toast")
+
+      open_tool "Characters"
+      within("#characters_panel") do
+        expect(page).to have_text("You're offline")
+        click_button "Close Characters"
+      end
+      open_tool "Story so far"
+      within("#story_panel") do
+        expect(page).to have_text("You're offline")
+        expect(page).to have_css("[role=status]", text: "You're offline", visible: :all)
+        go_online
+        expect(page).to have_text("Where you stopped", wait: 15)
+        expect(page).to have_no_text("You're offline")
+      end
+
+      visit book_reader_path(novel)
+      expect(page).to have_css(".sr-toast", text: "Need a reminder?")
+    end
+
+    it "opens the name that was asked for once the network is back" do
+      visit book_reader_path(novel)
+      expect_epub_open
+      open_tool "Characters"
+      within("#characters_panel") do
+        expect(page).to have_link("Mr. Bennet")
+        go_offline
+        click_link "Mr. Bennet"
+        expect(page).to have_css("p:focus", text: "You're offline")
+        go_online
+        expect(page).to have_css("h3:focus", text: "Mr. Bennet", wait: 15)
+      end
+    end
+  end
+
   it "notices a book that left the library, and still opens it" do
     keep_on_this_device(epub)
     epub.update!(status: "missing")

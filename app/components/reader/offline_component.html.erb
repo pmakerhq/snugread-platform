@@ -3,7 +3,9 @@
      data-offline-reading-page-value="<%= t("offline.place.page", **place(:number)) %>"
      data-offline-reading-percent-value="<%= t("offline.place.percent", **place(:number)) %>">
   <div class="sr-toasts" id="toasts" aria-live="polite" data-offline-reading-target="toasts">
-    <% if continued_from_other_device? %>
+    <% if content? && content.present? %>
+      <%= content %>
+    <% elsif continued_from_other_device? %>
       <%= render Sr::ToastComponent.new(tone: :info, title: t("reading_progress.continued_from", device: progress.device_name),
             body: t("reading_progress.continued_from_body", time: helpers.time_ago_in_words(progress.read_at)), timeout: 8000) %>
     <% end %>

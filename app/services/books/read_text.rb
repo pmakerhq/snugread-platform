@@ -16,12 +16,32 @@ module Books
   # Books without stored sections (comics, scans, DRM, not indexed yet) give nothing.
   class ReadText
     # complete: false for the section being read, whose text stops at the position.
-    Section = Data.define(:position, :href, :title, :text, :complete)
+    Section = Data.define(:position, :href, :title, :text, :complete) do
+      # A printed table of contents names the chapters to come.
+      def contents? = [ title, text[/\A.*$/] ].any? { _1.to_s.strip.match?(CONTENTS) }
+    end
+    CONTENTS = /\A(?:table of |list of )?(?:contents|illustrations)\.?\z|\A(?:table des mati[èe]res|sommaire|inhalt(?:sverzeichnis)?|[íi]ndice|indice|inhoud)\.?\z/i
+
+    # Project Gutenberg wraps its books in a notice and a license, often in the files of the first and last chapters.
+    NOTICE = /\A.*?^\*\*\* ?START OF TH(?:E|IS) PROJECT GUTENBERG EBOOK[^\n]*/mi
+    LICENSE = /^\*\*\* ?END OF TH(?:E|IS) PROJECT GUTENBERG EBOOK.*/mi
 
     # A position known only as a share of the book was measured by another app, or in another file: pages are
     # not bytes, so this much of the book is held back.
     ESTIMATE_MARGIN = 0.05
     EPSILON = 1e-6
+
+    # What the user read of the volumes before this one in its series: those they finished, one per number,
+    # in order.
+    def self.earlier_volumes(book:, user:)
+      return [] unless book.series_id && book.series_position
+
+      volumes = Book.browsable.where(series_id: book.series_id, series_position: ...book.series_position)
+      volumes.where(id: user.read_statuses.read.select(:book_id)).in_series_order.map { new(book: _1, user:) }
+             .select { _1.finished? && _1.sections.any? }.uniq { _1.book.series_position }
+    end
+
+    attr_reader :book
 
     def initialize(book:, user:)
       @book = book
@@ -32,6 +52,26 @@ module Books
     def sections = @sections ||= read_sections
 
     def text = sections.map(&:text).join("\n")
+
+    # The sections to quote or sum up: the story, without what is printed around it.
+    def prose
+      @prose ||= begin
+        last = sections.index { _1.text.match?(LICENSE) } || -1
+        sections[..last].reject(&:contents?).map { _1.with(text: _1.text.sub(NOTICE, "").sub(LICENSE, "")) }.reject { _1.text.blank? }
+      end
+    end
+
+    # Read to the end, and not started again since.
+    def finished? = marked_as_read? || (status&.read? && progress.percentage >= ReadStatus::FINISHED_AT) || false
+
+    # Whether a highlight is among the text read. After going back, one further on would tell, and so would its note.
+    def passed?(highlight)
+      section = sections.find { _1.href == path(highlight.locator["href"]) }
+      return section.present? if section.nil? || section.complete
+
+      place = highlight.locator.dig("locations", "totalProgression")
+      place.is_a?(Numeric) && place <= fraction + EPSILON && letters(section.text).include?(letters(highlight.text))
+    end
 
     private
 
@@ -71,20 +111,26 @@ module Books
       @progress = @user.reading_progresses.find_by(book: @book)
     end
 
+    def status
+      return @status if defined?(@status)
+
+      @status = @user.read_statuses.find_by(book: @book)
+    end
+
     def marked_as_read?
-      status = @user.read_statuses.find_by(book: @book)
-      status&.read? && (progress.nil? || (status.manual? && status.updated_at > progress.updated_at))
+      status&.read? && (progress.nil? || (status.manual? && status.updated_at > progress.read_at))
     end
 
     def locations = progress.locator["locations"].to_h
     def cfi = locations["cfi"]
 
-    # Native clients may send a leading slash or percent-encoding. A PDF locator names its page apart.
-    def href
-      return "page=#{locations["position"]}" if @book.format_pdf?
+    # A PDF locator names its page apart.
+    def href = @book.format_pdf? ? "page=#{locations["position"]}" : path(progress.locator["href"])
 
-      CGI.unescapeURIComponent(progress.locator["href"].to_s.delete_prefix("/").split("#").first.to_s)
-    end
+    # Native clients may send a leading slash or percent-encoding.
+    def path(href) = CGI.unescapeURIComponent(href.to_s.delete_prefix("/").split("#").first.to_s)
+
+    def letters(text) = text.gsub(/[[:space:]\u00AD]+/, "")
 
     def fraction = (locations["totalProgression"] || progress.percentage).to_f
     def at_end? = fraction >= 1 - EPSILON

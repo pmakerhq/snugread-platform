@@ -27,6 +27,10 @@ Online, a kept book still opens the page of the server. After 4 seconds without 
 kept page opens. Its file always comes from the device: the bytes of a version never change. The rest of the app is not
 kept: without network every other address opens **On this device**.
 
+The page is fetched with `?keep=1`: nobody is reading it, so the server must not spend on it what it shows only once, like the
+offer of a recap after two weeks away. Panels that the server makes for the position of the moment (story so far, characters)
+are not kept. They say that they need the network and open by themselves when it returns.
+
 ## Where things are
 
 | Store | Name | Holds |
@@ -61,6 +65,8 @@ signed in, and range requests need the whole file in memory.
   the library and now: nothing is dated in the future. The browser corrects its clock with the one of the server.
 - **The latest position by time wins.** The other one comes back in the answer (`other`) and a toast offers it: "Go to page
   212". It stays on offer until it is taken or dismissed.
+- `read_at` is when someone read, `updated_at` when the server heard of it. "Last read" is always the first one
+  (`ReadingProgress#read_at`, `ReadingProgress::READ_AT` in SQL); clients that sync go by the second.
 - A position travels with its `trail`, one entry a minute, so reading sessions and statistics land on the right day.
 - Sending twice changes nothing: positions are recognized by their time, highlights and bookmarks by the UUID given by the browser.
 - An expired session keeps the queue and asks to sign in.
@@ -81,7 +87,10 @@ signed in, and range requests need the whole file in memory.
 - Safari has no Background Sync, may clear a site after weeks without a visit, and separates the storage of a home screen app
   from the one of the browser. "Ask the browser to keep them" calls `navigator.storage.persist`. An evicted book is noticed at
   the next visit and says so.
-- Reader settings, comic layout, renaming a bookmark and everything outside the readers need the network.
+- Reader settings, comic layout, renaming a bookmark, the story so far, the characters and everything outside the readers need
+  the network.
+- When the server takes more than 4 seconds to send a page, the kept one opens. If that answer held the offer of a recap, the
+  offer is not seen; the panel stays in Tools.
 - "Not on mobile data" depends on `navigator.connection`, which Safari and Firefox do not have.
 - Someone with access to the unlocked device can read what is kept, like any file on it. An account that is disabled on the
   server keeps its copies until the browser signs out or another user signs in.

@@ -1,0 +1,16 @@
+<%# The next passages take the place of the button. %>
+<turbo-frame id="passages_<%= pagy.page %>" class="block">
+  <ul class="m-0 list-none p-0">
+    <% passages.each do |passage| %>
+      <li class="border-b border-line py-4">
+        <p class="sr-excerpt m-0" lang="<%= passage.book.language.presence %>"><% Books::Characters.mark(passage.text, name).each do |text, named| %><%= named ? tag.mark(text) : text %><% end %></p>
+        <p class="sr-annot__meta m-0 mt-1.5"><%= [ (passage.book.title if passage.book != book), passage.section.presence || (t("character.passages.page", page: passage.page) if passage.page) ].compact.join(" · ") %></p>
+      </li>
+    <% end %>
+  </ul>
+  <% if pagy.next %>
+    <turbo-frame id="passages_<%= pagy.next %>" class="block pt-4">
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, href: book_character_path(book, name: name.label, page: pagy.next))) { t("character.passages.more") } %>
+    </turbo-frame>
+  <% end %>
+</turbo-frame>

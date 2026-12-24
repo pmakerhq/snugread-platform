@@ -19,6 +19,10 @@
     <%= render Reader::BookmarkButtonComponent.new %>
     <%= render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys) %>
     <%= render Reader::ToolsComponent.new do |tools| %>
+      <% if @recall %>
+        <% tools.with_tool(icon: "queue-list", label: t("recaps.title"), panel: "story_panel") %>
+        <% tools.with_tool(icon: "users", label: t("characters.title"), panel: "characters_panel") %>
+      <% end %>
       <% tools.with_tool(icon: "pencil-square", label: t("annotations.panel.open"), panel: "annotations_panel") %>
       <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
     <% end %>
@@ -65,13 +69,17 @@
     </p>
   </footer>
 
-  <%= render Reader::OfflineComponent.new(book: @book, progress: @progress, device_name: ReadingProgress.device_name_from(request.user_agent)) %>
+  <%= render Reader::OfflineComponent.new(book: @book, progress: @progress, device_name: ReadingProgress.device_name_from(request.user_agent)) do %>
+    <%= render "readers/recap_offer", progress: @progress if @offer_recap %>
+  <% end %>
 
   <div class="sr-sr-only" aria-live="polite" data-reader-target="announcer"></div>
   <%= render Reader::TocComponent.new %>
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
+  <%= render "readers/recall_panels", book: @book if @recall %>
   <%= render "readers/annotations_panel", book: @book %>
   <%= render Reader::AnnotationPopoverComponent.new do %>
+    <%= render Reader::CharacterActionComponent.new if @recall %>
     <%= render Reader::CopyTextComponent.new %>
   <% end %>
 </div>

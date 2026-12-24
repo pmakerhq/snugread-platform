@@ -65,14 +65,14 @@ class Tonight
     end
 
     def current
-      last_read = "COALESCE(reading_progresses.updated_at, read_statuses.updated_at)"
+      last_read = "COALESCE(#{ReadingProgress::READ_AT}, read_statuses.updated_at)"
       statuses = user.read_statuses.reading.joins(:book).merge(books)
         .joins("LEFT JOIN reading_progresses ON reading_progresses.book_id = books.id AND reading_progresses.user_id = read_statuses.user_id")
         .order(Arel.sql("#{last_read} DESC, books.id DESC")).limit(READING).preload(:book).to_a
       progresses = progresses_of(statuses.map(&:book_id))
       statuses.map do |status|
         progress = progresses[status.book_id]
-        Candidate.new(status.book, current_reason(status.book, progress), progress&.updated_at || status.updated_at)
+        Candidate.new(status.book, current_reason(status.book, progress), progress&.read_at || status.updated_at)
       end
     end
 
@@ -82,14 +82,14 @@ class Tonight
 
       left = pace.minutes(book, 1 - progress.percentage)
       percent = (progress.percentage * 100).floor
-      recent = progress.updated_at > RECENT.ago
+      recent = progress.read_at > RECENT.ago
       if left && left <= LAST_STRETCH
         reason(pace.measured?(book) ? :last_stretch : :last_stretch_estimated, count: left)
       elsif percent.positive?
         # How long ago a book was dropped is nobody's business: no guilt.
-        recent ? reason(:reading, percent:, ago: ago(progress.updated_at)) : reason(:started, percent:)
+        recent ? reason(:reading, percent:, ago: ago(progress.read_at)) : reason(:started, percent:)
       else
-        recent ? reason(:opened, ago: ago(progress.updated_at)) : reason(:marked_reading)
+        recent ? reason(:opened, ago: ago(progress.read_at)) : reason(:marked_reading)
       end
     end
 
