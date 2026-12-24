@@ -115,6 +115,18 @@ RSpec.describe "Reading companions", :dictionaries, :library_roots, type: :syste
       expect(page).to have_no_button("Results")
     end
 
+    it "keeps the way back closed once refused" do
+      open_book
+      press("/")
+      search_for("last lantern", whole: true)
+      find(".sr-result").click
+      click_button "Stay here"
+      page.driver.resize_window_to(page.driver.current_window_handle, 900, 700)
+      expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter c3")
+      sleep 0.5 # The page is laid out again.
+      expect(page).to have_no_button("Results")
+    end
+
     it "saves the position again once the reader reads on from a result" do
       open_book
       turn_a_page

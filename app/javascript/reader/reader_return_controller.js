@@ -9,13 +9,13 @@ export default class extends Controller {
   static targets = [ "pill", "label", "results" ]
   static values = { percent: String, page: String }
 
-  relocated({ detail: { locator, held } }) {
-    // Resizing and restyling announce the same place again.
-    if (placeOf(locator) === placeOf(this.last)) return
+  relocated({ detail: { locator, reason, held } }) {
     if (!held) {
+      // Resizing, restyling and fonts announce the same place again, with a better percentage.
+      const turned = placeOf(locator) !== placeOf(this.last)
       this.last = locator
-      if (this.origin && ++this.turned > PAGES) this.dismiss()
-    } else if (!this.origin && this.last) {
+      if (this.origin && turned && ++this.turned > PAGES) this.dismiss()
+    } else if (!this.origin && this.last && reason !== "anchor") {
       this.origin = this.last
       this.turned = 0
       this.show()
