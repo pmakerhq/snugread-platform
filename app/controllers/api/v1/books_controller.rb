@@ -41,6 +41,7 @@ module Api
         form = Books::MetadataForm.new(@book)
         form.assign_attributes(metadata_params)
         if form.save
+          @book.update!(ai_suggestion: nil) if params[:from_review] == true
           set_book
           render :show
         else
@@ -72,7 +73,7 @@ module Api
 
         target = case params[:size].presence || "full"
         when "full" then @book.cover
-        when "thumb" then @book.cover.variant(:thumb)
+        when "medium", "thumb" then @book.cover.variant(params[:size].to_sym)
         else return unprocessable I18n.t("api.errors.invalid_size")
         end
         expires_in 1.day

@@ -23,6 +23,16 @@ RSpec.describe "API v1 shelves", :library_roots do
           expect(response.parsed_body["data"].first["name"]).to eq(I18n.t("shelves.no_cover.name"))
         end
 
+        it "counts their books and series", :aggregate_failures do
+          saga = Series.for_name("Saga")
+          [ 1, 3 ].each { create(:book, status: "ready", series: saga, series_position: _1, created_at: 60.days.ago) }
+          create(:book, status: "ready")
+          create(:book, status: "failed")
+          get "/api/v1/shelves", headers: headers
+          counts = response.parsed_body["data"].to_h { [ _1["id"], _1.values_at("books_count", "series_count") ] }
+          expect(counts).to eq("no_cover" => [ 3, 1 ], "incomplete_series" => [ 2, 1 ], "recently_added" => [ 1, 0 ])
+        end
+
         it "names them in the user's language" do
           user.update!(locale: "fr")
           get "/api/v1/shelves", headers: headers

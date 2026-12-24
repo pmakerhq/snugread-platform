@@ -3,6 +3,8 @@ module Api
     class BaseController < ActionController::API
       include ActionController::HttpAuthentication::Token::ControllerMethods
       include Localization
+      # After an update of the server that adds fields, a client with an ETag gets them.
+      include ActionController::EtagWithTemplateDigest
 
       # Set around the whole action instead (process_action): rescue_from answers after the callbacks.
       skip_around_action :switch_locale

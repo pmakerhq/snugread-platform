@@ -313,6 +313,13 @@ RSpec.describe "API v1 collections" do
       response.parsed_body["data"].pluck("book_ids")
     end
 
+    it "gives the books in the order they were added", :aggregate_failures do
+      other = create(:collection, user: user)
+      books.reverse_each { other.add(_1) }
+      get "/api/v1/collections", headers: headers
+      expect(response.parsed_body["data"].find { _1["id"] == other.id }["book_ids"]).to eq(books.reverse.map(&:id))
+    end
+
     it "lists the collection again when its books change, from the web or with a deleted book", :aggregate_failures do
       first, second, third = books
       sign_in_as(user)

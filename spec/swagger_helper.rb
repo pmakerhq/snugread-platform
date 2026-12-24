@@ -184,8 +184,11 @@ RSpec.configure do |config|
               series: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookSeries' } ] },
               language: { type: :string, nullable: true }, publisher: { type: :string, nullable: true }, published_on: { type: :string, format: :date, nullable: true },
               isbn: { type: :string, nullable: true }, description: { type: :string, nullable: true }, subjects: { type: :array, items: { type: :string } },
+              tags: { type: :array, items: { '$ref' => '#/components/schemas/BookTag' }, description: 'The `subjects`, with the id a book filter names them by (`tag_id`)' },
               format: { type: :string, enum: Book.formats.keys }, file_size: { type: :integer, format: :int64 }, checksum: { type: :string, description: 'SHA-256 of the file' },
               page_count: { type: :integer, nullable: true }, word_count: { type: :integer, nullable: true },
+              estimated_reading_minutes: { type: :integer, nullable: true, description: 'For the whole book, at an average pace: what `length` and the `reading_time` sort of a book filter use. ' \
+                                                                                        'Null while unknown. `getReadingTime` has the pace of the user.' },
               locked_fields: { type: :array, items: { '$ref' => '#/components/schemas/BookMetadataField' }, description: 'Edited by hand: never replaced by a scan or a lookup' },
               cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] },
               download_url: { type: :string, description: 'The original file' },
@@ -340,16 +343,22 @@ RSpec.configure do |config|
             properties: { password: { type: :string, pattern: '^[a-z]{16}$' } }
           },
           BookAuthor: {
-            type: :object, required: %w[ id name role ],
-            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, role: { type: :string, description: 'Free text, usually `author`' } }
+            type: :object, required: %w[ id name sort_name role ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { '$ref' => '#/components/schemas/AuthorSortName' },
+                          role: { type: :string, description: 'Free text, usually `author`' } }
           },
+          AuthorSortName: { type: :string, example: 'Austen, Jane', description: 'To order authors: as the book file states it, otherwise derived from the name' },
+          SeriesSortName: { type: :string, example: 'Rougon-Macquart', description: 'To order series: the name without its leading article' },
           BookSeries: {
-            type: :object, required: %w[ id name position ],
-            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, position: { type: :number, format: :double, nullable: true } }
+            type: :object, required: %w[ id name sort_name position ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { '$ref' => '#/components/schemas/SeriesSortName' },
+                          position: { type: :number, format: :double, nullable: true } }
           },
+          BookTag: { type: :object, required: %w[ id name ], properties: { id: { type: :integer, format: :int64 }, name: { type: :string } } },
           BookCover: {
-            type: :object, required: %w[ full_url thumb_url ], description: 'The URLs change when the image does: a client can keep it as long as they stay the same.',
-            properties: { full_url: { type: :string }, thumb_url: { type: :string } }
+            type: :object, required: %w[ full_url medium_url thumb_url ], description: 'The URLs change when the image does: a client can keep it as long as they stay the same.',
+            properties: { full_url: { type: :string, description: 'The original image' }, medium_url: { type: :string, description: 'WebP, fits in 400x600 pixels' },
+                          thumb_url: { type: :string, description: 'WebP, fits in 200x300 pixels' } }
           },
           BookMetadataField: { type: :string, enum: %w[ title sort_title authors series series_position language publisher published_on isbn description tags cover ] },
           BookUpdate: {
@@ -363,7 +372,8 @@ RSpec.configure do |config|
               published_on: { type: :string, nullable: true, description: 'ISO 8601 date, not in the future', example: '1815-12-23' },
               isbn: { type: :string, nullable: true, description: 'ISBN-10 or ISBN-13' }, description: { type: :string, nullable: true },
               subjects: { type: :array, nullable: true, items: { type: :string }, description: 'The whole list' },
-              unlock: { type: :array, nullable: true, items: { '$ref' => '#/components/schemas/BookMetadataField' }, description: 'Fields scans and lookups may update again; their values are kept' }
+              unlock: { type: :array, nullable: true, items: { '$ref' => '#/components/schemas/BookMetadataField' }, description: 'Fields scans and lookups may update again; their values are kept' },
+              from_review: { type: :boolean, nullable: true, description: 'True for a suggestion of `listReviews` edited before it is accepted: once the values are saved, the book leaves the queue' }
             }
           },
           BookAuthorInput: {
@@ -421,12 +431,13 @@ RSpec.configure do |config|
             properties: { accepted_book_ids: ids, refused_book_ids: ids.merge(description: 'Still in the queue: their values could not be saved') }
           },
           ProblemFile: {
-            type: :object, required: %w[ id book relative_path writable reason reason_code detail repairable analyzed_at ],
+            type: :object, required: %w[ id book relative_path writable reason reason_code detail repairable repairing analyzed_at ],
             properties: { id: { type: :integer, format: :int64, description: 'The id of the book' } }.merge(book_file,
               reason: { type: :string, nullable: true, description: 'In the language of the user' },
               reason_code: { type: :string, nullable: true, example: 'pdf_malformed', description: 'Stable key of the reason; null for an unexpected error. New ones may appear.' },
               detail: { type: :string, nullable: true, description: 'Technical detail, when the reason is a generic one' },
-              repairable: { type: :boolean, description: 'A damaged PDF that can be repaired' }, analyzed_at: { type: :string, format: 'date-time', nullable: true })
+              repairable: { type: :boolean, description: 'A damaged PDF that can be repaired' },
+              repairing: { type: :boolean, description: 'Its repair is queued or running' }, analyzed_at: { type: :string, format: 'date-time', nullable: true })
           },
           ProblemFileList: list_of.call('ProblemFile'),
           QueuedCount: { type: :object, required: %w[ queued_count ], properties: { queued_count: { type: :integer } } },
@@ -540,7 +551,7 @@ RSpec.configure do |config|
           Series: {
             type: :object, required: %w[ id name sort_name books_count cover ],
             properties: {
-              id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { type: :string }, books_count: { type: :integer },
+              id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { '$ref' => '#/components/schemas/SeriesSortName' }, books_count: { type: :integer },
               cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ], description: 'Cover of the first volume' }
             }
           },
@@ -550,16 +561,17 @@ RSpec.configure do |config|
           },
           Author: {
             type: :object, required: %w[ id name sort_name books_count ],
-            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { type: :string }, books_count: { type: :integer } }
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { '$ref' => '#/components/schemas/AuthorSortName' }, books_count: { type: :integer } }
           },
           AuthorList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Author' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
           },
           Shelf: {
-            type: :object, required: %w[ id name description ],
+            type: :object, required: %w[ id name description books_count series_count ],
             properties: { id: { type: :string, example: 'recently_added', description: 'Stable; more shelves may be added later' },
-                          name: { type: :string, description: "In the user's language" }, description: { type: :string, description: "In the user's language" } }
+                          name: { type: :string, description: "In the user's language" }, description: { type: :string, description: "In the user's language" },
+                          books_count: { type: :integer }, series_count: { type: :integer, description: 'Series its books are in' } }
           },
           ShelfList: {
             type: :object, required: %w[ data ], properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Shelf' } } }
@@ -656,8 +668,8 @@ RSpec.configure do |config|
             }
           },
           ReadingYearAuthor: {
-            type: :object, required: %w[ id name seconds ],
-            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, seconds: { type: :integer, format: :int64 } }
+            type: :object, required: %w[ id name sort_name seconds ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, sort_name: { '$ref' => '#/components/schemas/AuthorSortName' }, seconds: { type: :integer, format: :int64 } }
           },
           ReadingYearBook: { type: :object, required: %w[ id title authors cover ], description: 'It may have been removed from its library since.', properties: year_book },
           FinishedBook: {
@@ -783,7 +795,7 @@ RSpec.configure do |config|
             properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
           },
           AdminSettings: {
-            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available transcription transcription_available ai_backend identification_sources automatic_identification public_url wiktionary_lookup dictionaries ],
+            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available transcription transcription_available ai_backend identification_sources automatic_identification public_url wiktionary_lookup external_library_roots dictionaries ],
             properties: {
               ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
               reading_assistant: { type: :boolean, description: 'Sends the text a reader has already read to the AI backend' },
@@ -797,6 +809,8 @@ RSpec.configure do |config|
               automatic_identification: { type: :boolean, description: 'Used after each import; otherwise only when an admin asks' },
               public_url: { type: :string, nullable: true, description: 'Public address configured on the server' },
               wiktionary_lookup: { type: :boolean, description: 'Words that no dictionary of the server knows are sent to Wiktionary' },
+              external_library_roots: { type: :array, items: { type: :string }, description: 'Folders of the server where an external library can be created, themselves included. ' \
+                                                                                              'Empty: none is mounted, only managed libraries can be created.' },
               dictionaries: { type: :array, items: { '$ref' => '#/components/schemas/AdminDictionary' }, description: 'StarDict files found in `storage/dictionaries`' }
             }
           },
@@ -1045,7 +1059,7 @@ RSpec.configure do |config|
               id: { type: :integer, format: :int64 },
               uuid: { type: :string, format: :uuid, nullable: true, description: 'Given by the client that created it; null when created on the web' },
               name: { type: :string, maxLength: 100 }, description: { type: :string, nullable: true },
-              book_ids: { type: :array, items: { type: :integer, format: :int64 }, description: 'In no particular order. Can hold removed books: they come back when the book is restored.' },
+              book_ids: { type: :array, items: { type: :integer, format: :int64 }, description: 'In the order they were added, oldest first. Can hold removed books: they come back when the book is restored.' },
               created_at: { type: :string, format: 'date-time' },
               updated_at: { type: :string, format: 'date-time', description: 'Also changes when its books do' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }

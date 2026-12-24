@@ -1,7 +1,7 @@
 require "swagger_helper"
 # rubocop:disable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/VariableName, RSpec/MultipleMemoizedHelpers -- rswag response groups each need their own setup
 
-RSpec.describe "API v1 admin settings", :dictionaries do
+RSpec.describe "API v1 admin settings", :dictionaries, :library_roots do
   include_context "with an API token"
 
   path "/api/v1/admin/settings" do
@@ -24,7 +24,7 @@ RSpec.describe "API v1 admin settings", :dictionaries do
           expect(response.parsed_body).to eq("ai_identification" => true, "write_corrections" => true, "reading_assistant" => false, "reading_assistant_cloud" => false,
                                              "reading_assistant_available" => true, "transcription" => false, "transcription_available" => false, "ai_backend" => "claude", "public_url" => nil,
                                              "identification_sources" => %w[ isbn_text ocr cover_match open_library google_books bnf ai ], "automatic_identification" => true,
-                                             "wiktionary_lookup" => false,
+                                             "wiktionary_lookup" => false, "external_library_roots" => [ external_root.to_s ],
                                              "dictionaries" => [ { "name" => "Words", "language" => "en", "words" => 1, "state" => "waiting", "error" => nil } ])
           expect(response.body).not_to include("sk-test")
         end

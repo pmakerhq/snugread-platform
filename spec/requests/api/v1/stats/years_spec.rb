@@ -75,11 +75,11 @@ RSpec.describe "API v1 years in reading", :library_roots do
         schema "$ref" => "#/components/schemas/ReadingYear"
 
         run_test! do |response|
-          austen = [ { "id" => jane.id, "name" => "Jane Austen", "role" => "author" } ]
+          austen = [ { "id" => jane.id, "name" => "Jane Austen", "sort_name" => "Austen, Jane", "role" => "author" } ]
           expect(response.parsed_body).to eq(
             "year" => 2026, "current" => true, "seconds" => 6000, "books_count" => 2, "books_finished" => 1,
             "longest_evening" => { "date" => "2026-03-01", "seconds" => 5400, "books" => [ { "id" => emma.id, "title" => "Emma", "authors" => austen, "cover" => nil } ] },
-            "authors" => [ { "id" => jane.id, "name" => "Jane Austen", "seconds" => 5400 } ],
+            "authors" => [ { "id" => jane.id, "name" => "Jane Austen", "sort_name" => "Austen, Jane", "seconds" => 5400 } ],
             "finished" => [ { "id" => emma.id, "title" => "Emma", "authors" => austen, "cover" => nil, "finished_on" => "2026-03-01" } ],
             "also_read_count" => 1, "also_read" => [ { "id" => untitled.id, "title" => "Persuasion", "authors" => [], "cover" => nil } ],
             "marked_read_count" => 1, "marked_read" => [ { "id" => marked.id, "title" => "Ghosts", "authors" => [], "cover" => nil } ]

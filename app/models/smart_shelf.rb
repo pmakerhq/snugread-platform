@@ -19,6 +19,10 @@ class SmartShelf
   def relation = @relation.call
   def to_param = key
 
+  def counts
+    %i[ books_count series_count ].zip(relation.reorder(nil).pick(Arel.sql("COUNT(*)"), Arel.sql("COUNT(DISTINCT books.series_id)"))).to_h
+  end
+
   # Series where a volume number is missing: over whole-number positions, the highest is above their count.
   # Fractional and unnumbered volumes are ignored; a lone volume 1 is complete, a series starting at 2 is not.
   def self.incomplete_series_ids

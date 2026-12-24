@@ -112,7 +112,7 @@ RSpec.describe "API v1 stats", :library_roots do
         run_test! do |response|
           expect(response.parsed_body["data"]).to eq(
             [ { "id" => emma.id, "title" => "Emma", "cover" => nil, "seconds" => 5400,
-                "authors" => [ { "id" => emma.authors.first.id, "name" => "Jane Austen", "role" => "author" } ] },
+                "authors" => [ { "id" => emma.authors.first.id, "name" => "Jane Austen", "sort_name" => "Austen, Jane", "role" => "author" } ] },
               { "id" => untitled.id, "title" => "Persuasion", "authors" => [], "cover" => nil, "seconds" => 600 } ]
           )
         end

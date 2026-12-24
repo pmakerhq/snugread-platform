@@ -1958,9 +1958,11 @@ paths:
           type: string
           enum:
           - full
+          - medium
           - thumb
         required: false
-        description: Default full
+        description: Default full, the original image. `medium` fits in 400x600 pixels
+          and `thumb` in 200x300, both WebP.
       responses:
         '302':
           description: redirect to the image
@@ -7101,6 +7103,11 @@ components:
           type: array
           items:
             type: string
+        tags:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookTag"
+          description: The `subjects`, with the id a book filter names them by (`tag_id`)
         format:
           type: string
           enum:
@@ -7122,6 +7129,12 @@ components:
         word_count:
           type: integer
           nullable: true
+        estimated_reading_minutes:
+          type: integer
+          nullable: true
+          description: 'For the whole book, at an average pace: what `length` and
+            the `reading_time` sort of a book filter use. Null while unknown. `getReadingTime`
+            has the pace of the user.'
         locked_fields:
           type: array
           items:
@@ -7679,6 +7692,7 @@ components:
       required:
       - id
       - name
+      - sort_name
       - role
       properties:
         id:
@@ -7686,14 +7700,26 @@ components:
           format: int64
         name:
           type: string
+        sort_name:
+          "$ref": "#/components/schemas/AuthorSortName"
         role:
           type: string
           description: Free text, usually `author`
+    AuthorSortName:
+      type: string
+      example: Austen, Jane
+      description: 'To order authors: as the book file states it, otherwise derived
+        from the name'
+    SeriesSortName:
+      type: string
+      example: Rougon-Macquart
+      description: 'To order series: the name without its leading article'
     BookSeries:
       type: object
       required:
       - id
       - name
+      - sort_name
       - position
       properties:
         id:
@@ -7701,22 +7727,41 @@ components:
           format: int64
         name:
           type: string
+        sort_name:
+          "$ref": "#/components/schemas/SeriesSortName"
         position:
           type: number
           format: double
           nullable: true
+    BookTag:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
     BookCover:
       type: object
       required:
       - full_url
+      - medium_url
       - thumb_url
       description: 'The URLs change when the image does: a client can keep it as long
         as they stay the same.'
       properties:
         full_url:
           type: string
+          description: The original image
+        medium_url:
+          type: string
+          description: WebP, fits in 400x600 pixels
         thumb_url:
           type: string
+          description: WebP, fits in 200x300 pixels
     BookMetadataField:
       type: string
       enum:
@@ -7792,6 +7837,11 @@ components:
             "$ref": "#/components/schemas/BookMetadataField"
           description: Fields scans and lookups may update again; their values are
             kept
+        from_review:
+          type: boolean
+          nullable: true
+          description: 'True for a suggestion of `listReviews` edited before it is
+            accepted: once the values are saved, the book leaves the queue'
     BookAuthorInput:
       type: object
       required:
@@ -8065,6 +8115,7 @@ components:
       - reason_code
       - detail
       - repairable
+      - repairing
       - analyzed_at
       properties:
         id:
@@ -8097,6 +8148,9 @@ components:
         repairable:
           type: boolean
           description: A damaged PDF that can be repaired
+        repairing:
+          type: boolean
+          description: Its repair is queued or running
         analyzed_at:
           type: string
           format: date-time
@@ -8567,7 +8621,7 @@ components:
         name:
           type: string
         sort_name:
-          type: string
+          "$ref": "#/components/schemas/SeriesSortName"
         books_count:
           type: integer
         cover:
@@ -8601,7 +8655,7 @@ components:
         name:
           type: string
         sort_name:
-          type: string
+          "$ref": "#/components/schemas/AuthorSortName"
         books_count:
           type: integer
     AuthorList:
@@ -8622,6 +8676,8 @@ components:
       - id
       - name
       - description
+      - books_count
+      - series_count
       properties:
         id:
           type: string
@@ -8633,6 +8689,11 @@ components:
         description:
           type: string
           description: In the user's language
+        books_count:
+          type: integer
+        series_count:
+          type: integer
+          description: Series its books are in
     ShelfList:
       type: object
       required:
@@ -9093,6 +9154,7 @@ components:
       required:
       - id
       - name
+      - sort_name
       - seconds
       properties:
         id:
@@ -9100,6 +9162,8 @@ components:
           format: int64
         name:
           type: string
+        sort_name:
+          "$ref": "#/components/schemas/AuthorSortName"
         seconds:
           type: integer
           format: int64
@@ -9536,6 +9600,7 @@ components:
       - automatic_identification
       - public_url
       - wiktionary_lookup
+      - external_library_roots
       - dictionaries
       properties:
         ai_identification:
@@ -9592,6 +9657,13 @@ components:
         wiktionary_lookup:
           type: boolean
           description: Words that no dictionary of the server knows are sent to Wiktionary
+        external_library_roots:
+          type: array
+          items:
+            type: string
+          description: 'Folders of the server where an external library can be created,
+            themselves included. Empty: none is mounted, only managed libraries can
+            be created.'
         dictionaries:
           type: array
           items:
@@ -10517,8 +10589,8 @@ components:
           items:
             type: integer
             format: int64
-          description: 'In no particular order. Can hold removed books: they come
-            back when the book is restored.'
+          description: 'In the order they were added, oldest first. Can hold removed
+            books: they come back when the book is restored.'
         created_at:
           type: string
           format: date-time
