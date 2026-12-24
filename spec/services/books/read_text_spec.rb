@@ -88,7 +88,7 @@ RSpec.describe Books::ReadText, :library_roots do
       expect(texts(book)).to eq([ [ "OEBPS/one.xhtml", "Alpha", false ] ])
 
       travel 1.minute
-      ReadStatus.find_by(user:, book:).touch
+      ReadStatus.set(user:, book:, status: :read)
       expect(texts(book)).to eq(whole)
 
       # Read before the mark, sent after it.
@@ -96,6 +96,16 @@ RSpec.describe Books::ReadText, :library_roots do
       travel 1.minute
       ReadingProgress.save_for!(user:, book:, locator: progress.locator, percentage: 0.4, read_at: 90.seconds.ago)
       expect(texts(book)).to eq(whole)
+    end
+
+    it "follows a reading started again after a mark that arrives later" do
+      book.update!(created_at: 1.day.ago)
+      ReadStatus.set(user:, book:, status: :reading, at: 3.hours.ago)
+      stop_at(book, "OEBPS/one.xhtml", cfi: "epubcfi(/6/2!/4,/4/1:0,/6/1:3)", top: 0.3)
+      ReadStatus.set(user:, book:, status: :read, at: 2.hours.ago)
+
+      expect(user.read_statuses.sole).to be_read
+      expect(texts(book)).to eq([ [ "OEBPS/one.xhtml", "Alpha", false ] ])
     end
 
     it "follows the position when the book became read by itself near the end" do

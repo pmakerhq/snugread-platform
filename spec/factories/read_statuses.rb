@@ -3,6 +3,7 @@
 # Table name: read_statuses
 #
 #  id          :integer          not null, primary key
+#  chosen_at   :datetime
 #  finished_at :datetime
 #  source      :integer          default("manual"), not null
 #  status      :integer          not null

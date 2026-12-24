@@ -9,7 +9,7 @@ if (evening = @year.longest_evening)
 else
   json.longest_evening nil
 end
-json.authors(@year.authors) { |author| json.(author, :id, :name, :seconds) }
+json.authors(@year.authors) { |author| json.(author, :id, :name, :sort_name, :seconds) }
 json.finished @year.finished do |finish|
   json.partial! "api/v1/stats/years/book", book: finish.book
   json.finished_on finish.date

@@ -83,6 +83,33 @@ RSpec.describe "API v1 book management", :backup_root, :library_roots do
         end
       end
 
+      describe "a suggestion of the review queue, edited first" do
+        let(:headers) { { "Authorization" => self.Authorization } }
+
+        before { book.update!(language: "en", metadata_sources: { "language" => "ai" }, ai_suggestion: { "title" => "Ema", "authors" => [], "confidence" => "medium" }) }
+
+        it "leaves the queue with from_review, and keeps the values the AI had set", :aggregate_failures do
+          patch "/api/v1/books/#{id}", params: { title: "Emma, volume 1", from_review: true }, headers: headers, as: :json
+          expect(response.parsed_body).to include("title" => "Emma, volume 1", "language" => "en")
+          expect(Book.awaiting_review).to be_empty
+        end
+
+        it "reads from_review like the other booleans", :aggregate_failures do
+          patch "/api/v1/books/#{id}", params: { title: "Emma", from_review: "false" }, headers: headers, as: :json
+          expect(Book.awaiting_review).to eq([ book ])
+          patch "/api/v1/books/#{id}", params: { title: "Emma", from_review: "true" }, headers: headers, as: :json
+          expect(Book.awaiting_review).to be_empty
+        end
+
+        it "stays in the queue without it, or when the values are refused", :aggregate_failures do
+          patch "/api/v1/books/#{id}", params: { title: "Emma, volume 1" }, headers: headers, as: :json
+          expect(Book.awaiting_review).to eq([ book ])
+          patch "/api/v1/books/#{id}", params: { language: "klingon", from_review: true }, headers: headers, as: :json
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(Book.awaiting_review).to eq([ book ])
+        end
+      end
+
       it_behaves_like "an admin operation"
 
       response "404", "unknown id" do

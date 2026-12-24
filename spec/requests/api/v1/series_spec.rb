@@ -40,7 +40,8 @@ RSpec.describe "API v1 series", :library_roots do
           expect(response.parsed_body["data"].first).to include("books_count" => 1, "cover" => nil)
           expect(response.parsed_body["data"].last).to eq(
             "id" => saga.id, "name" => "The Saga", "sort_name" => saga.sort_name, "books_count" => 2,
-            "cover" => { "full_url" => cover_api_v1_book_url(first, v: first.cover.blob_id), "thumb_url" => cover_api_v1_book_url(first, size: "thumb", v: first.cover.blob_id) }
+            "cover" => { "full_url" => cover_api_v1_book_url(first, v: first.cover.blob_id), "medium_url" => cover_api_v1_book_url(first, size: "medium", v: first.cover.blob_id),
+                         "thumb_url" => cover_api_v1_book_url(first, size: "thumb", v: first.cover.blob_id) }
           )
           expect(response.parsed_body["meta"]).to eq("next_cursor" => nil, "per_page" => 100)
         end
