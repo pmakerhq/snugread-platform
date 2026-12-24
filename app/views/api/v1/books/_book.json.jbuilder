@@ -23,6 +23,7 @@ else
   json.download_url download_api_v1_book_url(book)
   json.readable_format book.readable_format
   json.readable_file_url api_v1_book_readable_file_url(book)
+  json.audiobook_url (api_v1_book_audiobook_url(book) if book.audiobook)
   json.created_at book.created_at.iso8601(3)
   json.updated_at book.updated_at.iso8601(3)
 end

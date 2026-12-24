@@ -44,7 +44,14 @@ services:
       # metadata are then sent to Anthropic. Never the file, never its text. Ollama wins when both are set.
       OLLAMA_URL: ${OLLAMA_URL:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Optional: a transcription server that speaks the OpenAI protocol (http://host:port, with or without /v1),
+      # to follow audiobooks sentence by sentence. The audio is sent to it only once an admin allowed it in
+      # Settings and started it for a book. The model name and the key depend on the server.
+      SNUGREAD_TRANSCRIBE_URL: ${SNUGREAD_TRANSCRIBE_URL:-}
+      SNUGREAD_TRANSCRIBE_MODEL: ${SNUGREAD_TRANSCRIBE_MODEL:-}
+      SNUGREAD_TRANSCRIBE_KEY: ${SNUGREAD_TRANSCRIBE_KEY:-}
 
   # Optional: Caddy in front of SnugRead, with automatic HTTPS certificates for SNUGREAD_URL.
   # Point your domain's DNS at this server, set SNUGREAD_URL, then: docker compose --profile caddy up -d
@@ -67,6 +74,8 @@ services:
 
   # Optional: a local Ollama server for AI identification. Uncomment, set OLLAMA_URL=http://ollama:11434,
   # then pull a vision model once: docker compose exec ollama ollama pull gemma3
+  # For search by meaning and the library map, set OLLAMA_EMBED_MODEL=embeddinggemma:300m-qat-q8_0 and pull it too.
+  # To keep some cores free, limit them with cpuset (cpuset: "0-1"), not cpus: Ollama starts one thread per core it sees.
   # ollama:
   #   image: ollama/ollama
   #   restart: unless-stopped

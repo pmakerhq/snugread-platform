@@ -54,12 +54,19 @@
 - **Organization**: series, authors, collections, ordered reading lists, read status (to read, reading,
   read), filters (added dates, publication years, tag, format and more), saved filters and smart shelves.
 - **Search**: full-text search across book content and metadata (SQLite FTS5).
+- **Finding a book you half remember**: "the novel with a lighthouse and two sisters". Descriptions are searched word by
+  word, or, with an embedding model on your own [Ollama](https://ollama.com) server, by meaning and across languages;
+  each result says what matched. The same model draws a **library map**: shelves of books about the same things, next to
+  the shelves they have something in common with, as a map or as a list.
 - **Highlights**: one page gathers every passage you highlighted, with a search in quotes and notes and a Markdown
   export, for one book or all. Up to three of them a day come back on the home page, further and further apart as you
   keep them; one you dismiss stays away.
 - **Listen**: the voices of your device read the book from the current page, sentence by sentence, and the page follows.
   Online voices are used only if you choose one. A sleep timer stops at the end of the chapter or after 15, 30 or 45
   minutes, and the footer shows the time left in the chapter at your own pace.
+- **Audiobooks**: put an M4B file, or a folder of MP3 files, in a library and attach it to its book from the book page.
+  Listening turns the pages, turning the pages moves the audio, and both share one position. The files are never
+  changed. EPUB files with their own narration play as they are. See [Audiobooks](#audiobooks).
 - **KOReader sync**: an e-reader running KOReader shares its reading position with SnugRead, both ways, through
   the progress sync plugin it ships with and a password made for it. Set it up in three steps from your account
   page. How it works: [decision 0005](docs/decisions/0005-koreader-sync.md).
@@ -236,7 +243,10 @@ to it. All are optional.
 | `GOOGLE_BOOKS_API_KEY` | none | Optional Google Books API key; without it, requests are keyless. Recommended with automatic enrichment: the shared keyless quota is often exhausted. A provider that answers "too many requests" or fails is skipped for a while (its `Retry-After`, else 15 minutes) and the other providers still complete the book. |
 | `OLLAMA_URL` | none | Optional, for AI identification and the reading assistant on your own hardware: the URL of an [Ollama](https://ollama.com) server, e.g. `http://ollama:11434`. Takes precedence over `ANTHROPIC_API_KEY`. Nothing leaves your network. |
 | `OLLAMA_MODEL` | `gemma3` | The Ollama model to ask. For AI identification it must read images (a vision model such as `gemma3`, `qwen2.5vl` or `llama3.2-vision`); pull it first with `ollama pull`. |
+| `OLLAMA_EMBED_MODEL` | none | Optional, for search by meaning and the library map: an embedding model of the server at `OLLAMA_URL`. Recommended: `embeddinggemma:300m-qat-q8_0` (338 MB, about 700 MB of memory while it runs, one hundred languages); pull it first with `ollama pull`. An admin then turns on the reading assistant under **Settings**. See [Privacy](#privacy) and [how it was chosen](docs/decisions/0011-search-by-meaning.md). |
 | `ANTHROPIC_API_KEY` | none | Optional, for AI identification and the reading assistant with Claude Haiku (Anthropic). **Privacy:** for each book it identifies, SnugRead sends Anthropic up to four images it renders itself (the cover, and the first pages of comics and PDFs, at most 1024 px), the file name and the current metadata. Never the file, never its text. The reading assistant does send text, and needs a confirmation of its own: see [Privacy](#privacy). |
+| `SNUGREAD_TRANSCRIBE_URL` | none | Optional, to follow audiobooks sentence by sentence: the address of a transcription server that speaks the OpenAI protocol, with or without `/v1`, e.g. `http://whisper:8000`. See [Audiobooks](#audiobooks). |
+| `SNUGREAD_TRANSCRIBE_MODEL` / `SNUGREAD_TRANSCRIBE_KEY` | `whisper-1` / none | Model name and key, when that server needs them. |
 | `LITESTREAM_REPLICA_BUCKET` | none | Enables continuous SQLite replication to this S3 bucket. |
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | none | Credentials for the replica bucket. |
 | `SNUGREAD_HOST` / `SNUGREAD_PROTOCOL` | none / `https` | Deprecated, use `SNUGREAD_URL`. Still used for links when `SNUGREAD_URL` is not set, without restricting hosts or enforcing HTTPS. |
@@ -247,6 +257,19 @@ to it. All are optional.
 | `SNUGREAD_SLOW_TRANSACTION_MS` | `1000` | Logs every database transaction longer than this, with the job or page that ran it (`database is locked` errors start with one). `0` turns it off. |
 | `RAILS_MAX_THREADS` | `3` | Threads per process (web server and database pool). |
 | `WEB_CONCURRENCY` | `1` | Number of web server worker processes. |
+
+### Audiobooks
+
+An audiobook is an M4B file, or a folder with MP3 files (also in folders named `CD 1`, `CD 2`...), in the folder of any library,
+read-only ones included. The scan finds it, then an admin opens the page of the book, **Attach an audiobook**.
+EPUB, MOBI and AZW3 books can have one. Protected files (AAX, or MP4 with DRM) cannot be played.
+
+The page follows from the chapters: the place inside a chapter is an estimate, and the player says so. To follow sentence
+by sentence, run a transcription server that speaks the OpenAI protocol and returns the times of its segments (whisper.cpp,
+faster-whisper servers and others do), set `SNUGREAD_TRANSCRIBE_URL`, allow it under **Settings**, then click **Match sentence by
+sentence** on the page of the book. It runs in the background, one book at a time, and can be stopped. With a graphics card
+an hour of audio takes a few minutes; without one it can take as long as the audio lasts.
+How it works: [decision 0012](docs/decisions/0012-book-and-audiobook.md).
 
 ### Dictionaries
 
@@ -291,6 +314,13 @@ Everything runs on your server unless you enable a feature that needs a remote s
   position is sent, a part at a time. With `OLLAMA_URL` it goes to your own Ollama server and nothing leaves
   your network. With `ANTHROPIC_API_KEY` it goes to Anthropic, and an admin has to confirm that separately.
   Nothing is sent until a reader asks, and never a page they have not reached.
+- **Audiobook transcription** (off by default, an admin allows the server set in `SNUGREAD_TRANSCRIBE_URL` under
+  **Settings**, then starts it book by book): the audio is sent a few minutes at a time, with its language and without the title,
+  the file name or the text of the book. Whether it leaves your network depends on where that server is.
+- **Search by meaning and the library map** (with the reading assistant on and `OLLAMA_EMBED_MODEL` set): the title,
+  authors, description, subjects and first page of every book, the chapters somebody has read, and what readers search
+  for go to your own Ollama server. There is no cloud option. The result, a list of numbers per text, stays in the
+  database. A reader is only ever shown the pages they have read themselves.
 
 ### Email
 
@@ -369,7 +399,7 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 
 REST JSON API under `/api/v1`: server identifier, limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
 ([converted](docs/decisions/0003-readable-files.md) from CBR, MOBI and AZW3 when a native client needs it), cover, reading progress (Readium Locator format), bookmarks, highlights, read status, collections, reading lists,
-series, authors, smart shelves, book filters, saved filters, a suggestion for tonight, reading times, reading statistics, story so far and characters, shared notes and stopping points, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
+series, authors, smart shelves, closest books, library map, book filters, saved filters, a suggestion for tonight, reading times, reading statistics, story so far and characters, shared notes and stopping points, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
 metadata editing, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API
 tokens and send it as `Authorization: Bearer <token>`. A native client gets its own token by signing in with
 a password or a [magic link](docs/decisions/0002-native-sign-in.md). Interactive OpenAPI documentation, generated from

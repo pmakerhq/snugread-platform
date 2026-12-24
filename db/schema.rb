@@ -85,6 +85,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
     t.index ["user_id", "book_id", "name"], name: "index_assistant_requests_on_user_id_and_book_id_and_name", unique: true
   end
 
+  create_table "audiobook_alignments", force: :cascade do |t|
+    t.integer "audiobook_id", null: false
+    t.integer "book_id", null: false
+    t.string "status", null: false
+    t.string "error_code"
+    t.float "listened", default: 0.0, null: false
+    t.float "seconds_spent", default: 0.0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "retry_at"
+    t.json "sentences", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["audiobook_id"], name: "index_audiobook_alignments_on_audiobook_id", unique: true
+    t.index ["book_id"], name: "index_audiobook_alignments_on_book_id"
+  end
+
+  create_table "audiobooks", force: :cascade do |t|
+    t.integer "library_id", null: false
+    t.integer "book_id"
+    t.string "relative_path", null: false
+    t.string "fingerprint", limit: 64, null: false
+    t.string "status", default: "pending", null: false
+    t.string "error_code"
+    t.string "title"
+    t.string "author"
+    t.float "duration"
+    t.json "tracks", default: [], null: false
+    t.json "chapters", default: [], null: false
+    t.json "places", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_audiobooks_on_book_id", unique: true
+    t.index ["library_id", "relative_path"], name: "index_audiobooks_on_library_id_and_relative_path", unique: true
+  end
+
   create_table "authors", force: :cascade do |t|
     t.string "name", null: false
     t.string "sort_name", null: false
@@ -128,6 +163,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
     t.datetime "updated_at", null: false
     t.index ["book_id", "kind", "digest"], name: "index_book_digests_on_book_id_and_kind_and_digest", unique: true
     t.index ["digest"], name: "index_book_digests_on_digest"
+  end
+
+  create_table "book_meanings", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.string "embed_model", null: false
+    t.integer "sections_read", default: 0, null: false
+    t.integer "map_area_id"
+    t.float "map_distance"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_book_meanings_on_book_id", unique: true
+    t.index ["map_area_id"], name: "index_book_meanings_on_map_area_id"
   end
 
   create_table "book_sections", force: :cascade do |t|
@@ -393,6 +440,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
     t.index ["slug"], name: "index_libraries_on_slug", unique: true
   end
 
+  create_table "map_areas", force: :cascade do |t|
+    t.json "subjects", default: [], null: false
+    t.binary "centre", null: false
+    t.integer "position", null: false
+    t.integer "drawn_books", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "meaning_vectors", force: :cascade do |t|
+    t.integer "book_meaning_id", null: false
+    t.string "kind", null: false
+    t.integer "section"
+    t.integer "text_offset", default: 0, null: false
+    t.integer "characters", default: 0, null: false
+    t.binary "vector", null: false
+    t.index ["book_meaning_id", "kind", "text_offset"], name: "idx_on_book_meaning_id_kind_text_offset_82dde662d5", unique: true
+    t.index ["kind"], name: "index_meaning_vectors_on_kind"
+  end
+
   create_table "read_statuses", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "book_id", null: false
@@ -529,6 +596,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
     t.boolean "reading_assistant", default: false, null: false
     t.boolean "reading_assistant_cloud", default: false, null: false
     t.boolean "wiktionary_lookup", default: false, null: false
+    t.string "transcription_host"
   end
 
   create_table "shared_goal_members", force: :cascade do |t|
@@ -595,11 +663,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "assistant_requests", "books", on_delete: :cascade
   add_foreign_key "assistant_requests", "users", on_delete: :cascade
+  add_foreign_key "audiobook_alignments", "audiobooks", on_delete: :cascade
+  add_foreign_key "audiobook_alignments", "books", on_delete: :cascade
+  add_foreign_key "audiobooks", "books", on_delete: :nullify
+  add_foreign_key "audiobooks", "libraries", on_delete: :cascade
   add_foreign_key "book_authors", "authors"
   add_foreign_key "book_authors", "books"
   add_foreign_key "book_changes", "books", on_delete: :cascade
   add_foreign_key "book_changes", "file_backups", on_delete: :nullify
   add_foreign_key "book_digests", "books", on_delete: :cascade
+  add_foreign_key "book_meanings", "books", on_delete: :cascade
+  add_foreign_key "book_meanings", "map_areas", on_delete: :nullify
   add_foreign_key "book_sections", "books", on_delete: :cascade
   add_foreign_key "book_tags", "books"
   add_foreign_key "book_tags", "tags"
@@ -625,6 +699,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
   add_foreign_key "highlight_returns", "annotations", on_delete: :cascade
   add_foreign_key "koreader_credentials", "users", on_delete: :cascade
   add_foreign_key "koreader_positions", "users", on_delete: :cascade
+  add_foreign_key "meaning_vectors", "book_meanings", on_delete: :cascade
   add_foreign_key "read_statuses", "books", on_delete: :cascade
   add_foreign_key "read_statuses", "users", on_delete: :cascade
   add_foreign_key "readable_files", "books", on_delete: :cascade

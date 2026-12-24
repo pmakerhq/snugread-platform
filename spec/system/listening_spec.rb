@@ -164,6 +164,22 @@ RSpec.describe "Listening and winding down", :library_roots, type: :system do
       expect(spoken.last).not_to eq("Emma, chapter 1, paragraph 1.")
     end
 
+    context "when a caption of the page before is wider than a phone" do
+      let(:body) { %(<div style="width: 550px; text-align: center"><p id="caption">[<i>A drawing of the house by a friend.</i>]</p></div><p>#{"It goes on. " * 300}</p>) }
+
+      it "starts on the page, not at the caption that runs over it" do
+        page.driver.with_playwright_page { _1.viewport_size = { width: 390, height: 844 } }
+        open_reader
+        go_to("caption")
+        page.execute_script("document.querySelector('foliate-view').next()")
+        sleep 0.6 # The page turns.
+        press("l")
+        hear "It goes on."
+        expect(band_visible?).to be(true)
+        expect(spoken).to eq([ "It goes on." ])
+      end
+    end
+
     it "keeps the speed and the voice for this user on this device" do # rubocop:disable RSpec/ExampleLength
       listen
       click_button "Voice and speed"

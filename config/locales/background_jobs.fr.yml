@@ -59,6 +59,8 @@ fr:
       active_storage_analyze_job: Lecture des images
       active_storage_purge_job: Suppression d’anciennes images
       active_storage_transform_job: Création des miniatures
+      audiobook_alignment_job: Mise en correspondance d’un livre audio
+      audiobook_analysis_job: Lecture d’un livre audio
       book_analysis_job: Lecture du fichier
       book_digest_backfill_job: Reconnaissance des livres pour KOReader
       book_organize_job: Rangement des fichiers
@@ -72,6 +74,7 @@ fr:
       library_deletion_job: Suppression d’une bibliothèque
       library_scan_job: Analyse d’une bibliothèque
       live_updates_job: Rafraîchissement des pages ouvertes
+      meaning_index_job: Lecture des livres pour la recherche par le sens
       metadata_enrichment_job: Recherche des métadonnées
       metadata_write_back_catch_up_job: Écriture des corrections antérieures dans les fichiers
       metadata_write_back_job: Écriture des métadonnées dans le fichier

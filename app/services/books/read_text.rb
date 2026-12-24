@@ -29,6 +29,10 @@ module Books
     # A position known only as a share of the book was measured by another app, or in another file: pages are
     # not bytes, so this much of the book is held back.
     ESTIMATE_MARGIN = 0.05
+    OPENING = 2_000
+    OPENING_MINIMUM = 200
+    # A long line, or one that goes on in the next: the text keeps the line breaks of the file.
+    PARAGRAPH = /^(?:.{150}|.{25,}\n\p{Ll}.{25})/
     EPSILON = 1e-6
 
     # What the user read of the volumes before this one in its series: those they finished, one per number,
@@ -39,6 +43,34 @@ module Books
       volumes = Book.browsable.where(series_id: book.series_id, series_position: ...book.series_position)
       volumes.where(id: user.read_statuses.read.select(:book_id)).in_series_order.map { new(book: _1, user:) }
              .select { _1.finished? && _1.sections.any? }.uniq { _1.book.series_position }
+    end
+
+    # What anyone may see of a book, read or not: [ section, offset in the stored text, text ] of its first
+    # OPENING characters, less in a short book. It starts with the first paragraph: a title page, and the chapter
+    # titles often printed under it, are left out. Nil when it has no text.
+    def self.opening(book)
+      body = BookSearchEntry.where(rowid: book.id).pick(:body).to_s
+      limit = [ OPENING, body.length / 20 ].min
+      return if limit < OPENING_MINIMUM
+
+      book.sections.each do |row|
+        break if row.text_offset > body.length / 10
+
+        offset, text = story(row, body)
+        start = text&.index(PARAGRAPH) or next
+        return [ row.position, offset + start, Sentences.first(text[start..], limit).delete_suffix("…") ]
+      end
+      nil
+    end
+
+    # [ offset, text ] of the part of a stored section that tells the story, nil for a table of contents.
+    def self.story(row, body)
+      text = body[row.text_offset, row.characters].to_s
+      return if Section.new(position: row.position, href: row.href, title: row.title, text:, complete: true).contents?
+
+      start = text.match(NOTICE)&.end(0) || 0
+      text = text[start..].sub(LICENSE, "")
+      [ row.text_offset + start, text ] if text.present?
     end
 
     attr_reader :book
@@ -60,6 +92,9 @@ module Books
         sections[..last].reject(&:contents?).map { _1.with(text: _1.text.sub(NOTICE, "").sub(LICENSE, "")) }.reject { _1.text.blank? }
       end
     end
+
+    # How many sections, from the first, were read to their end. Does not load the text.
+    def complete_sections = boundary.first
 
     # Read to the end, and not started again since.
     def finished? = marked_as_read? || (status&.read? && progress.percentage >= ReadStatus::FINISHED_AT) || false
@@ -133,7 +168,7 @@ module Books
     # Native clients may send a leading slash or percent-encoding.
     def path(href) = CGI.unescapeURIComponent(href.to_s.delete_prefix("/").split("#").first.to_s)
 
-    def letters(text) = text.gsub(/[[:space:]\u00AD]+/, "")
+    def letters(text) = Extractors.letters(text)
 
     def fraction = (locations["totalProgression"] || progress.percentage).to_f
     def at_end? = fraction >= 1 - EPSILON

@@ -44,6 +44,8 @@ The thumb is an `<img>` from an Active Storage variant when the book has a cover
 
 Search results add an optional `.sr-row__snippet` line under the meta line: up to two lines of muted text where `<mark>` matches are bold, underlined in `accent` on an `accent-soft` background (never color alone). The snippet is HTML-escaped on the server before the `<mark>` tags are added.
 
+A result found by what it is about starts its snippet with `.sr-row__reason`, the reason in `ink` semibold: "What it is about:", "How it begins:", "A page you have read, in “Chapter 3”:". The snippet then has three lines at most.
+
 ## States
 
 | State | What changes | Driven by |

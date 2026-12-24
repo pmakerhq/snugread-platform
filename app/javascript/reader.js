@@ -25,6 +25,7 @@ import ReaderNoteShareController from "./reader/reader_note_share_controller"
 import ReaderToolsController from "./reader/reader_tools_controller"
 import ReaderTogetherController from "./reader/reader_together_controller"
 import ReaderListenController from "./reader/reader_listen_controller"
+import ReaderAudiobookController from "./reader/reader_audiobook_controller"
 import ReaderPaceController from "./reader/reader_pace_controller"
 import ReaderSleepController from "./reader/reader_sleep_controller"
 
@@ -57,5 +58,6 @@ application.register("reader-quote", ReaderQuoteController)
 application.register("reader-lookup", ReaderLookupController)
 application.register("reader-note-share", ReaderNoteShareController)
 application.register("reader-listen", ReaderListenController)
+application.register("reader-audiobook", ReaderAudiobookController)
 application.register("reader-pace", ReaderPaceController)
 application.register("reader-sleep", ReaderSleepController)

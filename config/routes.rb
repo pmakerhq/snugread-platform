@@ -56,7 +56,10 @@ Rails.application.routes.draw do
           get :download
           get :cover
         end
-        get :filter, on: :collection
+        collection do
+          get :filter
+          get :closest, to: "closest_books#index"
+        end
         resource :cover, only: %i[ create update destroy ], controller: "book_covers"
         resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
         resource :epub_diagnosis, only: :show
@@ -76,6 +79,10 @@ Rails.application.routes.draw do
         resource :recap, only: %i[ show create ]
         resources :characters, only: :index
         resource :character, only: %i[ show create ], controller: "character"
+        resource :audiobook, only: %i[ show update destroy ] do
+          resources :tracks, only: :show, param: :number, controller: "audiobook_tracks"
+          resource :alignment, only: %i[ create destroy ], controller: "audiobook_alignments"
+        end
       end
       resources :progresses, only: :index
       resources :read_statuses, only: :index
@@ -112,6 +119,9 @@ Rails.application.routes.draw do
       end
       resources :shelves, only: :index do
         get :books, on: :member
+      end
+      resource :map, only: :show do
+        get "areas/:id/books", action: :books, as: :area_books
       end
       resources :saved_filters, only: %i[ index show create update destroy ]
       resource :tonight, only: :show, controller: "tonight" do
@@ -151,6 +161,7 @@ Rails.application.routes.draw do
           post :retry, on: :member
         end
         resource :settings, only: %i[ show update ]
+        resources :audiobooks, only: :index
         resources :trash, only: %i[ index destroy ] do
           post :restore, on: :member
         end
@@ -173,7 +184,11 @@ Rails.application.routes.draw do
   end
   mount ResumableUpload => "/uploads", as: :resumable_uploads
   resources :epub_repairs, only: %i[ index show ]
-  resource :search, only: :show
+  resource :search, only: :show do
+    get :closest
+  end
+  resource :map, only: :show
+  resources :map_areas, only: :show, path: "map/areas"
 
   resources :problem_files, only: :index do
     post :retry, on: :member
@@ -272,6 +287,10 @@ Rails.application.routes.draw do
     resources :epub_repairs, only: :create, module: :books
     resource :pdf_repair, only: :create, module: :books
     resources :file_restores, only: :create, module: :books
+    resource :audiobook, only: %i[ show new create destroy ], module: :books do
+      resources :tracks, only: :show, param: :number, controller: "audiobook_tracks"
+      resource :alignment, only: %i[ create destroy ], controller: "audiobook_alignments"
+    end
     get :duplicated_pages, on: :member
     resources :pages, only: %i[ index show ], param: :number, module: :books
   end

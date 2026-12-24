@@ -4,7 +4,6 @@ class SharedNotes
   # Only what the author shared: not the row, its id, its dates or its color of the moment.
   Note = Data.define(:id, :author, :text, :note, :locator) do
     def chapter = locator["title"].presence
-    def cfi = locator.dig("locations", "cfi")
   end
 
   def initialize(book:, user:)

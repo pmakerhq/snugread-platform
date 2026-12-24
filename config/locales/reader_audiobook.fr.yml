@@ -1,0 +1,18 @@
+---
+fr:
+  reader:
+    audiobook:
+      back: Reculer de 15 secondes
+      chapter: Partie %{number}
+      chapters: Chapitres
+      close: Fermer chapitres et vitesse
+      estimate: Place estimée
+      estimate_note: La page est calculée à partir des chapitres et peut être décalée d’une page ou plus. Dans ce cas, tournez les pages, le son vous suit.
+      failed: Impossible de charger le son. Vérifiez la connexion, puis relancez la lecture.
+      forward: Avancer de 30 secondes
+      options: Chapitres et vitesse
+      pause: Pause
+      play: Lecture
+      silent: Ces pages ne sont pas lues dans le livre audio. Choisissez un chapitre à écouter.
+      stop: Fermer le lecteur
+      title: Écouter

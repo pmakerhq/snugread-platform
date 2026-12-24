@@ -1,0 +1,18 @@
+---
+en:
+  reader:
+    audiobook:
+      back: 15 seconds back
+      chapter: Part %{number}
+      chapters: Chapters
+      close: Close chapters and speed
+      estimate: Estimated place
+      estimate_note: The page is worked out from the chapters and can be off by a page or more. If it is, turn the pages, the audio follows you.
+      failed: The audio can't be loaded. Check the connection, then press play again.
+      forward: 30 seconds forward
+      options: Chapters and speed
+      pause: Pause
+      play: Play
+      silent: These pages are not read in the audiobook. Choose a chapter to listen to.
+      stop: Close the player
+      title: Listen

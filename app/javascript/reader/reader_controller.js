@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
+import { sameText, search } from "./text_quote"
 import "foliate-js/view.js"
+import { sectionIndex } from "./section_index"
 
 const MARGINS = { narrow: { gap: "3%", inlineSize: "960px" }, normal: { gap: "6%", inlineSize: "720px" }, wide: { gap: "12%", inlineSize: "560px" } }
 // Whitelisted stacks: nothing user-supplied reaches the book's CSS.
@@ -54,10 +56,12 @@ export default class extends Controller {
   // Shows a place without taking it for the reading position: a search result, a note. It is held until the
   // reader turns a page or goes somewhere else. target: { index, anchor }, as foliate-js resolves them, or a locator.
   async peek({ detail: { target, locator } }) {
-    target ??= this.view.resolveNavigation(this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
     this.held = "going"
+    target ??= this.view.resolveNavigation(await this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
     try {
-      await this.view.renderer.goTo(target)
+      // The words of a note tell its place: a native client sends no CFI, and the file may have changed.
+      const words = locator && await this.quoteTarget(this.view, locator)
+      await this.view.renderer.goTo(words ? this.view.resolveNavigation(words) : target)
     } finally {
       this.held = "there"
     }
@@ -123,7 +127,7 @@ export default class extends Controller {
     renderer.addEventListener("relocate", ({ detail }) => this.relocated(detail))
 
     this.publishToc(view.book.toc)
-    await view.init({ lastLocation: this.resumeTarget(view), showTextStart: true })
+    await view.init({ lastLocation: await this.resumeTarget(view), showTextStart: true })
     this.loadingTarget.hidden = true
     this.stageTarget.focus()
     this.dispatch("layout", { detail: { fixed: view.isFixedLayout } })
@@ -140,23 +144,53 @@ export default class extends Controller {
     renderer.setStyles?.(this.bookStyles())
   }
 
-  // Where to reopen the book: the exact CFI, else the book-wide fraction (the file may have changed, or
-  // the locator may come from another reader), else the stored percentage, else the beginning.
+  // Where to reopen the book: the exact CFI, else the place in the section of the href (native clients have no
+  // CFI), else the book-wide fraction (the file may have changed), else the stored percentage, else the beginning.
   resumeTarget(view) {
-    return this.locatorTarget(view, this.resumeValue, this.resumePercentageValue)
+    return this.quoteTarget(view, this.resumeValue).then(target => target ?? this.locatorTarget(view, this.resumeValue, this.resumePercentageValue))
+  }
+
+  // A highlight opens the book at its words (docs/decisions/0004-text-anchor.md): where its CFI leads, if they are there, else
+  // where they are found. Native clients send no CFI.
+  async quoteTarget(view, { href, text, locations }) {
+    if (!text?.highlight) return null
+    const documentOf = async index => { try { return await view.book.sections[index].createDocument() } catch { return null } }
+    try {
+      const cfi = locations?.cfi
+      const stored = cfi && view.resolveNavigation(cfi)
+      if (stored && await this.holds(stored, text.highlight, documentOf)) return cfi
+      const place = await search(view.book, await sectionIndex(view.book, href) ?? stored?.index, text, locations?.progression, documentOf)
+      return place && view.getCFI(place.index, place.range)
+    } catch {
+      return null
+    }
+  }
+
+  async holds({ index, anchor }, highlight, documentOf) {
+    try { return sameText(anchor(await documentOf(index)).toString(), highlight) } catch { return false }
   }
 
   // Opens a bookmark of the panel: same resolution as resuming, the beginning when nothing resolves.
-  goToLocator({ detail: { locator } }) {
-    if (this.view) this.view.goTo(this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
+  async goToLocator({ detail: { locator } }) {
+    if (this.view) this.view.goTo(await this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
   }
 
-  locatorTarget(view, locator, percentage) {
-    const { cfi, totalProgression } = locator.locations ?? {}
+  async locatorTarget(view, locator, percentage) {
+    const { cfi, progression, totalProgression } = locator.locations ?? {}
     // A CFI from an older version of the file can point past the last section: treat it as unresolved.
     if (cfi && view.book.sections[view.resolveNavigation(cfi)?.index]) return cfi
+    const index = typeof progression === "number" ? await sectionIndex(view.book, locator.href) : null
+    if (view.book.sections[index]) return this.sectionTarget(view, index, progression)
     const fraction = typeof totalProgression === "number" ? totalProgression : percentage
     return fraction > 0 ? { fraction: Math.min(1, fraction) } : null
+  }
+
+  // A place inside a section, as the fraction of the book that the engine understands. The end of a section is also the
+  // start of the next one, so stay just before it. A section outside the reading order has no length: open its start,
+  // by its name since the engine takes the number 0 for no place at all.
+  sectionTarget(view, index, progression) {
+    const [ start, end ] = view.getSectionFractions().slice(index, index + 2)
+    return end > start ? { fraction: start + Math.min(progression, 0.9999) * (end - start) } : view.book.sections[index].id || index
   }
 
   // Colors come from the app theme (the reader chrome and the book always match). Size and font override

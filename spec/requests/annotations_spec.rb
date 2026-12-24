@@ -29,7 +29,7 @@ RSpec.describe "Annotations" do
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body.pluck("id")).to eq([ early.id, late.id ])
-        expect(response.parsed_body.last).to include("color" => "yellow", "note" => "later", "locator" => late.locator)
+        expect(response.parsed_body.last).to include("color" => "yellow", "note" => "later", "text" => late.text, "locator" => late.locator)
       end
 
       it "renders the panel as HTML with the empty state" do

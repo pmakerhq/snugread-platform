@@ -11,7 +11,7 @@ module Together
     private
       attr_reader :note, :book
 
-      def href = helpers.book_reader_path(book, cfi: note.cfi)
+      def href = helpers.book_reader_path(book, shared_note: note.id)
 
       def link_data
         { turbo: false }.merge(@panel ? { action: "reader-together#jump", reader_together_locator_param: note.locator.to_json } : {})

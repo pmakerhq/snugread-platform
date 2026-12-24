@@ -17,8 +17,6 @@ class ReadersController < ApplicationController
     policy.frame_ancestors :none
   end
 
-  CFI_PARAM = /\Aepubcfi\([\w\/:!,\[\]\-.~^%=;]{1,2000}\)\z/
-
   before_action :set_book
 
   def show
@@ -27,14 +25,20 @@ class ReadersController < ApplicationController
     @bookmarks = Current.user.bookmarks.where(book: @book).in_reading_order.to_a
     # A bookmark deep link opens there instead of at the saved position (404 for another user's bookmark).
     @opened_bookmark = Current.user.bookmarks.where(book: @book).find(params[:bookmark]) if params[:bookmark].present?
-    # A highlight link opens the book at its place, ahead of the saved position.
-    cfi_locator = params[:cfi].to_s.match?(CFI_PARAM) ? { "locations" => { "cfi" => params[:cfi] } } : nil
-    @resume_locator = @opened_bookmark&.locator || cfi_locator || @progress&.locator || {}
+    # So does a highlight link.
+    opened_highlight = Current.user.annotations.where(book: @book).find(params[:highlight]) if params[:highlight].present?
+    # And the link of a note another reader shared, if the user may have it (SharedNotes). Otherwise it says nothing: a
+    # note that waits further on, a withdrawn one and an unknown one all open at the saved position.
+    if params[:shared_note].present?
+      no_store
+      opened_note = SharedNotes.new(book: @book, user: Current.user).to_a.find { _1.id == params[:shared_note] }
+    end
+    @resume_locator = @opened_bookmark&.locator || opened_highlight&.locator || opened_note&.locator || @progress&.locator || {}
     @resume_percentage = @opened_bookmark ? @opened_bookmark.locator.dig("locations", "totalProgression").to_f : @progress&.percentage.to_f
     # "Story so far" and "Characters" need the text of the book. A link to a place is not someone coming back, and nobody
     # is there when a browser fetches the page to keep it (app/javascript/offline/copies.js).
     @recall = @book.sections.exists?
-    @offer_recap = @recall && params[:keep].blank? && @opened_bookmark.nil? && cfi_locator.nil? && @progress&.claim_recap_offer
+    @offer_recap = @recall && params[:keep].blank? && @opened_bookmark.nil? && opened_highlight.nil? && opened_note.nil? && @progress&.claim_recap_offer
     @finished = Books::ReadText.new(book: @book, user: Current.user).finished?
     if @book.comic?
       render :comic, layout: "reader"
@@ -44,6 +48,7 @@ class ReadersController < ApplicationController
       render :pdf, layout: "reader"
     else
       @pace = ReadingPace.new(Current.user)
+      @audiobook_url = book_audiobook_path(@book) if @book.audiobook&.playable?
       render layout: "reader"
     end
   end

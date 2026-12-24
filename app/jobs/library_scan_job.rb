@@ -26,11 +26,13 @@ class LibraryScanJob < ApplicationJob
     @new_rows = []
     @fresh = []
     @settling = false
+    @audio = []
 
     walk { |relative, stat| scan_file(relative, stat) }
     resolve_fresh
     flush_new_rows
     mark_missing
+    Audiobooks::Scan.new(library, @audio, mounted: @seen.any? || @audio.any?).call
     resume_stalled
     library.update_columns(last_scanned_at: Time.current)
     library.broadcast_refresh_later # update_columns skips callbacks; open admin pages refresh
@@ -49,10 +51,18 @@ class LibraryScanJob < ApplicationJob
           real = File.realpath(path) rescue next
           next unless Library.inside?(Pathname(real), Pathname(@root)) && File.file?(real)
           yield path.delete_prefix("#{@root}/"), File.stat(real) if BookFormat.book_extension?(path)
+          scan_audio(path, File.stat(real)) if Audiobooks::Scan.audio?(path)
         elsif File.file?(path) && BookFormat.book_extension?(path)
           yield path.delete_prefix("#{@root}/"), File.lstat(path)
+        elsif Audiobooks::Scan.audio?(path) && File.file?(path)
+          scan_audio(path, File.lstat(path))
         end
       end
+    end
+
+    def scan_audio(path, stat)
+      @settling = true if stat.mtime > SETTLE_SECONDS.seconds.ago # scanned again: an audiobook still being copied changes
+      @audio << [ path.delete_prefix("#{@root}/"), stat ]
     end
 
     def scan_file(relative, stat)

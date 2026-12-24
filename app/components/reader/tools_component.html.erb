@@ -1,5 +1,5 @@
 <% tools.select(&:toolbar?).each do |tool| %>
-  <%= render Sr::IconButtonComponent.new(icon: tool.icon, label: tool.label, class: "max-lg:hidden", data: tool.data, aria: tool.aria) %>
+  <%= render Sr::IconButtonComponent.new(icon: tool.icon, label: tool.label, class: "max-lg:hidden", hidden: tool.hidden, data: tool.data, aria: tool.aria) %>
 <% end %>
 <div data-controller="dialog">
   <%= render Sr::IconButtonComponent.new(icon: "squares-2x2", label: t("reader.tools.open"), aria: { haspopup: "dialog" }, data: { action: "reader-tools#open", reader_tools_panel_param: "reader_tools" }) %>
@@ -10,7 +10,8 @@
       <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.tools.close"), data: { action: "dialog#close" }) %>
     </div>
     <ul class="m-0 min-h-0 flex-1 list-none overflow-y-auto p-3">
-      <% tools.each do |tool| %><li><%= tool %></li><% end %>
+      <%# A tool the browser cannot offer is hidden or removed by its controller: no empty row. %>
+      <% tools.each do |tool| %><li class="not-has-[button:not([hidden])]:hidden"><%= tool %></li><% end %>
     </ul>
   </dialog>
 </div>

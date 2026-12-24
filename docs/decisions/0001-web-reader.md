@@ -105,7 +105,7 @@ Readium Locator, stored as-is in `reading_progresses.locator`, `bookmarks.locato
 
 Rules:
 
-- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB. For progress and bookmarks, the server also rejects a key listed above whose value has another type (null is accepted). Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
+- Required for a valid locator (#44 validation): `href` or `locations`, serialized size at most 10 KB (32 KB for a highlight). For progress and bookmarks, the server also rejects a key listed above whose value has another type (null is accepted). Clients must tolerate missing optional keys and unknown keys (Readium toolkits keep unknown `locations` keys as `otherLocations`).
 - `totalProgression` is always written. It is the cross-device and cross-version fallback.
 - `position` is a convenience for display ("page 57"). It is not comparable across engines: foliate-js counts 1500-byte locations of section text, Readium counts 1024-byte positions of the archive. Never compare it between clients.
 - `cfi` is a full EPUB CFI as produced by foliate-js (`view.getCFI(index, range)`), including the spine step. Native clients ignore it. Readium has no CFI resolver in its navigators, so keeping it in a separate key costs nothing.
@@ -192,8 +192,8 @@ Restoring in foliate-js: `view.goTo(cfi)` for `cfi`; `view.renderer.goTo({ index
 ```
 
 - `position` is the 1-based index in the natural-sorted page list from `Extractors::ComicArchive`. `href` is the archive entry name of that page (Readium comics use the entry path as href), `type` its image media type.
-- `totalProgression` uses the same formula as PDF. Restoring: find the entry by `href`; if absent (archive changed), use `position`; if out of range, use `totalProgression`.
-- Spreads and reading direction are display settings (`ComicSetting`, #160), not part of the locator: changing them never moves the reader. With two pages on screen, `position` is the page that was navigated to and `totalProgression` counts the last page shown, so the last pair finishes the book.
+- `totalProgression = (last visible page - 1) / (pageCount - 1)`, and `0` for a comic of one page: the formula of PDF, on the last page shown. The first page is 0.0 when it is alone on screen, and the last page is exactly 1.0. Restoring: find the entry by `href`; if absent (archive changed), use `position`; if out of range, use `totalProgression`.
+- Spreads and reading direction are display settings (`ComicSetting`, #160), not part of the locator: changing them never moves the reader. With two pages on screen, `position` is one of them (the web reader writes the page that was navigated to) and `totalProgression` counts the last one, so the last pair finishes the book. In the scroll layout, both count the page in the middle of the screen, or the last page once the strip is at its end.
 - `progression` is 0, except in the scroll layout: how far down the page (0 to 1) the middle of the screen is. Clients that show whole pages ignore it.
 
 ### 4.4 Highlight ranges (annotations, #47)
@@ -218,9 +218,9 @@ Restoring in foliate-js: `view.goTo(cfi)` for `cfi`; `view.renderer.goTo({ index
 }
 ```
 
-`text.before` and `text.after` hold about 30 characters each. Color and note live in separate `annotations` columns (#47), not in the locator.
+`text.before` and `text.after` hold about 200 characters each. Color and note live in separate `annotations` columns (#47), not in the locator.
 
-Native clients have no CFI: they send `href`, `locations.progression` and the same `text`. The web reader looks for the text in the section of `href`, with its context first, then alone. In any other section it only accepts the text with its context. When neither matches, the highlight is listed as not found and is not drawn.
+Native clients have no CFI: they send `href`, `locations.progression` and the same `text`. How a highlight is found by its text, and what clients send and read, is decided in [0004](0004-text-anchor.md).
 
 ## 5. API progress payload (#44)
 
@@ -276,7 +276,7 @@ A native-written EPUB locator has no `cfi`; the web reader resumes from `href` +
 
 - Create: the reader listens to the `load` event to attach a `selectionchange` / `mouseup` / `touchend` handler to each section document. On a non-collapsed selection it builds the locator with `CFI.fromRange(range)` joined to the section base CFI (`view.getCFI(index, range)` does both) and `text` from the selection plus context from the section text, then shows the highlight toolbar.
 - Draw: on `create-overlay` (fired each time a section is loaded) the reader calls `view.addAnnotation({ value: cfi })` for every stored annotation of that section, and handles `draw-annotation` with `draw(Overlayer.highlight, { color })`. Overlays are SVG on top of the iframe, nothing is injected in the book DOM, and they are redrawn on re-layout.
-- Re-anchor after reload: `resolveCFI` + `CFI.toRange` rebuilds the range. If it fails or `range.toString()` differs from `text.highlight` (whitespace-normalized), search the section text for `before + highlight + after`, then for `highlight` alone, and re-anchor on the first match. If nothing matches, show the annotation in the list as "could not be placed" (still readable and deletable).
+- Re-anchor after reload: `resolveCFI` + `CFI.toRange` rebuilds the range. If it fails or `range.toString()` differs from `text.highlight`, search by the text ([0004](0004-text-anchor.md)). If nothing matches, show the annotation in the list as "could not be placed" (still readable and deletable).
 - File changed (different checksum): all stored CFIs are suspect. Run the same text-based re-anchor for each annotation on first open and store the new CFI when it succeeds. Do not delete annotations that fail.
 - PDF and comics: no highlights in V1 (PDF.js text-layer anchoring and image regions are out of scope). The UI hides the highlight actions for those formats. Bookmarks (#46) still work for every format because they only need a locator.
 

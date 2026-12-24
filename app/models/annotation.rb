@@ -1,6 +1,7 @@
 # A highlight of a reflowable book with an optional note, per user. The locator is a Readium Locator with the selected
-# text and its context under `text`. The web reader writes a CFI range in `locations.cfi`; native clients have no CFI and
-# send `href` and `locations.progression` (docs/decisions/0001-web-reader.md, 4.4).
+# text and its context under `text`: every reader finds the highlight by these words (docs/decisions/0004-text-anchor.md).
+# The web reader also writes a CFI range in `locations.cfi`; native clients have no CFI and send `href` and
+# `locations.progression`.
 # == Schema Information
 #
 # Table name: annotations
@@ -36,7 +37,7 @@ class Annotation < ApplicationRecord
 
   MAX_TEXT_LENGTH = 5_000
   MAX_NOTE_LENGTH = 10_000
-  MAX_LOCATOR_BYTES = 10.kilobytes
+  MAX_LOCATOR_BYTES = 32.kilobytes # holds the whole excerpt, in any script
 
   belongs_to :user
   belongs_to :book
@@ -48,6 +49,7 @@ class Annotation < ApplicationRecord
 
   # An excerpt longer than the limit is cut: the locator still covers the whole range.
   before_validation { self.text = text.to_s.strip.first(MAX_TEXT_LENGTH) if text }
+  before_validation :complete_quote, on: :create
   # A shared note that is emptied is not shared any more, whatever is written there later.
   before_validation { self.share_token = nil if note.blank? && !share_token_changed? }
 
@@ -99,6 +101,16 @@ class Annotation < ApplicationRecord
     end
 
     def locations = locator.is_a?(Hash) && locator["locations"].is_a?(Hash) ? locator["locations"] : {}
+
+    # A reader page kept on a device can be older than 0004, whose web reader sends the whole quote: it cuts the quote at
+    # 1,000 characters. Complete it, as the CompleteHighlightQuotes migration did.
+    def complete_quote
+      words = locator["text"] if locator.is_a?(Hash)
+      return unless cfi.present? && words.is_a?(Hash) && words["highlight"].is_a?(String)
+
+      quote = words["highlight"].lstrip
+      self.locator = locator.merge("text" => words.merge("highlight" => text)) if quote.present? && quote.length < text.to_s.length && text.start_with?(quote)
+    end
 
     # A CFI range, or without any CFI the place inside a resource.
     def located?
