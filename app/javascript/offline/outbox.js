@@ -44,6 +44,8 @@ export async function session(ids = []) {
 export const samePlace = (one, other) => {
   const [ a, b ] = [ one.locator.locations ?? {}, other.locator.locations ?? {} ]
   if (a.cfi && a.cfi === b.cfi) return true
+  // PDFs and comics are read by page.
+  if (!a.cfi && !b.cfi && a.position && b.position) return a.position === b.position
   return Math.abs(one.percentage - other.percentage) < 0.005
 }
 

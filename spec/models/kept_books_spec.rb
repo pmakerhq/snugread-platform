@@ -41,6 +41,17 @@ RSpec.describe KeptBooks, :library_roots do
     expect(copy_of(book).stamp).to eq(stamps[-2])
   end
 
+  it "changes the stamp of a comic with its layout, or the one of its series" do
+    series = Series.create!(name: "Saga")
+    book, other = add("saga1", series:), add("alone")
+    ComicSetting.save_for!(user:, book:, layout: "double")
+    stamps = [ copy_of(book).stamp, copy_of(other).stamp ]
+    travel_to(1.minute.from_now) { ComicSetting.save_for!(user:, book:, layout: "scroll") }
+
+    expect(copy_of(book).stamp).not_to eq(stamps.first)
+    expect(copy_of(other).stamp).to eq(stamps.last)
+  end
+
   it "does not change the stamp for another reader's notes" do
     book = add("emma")
     expect { create(:bookmark, book:) }.not_to change { copy_of(book).stamp }

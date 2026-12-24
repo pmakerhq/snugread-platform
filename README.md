@@ -14,6 +14,9 @@
   one page, two pages or as one long strip.
 - **Web reader**: resumes where you stopped, progress synced across devices, bookmarks, highlights and
   annotations (reflowable formats), display settings (font, size, theme, margins). Installable as a PWA.
+- **Offline reading**: **Keep on this device** stores a book in the browser. It opens without network, and positions,
+  highlights and bookmarks made meanwhile are sent when the network is back, with their original time. The
+  **On this device** page lists what is kept and the space left. Needs HTTPS.
 - **Libraries**: several libraries, each bound to a folder and shown as a card with a shelf of its covers.
   Managed folders receive uploads; external folders (a NAS share, an existing collection) are mounted
   read-only by default. Books stay plain files on disk, usable by other tools.

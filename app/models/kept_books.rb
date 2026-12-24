@@ -49,9 +49,14 @@ class KeptBooks
 
     def progresses = @progresses ||= @user.reading_progresses.where(book_id: book_ids).index_by(&:book_id)
 
-    # The reader page holds the bookmarks and the highlights are kept next to it.
+    # The reader page holds the bookmarks; the highlights and the layout of a comic are kept next to it.
     def stamp(book)
-      self.class.digest(page_stamp, book.updated_at.to_f, notes.map { _1[book.id] })
+      self.class.digest(page_stamp, book.updated_at.to_f, notes.map { _1[book.id] }, comic_settings_of(book))
+    end
+
+    def comic_settings_of(book)
+      @comic_settings ||= @user.comic_settings.pluck(:book_id, :series_id, :updated_at)
+      @comic_settings.select { |book_id, series_id| book_id == book.id || (series_id && series_id == book.series_id) }.map { _1.last.to_f }
     end
 
     def page_stamp = @page_stamp ||= self.class.page_stamp(@user)
