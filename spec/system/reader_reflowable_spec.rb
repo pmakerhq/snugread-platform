@@ -138,10 +138,10 @@ RSpec.describe "Reflowable reader", :library_roots, type: :system do
       entries: { "OEBPS/book.css" => css, "OEBPS/c1.xhtml" => <<~HTML })
         <html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title><link rel="stylesheet" href="book.css"/></head><body><p class="title">Centred</p></body></html>
       HTML
-    outside = []
+    outside = {}
     page.driver.with_playwright_page do |browser_page|
       browser_page.emulate_media(colorScheme: "dark")
-      browser_page.on("requestfinished", ->(request) { outside << request.url if request.url.include?("example.com") })
+      %w[ requestfinished requestfailed ].each { |event| browser_page.on(event, ->(request) { outside[request.url] = request.failure if request.url.start_with?("https:") }) }
     end
     open_reader(create(:book, library:, relative_path: "styled.epub", format: "epub", status: "ready", title: "Styled"))
 
@@ -150,6 +150,6 @@ RSpec.describe "Reflowable reader", :library_roots, type: :system do
     expect(style.("p", "color")).to eq(style.("html", "color"))
     expect(style.("p", "color")).not_to eq("rgb(0, 0, 0)")
     expect(style.("body", "backgroundColor")).to eq("rgba(0, 0, 0, 0)")
-    expect(outside).to be_empty
+    expect(outside).to eq("https://example.com/more.css" => "csp", "https://example.com/track.png" => "csp")
   end
 end
