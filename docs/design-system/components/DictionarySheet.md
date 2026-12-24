@@ -11,11 +11,11 @@ A word or a short expression, up to four words. The action leaves the popover fo
 The field holds the word, ready to be corrected. The answer is a Turbo Frame of `Books::DefinitionsController`:
 
 ```html
-<article>
-  <h3 class="sr-h4" lang="en">tide</h3>
-  <div class="sr-definition" lang="en">...</div>
-  <p class="text-body-sm text-ink-muted">Harbour English Dictionary</p>
-</article>
+<section class="grid gap-3">
+  <h3 class="sr-h3 break-words" lang="en" dir="auto">tide</h3>
+  <div class="sr-definition" dir="auto">...</div>
+  <p class="m-0 text-body-sm text-ink-muted">Harbour English Dictionary</p>
+</section>
 ```
 
 The HTML of a dictionary is reduced on the server to text formatting: no link, image, style or color of its own.
@@ -33,4 +33,4 @@ The HTML of a dictionary is reduced on the server to text formatting: no link, i
 ## Accessibility
 
 - The answer is in an `aria-live="polite"` region.
-- Headword and definition carry the language of the dictionary.
+- The field and the headword carry the language of the book. The language of a definition is not known: a dictionary may translate.

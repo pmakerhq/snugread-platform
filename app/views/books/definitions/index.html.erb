@@ -6,7 +6,7 @@
       <% @lookup.definitions.group_by(&:source).each do |source, definitions| %>
         <section class="grid gap-3">
           <% definitions.each do |definition| %>
-            <h3 class="sr-h3 break-words" dir="auto"><%= definition.headword %></h3>
+            <h3 class="sr-h3 break-words" lang="<%= @book.language.presence %>" dir="auto"><%= definition.headword %></h3>
             <div class="sr-definition" dir="auto"><%= definition.html %></div>
           <% end %>
           <p class="m-0 text-body-sm text-ink-muted">

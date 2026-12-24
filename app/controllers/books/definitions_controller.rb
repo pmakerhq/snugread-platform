@@ -5,7 +5,8 @@ module Books
     rate_limit to: 60, within: 1.minute, by: -> { Current.user.id }
 
     def index
-      @lookup = Dictionaries::Lookup.new(params[:word], book: Book.browsable.find(params[:book_id]))
+      @book = Book.browsable.find(params[:book_id])
+      @lookup = Dictionaries::Lookup.new(params[:word], book: @book)
       render layout: false
     end
   end
