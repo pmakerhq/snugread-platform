@@ -1,0 +1,46 @@
+---
+en:
+  activerecord:
+    attributes:
+      setting:
+        wiktionary_lookup: Look up missing words on Wiktionary
+  admin:
+    settings:
+      dictionaries:
+        description: Readers select a word and look it up without leaving the page. SnugRead ships no dictionary; the ones you add stay on your server.
+        every_language: Every book
+        folder_html: Unpack StarDict dictionaries (.ifo, .idx and .dict or .dict.dz files) in %{folder}, one folder each. Put them under a language code, such as %{example}, to use them only for books in that language and to find inflected words.
+        heading: Dictionaries
+        none: No dictionary found.
+        ready: Ready
+        unreadable: Cannot be used
+        waiting: Being prepared
+        wiktionary: Off by default. When no dictionary knows a word, it is sent to Wiktionary, a public website. Only the word leaves your server, never the reader or the book.
+        words:
+          one: "%{number} word"
+          other: "%{number} words"
+  books:
+    definitions:
+      index:
+        invalid: Type a word or a short expression.
+        none: No entry for “%{word}”
+        none_help: Try the form a dictionary lists, such as the singular or the infinitive.
+        unavailable: Wiktionary did not answer
+        unavailable_help: The dictionaries of this server do not know this word. Try again in a moment.
+        wiktionary_html: "%{link}, CC BY-SA 4.0"
+  dictionaries:
+    errors:
+      damaged: The files are damaged or incomplete
+      missing_file: The .idx or .dict file is missing
+      not_dictzip: The .dict.dz file is not in the dictzip format; unpack it to a .dict file
+      too_large: The word list is too large
+  reader:
+    lookup:
+      action: Look up
+      close: Close the dictionary
+      failed: The dictionary did not answer. Try again.
+      field: Word to look up
+      loading: Looking up
+      offline_text: The dictionaries are on the server. The answer opens here by itself when the network is back.
+      submit: Look up
+      title: Dictionary

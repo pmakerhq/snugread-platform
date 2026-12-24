@@ -22,6 +22,7 @@ class ReadersController < ApplicationController
   before_action :set_book
 
   def show
+    Dictionaries.prepare
     @progress = Current.user.reading_progresses.find_by(book: @book)
     @bookmarks = Current.user.bookmarks.where(book: @book).in_reading_order.to_a
     # A bookmark deep link opens there instead of at the saved position (404 for another user's bookmark).
@@ -34,6 +35,7 @@ class ReadersController < ApplicationController
     # is there when a browser fetches the page to keep it (app/javascript/offline/copies.js).
     @recall = @book.sections.exists?
     @offer_recap = @recall && params[:keep].blank? && @opened_bookmark.nil? && cfi_locator.nil? && @progress&.claim_recap_offer
+    @finished = Books::ReadText.new(book: @book, user: Current.user).finished?
     if @book.comic?
       render :comic, layout: "reader"
     elsif @book.format_pdf?

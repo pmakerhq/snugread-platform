@@ -38,6 +38,7 @@ en:
       invalid_updated_since: updated_since must be an ISO 8601 time that is not in the future
       invalid_value: is invalid
       invalid_values: Invalid %{names}
+      invalid_word: word must have 1 to %{max} characters
       mail_unavailable: This server does not send email
       malformed_json: Malformed JSON body
       missing_parameter: 'param is missing or the value is empty or invalid: %{name}'

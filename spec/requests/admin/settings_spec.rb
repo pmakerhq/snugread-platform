@@ -106,5 +106,20 @@ RSpec.describe "Admin settings" do
         expect(response.body).not_to include("Different address")
       end
     end
+
+    it "lists the dictionaries of the server with their state, and asks before words leave it", :dictionaries do
+      get admin_settings_path
+      expect(response.body).to include("No dictionary found", "storage/dictionaries", "sent to Wiktionary, a public website")
+
+      build_stardict(dictionaries_root.join("en/words.ifo"), { "cat" => "Purrs" }, name: "Words <b>")
+      build_stardict(dictionaries_root.join("other/broken.ifo"), { "cat" => "Purrs" }, name: "Broken").sub_ext(".dict").delete
+      expect { get admin_settings_path }.to have_enqueued_job(DictionaryIndexJob)
+      DictionaryIndexJob.perform_now
+      get admin_settings_path
+      expect(response.body).to include("Words &lt;b&gt;", "1 word", "English", "Ready", "Broken", "The .idx or .dict file is missing", "Every book", "Cannot be used")
+
+      patch admin_settings_path, params: { setting: { wiktionary_lookup: "1" } }
+      expect(Setting.instance).to be_wiktionary_lookup
+    end
   end
 end

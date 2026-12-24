@@ -693,7 +693,7 @@ RSpec.configure do |config|
             properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
           },
           AdminSettings: {
-            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available ai_backend identification_sources automatic_identification public_url ],
+            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available ai_backend identification_sources automatic_identification public_url wiktionary_lookup dictionaries ],
             properties: {
               ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
               reading_assistant: { type: :boolean, description: 'Sends the text a reader has already read to the AI backend' },
@@ -703,14 +703,25 @@ RSpec.configure do |config|
               identification_sources: { type: :array, items: { type: :string, enum: %w[ isbn_text isbn_barcode ocr cover_match open_library google_books bnf ai ] },
                                         description: 'What can identify a book on this server' },
               automatic_identification: { type: :boolean, description: 'Used after each import; otherwise only when an admin asks' },
-              public_url: { type: :string, nullable: true, description: 'Public address configured on the server' }
+              public_url: { type: :string, nullable: true, description: 'Public address configured on the server' },
+              wiktionary_lookup: { type: :boolean, description: 'Words that no dictionary of the server knows are sent to Wiktionary' },
+              dictionaries: { type: :array, items: { '$ref' => '#/components/schemas/AdminDictionary' }, description: 'StarDict files found in `storage/dictionaries`' }
+            }
+          },
+          AdminDictionary: {
+            type: :object, required: %w[ name language words state error ],
+            properties: {
+              name: { type: :string }, language: { type: :string, nullable: true, description: 'Two-letter code. Null: used for every book' }, words: { type: :integer },
+              state: { type: :string, enum: %w[ waiting ready unreadable ] },
+              error: { type: :string, nullable: true, enum: [ 'missing_file', 'not_dictzip', 'damaged', 'too_large', nil ], description: 'Why it is unreadable' }
             }
           },
           AiBackend: { type: :string, enum: %w[ claude ollama ] },
           AdminSettingsUpdate: {
             type: :object, description: 'An omitted or null field keeps its current value.',
             properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean }, reading_assistant: { type: :boolean },
-                          reading_assistant_cloud: { type: :boolean, description: 'Must be true to turn the reading assistant on with a cloud backend; ignored, and kept false, otherwise' } }
+                          reading_assistant_cloud: { type: :boolean, description: 'Must be true to turn the reading assistant on with a cloud backend; ignored, and kept false, otherwise' },
+                          wiktionary_lookup: { type: :boolean } }
           },
           TrashEntry: {
             type: :object, required: %w[ id title book_id library_id path cover file_size removed_at removed_by ],
@@ -948,6 +959,34 @@ RSpec.configure do |config|
           ReadingListBookUpdate: {
             type: :object,
             properties: { position: { type: :integer, nullable: true, description: '1 is the first; clamped to the list. Null: a new book goes last, a book already there stays' } }
+          },
+          BookDictionaries: {
+            type: :object, required: %w[ dictionaries wiktionary ],
+            properties: {
+              dictionaries: { type: :array, items: { '$ref' => '#/components/schemas/Dictionary' } },
+              wiktionary: { type: :boolean, description: 'Words that no dictionary knows are looked up on Wiktionary: tell the user that the word leaves the server' }
+            }
+          },
+          Dictionary: {
+            type: :object, required: %w[ name language words ],
+            properties: { name: { type: :string }, language: { type: :string, nullable: true, description: 'Two-letter code. Null: used for every book' }, words: { type: :integer } }
+          },
+          DefinitionList: {
+            type: :object, required: %w[ word definitions wiktionary_unavailable ],
+            properties: {
+              word: { type: :string, description: 'The word that was looked up, without the punctuation around it' },
+              definitions: { type: :array, items: { '$ref' => '#/components/schemas/Definition' }, description: 'Empty: no entry' },
+              wiktionary_unavailable: { type: :boolean, description: 'No dictionary knows the word and Wiktionary did not answer: worth another try later' }
+            }
+          },
+          Definition: {
+            type: :object, required: %w[ headword html source url ],
+            properties: {
+              headword: { type: :string, description: 'The entry that was found: `study` for `studies`' },
+              html: { type: :string, description: 'Text with simple formatting only: no link, image, style or script' },
+              source: { type: :string, description: 'Name of the dictionary, or `Wiktionary`' },
+              url: { type: :string, nullable: true, description: 'Page of the entry on Wiktionary, to credit and link (CC BY-SA 4.0). Null for a dictionary of the server' }
+            }
           },
           ReaderFont: { type: :string, enum: User::READER_FONTS },
           ReaderTheme: { type: :string, enum: User::READER_THEMES },

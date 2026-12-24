@@ -1,0 +1,26 @@
+---
+en:
+  reader:
+    return:
+      dismiss: Stay here
+      label: Way back
+      page: Back to page %{page}
+      percent: Back to %{percent}%
+      results: Results
+    search:
+      close: Close the search
+      matches:
+        one: "%{number} match"
+        other: "%{number} matches"
+      more:
+        one: Show %{number} more
+        other: Show %{number} more
+      none: No match
+      none_read: No match in the pages you have read
+      page: p. %{page}
+      placeholder: A word or a phrase
+      search_whole: Search the whole book
+      searching: Searching, %{percent}%
+      stop: Stop
+      title: Search in this book
+      whole: Include pages I haven’t read
