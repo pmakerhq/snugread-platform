@@ -7,6 +7,7 @@
 #  reading_assistant       :boolean          default(FALSE), not null
 #  reading_assistant_cloud :boolean          default(FALSE), not null
 #  server_identifier       :string(36)       not null
+#  transcription_host      :string
 #  wiktionary_lookup       :boolean          default(FALSE), not null
 #  write_corrections       :boolean          default(TRUE), not null
 #  created_at              :datetime         not null
@@ -36,9 +37,18 @@ class Setting < ApplicationRecord
   def self.write_corrections? = instance.write_corrections?
   # Whether words that no dictionary of the server knows are looked up on Wiktionary.
   def self.wiktionary_lookup? = instance.wiktionary_lookup?
+  def self.transcription? = instance.transcription
 
   # Turned on, and confirmed when the text leaves the server. False after a switch from Ollama to Anthropic.
   def reading_assistant_allowed? = reading_assistant? && (!LanguageModel.cloud? || reading_assistant_cloud?)
+
+  # Whether the audio of audiobooks may go to the transcription server. The yes is for one server, by name: another
+  # address in SNUGREAD_TRANSCRIBE_URL asks again.
+  def transcription = transcription_host.present? && transcription_host == Audiobooks::Transcriber.host
+
+  def transcription=(value)
+    self.transcription_host = (Audiobooks::Transcriber.host if ActiveModel::Type::Boolean.new.cast(value))
+  end
 
   private
 

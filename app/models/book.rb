@@ -85,6 +85,7 @@ class Book < ApplicationRecord
   has_many :read_statuses, dependent: :destroy
   has_many :annotations, dependent: :destroy
   has_one :readable_file, dependent: :delete
+  has_one :audiobook, dependent: :nullify
   has_many :book_digests, dependent: :delete_all
   has_many :assistant_requests, dependent: :delete_all
   has_many :recaps, dependent: :delete_all
@@ -164,7 +165,7 @@ class Book < ApplicationRecord
   scope :listable, -> { where(removed_at: nil, status: %w[pending ready failed]) }
   scope :with_card_data, -> { includes(:library, :series, :authors).with_attached_cover }
   # Everything the API book payload reads. preload, not includes: no join, whatever the relation filters on.
-  scope :with_api_data, -> { preload(:series, :tags, book_authors: :author, cover_attachment: :blob) }
+  scope :with_api_data, -> { preload(:series, :tags, :audiobook, book_authors: :author, cover_attachment: :blob) }
   # Whitelisted keys only: the values are static SQL.
   scope :sorted_by, ->(key) { reorder(Arel.sql(SORTS.fetch(key.to_s, SORTS["title"]))) }
   # Books by the user's read status: to_read, reading, read, or none (no row).
