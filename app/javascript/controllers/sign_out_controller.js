@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { credentials, userId } from "../offline/page"
 import { flush, session } from "../offline/outbox"
-import { forget, unsent } from "../offline/store"
+import { copiesOf, forget, unsent } from "../offline/store"
 
 // Signing out removes the books kept for this user on this device. What was not sent yet is sent first; when it cannot be,
 // the reader is told and decides (dialog #sign_out_dialog).
@@ -21,13 +21,16 @@ export default class extends Controller {
   }
 
   async clear() {
-    const { state } = await flush(credentials())
-    const reachable = state !== "offline" && await session().then(() => true, ({ state }) => state === "signed-out")
-    if (!reachable) return this.ask("offline")
+    const user = userId()
+    if ((await copiesOf(user)).length || (await unsent(user)).count) {
+      const { state } = await flush(credentials())
+      const reachable = state !== "offline" && await session().then(() => true, ({ state }) => state === "signed-out")
+      if (!reachable) return this.ask("offline")
+    }
 
-    const { count } = await unsent(userId())
+    const { count } = await unsent(user)
     if (count && !await this.ask("unsent", count)) return false
-    await forget(userId())
+    await forget(user)
     return true
   }
 
