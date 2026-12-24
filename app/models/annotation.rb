@@ -38,6 +38,7 @@ class Annotation < ApplicationRecord
 
   belongs_to :user
   belongs_to :book
+  has_one :highlight_return # deleted by the database
 
   enum :color, { yellow: "yellow", green: "green", blue: "blue", pink: "pink" }, validate: true
 
@@ -50,6 +51,9 @@ class Annotation < ApplicationRecord
   validates :note, length: { maximum: MAX_NOTE_LENGTH }
   validate :locator_shape
   validate :reflowable_book
+
+  after_save -> { AnnotationSearchEntry.replace(self) }, if: -> { saved_change_to_text? || saved_change_to_note? }
+  after_destroy -> { AnnotationSearchEntry.delete_for(id) }
 
   # Reading order: position in the whole book, then creation.
   scope :in_reading_order, -> { order(Arel.sql("COALESCE(json_extract(annotations.locator, '$.locations.totalProgression'), 0)"), :id) }

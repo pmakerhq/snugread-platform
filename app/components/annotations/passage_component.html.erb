@@ -1,0 +1,10 @@
+<li class="sr-passage sr-hl--<%= annotation.color %>" id="highlight_<%= annotation.id %>">
+  <blockquote class="sr-passage__quote"><span class="sr-passage__text"><%= text %></span></blockquote>
+  <% if annotation.note.present? %>
+    <p class="sr-passage__note"><%= sr_icon "pencil-square", small: true %><span><span class="sr-sr-only"><%= t("annotations.note") %>: </span><%= note %></span></p>
+  <% end %>
+  <p class="sr-passage__meta">
+    <span><%= [ t("annotations.highlight_label", color: t("annotations.colors.#{annotation.color}")), annotation.chapter ].compact.join(" · ") %></span>
+    <% if openable? %><%= link_to t("highlights.open"), href, class: "sr-link", data: { turbo: false }, aria: { describedby: "highlight_#{annotation.id}" } %><% end %>
+  </p>
+</li>

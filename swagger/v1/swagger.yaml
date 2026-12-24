@@ -2640,6 +2640,98 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/highlights/search":
+    get:
+      summary: Search the highlights and notes of the current user
+      operationId: searchHighlights
+      tags:
+      - Highlights
+      description: Every highlight without `q`. By book, the last highlighted first,
+        then in reading order. To keep a copy on the device, sync `/api/v1/highlights`
+        instead. Highlights of a removed book are listed until it is deleted for good.
+      security:
+      - bearer: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Words of the text or the note, whatever the accents and the order;
+          the last one can be unfinished
+        schema:
+          type: string
+      - name: book_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: highlights
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightPage"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/highlights/export":
+    get:
+      summary: Export highlights and notes as Markdown
+      operationId: exportHighlights
+      tags:
+      - Highlights
+      description: All of them, or those found by `q` and `book_id` as in the search,
+        by book title and in reading order.
+      security:
+      - bearer: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: book_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      responses:
+        '200':
+          description: the Markdown file
+          content:
+            text/markdown:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/highlights":
     get:
       summary: List the current user's highlights changed since a date
@@ -4447,6 +4539,153 @@ paths:
             schema:
               "$ref": "#/components/schemas/FileRestoreCreate"
         required: true
+  "/api/v1/returning_highlights":
+    get:
+      summary: The highlights that come back today
+      operationId: listReturningHighlights
+      tags:
+      - Highlights
+      description: 'At most three past highlights of the current user, the same ones
+        all day and on every device, without those answered already. Often empty:
+        show nothing then. Never a passage ahead of the reading position.'
+      security:
+      - bearer: []
+      parameters:
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where the day begins. Default
+          the server''s, UTC'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: today's highlights
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReturningHighlights"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/returning_highlights/{id}/keep":
+    patch:
+      summary: Show a highlight again later
+      operationId: keepReturningHighlight
+      tags:
+      - Highlights
+      description: Two weeks after it was shown, then twice as long each time, up
+        to a year.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        description: Id of the highlight
+        required: true
+      responses:
+        '200':
+          description: what happens next
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightReturn"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a highlight that never came back, or of another user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/returning_highlights/{id}/dismiss":
+    patch:
+      summary: Never show a highlight again
+      operationId: dismissReturningHighlight
+      tags:
+      - Highlights
+      description: The highlight itself stays.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        description: Id of the highlight
+        required: true
+      responses:
+        '200':
+          description: what happens next
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightReturn"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a highlight that never came back, or of another user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/returning_highlights/{id}/restore":
+    patch:
+      summary: Undo a dismissal
+      operationId: restoreReturningHighlight
+      tags:
+      - Highlights
+      description: It can come back again.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        description: Id of the highlight
+        required: true
+      responses:
+        '200':
+          description: what happens next
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightReturn"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a highlight that never came back, or of another user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/reviews":
     get:
       summary: List suggestions to review
@@ -8305,6 +8544,47 @@ components:
             "$ref": "#/components/schemas/Highlight"
         meta:
           "$ref": "#/components/schemas/SyncMeta"
+    HighlightPage:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Highlight"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    ReturningHighlights:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          maxItems: 3
+          items:
+            "$ref": "#/components/schemas/Highlight"
+    HighlightReturn:
+      type: object
+      required:
+      - highlight_id
+      - due_on
+      - dismissed
+      description: What happens next to a highlight that came back.
+      properties:
+        highlight_id:
+          type: integer
+          format: int64
+        due_on:
+          type: string
+          format: date
+          nullable: true
+          description: The day from which it can come back; null without an answer
+        dismissed:
+          type: boolean
+          description: It does not come back any more
     ReadStatusValue:
       type: string
       enum:

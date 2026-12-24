@@ -1,0 +1,9 @@
+<section aria-labelledby="returning_title" <%= tag.attributes(@html_options) %>>
+  <div class="flex flex-wrap items-center justify-between gap-x-6">
+    <h2 class="sr-h2" id="returning_title"><%= t("highlights.returning.title") %></h2>
+    <%= link_to t("highlights.returning.all"), highlights_path, class: "sr-link inline-flex min-h-11 items-center" %>
+  </div>
+  <ul class="sr-returning">
+    <% @returns.each do |highlight_return| %><%= render Annotations::ReturnComponent.new(highlight_return:) %><% end %>
+  </ul>
+</section>

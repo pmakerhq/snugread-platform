@@ -19,6 +19,8 @@ Canvas: https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4 (board name in bracket
 | Series | `ScreenSeries` | dark | Series stack header, "6 of 20 read", books in reading order with numbers, a missing volume shown as "Not in library", continue the series card. |
 | Author | `ScreenAuthor` | light | Initial avatar, name, years, short bio, books grouped by series then standalone. |
 | Book | `ScreenBook` | light | Large cover, title, author, series position, Resume, "Add to list" menu open, metadata grid (format, size, pages, language, ISBN, file path and SHA-256 in mono), description, progress per device, possible duplicate notice. |
+| Home, returning highlights | `Passage` (components/Passage.md) | light, dark, sepia | "From your highlights" above the libraries (above the books when there is one library): one to three passages in columns, title and author, "Show again later" and "Not this one"; absent when there is nothing to show. |
+| Highlights | `Passage` (components/Passage.md) | light, dark, sepia | Search field, book select, count and Export (Markdown), then passages grouped by book, last highlighted book first, in reading order; states: no highlight yet, no result, book not available. Linked from the account menu. |
 
 ## Manage the library
 

@@ -1,0 +1,19 @@
+<li class="sr-returning__item sr-hl--<%= annotation.color %>" id="<%= dom_id %>">
+  <% if answer %>
+    <p class="sr-returning__answer" id="<%= dom_id %>_answer" <%= tag.attributes(tabindex: -1, autofocus: true) if @focus && !@return.dismissed_at? %>><%= answer %></p>
+    <% if @return.dismissed_at? %>
+      <%= button_to restore_highlight_path(annotation), method: :patch, class: "sr-btn sr-btn--quiet", autofocus: @focus, aria: { describedby: "#{dom_id}_answer" } do %>
+        <%= sr_icon "arrow-uturn-left" %><%= t("highlights.returning.undo") %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <blockquote class="sr-passage__quote sr-passage__quote--clamp"><span class="sr-passage__text"><%= excerpt %></span></blockquote>
+    <p class="sr-passage__meta" id="<%= dom_id %>_source">
+      <span><%= link_to title, href, class: "sr-link", data: { turbo: false } %><% if authors.present? %>, <%= authors %><% end %></span>
+    </p>
+    <div class="sr-returning__actions">
+      <%= button_to t("highlights.returning.keep"), keep_highlight_path(annotation), method: :patch, class: "sr-btn sr-btn--quiet", autofocus: @focus, aria: { describedby: "#{dom_id}_source" } %>
+      <%= button_to t("highlights.returning.dismiss"), dismiss_highlight_path(annotation), method: :patch, class: "sr-btn sr-btn--ghost", aria: { describedby: "#{dom_id}_source" } %>
+    </div>
+  <% end %>
+</li>

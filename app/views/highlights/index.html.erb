@@ -1,0 +1,40 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+
+<h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+
+<% if @pagy.count.zero? && !@search.filtered? %>
+  <%= render Sr::EmptyStateComponent.new(title: t(".empty_title"), text: t(".empty_text"), art: :open_book, class: "mt-8") do %>
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: my_books_path, icon: "book-open")) { t("browse.nav.my_books") } %>
+  <% end %>
+<% else %>
+  <%= form_with url: highlights_path, method: :get, role: "search", class: "mt-6 flex flex-wrap items-end gap-x-4 gap-y-3", data: { controller: "auto-submit", turbo_frame: "highlights" } do %>
+    <div class="sr-field min-w-0 flex-[2_1_16rem]">
+      <%= label_tag :highlights_words, t(".search"), class: "sr-label" %>
+      <div class="sr-search__box">
+        <%= search_field_tag :words, @search.query, id: :highlights_words, class: "sr-search__input", placeholder: t(".search_placeholder"), maxlength: HighlightSearch::MAX_QUERY_LENGTH, autocomplete: "off", enterkeyhint: "search" %>
+        <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass", label: t(".submit"), type: :submit) %>
+      </div>
+    </div>
+    <div class="sr-field min-w-0 flex-[1_1_14rem]">
+      <%= label_tag :book_id, t(".book"), class: "sr-label" %>
+      <%= select_tag :book_id, options_for_select([ [ t(".all_books"), "" ], *@search.books.map { |book| [ book.title.presence || File.basename(book.relative_path, ".*"), book.id ] } ], @search.book_id), class: "sr-select min-h-12", data: { action: "auto-submit#submit" } %>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "highlights", target: "_top", data: { turbo_action: "advance" }, class: "mt-8 block" do %>
+    <% if @pagy.count.zero? %>
+      <%= render Sr::EmptyStateComponent.new(title: t(".no_results_title"), text: t(".no_results_text"), art: :search, role: "status") do %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: highlights_path, icon: "x-mark")) { t(".clear") } %>
+      <% end %>
+    <% else %>
+      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p class="text-ink-muted" role="status"><%= t(".count", count: @pagy.count) %></p>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: highlights_path(format: :md, words: @search.query.presence, book_id: @search.book_id), icon: "arrow-down-tray", data: { turbo: false })) { t("annotations.export") } %>
+      </div>
+      <% @highlights.chunk_while { |one, other| one.book_id == other.book_id }.each do |highlights| %>
+        <%= render "book", book: highlights.first.book, highlights: %>
+      <% end %>
+      <div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+    <% end %>
+  <% end %>
+<% end %>
