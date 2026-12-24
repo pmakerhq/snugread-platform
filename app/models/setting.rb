@@ -28,6 +28,7 @@ class Setting < ApplicationRecord
   validate -> { errors.add(:transcription, :no_server) if @transcription_without_server }
   validate :cloud_needs_confirmation, if: -> { reading_assistant? && (reading_assistant_changed? || reading_assistant_cloud_changed?) }
   after_update_commit -> { MetadataWriteBackCatchUpJob.perform_later }, if: -> { saved_change_to_write_corrections?(to: true) }
+  after_update_commit -> { MeaningIndexJob.wake }, if: -> { saved_change_to_reading_assistant?(to: true) }
 
   # The transaction takes the write lock of SQLite, so two processes never create two rows. "lock" skips the query cache,
   # which still holds the empty answer of the first query.
@@ -35,6 +36,8 @@ class Setting < ApplicationRecord
 
   def self.ai_identification? = AiIdentification.available? && instance.ai_identification?
   def self.reading_assistant? = ReadingAssistant.available? && instance.reading_assistant_allowed?
+  # Turned on with the assistant, once an embedding model is configured too. Always computed on the admin's own Ollama.
+  def self.search_by_meaning? = Embeddings.available? && instance.reading_assistant?
   def self.write_corrections? = instance.write_corrections?
   # Whether words that no dictionary of the server knows are looked up on Wiktionary.
   def self.wiktionary_lookup? = instance.wiktionary_lookup?

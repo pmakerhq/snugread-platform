@@ -65,6 +65,12 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
     end
   end
 
+  def record_locators
+    page.driver.with_playwright_page do |playwright_page|
+      playwright_page.add_init_script(script: "window.locators = []; document.addEventListener('reader:relocate', event => window.locators.push(event.detail.locator))")
+    end
+  end
+
   def left_of(selector) = page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().left")
 
   def entries(count) = (1..count).to_h { [ format("page%02d.png", _1), comic_page(_1) ] }
@@ -228,6 +234,30 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
     expect(page).to have_text("Two pages show when the screen is wider than it is tall")
   end
 
+  # docs/decisions/0001-web-reader.md, 4.3: [ totalProgression, position ] at each step, from the first page to the last.
+  {
+    "one page at a time" => [ { layout: "single" }, 5, [ [ 0, 1 ], [ 0.25, 2 ], [ 0.5, 3 ], [ 0.75, 4 ], [ 1, 5 ] ] ],
+    "two pages at a time" => [ { layout: "double" }, 5, [ [ 0, 1 ], [ 0.5, 2 ], [ 1, 4 ] ] ],
+    "two pages at a time, from right to left" => [ { layout: "double", direction: "rtl" }, 5, [ [ 0, 1 ], [ 0.5, 2 ], [ 1, 4 ] ] ],
+    "a strip" => [ { layout: "scroll" }, 3, [ [ 0, 1 ], [ 0.5, 2 ], [ 1, 3 ] ] ],
+    "a single page" => [ { layout: "single" }, 1, [ [ 0, 1 ] ] ],
+    "a single page as a strip" => [ { layout: "scroll" }, 1, [ [ 0, 1 ] ] ]
+  }.each do |name, (settings, count, places)|
+    it "announces the place of the last page shown: #{name}" do # rubocop:disable RSpec/ExampleLength
+      book = comic("cbz", entries: entries(count))
+      ComicSetting.save_for!(user:, book:, **settings)
+      record_locators
+      open_reader(book)
+      (places.size - 1).times { click_button "Next page" }
+      expect(page).to have_button("Next page", disabled: true)
+
+      page.document.synchronize(5) do
+        announced = page.evaluate_script("window.locators.map(({ locations }) => [ locations.totalProgression, locations.position ])").uniq
+        raise Capybara::ExpectationNotMet, "announced #{announced}" unless announced == places
+      end
+    end
+  end
+
   it "shows a bookmark set on either page of a pair" do
     book = comic("cbz", entries: entries(5))
     ComicSetting.save_for!(user:, book:, layout: "double")
@@ -298,6 +328,7 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
       progress = user.reading_progresses.find_by(book:)
       raise Capybara::ExpectationNotMet, "progress not saved" unless progress&.locator&.dig("locations", "position") == 4
     end
+    expect(user.reading_progresses.find_by(book:)).to have_attributes(percentage: 0.75, locator: include("locations" => include("totalProgression" => 0.75)))
 
     visit book_reader_path(book)
     expect(page).to have_css(".sr-comic__counter", text: "4 / 5")
@@ -305,6 +336,14 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
 
     visit book_path(book)
     expect(page).to have_css("a", text: /Continue reading \(\d+%\)/)
+  end
+
+  it "opens a position saved with the former fraction (page / count) on its page" do
+    book = comic("cbz", entries: entries(5))
+    create(:reading_progress, user: user, book: book, percentage: 0.6,
+      locator: { "href" => "page03.png", "locations" => { "progression" => 0, "totalProgression" => 0.6, "position" => 3 } })
+    open_reader(book)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
   end
 
   it "bookmarks a page with the b key, comes back to it from the panel and from the deep link" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations

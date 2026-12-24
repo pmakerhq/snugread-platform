@@ -91,11 +91,25 @@ RSpec.describe Annotation do
       end
     end
 
-    it "is limited to 10 KB" do
-      annotation.locator = annotation.locator.merge("padding" => "x" * 11_000)
+    it "holds the longest excerpt in any script, and is limited to 32 KB" do
+      annotation.locator = annotation.locator.merge("text" => { "before" => "界" * 200, "highlight" => "界" * 5_000, "after" => "界" * 200 })
+      expect(annotation).to be_valid
+
+      annotation.locator = annotation.locator.merge("padding" => "x" * 33_000)
       expect(annotation).not_to be_valid
       expect(annotation.errors.details[:locator]).to include(error: :too_large)
     end
+  end
+
+  it "gets its whole quote from the text when a reader page older than 0004, kept on a device, cut it", :aggregate_failures do
+    locator = annotation.locator.deep_merge("text" => { "highlight" => "é" * 1_000 })
+    late = create(:annotation, text: "é" * 3_000, locator:)
+    expect(late.locator).to eq(locator.deep_merge("text" => { "highlight" => "é" * 3_000 }))
+
+    native = locator.merge("locations" => { "progression" => 0.4 })
+    expect(create(:annotation, text: "é" * 3_000, locator: native).locator).to eq(native)
+    without_text = locator.except("text")
+    expect(create(:annotation, text: "the sea", locator: without_text).locator).to eq(without_text)
   end
 
   it "is destroyed with its user and its book" do

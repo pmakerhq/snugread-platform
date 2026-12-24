@@ -46,6 +46,17 @@ en:
           uses:
             characters: who the characters are
             recap: the story so far
+            search: finding a book by what it is about, and the library map
+        meaning:
+          before: To search by meaning, %{model} also reads the description and the first page of every book, and the chapters somebody has read. It all stays on your own server.
+          getting_ready: 'Search by meaning: %{done} of %{total} books read so far'
+          model: Read by %{model}, on your own server. It goes on in the background.
+          ready: 'Search by meaning: ready, %{total} books'
+          ready_text: Read by %{model}, on your own server. New books join by themselves.
+          unknown_model: Your Ollama server does not have the model %{model}. Run “ollama pull %{model}” there. SnugRead tries again every 10 minutes.
+          unknown_model_title: Search by meaning is missing its model
+          unreachable: SnugRead tries again every 10 minutes. Until then, search uses the words alone.
+          unreachable_title: Search by meaning cannot reach Ollama
         public_url:
           deprecated: Set from SNUGREAD_HOST, which is deprecated and only used for links. Set SNUGREAD_URL instead to also restrict hosts and enforce HTTPS.
           heading: Public address

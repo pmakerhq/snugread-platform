@@ -28,6 +28,9 @@ production:
   purge_unfinished_uploads:
     command: "ResumableUpload.expire!"
     schedule: every hour at minute 25
+  search_by_meaning:
+    command: "MeaningIndexJob.wake"
+    schedule: every hour at minute 50
   purge_trash:
     command: "Trash.purge!"
     schedule: every day at 4:30am

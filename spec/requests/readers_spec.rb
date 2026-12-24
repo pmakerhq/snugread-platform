@@ -113,6 +113,17 @@ RSpec.describe "Reader", :library_roots, type: :request do
       end
     end
 
+    it "opens at one of my highlights, ahead of the saved position, and not at another user's", :aggregate_failures do
+      book = add_book("emma.epub", format: "epub")
+      mine = create(:annotation, user: user, book: book)
+
+      get book_reader_path(book, highlight: mine.id)
+      expect(response.body).to include(ERB::Util.html_escape(mine.locator.to_json))
+
+      get book_reader_path(book, highlight: create(:annotation, book: book).id)
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "shows a Read button for a comic" do
       get book_path(add_book("emma.cbz", format: "cbz"))
       expect(response.body).to include("/reader")

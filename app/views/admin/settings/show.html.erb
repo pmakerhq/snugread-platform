@@ -39,7 +39,7 @@
   <% if ReadingAssistant::USES.any? %>
     <section class="group/assistant grid gap-3" aria-labelledby="reading_assistant_heading">
       <h2 class="sr-h3" id="reading_assistant_heading"><%= t(".assistant.heading") %></h2>
-      <p class="text-ink-muted"><%= t(".assistant.description", uses: ReadingAssistant::USES.map { |use| t(".assistant.uses.#{use}") }.to_sentence) %></p>
+      <p class="text-ink-muted"><%= t(".assistant.description", uses: (ReadingAssistant::USES + (Embeddings.available? ? %i[ search ] : [])).map { |use| t(".assistant.uses.#{use}") }.to_sentence) %></p>
       <label class="sr-check">
         <%= form.check_box :reading_assistant, disabled: backend.nil?, "aria-describedby": "reading_assistant_help" %>
         <%= Setting.human_attribute_name(:reading_assistant) %>
@@ -60,6 +60,11 @@
             <%= Setting.human_attribute_name(:reading_assistant_cloud) %>
           </label>
         </div>
+      <% end %>
+      <% if Setting.search_by_meaning? %>
+        <%= render "search_by_meaning" %>
+      <% elsif Embeddings.available? %>
+        <p class="sr-help"><%= t(".meaning.before", model: Embeddings.model) %></p>
       <% end %>
     </section>
   <% end %>

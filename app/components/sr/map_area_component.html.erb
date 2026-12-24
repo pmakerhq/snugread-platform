@@ -1,0 +1,8 @@
+<li class="sr-area" id="<%= helpers.dom_id(place.area) %>"<% if position %> style="<%= position %>"<% end %>>
+  <span class="sr-area__books" aria-hidden="true">
+    <% place.books.each do |book| %><%= render Sr::CoverComponent.new(book:, variants: %i[ thumb ], sizes: SIZES, initial: true) %><% end %>
+    <span class="sr-shelf__plank sr-area__plank"></span>
+  </span>
+  <%= link_to place.name, map_area_path(place.area), class: "sr-area__name" %>
+  <span class="sr-area__meta"><%= counts %></span>
+</li>

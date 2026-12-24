@@ -74,6 +74,7 @@ fr:
       library_deletion_job: Suppression d’une bibliothèque
       library_scan_job: Analyse d’une bibliothèque
       live_updates_job: Rafraîchissement des pages ouvertes
+      meaning_index_job: Lecture des livres pour la recherche par le sens
       metadata_enrichment_job: Recherche des métadonnées
       metadata_write_back_catch_up_job: Écriture des corrections antérieures dans les fichiers
       metadata_write_back_job: Écriture des métadonnées dans le fichier
