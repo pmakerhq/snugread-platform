@@ -2,6 +2,9 @@
 import "@hotwired/turbo-rails"
 import "./controllers"
 
+// The statistics count days and years where the reader is (ReaderTimeZone).
+document.cookie = `time_zone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`
+
 // A live page refresh (Books::LiveUpdates) carries no flash: keep the toasts already on screen.
 addEventListener("turbo:before-morph-element", (event) => {
   if (event.target.id === "toasts" && !event.detail.newElement?.hasChildNodes()) event.preventDefault()

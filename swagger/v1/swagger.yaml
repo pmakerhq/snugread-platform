@@ -5112,14 +5112,98 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/stats/years":
+    get:
+      summary: List the years of reading of the current user
+      operationId: listReadingYears
+      tags:
+      - Statistics
+      description: The years with reading time or books marked as read, latest first.
+      security:
+      - bearer: []
+      parameters:
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the years
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingYearList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/stats/years/{year}":
+    get:
+      summary: One year of reading of the current user
+      operationId: getReadingYear
+      tags:
+      - Statistics
+      description: The figures of the web page, with the definitions of the statistics.
+        The current year always exists, even empty.
+      security:
+      - bearer: []
+      parameters:
+      - name: year
+        in: path
+        description: Four digits
+        required: true
+        schema:
+          type: integer
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the year
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingYear"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a year without reading, other users' reading included
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/stats":
     get:
       summary: Reading statistics of the current user
       operationId: getReadingStats
       tags:
       - Statistics
-      description: The figures of the web page. Days and months are those of the server's
-        time zone.
+      description: The figures of the web page. Days and months are those of `time_zone`.
       security:
       - bearer: []
       parameters:
@@ -5129,6 +5213,13 @@ paths:
           "$ref": "#/components/schemas/StatsPeriod"
         required: false
         description: Default month
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
       responses:
         '200':
           description: the statistics
@@ -5143,7 +5234,7 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
         '422':
-          description: unknown period
+          description: unknown period or time zone
           content:
             application/json:
               schema:
@@ -5164,6 +5255,13 @@ paths:
           "$ref": "#/components/schemas/StatsPeriod"
         required: false
         description: Default month
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
       - name: cursor
         in: query
         required: false
@@ -5190,7 +5288,7 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
         '422':
-          description: unknown period or invalid cursor
+          description: unknown period or time zone, or invalid cursor
           content:
             application/json:
               schema:
@@ -5203,6 +5301,14 @@ paths:
       - Statistics
       description: Every session of the current user, one row each, whatever the period.
         UTF-8 with a byte order mark.
+      parameters:
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
       security:
       - bearer: []
       responses:
@@ -5213,6 +5319,12 @@ paths:
               schema:
                 type: string
                 format: binary
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
         '401':
           description: missing or invalid token
           content:
@@ -7108,6 +7220,170 @@ components:
             "$ref": "#/components/schemas/ReadBook"
         meta:
           "$ref": "#/components/schemas/PageMeta"
+    ReadingYearList:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required:
+            - year
+            - current
+            properties:
+              year:
+                type: integer
+              current:
+                type: boolean
+                description: The year is not over
+    ReadingYear:
+      type: object
+      required:
+      - year
+      - current
+      - seconds
+      - books_count
+      - books_finished
+      - longest_evening
+      - authors
+      - finished
+      - also_read_count
+      - also_read
+      - marked_read_count
+      - marked_read
+      properties:
+        year:
+          type: integer
+        current:
+          type: boolean
+          description: The year is not over
+        seconds:
+          type: integer
+          format: int64
+          description: Reading time of the sessions started in the year
+        books_count:
+          type: integer
+          description: Books with reading time in the year
+        books_finished:
+          type: integer
+          description: Books whose last page was first reached in the year
+        longest_evening:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/ReadingEvening"
+          description: Null when no evening had 15 minutes of reading
+        authors:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearAuthor"
+          description: Most reading time first, 5 at most
+        finished:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FinishedBook"
+          description: In the order they were finished
+        also_read_count:
+          type: integer
+        also_read:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearBook"
+          description: Books with reading time, neither finished nor marked as read
+            in the year. Most time first, 12 at most
+        marked_read_count:
+          type: integer
+        marked_read:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearBook"
+          description: Books marked as read in the year without their last page being
+            read here; not in `books_finished`. Latest first, 12 at most
+    ReadingEvening:
+      type: object
+      required:
+      - date
+      - seconds
+      - books
+      description: Reading from 18:00 to 05:00 the next morning
+      properties:
+        date:
+          type: string
+          format: date
+        seconds:
+          type: integer
+          format: int64
+        books:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearBook"
+          description: Most time first
+    ReadingYearAuthor:
+      type: object
+      required:
+      - id
+      - name
+      - seconds
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        seconds:
+          type: integer
+          format: int64
+    ReadingYearBook:
+      type: object
+      required:
+      - id
+      - title
+      - authors
+      - cover
+      description: It may have been removed from its library since.
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          description: The file name when the book has no title
+        authors:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookAuthor"
+        cover:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookCover"
+    FinishedBook:
+      type: object
+      required:
+      - id
+      - title
+      - authors
+      - cover
+      - finished_on
+      description: It may have been removed from its library since.
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          description: The file name when the book has no title
+        authors:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookAuthor"
+        cover:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookCover"
+        finished_on:
+          type: string
+          format: date
     Locator:
       type: object
       description: Readium Locator; `href` or `locations` is required, 10 KB at most.

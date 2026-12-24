@@ -497,6 +497,11 @@
   .sr-chart__bar:hover { fill: var(--accent-hover); }
   .sr-chart__base { stroke: var(--line-strong); stroke-width: 1; }
   .sr-chart__axis { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  /* ---------- Poster of a year ---------- */
+  .sr-poster { display: flex; flex-direction: column; gap: 16px; }
+  .sr-poster[hidden] { display: none; }
+  .sr-poster__picture { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); background: var(--paper); box-shadow: var(--elevation-lg); }
 }
 
 @keyframes sr-spin { to { transform: rotate(360deg); } }

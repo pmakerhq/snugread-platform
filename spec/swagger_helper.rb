@@ -49,6 +49,11 @@ book_filter = {
   sort: { '$ref' => '#/components/schemas/BookSort' },
   direction: { '$ref' => '#/components/schemas/SortDirection' }
 }
+year_book = {
+  id: { type: :integer, format: :int64 }, title: { type: :string, description: 'The file name when the book has no title' },
+  authors: { type: :array, items: { '$ref' => '#/components/schemas/BookAuthor' } },
+  cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] }
+}
 nullable = ->(schema) { schema.key?('$ref') ? { nullable: true, allOf: [ schema ] } : schema.merge(nullable: true) }
 
 RSpec.configure do |config|
@@ -468,6 +473,47 @@ RSpec.configure do |config|
           ReadBookList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadBook' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          ReadingYearList: {
+            type: :object, required: %w[ data ],
+            properties: {
+              data: { type: :array, items: {
+                type: :object, required: %w[ year current ],
+                properties: { year: { type: :integer }, current: { type: :boolean, description: 'The year is not over' } }
+              } }
+            }
+          },
+          ReadingYear: {
+            type: :object, required: %w[ year current seconds books_count books_finished longest_evening authors finished also_read_count also_read marked_read_count marked_read ],
+            properties: {
+              year: { type: :integer }, current: { type: :boolean, description: 'The year is not over' },
+              seconds: { type: :integer, format: :int64, description: 'Reading time of the sessions started in the year' },
+              books_count: { type: :integer, description: 'Books with reading time in the year' },
+              books_finished: { type: :integer, description: 'Books whose last page was first reached in the year' },
+              longest_evening: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ReadingEvening' } ], description: 'Null when no evening had 15 minutes of reading' },
+              authors: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearAuthor' }, description: 'Most reading time first, 5 at most' },
+              finished: { type: :array, items: { '$ref' => '#/components/schemas/FinishedBook' }, description: 'In the order they were finished' },
+              also_read_count: { type: :integer },
+              also_read: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Books with reading time, neither finished nor marked as read in the year. Most time first, 12 at most' },
+              marked_read_count: { type: :integer },
+              marked_read: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Books marked as read in the year without their last page being read here; not in `books_finished`. Latest first, 12 at most' }
+            }
+          },
+          ReadingEvening: {
+            type: :object, required: %w[ date seconds books ], description: 'Reading from 18:00 to 05:00 the next morning',
+            properties: {
+              date: { type: :string, format: :date }, seconds: { type: :integer, format: :int64 },
+              books: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Most time first' }
+            }
+          },
+          ReadingYearAuthor: {
+            type: :object, required: %w[ id name seconds ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, seconds: { type: :integer, format: :int64 } }
+          },
+          ReadingYearBook: { type: :object, required: %w[ id title authors cover ], description: 'It may have been removed from its library since.', properties: year_book },
+          FinishedBook: {
+            type: :object, required: %w[ id title authors cover finished_on ], description: 'It may have been removed from its library since.',
+            properties: year_book.merge(finished_on: { type: :string, format: :date })
           },
           Locator: {
             type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most. See docs/decisions/0001-web-reader.md',

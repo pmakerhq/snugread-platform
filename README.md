@@ -56,7 +56,7 @@
   page. How it works: [decision 0005](docs/decisions/0005-koreader-sync.md).
 - **Tonight**: the home page suggests one book and says why, and answers "How long do you have?" with what
   fits, at your own pace. Nothing leaves the server.
-- **Statistics**: reading activity over time, with CSV export.
+- **Statistics**: reading activity over time, with CSV export, and a private page per year with a poster to download.
 - **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their
   own progress, statuses, bookmarks, annotations and lists. Sign in with a password or a magic link.
   English and French.
