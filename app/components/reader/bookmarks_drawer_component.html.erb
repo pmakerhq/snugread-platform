@@ -1,4 +1,4 @@
-<dialog class="sr-drawer" aria-labelledby="bookmarks-title" data-bookmarks-dialog-target="dialog" data-action="click->bookmarks-dialog#backdropClose">
+<dialog id="bookmarks_panel" class="sr-drawer" aria-labelledby="bookmarks-title" data-bookmarks-dialog-target="dialog" data-action="click->bookmarks-dialog#backdropClose">
   <div class="sr-drawer__head">
     <h2 class="sr-h3" id="bookmarks-title"><%= t("bookmarks.drawer.title") %></h2>
     <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("bookmarks.drawer.close"), data: { action: "bookmarks-dialog#close" }) %>

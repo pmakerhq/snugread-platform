@@ -1,7 +1,7 @@
 <% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
 
-<div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog bookmarks-dialog reader-bookmark reading-progress reader-annotations"
-     data-action="reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader#goTo reader-bookmark:goto->reader#goToLocator reader:open->reader-annotations#attach reader:relocate->reader-annotations#close turbo:frame-load->reader-annotations#markMissing"
+<div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog bookmarks-dialog reader-bookmark reading-progress reader-annotations reader-tools"
+     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader#goTo reader-bookmark:goto->reader#goToLocator reader:open->reader-annotations#attach reader:relocate->reader-annotations#close turbo:frame-load->reader-annotations#markMissing"
      data-reader-dyslexic-url-value="<%= asset_path("opendyslexic-400.woff2") %>"
      data-reader-settings-value="<%= Current.user.reader_settings_with_defaults.to_json %>"
      data-reader-resume-value="<%= @resume_locator.to_json %>"
@@ -15,7 +15,14 @@
      data-reader-annotations-edit-note-value="<%= t("annotations.popover.edit_note") %>"
      data-reader-no-toc-value="<%= t("reader.toc.none") %>"
      data-reader-announce-value="<%= t("reader.announce", chapter: "{chapter}", percent: "{percent}") %>">
-  <%= render(Reader::ToolbarComponent.new(book: @book)) { safe_join([ render("readers/annotations_panel", book: @book), render(Reader::BookmarkButtonComponent.new), render(Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys)) ]) } %>
+  <%= render Reader::ToolbarComponent.new(book: @book) do %>
+    <%= render Reader::BookmarkButtonComponent.new %>
+    <%= render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys) %>
+    <%= render Reader::ToolsComponent.new do |tools| %>
+      <% tools.with_tool(icon: "pencil-square", label: t("annotations.panel.open"), panel: "annotations_panel") %>
+      <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
+    <% end %>
+  <% end %>
 
   <div class="relative flex min-h-0 flex-1">
     <button type="button" class="group flex w-11 flex-none cursor-pointer items-center justify-center border-0 bg-transparent text-ink hover:bg-hover disabled:cursor-not-allowed disabled:text-ink-subtle disabled:hover:bg-transparent sm:w-16"
@@ -23,7 +30,7 @@
       <%= sr_icon "chevron-left" %>
     </button>
 
-    <main id="main" class="relative min-w-0 flex-1 outline-none" role="document" tabindex="-1" lang="<%= @book.language.presence %>" data-reader-target="stage"></main>
+    <main id="main" class="relative min-w-0 flex-1 outline-none" role="document" tabindex="-1" lang="<%= @book.language.presence %>" data-reader-target="stage" data-reader-tools-target="page"></main>
 
     <button type="button" class="group flex w-11 flex-none cursor-pointer items-center justify-center border-0 bg-transparent text-ink hover:bg-hover disabled:cursor-not-allowed disabled:text-ink-subtle disabled:hover:bg-transparent sm:w-16"
             aria-label="<%= t("reader.next_page") %>" data-reader-target="right" data-action="reader#goRight">
@@ -68,5 +75,8 @@
   <div class="sr-sr-only" aria-live="polite" data-reader-target="announcer"></div>
   <%= render Reader::TocComponent.new %>
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
-  <%= render Reader::AnnotationPopoverComponent.new %>
+  <%= render "readers/annotations_panel", book: @book %>
+  <%= render Reader::AnnotationPopoverComponent.new do %>
+    <%= render Reader::CopyTextComponent.new %>
+  <% end %>
 </div>
