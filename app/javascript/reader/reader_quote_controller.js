@@ -6,7 +6,7 @@ import { drawQuote } from "./quote_image"
 // share sheet of the device or saved: nothing is sent to the server.
 export default class extends Controller {
   static targets = [ "canvas", "cut", "shareImage", "download", "shareText", "copy", "status" ]
-  static values = { title: String, author: String, cover: String, filename: String, copied: String, failed: String }
+  static values = { title: String, author: String, covers: Array, filename: String, copied: String, failed: String }
 
   select({ detail: { text } }) { this.text = text }
 
@@ -17,7 +17,7 @@ export default class extends Controller {
     this.statusTarget.textContent = ""
     this.canvasTarget.setAttribute("aria-label", this.credited)
     this.cutTarget.hidden = !await drawQuote(this.canvasTarget, {
-      text: this.text, title: this.titleValue, author: this.authorValue, cover: this.coverValue,
+      text: this.text, title: this.titleValue, author: this.authorValue, covers: this.coversValue,
       colors: { paper: color("paper"), ink: color("ink"), muted: color("ink-muted"), accent: color("accent") },
       fonts: { display: color("font-display"), sans: color("font-sans") }
     })

@@ -58,17 +58,22 @@ const wrap = (context, text, width, limit) => {
 }
 
 const load = src => new Promise(resolve => {
-  if (!src) return resolve(null)
   const image = new Image()
   image.onload = () => resolve(image)
   image.onerror = () => resolve(null)
   image.src = src
 })
+const loadFirst = async sources => {
+  for (const src of sources) {
+    const image = await load(src)
+    if (image) return image
+  }
+}
 
 // colors: { paper, ink, muted, accent }; fonts: { display, sans }. Answers whether the passage had to be cut.
-export async function drawQuote(canvas, { text, title, author, cover, colors, fonts }) {
+export async function drawQuote(canvas, { text, title, author, covers, colors, fonts }) {
   const context = canvas.getContext("2d")
-  const [ image ] = await Promise.all([ load(cover), ...[ fonts.display, fonts.sans, `600 1em ${fonts.sans}` ]
+  const [ image ] = await Promise.all([ loadFirst(covers), ...[ fonts.display, fonts.sans, `600 1em ${fonts.sans}` ]
     .map(font => document.fonts.load(font.startsWith("600") ? font : `1em ${font}`)) ])
 
   // The largest size that fits a square, else the smallest one on a taller image.

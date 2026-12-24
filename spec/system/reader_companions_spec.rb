@@ -33,6 +33,14 @@ RSpec.describe "Reading companions", :dictionaries, :library_roots, type: :syste
     expect(page).to have_no_css("[data-reader-target='loading']:not([hidden])")
   end
 
+  def open_kept_book
+    keep_on_this_device(book)
+    go_offline
+    navigate book_reader_path(book)
+    expect(page).to have_css("[data-reader-target='stage'] foliate-view")
+    expect(page).to have_no_css("[data-reader-target='loading']:not([hidden])")
+  end
+
   def press(key) = page.driver.with_playwright_page { _1.keyboard.press(key) }
   def percent = find("[data-reader-target='percent']").text.to_i
   # The position the reader opened at is not saved: only the ones they turned to.
@@ -209,6 +217,13 @@ RSpec.describe "Reading companions", :dictionaries, :library_roots, type: :syste
       eventually { in_page("return Boolean(doc.getElementById('r2'))") }
     end
 
+    it "opens notes of a kept book without network" do
+      open_kept_book
+      follow("r2")
+      expect(page).to have_css(".sr-note", text: "Note 2")
+      expect(note).to eq("[2] An old note. Its second paragraph.")
+    end
+
     %w[ plain chapter ].each do |id|
       it "follows the #{id} link, which is no note" do
         open_book
@@ -269,6 +284,52 @@ RSpec.describe "Reading companions", :dictionaries, :library_roots, type: :syste
       open_book
       select_text("Lantern")
       expect(page).to have_button("Share quote").and have_no_button("Look up")
+    end
+  end
+
+  describe "on a kept book without network" do
+    before do
+      build_stardict(dictionaries_root.join("en/harbour/harbour.ifo"), { "lantern" => "A lamp in a case." }, name: "Harbour")
+      perform_enqueued_jobs { Dictionaries.prepare }
+      attach_cover(book, color: [ 10, 200, 30 ])
+      open_kept_book
+    end
+
+    it "searches, opens a result and goes back" do
+      press("/")
+      fill_in "Search in this book", with: "lantern"
+      check "Include pages I haven’t read", allow_label_click: true
+      expect(page).to have_text("3 matches")
+      all(".sr-result").last.click
+      expect(page).to have_button("Results")
+      click_button "Back to"
+      expect(page).to have_no_button("Results")
+    end
+
+    it "draws the kept cover in the image of a quote" do
+      select_text("The first Lantern")
+      click_button "Share quote"
+      expect(page).to have_css("#quote_panel canvas[role='img'][aria-label*='The first Lantern']")
+      eventually do
+        colors = page.evaluate_script(<<~JS)
+          (canvas => [...canvas.getContext("2d").getImageData(0, canvas.height - 200, 200, 60).data])(document.querySelector("#quote_panel canvas"))
+        JS
+        colors.each_slice(4).any? { |red, green, blue| green > 180 && red < 40 && blue < 60 }
+      end
+    end
+
+    it "says that the dictionary needs the network, and answers by itself when it is back" do
+      select_text("Lantern")
+      click_button "Look up"
+      within("#dictionary_panel") do
+        expect(page).to have_text("You're offline")
+        click_button "Try again"
+        expect(page).to have_field("Word to look up", with: "Lantern", focused: true)
+        expect(page).to have_text("You're offline")
+        go_online
+        expect(page).to have_text("A lamp in a case.", wait: 15)
+        expect(page).to have_no_text("You're offline")
+      end
     end
   end
 end

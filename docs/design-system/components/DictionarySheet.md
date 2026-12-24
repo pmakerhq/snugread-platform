@@ -28,7 +28,8 @@ The HTML of a dictionary is reduced on the server to text formatting: no link, i
 | Entries | Headword, definition, name of the dictionary; Wiktionary has a link and its licence | server |
 | No entry | "No entry for ..." and advice on the form to try | server |
 | Wiktionary did not answer | Said as such, not as "no entry" | server |
-| No connection | Danger banner, the word stays in the field | `hidden` removed |
+| No network | Banner with `signal-slash`, "You're offline", "Try again". Asked again every 4 seconds while the sheet is open, as in [ReadingRecall](ReadingRecall.md) | `hidden` removed |
+| Refused (signed out, too many requests) | Danger banner, the word stays in the field | `hidden` removed |
 
 ## Accessibility
 

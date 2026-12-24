@@ -41,5 +41,6 @@ en:
       failed: The dictionary did not answer. Try again.
       field: Word to look up
       loading: Looking up
+      offline_text: The dictionaries are on the server. The answer opens here by itself when the network is back.
       submit: Look up
       title: Dictionary

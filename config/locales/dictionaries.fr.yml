@@ -41,5 +41,6 @@ fr:
       failed: Le dictionnaire n’a pas répondu. Réessayez.
       field: Mot à chercher
       loading: Recherche
+      offline_text: Les dictionnaires sont sur le serveur. La réponse s’ouvrira ici toute seule au retour du réseau.
       submit: Chercher
       title: Dictionnaire
