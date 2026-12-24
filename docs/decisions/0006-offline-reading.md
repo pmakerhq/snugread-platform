@@ -38,8 +38,8 @@ kept: without network every other address opens **On this device**.
 | | `changes` | Highlights and bookmarks to send, in order |
 | | `meta` | Current user, clock difference with the server, options |
 
-`idb` wraps IndexedDB (8.0.4, ISC, October 2026). A key-value wrapper has no indexes or multi-store transactions, a query
-library is ten times larger. The Workbox modules were read and not used: background sync replays requests without checking who is
+`idb` wraps IndexedDB (8.0.4, ISC, October 2026). A key-value wrapper gives one store, where
+several are read by user and the changes form an ordered queue; a query library adds a layer nothing here needs. The Workbox modules were read and not used: background sync replays requests without checking who is
 signed in, and range requests need the whole file in memory.
 
 ## Downloads
