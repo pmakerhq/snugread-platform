@@ -161,11 +161,8 @@ export default class extends Controller {
     this.sentence = sentence
     const { range } = sentence
     this.overlayer?.add(BAND, { getClientRects: () => [] }, () => drawBand(range.getClientRects())) // No rectangle: a click goes through to the highlight under it.
-    let page = this.view.lastLocation.range
-    if (!page.isPointInRange(range.startContainer, range.startOffset)) {
-      await this.move(() => this.view.renderer.scrollToAnchor(range))
-      page = this.view.lastLocation.range
-    }
+    if (!this.shows(range)) await this.move(() => this.view.renderer.scrollToAnchor(range))
+    const page = this.view.lastLocation.range
     if (page.isPointInRange(range.endContainer, range.endOffset) || !page.isPointInRange(range.startContainer, range.startOffset)) return null
 
     const seen = range.cloneRange()
@@ -218,7 +215,21 @@ export default class extends Controller {
 
   firstOfPage() {
     this.split()
-    return this.sentences.from(this.view.lastLocation.range)
+    const page = this.view.lastLocation.range
+    let sentence = this.sentences.from(page)
+    while (sentence && !this.shows(sentence.range) && page.isPointInRange(sentence.range.startContainer, sentence.range.startOffset)) sentence = this.sentences.next()
+    return sentence
+  }
+
+  // Whether a range starts on the page on screen. The range the engine gives for the page starts too early when a wide
+  // line of a page before runs over this one.
+  shows(range) {
+    const start = [ ...range.getClientRects() ].find(({ width, height }) => width && height)
+    if (!start) return true
+    const frame = this.content.doc.defaultView.frameElement.getBoundingClientRect()
+    const page = this.view.getBoundingClientRect()
+    const [ x, y ] = [ frame.left + start.left, frame.top + start.top ]
+    return x >= page.left - 1 && x < page.right && y >= page.top - 1 && y < page.bottom
   }
 
   // The first sentence of the next section that has one, null at the end of the book.

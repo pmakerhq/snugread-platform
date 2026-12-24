@@ -58,7 +58,7 @@ RSpec.describe "Book and audiobook, side by side", :library_roots, type: :system
     page.document.synchronize(10) { yield || raise(Capybara::ExpectationNotMet, "#{what}: #{time}") }
   end
 
-  def band? = page.evaluate_script("Boolean(document.querySelector('foliate-view').renderer.getContents()[0].overlayer.element.querySelector('[data-sentence]'))")
+  def band? = page.evaluate_script("Boolean(document.querySelector('foliate-view').renderer.getContents()[0].overlayer?.element.querySelector('[data-sentence]'))")
 
   describe "an attached audiobook" do
     before { audiobook }
