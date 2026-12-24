@@ -114,8 +114,9 @@ RSpec.configure do |config|
             }
           },
           User: {
-            type: :object, required: %w[ id email_address role locale automatic_locale ],
+            type: :object, required: %w[ id email_address role name locale automatic_locale ],
             properties: {
+              name: { type: :string, nullable: true, description: 'What other readers see with what the user shares with them. Null until the user chooses one.' },
               id: { type: :integer, format: :int64 }, email_address: { type: :string }, role: { type: :string, enum: User.roles.keys },
               locale: { type: :string, description: 'Language of the texts sent by the server' },
               automatic_locale: { type: :boolean, description: 'True when the user never chose a language: `locale` then follows the `Accept-Language` header' }
@@ -123,7 +124,8 @@ RSpec.configure do |config|
           },
           AccountUpdate: {
             type: :object, description: 'An omitted or null field keeps its current value.',
-            properties: { locale: { type: :string, enum: [ 'auto', *I18n.available_locales.map(&:to_s) ], description: '`auto` clears the choice' } }
+            properties: { locale: { type: :string, enum: [ 'auto', *I18n.available_locales.map(&:to_s) ], description: '`auto` clears the choice' },
+                          name: { type: :string, maxLength: 40, description: 'Shown to other readers with what the user shares, and needed to share. An empty name removes it, unless something is shared.' } }
           },
           ApiToken: {
             type: :object, required: %w[ id name current created_at last_used_at revoked_at ],
@@ -870,6 +872,7 @@ RSpec.configure do |config|
               book_id: { type: :integer, format: :int64 }, locator: { '$ref' => '#/components/schemas/Locator' },
               text: { type: :string, description: 'The highlighted text' }, color: { '$ref' => '#/components/schemas/HighlightColor' },
               note: { type: :string, nullable: true },
+              shared: { type: :boolean, description: 'Whether other readers can see the note, once they have read past it' },
               created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }
             }
@@ -890,7 +893,53 @@ RSpec.configure do |config|
           HighlightUpdate: {
             type: :object, description: 'An omitted or null field keeps its current value.',
             properties: { color: { '$ref' => '#/components/schemas/HighlightColor' },
-                          note: { type: :string, maxLength: Annotation::MAX_NOTE_LENGTH, description: 'An empty note removes it' } }
+                          note: { type: :string, maxLength: Annotation::MAX_NOTE_LENGTH, description: 'An empty note removes it, and stops sharing it' },
+                          shared: { type: :boolean, description: 'Shares the note with the other readers, or withdraws it. Needs a note, and a name in the account. Send false with a text written while the note was private: another device may have shared it since.' } }
+          },
+          SharedNote: {
+            type: :object, required: %w[ id author text note locator ],
+            description: 'A note another reader shared, on a passage the user has read past.',
+            properties: {
+              id: { type: :string, description: 'Opaque. It changes when the author withdraws the note and shares it again.' }, author: { type: :string },
+              text: { type: :string, description: 'The passage' }, note: { type: :string }, locator: { '$ref' => '#/components/schemas/Locator' }
+            }
+          },
+          SharedNoteList: {
+            type: :object, required: %w[ data ], properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/SharedNote' } } }
+          },
+          StoppingPoint: {
+            type: :object, required: %w[ percentage title ],
+            properties: { percentage: { type: :number, format: :double, minimum: 0, maximum: 1 },
+                          title: { type: :string, nullable: true, description: 'Title of the chapter that ends there; null for a share of the book' } }
+          },
+          StoppingPointList: {
+            type: :object, required: %w[ data page_count ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/StoppingPoint' } },
+                          page_count: { type: :integer, nullable: true, description: 'For a PDF or a comic: any page from 1 to this one can be a stopping point' } }
+          },
+          SharedGoal: {
+            type: :object, required: %w[ id book_id percentage page title started_by mine status members ],
+            properties: {
+              id: { type: :integer, format: :int64 }, book_id: { type: :integer, format: :int64 },
+              percentage: { type: :number, format: :double, minimum: 0, maximum: 1 }, page: { type: :integer, nullable: true },
+              title: { type: :string, nullable: true, description: 'Title of the last chapter to read. Null until the user got there, unless they chose it: a title can tell the story.' },
+              started_by: { type: :string }, mine: { type: :boolean, description: 'Whether the user started it' },
+              status: { type: :string, enum: %w[ invited joined declined ] },
+              members: { type: :array, items: { '$ref' => '#/components/schemas/SharedGoalMember' }, description: 'Empty until the user joins' }
+            }
+          },
+          SharedGoalMember: {
+            type: :object, required: %w[ user_id name me reached ],
+            properties: { user_id: { type: :integer, format: :int64 }, name: { type: :string }, me: { type: :boolean },
+                          reached: { type: :boolean, description: 'Whether they got to the stopping point. It stays true when they go back.' } }
+          },
+          SharedGoalList: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/SharedGoal' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          SharedGoalCreate: {
+            type: :object, required: %w[ book_id ], description: 'With `page` for a PDF or a comic, else with `percentage`: one of `listStoppingPoints`, or any place.',
+            properties: { book_id: { type: :integer, format: :int64 }, percentage: { type: :number, format: :double, minimum: 0, maximum: 1 }, page: { type: :integer, minimum: 1 } }
           },
           HighlightList: {
             type: :object, required: %w[ data meta ],

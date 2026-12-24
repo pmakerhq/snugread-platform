@@ -74,6 +74,9 @@
 - **While reading**: search in the book by chapter without going past the page you reached, footnotes in place,
   a passage shared as an image or text, and words looked up in the [dictionaries](#dictionaries) you add to the
   server.
+- **Reading together**: share a note with the other readers of your instance, who see it once they have read past
+  the passage, or agree on a place to stop and see who got there. Nobody sees where you are, and nothing is shared
+  until you do it. How it works: [decision 0010](docs/decisions/0010-reading-together.md).
 - **Statistics**: reading activity over time, with CSV export, and a private page per year with a poster to download.
 - **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their
   own progress, statuses, bookmarks, annotations and lists. Sign in with a password or a magic link.
@@ -372,7 +375,7 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 
 REST JSON API under `/api/v1`: server identifier, limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
 ([converted](docs/decisions/0003-readable-files.md) from CBR, MOBI and AZW3 when a native client needs it), cover, reading progress (Readium Locator format), bookmarks, highlights, read status, collections, reading lists,
-series, authors, smart shelves, closest books, library map, book filters, saved filters, a suggestion for tonight, reading statistics, story so far and characters, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
+series, authors, smart shelves, closest books, library map, book filters, saved filters, a suggestion for tonight, reading statistics, story so far and characters, shared notes and stopping points, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
 metadata editing, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API
 tokens and send it as `Authorization: Bearer <token>`. A native client gets its own token by signing in with
 a password or a [magic link](docs/decisions/0002-native-sign-in.md). Interactive OpenAPI documentation, generated from

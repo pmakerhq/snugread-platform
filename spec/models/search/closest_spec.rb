@@ -99,6 +99,21 @@ RSpec.describe Search::Closest, :library_roots do
     end
   end
 
+  it "never reads the notes of readers, shared or not, nor finds a book by them" do
+    novel = started_book(StartedBooks::LONG_NOVEL, description: "Five sisters live in the country.")
+    [ user, other ].each { finish(it, novel) }
+    other.update!(name: "Ada")
+    create(:annotation, user: other, book: novel, note: "Zanzibar harpoon", shared: true)
+    create(:annotation, user:, book: novel, note: "Zanzibar harpoon")
+    expect(search("Zanzibar harpoon").matches).to eq([])
+
+    use_embeddings
+    read_meanings
+    expect(MeaningVector.passage).to exist
+    expect(embedded_texts.join).not_to match(/Zanzibar|harpoon/)
+    [ user, other ].each { |reader| expect(search("Zanzibar harpoon", reader).matches.map(&:text).join).not_to match(/Zanzibar|harpoon/) }
+  end
+
   it "takes a sentence for a description, and a few words or a quote for a name" do
     expect(described_class.description?("the novel with a lighthouse")).to be(true)
     expect(described_class.description?("war and peace")).to be(false)

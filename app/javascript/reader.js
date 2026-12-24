@@ -21,7 +21,9 @@ import ReaderReturnController from "./reader/reader_return_controller"
 import ReaderSearchController from "./reader/reader_search_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderTocController from "./reader/reader_toc_controller"
+import ReaderNoteShareController from "./reader/reader_note_share_controller"
 import ReaderToolsController from "./reader/reader_tools_controller"
+import ReaderTogetherController from "./reader/reader_together_controller"
 
 // Turbo Frames load the highlights panel; the reader page itself is never navigated by Turbo.
 Turbo.session.drive = false
@@ -43,9 +45,11 @@ application.register("reader-settings", ReaderSettingsController)
 application.register("reader-tools", ReaderToolsController)
 application.register("reader-recall", ReaderRecallController)
 application.register("reader-character", ReaderCharacterController)
+application.register("reader-together", ReaderTogetherController)
 application.register("reader-copy", ReaderCopyController)
 application.register("reader-search", ReaderSearchController)
 application.register("reader-return", ReaderReturnController)
 application.register("reader-footnotes", ReaderFootnotesController)
 application.register("reader-quote", ReaderQuoteController)
 application.register("reader-lookup", ReaderLookupController)
+application.register("reader-note-share", ReaderNoteShareController)

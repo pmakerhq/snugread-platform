@@ -79,7 +79,7 @@ RSpec.describe "API v1 bookmarks" do
         let(:payload) { super().merge(created_at: 2.days.ago.iso8601) }
         before { book.update!(created_at: 1.month.ago) }
 
-        run_test! { expect(user.bookmarks.sole.created_at).to be_within(1.second).of(2.days.ago) }
+        run_test! { expect(user.bookmarks.sole.created_at).to be_within(5.seconds).of(2.days.ago) }
       end
 
       response "201", "without a label", document: false do

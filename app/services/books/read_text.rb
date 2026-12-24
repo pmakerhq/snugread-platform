@@ -100,11 +100,14 @@ module Books
     def finished? = marked_as_read? || (status&.read? && progress.percentage >= ReadStatus::FINISHED_AT) || false
 
     # Whether a highlight is among the text read. After going back, one further on would tell, and so would its note.
+    # A locator that does not agree with itself counts for the latest place it can mean.
     def passed?(highlight)
       section = sections.find { _1.href == path(highlight.locator["href"]) }
-      return section.present? if section.nil? || section.complete
+      return false unless section
 
       place = highlight.locator.dig("locations", "totalProgression")
+      return !place.is_a?(Numeric) || place <= rows.find { _1.position == section.position }.end_fraction + EPSILON if section.complete
+
       place.is_a?(Numeric) && place <= fraction + EPSILON && letters(section.text).include?(letters(highlight.text))
     end
 

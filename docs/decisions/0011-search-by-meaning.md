@@ -73,6 +73,8 @@ Passages of about 1,200 characters are added **for the sections that somebody ha
 has read is never sent to the model. A passage counts for a reader if `Books::ReadText` says they have read its
 section. The others are left out before the ranking, so neither the results nor their order say anything about an unread page.
 
+Highlights and notes, shared or not, are never read: only the metadata and the text of the book are.
+
 A question always has closest books, even when it means nothing, and no score tells the difference. The page says "closest", not
 "found", shows ten at most, and leaves out those far behind the first.
 

@@ -22,6 +22,7 @@
         <% tools.with_tool(icon: "queue-list", label: t("recaps.title"), panel: "story_panel") %>
         <% tools.with_tool(icon: "users", label: t("characters.title"), panel: "characters_panel") %>
       <% end %>
+      <% tools.with_tool(icon: "chat-bubble-left-right", label: t("reading_together.title"), panel: "together_panel") if ReadingTogether.available? %>
       <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
     <% end %>
   <% end %>
@@ -86,4 +87,5 @@
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
   <%= render Reader::SearchPanelComponent.new(book: @book, finished: @finished) %>
   <%= render "readers/recall_panels", book: @book if @recall %>
+  <%= render "readers/together_panel", book: @book if ReadingTogether.available? %>
 </div>

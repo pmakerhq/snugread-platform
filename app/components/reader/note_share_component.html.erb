@@ -1,0 +1,5 @@
+<div class="basis-full border-t border-line p-1" hidden data-controller="reader-note-share" data-reader-note-share-url-value="<%= helpers.book_annotations_path(@book) %>"
+     data-action="reader-annotations:current@window->reader-note-share#show turbo:frame-load->reader-annotations#place turbo:frame-load->reader-note-share#loaded turbo:submit-end->reader-note-share#changed turbo:frame-missing->reader-note-share#failed turbo:fetch-request-error->reader-note-share#failed">
+  <%= helpers.turbo_frame_tag "note_share", class: "block", data: { reader_note_share_target: "frame" } %>
+  <p class="sr-help m-0 p-2" role="status" hidden data-reader-note-share-target="offline"><%= t("reading_together.share.offline") %></p>
+</div>

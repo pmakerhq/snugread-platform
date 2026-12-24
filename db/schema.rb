@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -49,7 +49,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "uuid", limit: 36
+    t.string "share_token", limit: 22
     t.index ["book_id"], name: "index_annotations_on_book_id"
+    t.index ["share_token"], name: "index_annotations_on_share_token", unique: true
     t.index ["user_id", "book_id"], name: "index_annotations_on_user_id_and_book_id"
     t.index ["user_id", "updated_at"], name: "index_annotations_on_user_id_and_updated_at"
     t.index ["user_id", "uuid"], name: "index_annotations_on_user_id_and_uuid", unique: true
@@ -561,6 +563,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
     t.boolean "wiktionary_lookup", default: false, null: false
   end
 
+  create_table "shared_goal_members", force: :cascade do |t|
+    t.integer "shared_goal_id", null: false
+    t.integer "user_id", null: false
+    t.string "status", null: false
+    t.boolean "reached", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shared_goal_id", "user_id"], name: "index_shared_goal_members_on_shared_goal_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_shared_goal_members_on_user_id"
+  end
+
+  create_table "shared_goals", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.decimal "percentage", precision: 5, scale: 4, null: false
+    t.integer "page"
+    t.string "title"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_shared_goals_on_book_id"
+    t.index ["user_id", "book_id"], name: "index_shared_goals_on_user_id_and_book_id", unique: true
+  end
+
   create_table "tags", force: :cascade do |t|
     t.string "name", null: false
     t.string "normalized_name", null: false
@@ -591,6 +616,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
     t.datetime "onboarded_at"
     t.json "reader_settings", default: {}, null: false
     t.date "highlights_returned_on"
+    t.string "name", limit: 40
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -648,6 +674,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
   add_foreign_key "recaps", "users", on_delete: :cascade
   add_foreign_key "saved_filters", "users", on_delete: :cascade
   add_foreign_key "sessions", "users"
+  add_foreign_key "shared_goal_members", "shared_goals", on_delete: :cascade
+  add_foreign_key "shared_goal_members", "users", on_delete: :cascade
+  add_foreign_key "shared_goals", "books", on_delete: :cascade
+  add_foreign_key "shared_goals", "users", on_delete: :cascade
   add_foreign_key "tonight_refusals", "books", on_delete: :cascade
   add_foreign_key "tonight_refusals", "users", on_delete: :cascade
 

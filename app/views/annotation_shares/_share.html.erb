@@ -1,0 +1,20 @@
+<%# Under a note of the current user: private with a button to share it, or shared with a button to stop. %>
+<% url = book_annotation_share_path(annotation.book_id, annotation) %>
+<% if annotation.note.blank? %>
+<% elsif local_assigns[:ask_name] %>
+  <%= form_with url:, method: :put, class: "flex flex-col gap-3" do %>
+    <%= render "reading_together/name_field", id: "share_name_#{annotation.id}" %>
+    <div class="flex flex-wrap gap-2">
+      <%= render(Sr::ButtonComponent.new(type: :submit)) { t("reading_together.share.confirm") } %>
+      <%= link_to t("reading_together.cancel"), url, class: "sr-btn sr-btn--ghost" %>
+    </div>
+  <% end %>
+<% elsif annotation.shared? %>
+  <div class="flex flex-wrap items-center justify-between gap-x-3" role="status" data-shared>
+    <span class="flex items-center gap-2 text-body-sm font-semibold"><%= sr_icon "user-group", small: true %><%= t("reading_together.share.shared") %></span>
+    <%= button_to t("reading_together.share.stop"), url, method: :delete, class: "sr-btn sr-btn--ghost px-3 in-[.sr-annot__share]:-mr-3" %>
+  </div>
+  <p class="sr-help m-0"><%= t("reading_together.share.help") %></p>
+<% else %>
+  <%= button_to url, method: :put, class: "sr-btn sr-btn--ghost px-3 in-[.sr-annot__share]:-ml-3" do %><%= sr_icon "user-group" %><%= t("reading_together.share.start") %><% end %>
+<% end %>

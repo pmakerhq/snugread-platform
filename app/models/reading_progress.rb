@@ -84,6 +84,7 @@ class ReadingProgress < ApplicationRecord
     else
       update!(read_at: read_at)
     end
+    SharedGoalMember.catch_up(user: user, book: book, steps: steps)
   end
 
   # Whether to offer a recap to the reader who opens the book now. True once for each absence, whatever the

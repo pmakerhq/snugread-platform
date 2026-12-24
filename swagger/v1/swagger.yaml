@@ -3365,7 +3365,8 @@ paths:
       operationId: updateCurrentUser
       tags:
       - Account
-      description: The language of the account. Reader settings have their own operation.
+      description: The language of the account, and the name other readers see. Reader
+        settings have their own operation.
       security:
       - bearer: []
       parameters: []
@@ -5681,6 +5682,296 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/stopping_points":
+    get:
+      summary: List where readers can agree to stop
+      operationId: listStoppingPoints
+      tags:
+      - Reading together
+      description: The ends of the chapters, or shares of a book without chapters.
+        The end of the book is always there.
+      security:
+      - bearer: []
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: the stopping points
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/StoppingPointList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/shared_goals":
+    get:
+      summary: List the stopping points readers suggest
+      operationId: listSharedGoals
+      tags:
+      - Reading together
+      description: Those the user joined, declined or was not asked about yet. Members
+        and whether each got there are given to members only, and never where anyone
+        is.
+      security:
+      - bearer: []
+      parameters:
+      - name: book_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: the stopping points
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedGoalList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Suggest a stopping point
+      operationId: createSharedGoal
+      tags:
+      - Reading together
+      description: 'The other readers see the name of the user, the book and the place,
+        and can join. One per user and book: a new one ends the previous one, and
+        everyone joins again. A stopping point never moves.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: suggested
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedGoal"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: a place outside the book, or a user without a name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/SharedGoalCreate"
+        required: true
+  "/api/v1/shared_goals/{id}":
+    delete:
+      summary: End a stopping point the user started
+      operationId: deleteSharedGoal
+      tags:
+      - Reading together
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: ended
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or started by someone else
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/shared_goals/{shared_goal_id}/membership":
+    put:
+      summary: Join a stopping point
+      operationId: joinSharedGoal
+      tags:
+      - Reading together
+      description: The other members then see the name of the user, and whether they
+        got there. What was read before counts.
+      security:
+      - bearer: []
+      parameters:
+      - name: shared_goal_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: joined
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedGoal"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, ended, or the user was removed from it
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the user has no name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    delete:
+      summary: Leave a stopping point, or decline it
+      operationId: leaveSharedGoal
+      tags:
+      - Reading together
+      description: Nobody is told about a refusal. A stopping point the user started
+        ends.
+      security:
+      - bearer: []
+      parameters:
+      - name: shared_goal_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: left
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/shared_goals/{shared_goal_id}/members/{user_id}":
+    delete:
+      summary: Remove someone from a stopping point the user started
+      operationId: removeSharedGoalMember
+      tags:
+      - Reading together
+      description: They no longer see it, nor the one that replaces it.
+      security:
+      - bearer: []
+      parameters:
+      - name: shared_goal_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: user_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '204':
+          description: removed
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown, or started by someone else
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/shared_notes":
+    get:
+      summary: List the notes other readers shared, as far as the user has read
+      operationId: listSharedNotes
+      tags:
+      - Reading together
+      description: 'In reading order, and complete each time: replace what you had,
+        so that a note its author withdrew disappears. Nothing says that other notes
+        wait further on. Do not keep them on the device.'
+      security:
+      - bearer: []
+      parameters:
+      - name: book_id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: the notes the user has read past
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SharedNoteList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/shelves":
     get:
       summary: List smart shelves
@@ -6282,9 +6573,15 @@ components:
       - id
       - email_address
       - role
+      - name
       - locale
       - automatic_locale
       properties:
+        name:
+          type: string
+          nullable: true
+          description: What other readers see with what the user shares with them.
+            Null until the user chooses one.
         id:
           type: integer
           format: int64
@@ -6313,6 +6610,11 @@ components:
           - en
           - fr
           description: "`auto` clears the choice"
+        name:
+          type: string
+          maxLength: 40
+          description: Shown to other readers with what the user shares, and needed
+            to share. An empty name removes it, unless something is shared.
     ApiToken:
       type: object
       required:
@@ -9324,6 +9626,10 @@ components:
         note:
           type: string
           nullable: true
+        shared:
+          type: boolean
+          description: Whether other readers can see the note, once they have read
+            past it
         created_at:
           type: string
           format: date-time
@@ -9381,7 +9687,172 @@ components:
         note:
           type: string
           maxLength: 10000
-          description: An empty note removes it
+          description: An empty note removes it, and stops sharing it
+        shared:
+          type: boolean
+          description: 'Shares the note with the other readers, or withdraws it. Needs
+            a note, and a name in the account. Send false with a text written while
+            the note was private: another device may have shared it since.'
+    SharedNote:
+      type: object
+      required:
+      - id
+      - author
+      - text
+      - note
+      - locator
+      description: A note another reader shared, on a passage the user has read past.
+      properties:
+        id:
+          type: string
+          description: Opaque. It changes when the author withdraws the note and shares
+            it again.
+        author:
+          type: string
+        text:
+          type: string
+          description: The passage
+        note:
+          type: string
+        locator:
+          "$ref": "#/components/schemas/Locator"
+    SharedNoteList:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SharedNote"
+    StoppingPoint:
+      type: object
+      required:
+      - percentage
+      - title
+      properties:
+        percentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        title:
+          type: string
+          nullable: true
+          description: Title of the chapter that ends there; null for a share of the
+            book
+    StoppingPointList:
+      type: object
+      required:
+      - data
+      - page_count
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/StoppingPoint"
+        page_count:
+          type: integer
+          nullable: true
+          description: 'For a PDF or a comic: any page from 1 to this one can be a
+            stopping point'
+    SharedGoal:
+      type: object
+      required:
+      - id
+      - book_id
+      - percentage
+      - page
+      - title
+      - started_by
+      - mine
+      - status
+      - members
+      properties:
+        id:
+          type: integer
+          format: int64
+        book_id:
+          type: integer
+          format: int64
+        percentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        page:
+          type: integer
+          nullable: true
+        title:
+          type: string
+          nullable: true
+          description: 'Title of the last chapter to read. Null until the user got
+            there, unless they chose it: a title can tell the story.'
+        started_by:
+          type: string
+        mine:
+          type: boolean
+          description: Whether the user started it
+        status:
+          type: string
+          enum:
+          - invited
+          - joined
+          - declined
+        members:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SharedGoalMember"
+          description: Empty until the user joins
+    SharedGoalMember:
+      type: object
+      required:
+      - user_id
+      - name
+      - me
+      - reached
+      properties:
+        user_id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        me:
+          type: boolean
+        reached:
+          type: boolean
+          description: Whether they got to the stopping point. It stays true when
+            they go back.
+    SharedGoalList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/SharedGoal"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    SharedGoalCreate:
+      type: object
+      required:
+      - book_id
+      description: 'With `page` for a PDF or a comic, else with `percentage`: one
+        of `listStoppingPoints`, or any place.'
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        percentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        page:
+          type: integer
+          minimum: 1
     HighlightList:
       type: object
       required:
