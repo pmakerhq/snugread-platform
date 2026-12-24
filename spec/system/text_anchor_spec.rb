@@ -11,6 +11,18 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
     create(:book, library: library, relative_path: "emma.epub", format: "epub", status: "ready", title: "Emma")
   end
 
+  # One section for each page, in this order.
+  def write_book(pages)
+    build_epub(Pathname(library.path).join("emma.epub"), metadata: "<dc:title>Emma</dc:title>",
+      manifest: %(#{pages.keys.map { %(<item id="#{_1}" href="#{_1}.xhtml" media-type="application/xhtml+xml"/>) }.join}</manifest><spine>#{pages.keys.map { %(<itemref idref="#{_1}"/>) }.join}</spine><manifest>),
+      entries: pages.to_h { |id, body| [ "OEBPS/#{id}.xhtml", %(<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body>#{body}</body></html>) ] })
+  end
+
+  def book_of(pages)
+    write_book(pages)
+    create(:book, library: library, relative_path: "emma.epub", format: "epub", status: "ready", title: "Emma")
+  end
+
   # A highlight as native readers send it: no CFI, the selection as the system copies it.
   def native_highlight(highlight:, href: "OEBPS/chapter1.xhtml", before: nil, after: nil, progression: 0.5)
     create(:annotation, user: user, book: book, text: highlight,
@@ -139,13 +151,7 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
   end
 
   context "with a word that a section holds alone, and an unknown href" do
-    let(:book) do
-      pages = { "title" => "<h1>Emma</h1>", "one" => "<p id='it'>Then Emma walked home.</p>" }
-      build_epub(Pathname(library.path).join("emma.epub"), metadata: "<dc:title>Emma</dc:title>",
-        manifest: %(#{pages.keys.map { %(<item id="#{_1}" href="#{_1}.xhtml" media-type="application/xhtml+xml"/>) }.join}</manifest><spine>#{pages.keys.map { %(<itemref idref="#{_1}"/>) }.join}</spine><manifest>),
-        entries: pages.to_h { |id, body| [ "OEBPS/#{id}.xhtml", %(<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body>#{body}</body></html>) ] })
-      create(:book, library: library, relative_path: "emma.epub", format: "epub", status: "ready", title: "Emma")
-    end
+    let(:book) { book_of("title" => "<h1>Emma</h1>", "one" => "<p id='it'>Then Emma walked home.</p>") }
 
     it "draws it where the words around it match, not on the title page" do
       annotation = native_highlight(highlight: "Emma", href: "part0003.html", before: "Then ", after: " walked home.")
@@ -219,6 +225,27 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
       click_link "Open in the book"
       expect(page).to have_no_css("[data-reader-target='loading']:not([hidden])")
       expect_words_on_screen
+    end
+  end
+
+  context "with a highlight made on the web, in a file replaced since by an edition with one more section" do
+    let(:chapters) { { "one" => "<p id='it'>The first chapter.</p>", "two" => "<p id='it'>The second chapter.</p>" } }
+    let(:book) { book_of(chapters) }
+
+    it "opens the book at its words, not where its CFI leads now" do # rubocop:disable RSpec/ExampleLength
+      settle(book.absolute_path) # The browser asks for the file again when it is newer, to the second.
+      open_reader
+      page.execute_script("document.querySelector('foliate-view').goTo('OEBPS/two.xhtml')")
+      page.document.synchronize(5) { raise Capybara::ExpectationNotMet unless page.evaluate_script("document.querySelector('foliate-view').renderer.getContents()[0]?.index") == 1 }
+      highlight_element("it")
+      annotation = user.annotations.sole
+      expect(annotation.locator).to include("href" => "OEBPS/two.xhtml", "locations" => include("cfi" => start_with("epubcfi(/6/4!")))
+
+      write_book({ "preface" => "<p id='it'>A word to the reader.</p>" }.merge(chapters))
+      visit book_path(book)
+      click_link "The second chapter."
+      expect(page).to have_no_css("[data-reader-target='loading']:not([hidden])")
+      expect_drawn(annotation, "The second chapter.", element: "it")
     end
   end
 
