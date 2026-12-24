@@ -49,6 +49,26 @@ RSpec.describe "Reading together", :library_roots do
       expect(note.reload).not_to be_shared
     end
 
+    it "opens the reader at its words, only for who has read past it" do # rubocop:disable RSpec/ExampleLength
+      native = { "href" => "OEBPS/two.xhtml", "locations" => { "progression" => 0.1 }, "text" => { "before" => "", "highlight" => "Delta", "after" => "Epsilon" } }
+      note.update!(shared: true, locator: native)
+      link = book_reader_path(book, shared_note: note.share_token)
+      opened = -> { get(link) && JSON.parse(Nokogiri::HTML(response.body).at_css("[data-reader-resume-value]")["data-reader-resume-value"]) }
+      sign_in_as(ana)
+      read_to(ana, book, "three")
+      get book_reading_together_path(book), headers: frame
+      expect(response.body).to include(%(href="#{link}"))
+      expect(opened.call).to include(native)
+      expect(response.headers["Cache-Control"]).to include("no-store")
+
+      # Not read yet, then withdrawn: the reader opens where the user is, as with an unknown note.
+      read_to(ana, book, "one")
+      expect(opened.call).to include("href" => "OEBPS/one.xhtml")
+      read_to(ana, book, "three")
+      note.update!(shared: false)
+      expect(opened.call).to include("href" => "OEBPS/three.xhtml")
+    end
+
     it "is never in a page kept on a device, nor is a name" do # rubocop:disable RSpec/ExampleLength
       note.update!(shared: true)
       goal = SharedGoal.start!(user: camille, book:, percentage: 1)

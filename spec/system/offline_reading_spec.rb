@@ -109,6 +109,9 @@ RSpec.describe "Offline reading", :library_roots, type: :system do
       expect(user.annotations.sole).to have_attributes(color: "green", note: "On the train", created_at: be_between(cut_at.floor, back_at))
       expect(user.bookmarks.sole.created_at).to be_between(cut_at.floor, back_at)
     end
+    # Its words are its anchor for the other readers, like those of a highlight made online (0004).
+    expect(user.annotations.sole.locator).to include("href" => "OEBPS/chapter3.xhtml", "locations" => include("progression" => be_a(Numeric)),
+                                                     "text" => { "before" => end_with("Chapter 3\n"), "highlight" => user.annotations.sole.text, "after" => have_attributes(length: 200) })
     expect(user.reading_sessions.sole.ended_at).to be_between(cut_at.floor, back_at)
     expect(page).to have_css(".sr-annot", text: "On the train")
     expect(page).to have_no_css(".sr-annot", text: "Waiting to be sent")
@@ -235,6 +238,27 @@ RSpec.describe "Offline reading", :library_roots, type: :system do
     click_button "Sign in"
     expect(page).to have_field("Page", with: "2")
     eventually { expect(user.reading_progresses.sole.locator.dig("locations", "position")).to eq(2) }
+  end
+
+  it "finds the highlight of a native client, which has no CFI, by its words without network" do
+    create(:annotation, user:, book: epub, text: "Emma, chapter 3, paragraph 2.",
+      locator: { "href" => "OEBPS/chapter3.xhtml", "locations" => { "progression" => 0.2 }, "text" => { "highlight" => nil } })
+    keep_on_this_device(epub)
+    go_offline
+    navigate book_reader_path(epub)
+    expect_epub_open
+    open_tool "Notes and highlights"
+    find(".sr-annot__link", text: "Emma, chapter 3, paragraph 2.").click
+    expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
+  end
+
+  it "opens an old link to a highlight, by its CFI, at the last position of this device" do
+    visit book_reader_path(epub)
+    expect_epub_open
+    allow(ReadingProgress).to receive(:save_for!).and_raise(ActiveRecord::RecordInvalid)
+    jump_to_chapter_3
+    visit book_reader_path(epub, cfi: "epubcfi(/6/2!/4/2,/1:0,/1:3)")
+    expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
   end
 
   it "removes what was kept on sign-out" do

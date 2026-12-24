@@ -8457,8 +8457,8 @@ components:
           format: date
     Locator:
       type: object
-      description: Readium Locator; `href` or `locations` is required, 10 KB at most.
-        See docs/decisions/0001-web-reader.md
+      description: Readium Locator; `href` or `locations` is required, 10 KB at most,
+        or 32 KB for a highlight. See docs/decisions/0001-web-reader.md
       properties:
         href:
           type: string
@@ -8506,16 +8506,21 @@ components:
             it
     LocatorText:
       type: object
+      description: 'The words at this place. For a highlight they are its anchor:
+        docs/decisions/0004-text-anchor.md'
       properties:
         before:
           type: string
           nullable: true
+          description: The text just before, about 200 characters
         highlight:
           type: string
           nullable: true
+          description: The highlighted text
         after:
           type: string
           nullable: true
+          description: The text just after, about 200 characters
     Progress:
       type: object
       required:
@@ -9464,8 +9469,9 @@ components:
           format: int64
         locator:
           description: 'With `href` and `locations.progression`, or a CFI range in
-            `locations.cfi`. Send the words around the highlight in `text`: they find
-            it again in another reader.'
+            `locations.cfi`; 32 KB at most. The highlight is found by `text` in every
+            reader: send `text.highlight` with `before` and `after`, best as the text
+            of the document itself (DOM `Range.toString()`), not cleaned.'
           allOf:
           - "$ref": "#/components/schemas/Locator"
         text:

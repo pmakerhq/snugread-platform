@@ -158,7 +158,7 @@ RSpec.describe "Story so far and characters", :library_roots do
     it "does not come for a finished book, or for a link to a place" do
       read_until(user, book, 1)
       user.reading_progresses.update_all(updated_at: 20.days.ago)
-      get book_reader_path(book, cfi: "epubcfi(/6/2!/4/2,/1:0,/1:3)")
+      get book_reader_path(book, highlight: create(:annotation, user:, book:).id)
       expect(response.body).not_to include(offer)
 
       finish(user, book)

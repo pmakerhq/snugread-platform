@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { sameText, search } from "./text_quote"
 import "foliate-js/view.js"
 import { sectionIndex } from "./section_index"
 
@@ -58,7 +59,9 @@ export default class extends Controller {
     this.held = "going"
     target ??= this.view.resolveNavigation(await this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
     try {
-      await this.view.renderer.goTo(target)
+      // The words of a note tell its place: a native client sends no CFI, and the file may have changed.
+      const words = locator && await this.quoteTarget(this.view, locator)
+      await this.view.renderer.goTo(words ? this.view.resolveNavigation(words) : target)
     } finally {
       this.held = "there"
     }
@@ -144,7 +147,27 @@ export default class extends Controller {
   // Where to reopen the book: the exact CFI, else the place in the section of the href (native clients have no
   // CFI), else the book-wide fraction (the file may have changed), else the stored percentage, else the beginning.
   resumeTarget(view) {
-    return this.locatorTarget(view, this.resumeValue, this.resumePercentageValue)
+    return this.quoteTarget(view, this.resumeValue).then(target => target ?? this.locatorTarget(view, this.resumeValue, this.resumePercentageValue))
+  }
+
+  // A highlight opens the book at its words (docs/decisions/0004-text-anchor.md): where its CFI leads, if they are there, else
+  // where they are found. Native clients send no CFI.
+  async quoteTarget(view, { href, text, locations }) {
+    if (!text?.highlight) return null
+    const documentOf = async index => { try { return await view.book.sections[index].createDocument() } catch { return null } }
+    try {
+      const cfi = locations?.cfi
+      const stored = cfi && view.resolveNavigation(cfi)
+      if (stored && await this.holds(stored, text.highlight, documentOf)) return cfi
+      const place = await search(view.book, await sectionIndex(view.book, href) ?? stored?.index, text, locations?.progression, documentOf)
+      return place && view.getCFI(place.index, place.range)
+    } catch {
+      return null
+    }
+  }
+
+  async holds({ index, anchor }, highlight, documentOf) {
+    try { return sameText(anchor(await documentOf(index)).toString(), highlight) } catch { return false }
   }
 
   // Opens a bookmark of the panel: same resolution as resuming, the beginning when nothing resolves.
