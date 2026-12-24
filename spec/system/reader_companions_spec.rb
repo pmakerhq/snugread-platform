@@ -123,7 +123,7 @@ RSpec.describe "Reading companions", :dictionaries, :library_roots, type: :syste
       expect(page).to have_no_button("Results")
     end
 
-    it "goes back to the position of a native client, which has no CFI, and leaves it as it was" do # rubocop:disable RSpec/ExampleLength
+    it "opens a result without touching the position of a native client, which has no CFI, and goes back to it" do # rubocop:disable RSpec/ExampleLength
       native = { "href" => "OEBPS/c2.xhtml", "locations" => { "progression" => 0.5, "totalProgression" => 0.01 } }
       create(:reading_progress, user:, book:, percentage: 0.01, locator: native)
       open_book
@@ -133,10 +133,16 @@ RSpec.describe "Reading companions", :dictionaries, :library_roots, type: :syste
       press("/")
       search_for("last lantern", whole: true)
       find(".sr-result").click
+      expect(page).to have_button("Back to #{start}%")
+      visit book_path(book) # leaving saves what is pending
+      expect(progress.locator).to eq(native)
+
+      open_book
+      press("/")
+      search_for("last lantern", whole: true)
+      find(".sr-result").click
       click_button "Back to #{start}%"
       expect(page).to have_css("[data-reader-target='percent']", text: /\A#{start}\z/)
-      visit book_path(book)
-      expect(progress.locator).to eq(native)
     end
 
     it "keeps the way back closed once refused" do

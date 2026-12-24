@@ -58,7 +58,7 @@ RSpec.describe "Annotations" do
 
       it "keeps their time and is created once when sent twice" do
         book.update!(created_at: 1.month.ago)
-        2.times { post_annotation({ uuid:, text: "the sea", color: "blue", locator:, created_at: 2.days.ago.iso8601 }) }
+        2.times { post_annotation({ uuid:, text: "the sea", color: "blue", locator:, created_at: 2.days.ago.iso8601(3) }) }
 
         expect(response.parsed_body).to include("uuid" => uuid, "color" => "blue")
         expect(user.annotations.sole.created_at).to be_within(1.second).of(2.days.ago)
