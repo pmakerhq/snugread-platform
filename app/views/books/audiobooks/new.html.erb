@@ -12,17 +12,19 @@
   </section>
 <% end %>
 
-<section class="mt-8" aria-labelledby="all_heading">
-  <h2 class="sr-h3" id="all_heading"><%= @likely.any? ? t(".others") : t(".all") %></h2>
-  <%= form_with url: new_book_audiobook_path(@book), method: :get, role: "search", class: "mt-3 flex max-w-xl flex-wrap items-center gap-3" do |form| %>
-    <label class="sr-sr-only" for="audiobook_query"><%= t(".search") %></label>
-    <%= form.search_field :q, value: params[:q], id: "audiobook_query", class: "sr-input min-w-0 flex-1", placeholder: t(".search") %>
-    <%= render(Sr::ButtonComponent.new(type: :submit, variant: :secondary, icon: "magnifying-glass")) { t(".submit") } %>
-  <% end %>
-  <% if @audiobooks.any? %>
-    <ul class="mt-3 list-none rounded-xl bg-surface p-2 shadow-sm"><%= render partial: "books/audiobooks/choice", collection: @audiobooks, as: :audiobook, locals: { book: @book } %></ul>
-    <%= render Sr::PaginationComponent.new(pagy: @pagy) if @pagy.pages > 1 %>
-  <% else %>
-    <p class="mt-3 max-w-prose text-ink-muted"><%= params[:q].present? ? t(".no_match", query: params[:q]) : t(".empty") %></p>
-  <% end %>
-</section>
+<% if @likely.none? || @audiobooks.any? || params[:q].present? %>
+  <section class="mt-8" aria-labelledby="all_heading">
+    <h2 class="sr-h3" id="all_heading"><%= @likely.any? ? t(".others") : t(".all") %></h2>
+    <%= form_with url: new_book_audiobook_path(@book), method: :get, role: "search", class: "mt-3 flex max-w-xl flex-wrap items-center gap-3" do |form| %>
+      <label class="sr-sr-only" for="audiobook_query"><%= t(".search") %></label>
+      <%= form.search_field :q, value: params[:q], id: "audiobook_query", class: "sr-input min-w-0 flex-1", placeholder: t(".search") %>
+      <%= render(Sr::ButtonComponent.new(type: :submit, variant: :secondary, icon: "magnifying-glass")) { t(".submit") } %>
+    <% end %>
+    <% if @audiobooks.any? %>
+      <ul class="mt-3 list-none rounded-xl bg-surface p-2 shadow-sm"><%= render partial: "books/audiobooks/choice", collection: @audiobooks, as: :audiobook, locals: { book: @book } %></ul>
+      <%= render Sr::PaginationComponent.new(pagy: @pagy) if @pagy.pages > 1 %>
+    <% else %>
+      <p class="mt-3 max-w-prose text-ink-muted"><%= params[:q].present? ? t(".no_match", query: params[:q]) : t(".empty") %></p>
+    <% end %>
+  </section>
+<% end %>

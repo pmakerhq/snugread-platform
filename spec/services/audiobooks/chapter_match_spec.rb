@@ -42,6 +42,12 @@ RSpec.describe Audiobooks::ChapterMatch, :library_roots do
     expect(places(audio).first).to eq([ 0.0, starts[1].round(6) ])
   end
 
+  it "skips the contents when the tracks tell nothing, unless something before chapter 1 is read" do
+    text.replace({ "Contents" => [ words * 5 ], **text })
+    expect(places({ "Track 01" => 0.0 }).first).to eq([ 0.0, starts[1].round(6) ])
+    expect(places({ "Preface" => 0.0, "Chapter 1" => 10.0 }).first(2)).to eq([ [ 0.0, 0.0 ], [ 10.0, starts[1].round(6) ] ])
+  end
+
   it "ends before the notes that follow the last chapter" do
     text["Notes"] = [ words * 20 ]
     last = book.sections.last.start_fraction.round(6)

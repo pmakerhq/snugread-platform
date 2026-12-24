@@ -32,13 +32,19 @@ module Audiobooks
       pairs = pair(audio_entries, book_entries)
       points = pairs.map { |audio, text| [ @audiobook.chapters[audio]["start"], book_entries[text].place ] }
       # A first chapter that starts with the audio leaves the title page and the preface before it unread.
-      points.unshift([ 0.0, 0.0 ]) unless points.first&.first&.zero?
+      points.unshift([ 0.0, first_place(points) ]) unless points.first&.first&.zero?
       points << [ @audiobook.duration, last_place(pairs) ]
       points.each_with_object([]) { |point, kept| kept << point if kept.empty? || (point[0] > kept.last[0] && point[1] > kept.last[1]) }
             .map { |time, place| [ time.round(3), place.round(6) ] }
     end
 
     private
+
+    # Without a sign that the audio reads what comes before chapter 1 (title page, contents), it starts there.
+    def first_place(points)
+      opening = book_entries.find { _1.number == 1 }&.place
+      opening && points.none? { |_, place| place <= opening } ? opening : 0.0
+    end
 
     # The last chapter of the audio ends where the next one of the book starts: notes and licenses are not read aloud.
     def last_place(pairs)
@@ -105,7 +111,8 @@ module Audiobooks
       same = numbers[audio.number] if audio.number
       return same == 1 || apart < FAR ? 0.8 + (near / 10) : 0 if same && audio.number == text.number
 
-      same ? 0 : [ near / 2, 0 ].max
+      # That the first track starts where the book starts says nothing: see first_place.
+      same || audio.share.zero? ? 0 : [ near / 2, 0 ].max
     end
 
     # How many chapters of the book have each number.

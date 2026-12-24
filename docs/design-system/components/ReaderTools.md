@@ -55,6 +55,7 @@ A tool without a panel gives an action instead. The sheet closes first, then the
 | `panel:` | `id` of the dialog the row opens | `nil` |
 | `data:` | Data attributes; `action:` is required without a `panel:` | `{}` |
 | `toolbar:` | `true` adds a toolbar button from 1024px | `false` |
+| `hidden:` | `true` for a tool only the browser can offer: its controller shows it, or removes it | `false` |
 
 ## Open a panel from code
 

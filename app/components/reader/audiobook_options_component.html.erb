@@ -14,7 +14,7 @@
       </p>
 
       <fieldset class="sr-sheet__group">
-        <legend class="sr-label"><%= t("reader.listen.speed") %></legend>
+        <legend class="sr-label mb-2"><%= t("reader.listen.speed") %></legend>
         <div class="flex items-center gap-3">
           <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { reader_audiobook_target: "slower", action: "reader-audiobook#slower" })) { t("reader.listen.slower") } %>
           <output aria-label="<%= t("reader.listen.speed") %>" class="flex-1 text-center text-body-strong tabular-nums" data-reader-audiobook-target="rate">1×</output>
