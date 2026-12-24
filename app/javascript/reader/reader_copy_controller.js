@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { copyText } from "./clipboard"
 
 // Copies the selected passage. The button says "Copied" until the next selection.
 export default class extends Controller {
@@ -16,33 +17,11 @@ export default class extends Controller {
   }
 
   async copy() {
-    const copied = await this.write()
+    const copied = await copyText(this.text)
     const message = copied ? this.copiedValue : this.failedValue
     this.show(message)
     this.statusTarget.textContent = message
   }
 
   show(label) { this.buttonTarget.lastElementChild.textContent = label }
-
-  async write() {
-    try {
-      await navigator.clipboard.writeText(this.text)
-      return true
-    } catch { // Not offered over plain HTTP, which many home servers use.
-      return this.writeWithCommand()
-    }
-  }
-
-  writeWithCommand() {
-    let written = false
-    const fill = event => {
-      event.preventDefault()
-      event.clipboardData.setData("text/plain", this.text)
-      written = true
-    }
-    document.addEventListener("copy", fill, { once: true })
-    document.execCommand("copy")
-    document.removeEventListener("copy", fill)
-    return written
-  }
 }

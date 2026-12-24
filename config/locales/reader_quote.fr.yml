@@ -1,0 +1,15 @@
+---
+fr:
+  reader:
+    quote:
+      action: Partager
+      close: Fermer la citation
+      copied: Copié avec le titre et l’auteur
+      copy_text: Copier en texte
+      cut: L’image contient le début de ce passage. Le texte le contient en entier.
+      download: Télécharger l’image
+      filename: citation
+      share_failed: Cet appareil n’a pas pu le partager.
+      share_image: Partager l’image
+      share_text: Partager en texte
+      title: Partager la citation

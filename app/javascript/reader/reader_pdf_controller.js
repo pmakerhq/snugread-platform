@@ -1,6 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 import { getDocument, GlobalWorkerOptions } from "pdfjs-dist/build/pdf.mjs"
-import { EventBus, LinkTarget, PDFLinkService, PDFViewer, ScrollMode } from "pdfjs-dist/web/pdf_viewer.mjs"
+import { EventBus, LinkTarget, PDFLinkService, PDFViewer, RenderingStates, ScrollMode } from "pdfjs-dist/web/pdf_viewer.mjs"
+
+// Scrolling a result into view may still change the page the viewer calls current.
+const SETTLE = 300
 
 // Thin PDF viewer on pdfjs-dist (docs/decisions/0001-web-reader.md): canvas plus text layer, pages rendered
 // lazily, bytes streamed with Range requests. Announces each page with a `reader:relocate` event carrying
@@ -56,6 +59,7 @@ export default class extends Controller {
     this.viewer.setDocument(pdf)
     linkService.setDocument(pdf, null)
     this.publishToc(pdf)
+    this.dispatch("open", { prefix: "reader", detail: { pdf } })
   }
 
   ready() {
@@ -83,6 +87,30 @@ export default class extends Controller {
   // Opens a bookmark of the panel.
   goToLocator({ detail: { locator } }) {
     this.viewer.currentPageNumber = this.pageFor(locator, 0)
+  }
+
+  // Shows a search result without taking its page for the reading position, which is held until the reader goes to
+  // another page. target: { page, show }, show being called with the text layer once the page is drawn.
+  async peek({ detail: { target: { page, show } } }) {
+    this.held = "going"
+    this.viewer.currentPageNumber = page
+    show(await this.textLayer(page))
+    await new Promise(resolve => setTimeout(resolve, SETTLE))
+    this.held = "there"
+  }
+
+  textLayer(page) {
+    const { eventBus } = this.viewer
+    const { textLayer, renderingState } = this.viewer.getPageView(page - 1)
+    if (textLayer?.div.childElementCount && renderingState === RenderingStates.FINISHED) return textLayer.div
+    return new Promise(resolve => {
+      const rendered = ({ pageNumber, source }) => {
+        if (pageNumber !== page) return
+        eventBus.off("textlayerrendered", rendered)
+        resolve(source.textLayer.div)
+      }
+      eventBus.on("textlayerrendered", rendered)
+    })
   }
 
   pageFor(locator, percentage) {
@@ -140,6 +168,7 @@ export default class extends Controller {
 
   // --- state
   relocated(page) {
+    if (this.held === "there") this.held = null
     const count = this.viewer.pagesCount
     this.pageInputTarget.value = page
     this.firstTarget.disabled = this.previousTarget.disabled = page <= 1
@@ -156,7 +185,7 @@ export default class extends Controller {
         fragments: [ `page=${page}` ]
       }
     }
-    this.dispatch("relocate", { prefix: "reader", detail: { locator } })
+    this.dispatch("relocate", { prefix: "reader", detail: { locator, held: Boolean(this.held) } })
   }
 
   async publishToc(pdf) {

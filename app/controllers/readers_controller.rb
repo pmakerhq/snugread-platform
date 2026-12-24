@@ -35,6 +35,7 @@ class ReadersController < ApplicationController
     # is there when a browser fetches the page to keep it (app/javascript/offline/copies.js).
     @recall = @book.sections.exists?
     @offer_recap = @recall && params[:keep].blank? && @opened_bookmark.nil? && cfi_locator.nil? && @progress&.claim_recap_offer
+    @finished = Books::ReadText.new(book: @book, user: Current.user).finished?
     if @book.comic?
       render :comic, layout: "reader"
     elsif @book.format_pdf?

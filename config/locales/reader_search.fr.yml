@@ -1,0 +1,27 @@
+---
+fr:
+  reader:
+    return:
+      dismiss: Rester ici
+      label: Chemin du retour
+      page: Retour page %{page}
+      percent: Retour à %{percent} %
+      results: Résultats
+    search:
+      close: Fermer la recherche
+      matches:
+        one: "%{number} résultat"
+        other: "%{number} résultats"
+      more:
+        one: En voir %{number} de plus
+        other: En voir %{number} de plus
+      no_chapter: Avant le premier chapitre
+      none: Aucun résultat
+      none_read: Aucun résultat dans les pages que vous avez lues
+      page: p. %{page}
+      placeholder: Un mot ou une phrase
+      search_whole: Chercher dans tout le livre
+      searching: Recherche, %{percent} %
+      stop: Arrêter
+      title: Chercher dans ce livre
+      whole: Inclure les pages que je n’ai pas lues

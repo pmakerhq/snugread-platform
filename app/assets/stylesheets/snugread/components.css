@@ -647,3 +647,44 @@
 @media (prefers-reduced-motion: reduce) {
   .sr-comic__page[data-state="loading"] { animation: none; }
 }
+
+/* ---------- Reading companions: search, way back (docs/design-system/components/SearchPanel.md) ---------- */
+@layer components {
+  .sr-results + .sr-results { margin-top: 8px; }
+  .sr-results__chapter { position: sticky; top: -12px; z-index: 1; display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 12px; background: var(--surface); font: 600 14px/20px var(--font-sans); overflow-wrap: anywhere; }
+  .sr-results__count { flex: none; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .sr-result { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--ink); font: 400 16px/24px var(--font-sans); text-align: start; cursor: pointer; }
+  .sr-result > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .sr-result:hover { background: var(--hover); }
+  .sr-result:focus-visible { outline-offset: -3px; }
+  .sr-result[aria-current="true"] { background: var(--accent-soft); }
+  .sr-result mark { background: transparent; color: var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .sr-result__page { flex: none; color: var(--ink-muted); font: 400 14px/20px var(--font-sans); font-variant-numeric: tabular-nums; }
+  .sr-return { position: absolute; bottom: 2px; left: 50%; z-index: 5; display: flex; max-width: calc(100vw - 16px); translate: -50% 0; border: 1px solid var(--line-strong); border-radius: var(--radius-full); background: var(--surface); box-shadow: var(--elevation-lg); animation: sr-rise var(--duration-base) var(--ease-out-soft); }
+  .sr-return[hidden] { display: none; }
+  .sr-return__button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 42px; padding: 0 12px; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--ink); font: 600 14px/20px var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+  .sr-return__button[hidden] { display: none; }
+  .sr-return__button:hover { background: var(--hover); }
+  .sr-note { position: fixed; inset: auto; flex-direction: column; width: min(26rem, calc(100vw - 16px)); max-height: min(24rem, 60dvh); margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); }
+  .sr-note:popover-open { display: flex; }
+  .sr-note__head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 4px 0 16px; }
+  .sr-note__title { margin: 0; font: 600 14px/20px var(--font-sans); color: var(--ink-muted); }
+  .sr-note__content { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px; }
+  .sr-app .sr-note__content:focus-visible { outline: none; } /* focused by code so that the arrow keys scroll it, never a tab stop */
+  .sr-note__frame { display: block; width: 100%; height: 0; border: 0; }
+  .sr-note__foot { flex: none; padding: 4px; }
+  .sr-quote { display: block; max-width: 100%; max-height: 45dvh; margin: 0 auto; border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .sr-definition { overflow-wrap: anywhere; }
+  .sr-definition :is(p, ul, ol, dl, blockquote) { margin: 0 0 8px; }
+  .sr-definition :is(ul, ol) { padding-inline-start: 24px; }
+  .sr-definition ol { list-style: decimal; }
+  .sr-definition ul { list-style: disc; }
+  .sr-definition li + li { margin-top: 4px; }
+}
+
+/* Opaque in a book; on a PDF the letters are in the picture under the text layer. */
+.textLayer ::highlight(reader-search) { background-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-return { animation: none; }
+}
