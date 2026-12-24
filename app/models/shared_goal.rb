@@ -64,7 +64,7 @@ class SharedGoal < ApplicationRecord
       member = members.find_or_initialize_by(user:)
       raise ActiveRecord::RecordNotFound.new(nil, self.class.name) if member.removed?
 
-      member.update!(status: :joined, reached: reached_by?(user))
+      member.update!(status: :joined, reached: member.reached? || reached_by?(user))
     end
   end
 

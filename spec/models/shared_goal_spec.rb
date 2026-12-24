@@ -64,6 +64,8 @@ RSpec.describe SharedGoal, :library_roots do
     expect(reached(ana)).to be(true)
     read_to(ana, book, "one")
     expect(reached(ana)).to be(true)
+    goal.join!(ana) # a second tap, or a client that asks again
+    expect(reached(ana)).to be(true)
     expect(reached(camille)).to be(false)
   end
 
