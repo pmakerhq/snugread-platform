@@ -130,4 +130,26 @@ RSpec.describe "Reflowable reader", :library_roots, type: :system do
 
     expect(page.evaluate_script("window.__pwned")).to be_nil
   end
+
+  it "applies the style sheets of a book, not their colors, and nothing they ask from elsewhere" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    css = "@import url('https://example.com/more.css'); body { color: #000; background: #fff url('https://example.com/track.png'); } .title { text-align: center; }"
+    build_epub(root.join("styled.epub"), metadata: "<dc:title>Styled</dc:title>",
+      manifest: %(<item id="css" href="book.css" media-type="text/css"/><item id="c1" href="c1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine><manifest>),
+      entries: { "OEBPS/book.css" => css, "OEBPS/c1.xhtml" => <<~HTML })
+        <html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title><link rel="stylesheet" href="book.css"/></head><body><p class="title">Centred</p></body></html>
+      HTML
+    outside = {}
+    page.driver.with_playwright_page do |browser_page|
+      browser_page.emulate_media(colorScheme: "dark")
+      %w[ requestfinished requestfailed ].each { |event| browser_page.on(event, ->(request) { outside[request.url] = request.failure if request.url.start_with?("https:") }) }
+    end
+    open_reader(create(:book, library:, relative_path: "styled.epub", format: "epub", status: "ready", title: "Styled"))
+
+    style = ->(element, property) { page.evaluate_script("(doc => doc.defaultView.getComputedStyle(doc.querySelector('#{element}')).#{property})(document.querySelector('foliate-view').renderer.getContents()[0].doc)") }
+    expect(style.("p", "textAlign")).to eq("center")
+    expect(style.("p", "color")).to eq(style.("html", "color"))
+    expect(style.("p", "color")).not_to eq("rgb(0, 0, 0)")
+    expect(style.("body", "backgroundColor")).to eq("rgba(0, 0, 0, 0)")
+    expect(outside).to eq("https://example.com/more.css" => "csp", "https://example.com/track.png" => "csp")
+  end
 end
