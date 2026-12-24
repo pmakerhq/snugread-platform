@@ -192,6 +192,7 @@ RSpec.configure do |config|
               readable_format: { type: :string, enum: Book.formats.values.uniq - Book::READABLE_FORMATS.keys,
                                  description: 'Format of the file to read in a native client. When it differs from `format`, the file is converted on request: see `readable_file_url`' },
               readable_file_url: { type: :string, description: 'State of the file to read (`getReadableFile`)' },
+              audiobook_url: { type: :string, nullable: true, description: 'The audiobook attached to the book (`getAudiobook`), null without one' },
               created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' },
               removed_at: { type: :string, format: 'date-time', description: 'Only present on a tombstone' }
@@ -208,6 +209,54 @@ RSpec.configure do |config|
               file_size: { type: :integer, format: :int64, nullable: true, description: 'Null unless `ready`' },
               download_url: { type: :string, nullable: true, description: 'Null unless `ready`' },
               error: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ApiErrorDetail' } ], description: 'Null unless `failed`' }
+            }
+          },
+          Audiobook: {
+            type: :object, required: %w[ id title author duration status error precision tracks chapters places sentences alignment updated_at ],
+            description: 'An audiobook and where each moment of it is in the book. Times are seconds from the start of the first track, as if all tracks were ' \
+              'one file. Places are shares of the book, the `totalProgression` of a locator; inside one section they count letters, without spaces and soft hyphens.',
+            properties: {
+              id: { type: :integer, format: :int64 }, title: { type: :string, nullable: true }, author: { type: :string, nullable: true },
+              duration: { type: :number, nullable: true }, status: { type: :string, enum: Audiobook.statuses.keys, description: 'Only `ready` can be played. `pending`: its files are being read' },
+              error: { type: :string, nullable: true, enum: [ 'unreadable', 'no_tool', 'missing', nil ] },
+              precision: { type: :string, enum: %w[ estimate sentence ], description: '`estimate`: the place comes from the chapters, tell the reader. ' \
+                '`sentence`: known around `sentences`, still an estimate far from them' },
+              tracks: { type: :array, items: {
+                type: :object, required: %w[ url content_type duration size ],
+                properties: { url: { type: :string, description: 'Needs the token. Accepts Range' }, content_type: { type: :string }, duration: { type: :number, nullable: true }, size: { type: :integer } }
+              } },
+              chapters: { type: :array, items: { type: :object, required: %w[ title start ], properties: { title: { type: :string, nullable: true }, start: { type: :number } } } },
+              places: { type: :array, description: '`[time, place]`, both growing. Between two of them, the place moves with the time. After the last one, the pages are not read aloud',
+                        items: { type: :array, items: { type: :number }, minItems: 2, maxItems: 2 } },
+              sentences: { type: :array, description: '`[time, start, end]`: when a sentence starts, and its first and last place. Not every sentence is known',
+                           items: { type: :array, items: { type: :number }, minItems: 3, maxItems: 3 } },
+              alignment: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AudiobookAlignment' } ] },
+              updated_at: { type: :string, format: 'date-time' }
+            }
+          },
+          AudiobookAttachment: {
+            type: :object, required: %w[ audiobook_id ], properties: { audiobook_id: { type: :integer, format: :int64, description: 'From `listUnattachedAudiobooks`' } }
+          },
+          AudiobookAlignment: {
+            type: :object, required: %w[ status share seconds_left error ], description: 'The search for each sentence in the audio, by a transcription server.',
+            properties: {
+              status: { type: :string, enum: AudiobookAlignment.statuses.keys }, share: { type: :number, description: 'From 0 to 1' },
+              seconds_left: { type: :integer, nullable: true, description: 'Null before the first minutes are done' },
+              error: { type: :string, nullable: true, enum: [ 'no_match', 'refused', 'unavailable', 'unreadable', nil ] }
+            }
+          },
+          UnattachedAudiobookPage: {
+            type: :object, required: %w[ data meta ],
+            properties: {
+              data: { type: :array, items: {
+                type: :object, required: %w[ id library_id title author duration status relative_path updated_at ],
+                properties: {
+                  id: { type: :integer, format: :int64 }, library_id: { type: :integer, format: :int64 }, title: { type: :string, nullable: true }, author: { type: :string, nullable: true },
+                  duration: { type: :number, nullable: true }, status: { type: :string, enum: %w[ pending ready ] },
+                  relative_path: { type: :string, description: 'The M4B file, or the folder of MP3 files, in its library' }, updated_at: { type: :string, format: 'date-time' }
+                }
+              } },
+              meta: { '$ref' => '#/components/schemas/PageMeta' }
             }
           },
           AssistantState: {
@@ -454,6 +503,40 @@ RSpec.configure do |config|
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Book' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
           },
+          ClosestBooks: {
+            type: :object, required: %w[ by data ],
+            properties: {
+              by: { type: :string, example: 'meaning', description: "`meaning` (what the text says, in any language) or `words` (some of the words, in the title, authors, series, description or subjects), when the server has no embedding model or it does not answer" },
+              data: { type: :array, maxItems: Search::Closest::SIZE, items: { '$ref' => '#/components/schemas/ClosestBook' }, description: 'Closest first' }
+            }
+          },
+          ClosestBook: {
+            type: :object, required: %w[ book kind text section ],
+            properties: {
+              book: { '$ref' => '#/components/schemas/Book' },
+              kind: { type: :string, example: 'passage', description: 'What matched: `about` (the description or the subjects), `opening` (how the book begins), `passage` (a page this user has read) or `words`. New kinds may appear.' },
+              text: { type: :string, nullable: true, description: 'Excerpt of what matched. Never a page the user has not read, beyond the opening. Null when the title and the author matched.' },
+              section: { type: :string, nullable: true, description: 'Title of the chapter of an opening or a passage' }
+            }
+          },
+          LibraryMap: {
+            type: :object, required: %w[ columns data ],
+            properties: {
+              columns: { type: :integer, example: LibraryMap::COLUMNS, description: 'Width of the map, in areas' },
+              data: { type: :array, items: { '$ref' => '#/components/schemas/LibraryMapArea' }, description: 'From the top left, row by row' }
+            }
+          },
+          LibraryMapArea: {
+            type: :object, required: %w[ id name subjects row column books_count read_count book_ids close_to ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string, example: 'Detective and mystery stories', description: 'For people, in the language of the account' },
+              subjects: { type: :array, items: { type: :string }, description: 'What sets its books apart from the others; may be empty' },
+              row: { type: :integer, minimum: 0 }, column: { type: :integer, minimum: 0 },
+              books_count: { type: :integer }, read_count: { type: :integer, description: 'How many of them the user has read' },
+              book_ids: { type: :array, maxItems: LibraryMap::COVERS, items: { type: :integer, format: :int64 }, description: 'Its most typical books' },
+              close_to: { type: :array, items: { type: :integer, format: :int64 }, description: 'The other areas, closest first' }
+            }
+          },
           Series: {
             type: :object, required: %w[ id name sort_name books_count cover ],
             properties: {
@@ -582,7 +665,7 @@ RSpec.configure do |config|
             properties: year_book.merge(finished_on: { type: :string, format: :date })
           },
           Locator: {
-            type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most. See docs/decisions/0001-web-reader.md',
+            type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most, or 32 KB for a highlight. See docs/decisions/0001-web-reader.md',
             properties: {
               href: { type: :string, nullable: true }, type: { type: :string, nullable: true }, title: { type: :string, nullable: true },
               locations: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/LocatorLocations' } ] },
@@ -600,7 +683,12 @@ RSpec.configure do |config|
           },
           LocatorText: {
             type: :object,
-            properties: { before: { type: :string, nullable: true }, highlight: { type: :string, nullable: true }, after: { type: :string, nullable: true } }
+            description: 'The words at this place. For a highlight they are its anchor: docs/decisions/0004-text-anchor.md',
+            properties: {
+              before: { type: :string, nullable: true, description: 'The text just before, about 200 characters' },
+              highlight: { type: :string, nullable: true, description: 'The highlighted text' },
+              after: { type: :string, nullable: true, description: 'The text just after, about 200 characters' }
+            }
           },
           Progress: {
             type: :object, required: %w[ book_id locator percentage device_name read_at updated_at ],
@@ -695,12 +783,14 @@ RSpec.configure do |config|
             properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
           },
           AdminSettings: {
-            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available ai_backend identification_sources automatic_identification public_url wiktionary_lookup dictionaries ],
+            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available transcription transcription_available ai_backend identification_sources automatic_identification public_url wiktionary_lookup dictionaries ],
             properties: {
               ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
               reading_assistant: { type: :boolean, description: 'Sends the text a reader has already read to the AI backend' },
               reading_assistant_cloud: { type: :boolean, description: 'Confirmation that book text may leave the server. While it is false, nothing is sent to a cloud backend (`claude`).' },
               reading_assistant_available: { type: :boolean, description: 'False: no feature of this version uses it, or no backend is configured. It cannot be turned on.' },
+              transcription: { type: :boolean, description: 'The audio of audiobooks may be sent to the transcription server configured now. False again when its address changes' },
+              transcription_available: { type: :boolean, description: 'False: no transcription server is configured. It cannot be turned on.' },
               ai_backend: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AiBackend' } ], description: 'Configured on the server. Null: AI identification cannot be turned on.' },
               identification_sources: { type: :array, items: { type: :string, enum: %w[ isbn_text isbn_barcode ocr cover_match open_library google_books bnf ai ] },
                                         description: 'What can identify a book on this server' },
@@ -723,7 +813,8 @@ RSpec.configure do |config|
             type: :object, description: 'An omitted or null field keeps its current value.',
             properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean }, reading_assistant: { type: :boolean },
                           reading_assistant_cloud: { type: :boolean, description: 'Must be true to turn the reading assistant on with a cloud backend; ignored, and kept false, otherwise' },
-                          wiktionary_lookup: { type: :boolean } }
+                          wiktionary_lookup: { type: :boolean },
+                          transcription: { type: :boolean, description: 'Allow the audio of audiobooks to be sent to the transcription server configured now' } }
           },
           TrashEntry: {
             type: :object, required: %w[ id title book_id library_id path cover file_size removed_at removed_by ],
@@ -848,8 +939,9 @@ RSpec.configure do |config|
             properties: {
               uuid: { type: :string, format: :uuid, nullable: true, description: 'Generated by the client, unique per user: makes the create safe to retry' },
               book_id: { type: :integer, format: :int64 },
-              locator: { description: 'With `href` and `locations.progression`, or a CFI range in `locations.cfi`. Send the words around the highlight in `text`: ' \
-                                      'they find it again in another reader.', allOf: [ { '$ref' => '#/components/schemas/Locator' } ] },
+              locator: { description: 'With `href` and `locations.progression`, or a CFI range in `locations.cfi`; 32 KB at most. The highlight is found by ' \
+                                      '`text` in every reader: send `text.highlight` with `before` and `after`, best as the text of the document itself ' \
+                                      '(DOM `Range.toString()`), not cleaned.', allOf: [ { '$ref' => '#/components/schemas/Locator' } ] },
               text: { type: :string, description: "The highlighted text, cut after #{Annotation::MAX_TEXT_LENGTH} characters" },
               color: { description: 'Default: yellow', allOf: [ { '$ref' => '#/components/schemas/HighlightColor' } ] },
               note: { type: :string, maxLength: Annotation::MAX_NOTE_LENGTH, nullable: true },

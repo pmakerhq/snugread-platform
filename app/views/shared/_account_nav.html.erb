@@ -4,6 +4,9 @@
 <% if upload_library %>
   <%= link_to new_library_upload_path(upload_library), class: link_class, role: item_role do %><%= sr_icon "arrow-up-tray" %><%= t("uploads.nav") %><% end %>
 <% end %>
+<% if LibraryMap.available? %>
+  <%= link_to map_path, class: link_class, role: item_role do %><%= sr_icon "map" %><%= t("maps.nav") %><% end %>
+<% end %>
 <%= link_to highlights_path, class: link_class, role: item_role do %><%= sr_icon "pencil-square" %><%= t("highlights.nav") %><% end %>
 <%= link_to kept_books_path, class: link_class, role: item_role do %><%= sr_icon "device-phone-mobile" %><%= t("offline.page.nav") %><% end %>
 <%= link_to stats_path, class: link_class, role: item_role do %><%= sr_icon "chart-bar" %><%= t("stats.nav") %><% end %>

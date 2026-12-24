@@ -7,6 +7,7 @@
 #  reading_assistant       :boolean          default(FALSE), not null
 #  reading_assistant_cloud :boolean          default(FALSE), not null
 #  server_identifier       :string(36)       not null
+#  transcription_host      :string
 #  wiktionary_lookup       :boolean          default(FALSE), not null
 #  write_corrections       :boolean          default(TRUE), not null
 #  created_at              :datetime         not null
@@ -24,8 +25,10 @@ class Setting < ApplicationRecord
   before_validation :forget_cloud_confirmation
   validate :ai_identification_needs_key, if: :ai_identification?
   validate :reading_assistant_needs_backend, if: -> { reading_assistant? && reading_assistant_changed? }
+  validate -> { errors.add(:transcription, :no_server) if @transcription_without_server }
   validate :cloud_needs_confirmation, if: -> { reading_assistant? && (reading_assistant_changed? || reading_assistant_cloud_changed?) }
   after_update_commit -> { MetadataWriteBackCatchUpJob.perform_later }, if: -> { saved_change_to_write_corrections?(to: true) }
+  after_update_commit -> { MeaningIndexJob.wake }, if: -> { saved_change_to_reading_assistant?(to: true) }
 
   # The transaction takes the write lock of SQLite, so two processes never create two rows. "lock" skips the query cache,
   # which still holds the empty answer of the first query.
@@ -33,12 +36,25 @@ class Setting < ApplicationRecord
 
   def self.ai_identification? = AiIdentification.available? && instance.ai_identification?
   def self.reading_assistant? = ReadingAssistant.available? && instance.reading_assistant_allowed?
+  # Turned on with the assistant, once an embedding model is configured too. Always computed on the admin's own Ollama.
+  def self.search_by_meaning? = Embeddings.available? && instance.reading_assistant?
   def self.write_corrections? = instance.write_corrections?
   # Whether words that no dictionary of the server knows are looked up on Wiktionary.
   def self.wiktionary_lookup? = instance.wiktionary_lookup?
+  def self.transcription? = instance.transcription
 
   # Turned on, and confirmed when the text leaves the server. False after a switch from Ollama to Anthropic.
   def reading_assistant_allowed? = reading_assistant? && (!LanguageModel.cloud? || reading_assistant_cloud?)
+
+  # Whether the audio of audiobooks may go to the transcription server. The yes is for one server, by name: another
+  # address in SNUGREAD_TRANSCRIBE_URL asks again.
+  def transcription = transcription_host.present? && transcription_host == Audiobooks::Transcriber.host
+
+  def transcription=(value)
+    wanted = ActiveModel::Type::Boolean.new.cast(value)
+    self.transcription_host = (Audiobooks::Transcriber.host if wanted)
+    @transcription_without_server = wanted && transcription_host.nil?
+  end
 
   private
 

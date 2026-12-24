@@ -1,0 +1,21 @@
+<% content_for :title, "#{@area.name} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<p><%= link_to t("browse.back_to", name: t("maps.show.title")), map_path, class: "sr-link" %></p>
+<h1 class="mt-2 font-display text-display-lg"><%= @area.name %></h1>
+<p class="mt-1 text-ink-muted"><%= t("browse.book_count", count: @pagy.count) %></p>
+
+<%= render "shared/status_filter_form", url: map_area_path(@area) %>
+<% if @books.empty? %><p class="mt-8 text-ink-muted"><%= t("read_status.filter.no_match") %></p><% end %>
+
+<div class="mt-8">
+  <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %><%= render Sr::BookGridComponent.new(books: @books, selectable: true) %><% end %>
+</div>
+<div class="mt-10"><%= render Sr::PaginationComponent.new(pagy: @pagy) %></div>
+
+<% if @around.any? %>
+  <section class="mt-14" aria-labelledby="around_heading">
+    <h2 class="sr-h2" id="around_heading"><%= t(".around") %></h2>
+    <ul class="sr-map sr-map--row mt-6"><% @around.each do |place| %><%= render Sr::MapAreaComponent.new(place:) %><% end %></ul>
+  </section>
+<% end %>

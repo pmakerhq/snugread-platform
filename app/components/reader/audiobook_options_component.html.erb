@@ -1,0 +1,41 @@
+<div data-controller="dialog">
+  <dialog id="audiobook_options" class="sr-sheet" aria-labelledby="audiobook-options-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="audiobook-options-title"><%= t("reader.audiobook.options") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.audiobook.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <div class="sr-sheet__body">
+      <div class="sr-banner sr-banner--warning" role="status" data-reader-audiobook-target="notice" hidden>
+        <%= sr_icon "exclamation-triangle" %>
+        <p class="m-0"></p>
+      </div>
+      <p class="m-0 flex items-start gap-2 text-body-sm text-ink-muted" data-reader-audiobook-target="estimateNote" hidden>
+        <%= sr_icon "map-pin", small: true, class: "sr-icon sr-icon--sm mt-0.5 flex-none" %><span><%= t("reader.audiobook.estimate_note") %></span>
+      </p>
+
+      <fieldset class="sr-sheet__group">
+        <legend class="sr-label mb-2"><%= t("reader.listen.speed") %></legend>
+        <div class="flex items-center gap-3">
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { reader_audiobook_target: "slower", action: "reader-audiobook#slower" })) { t("reader.listen.slower") } %>
+          <output aria-label="<%= t("reader.listen.speed") %>" class="flex-1 text-center text-body-strong tabular-nums" data-reader-audiobook-target="rate">1×</output>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { reader_audiobook_target: "faster", action: "reader-audiobook#faster" })) { t("reader.listen.faster") } %>
+        </div>
+      </fieldset>
+
+      <section class="sr-sheet__group" aria-labelledby="audiobook-chapters-title">
+        <h3 class="sr-label m-0" id="audiobook-chapters-title"><%= t("reader.audiobook.chapters") %></h3>
+        <ol class="-mx-3 my-0 list-none p-0" data-reader-audiobook-target="chapters">
+          <template>
+            <li>
+              <button type="button" class="group sr-menu__item py-2 aria-[current]:font-semibold" data-reader-audiobook-target="chapter" data-action="dialog#close reader-audiobook#goToChapter">
+                <span class="flex w-5 flex-none"><%= sr_icon "speaker-wave", small: true, class: "sr-icon sr-icon--sm hidden group-aria-[current]:block" %></span>
+                <span class="min-w-0 break-words" data-slot="name"></span>
+                <span class="ml-auto flex-none text-body-sm font-normal tabular-nums text-ink-muted" data-slot="length"></span>
+              </button>
+            </li>
+          </template>
+        </ol>
+      </section>
+    </div>
+  </dialog>
+</div>

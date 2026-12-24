@@ -78,6 +78,9 @@
       <% if !@book.failed? && (@book.reflowable? || @book.format_pdf? || @book.comic?) %>
         <%= render(Sr::ButtonComponent.new(href: book_reader_path(@book), icon: "book-open", data: { turbo: false })) { @progress ? t("reading_progress.continue", percent: @progress_percent) : t("browse.read") } %>
       <% end %>
+      <% if @book.audiobook&.playable? && !@book.failed? %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, href: book_reader_path(@book, listen: true), icon: "speaker-wave", data: { turbo: false })) { t("audiobooks.panel.listen") } %>
+      <% end %>
       <%= yield :book_actions %>
       <% if Current.user.admin? %>
         <%= render(Sr::ButtonComponent.new(variant: :secondary, href: edit_book_path(@book), icon: "pencil-square")) { t("book_form.edit") } %>
@@ -104,6 +107,8 @@
         <span class="sr-progress__value"><%= t("reading_progress.percent_read", percent: @progress_percent) %></span>
       </div>
     <% end %>
+
+    <%= render AudiobookPanelComponent.new(book: @book, admin: Current.user.admin?) %>
 
     <% if @bookmarks.present? %>
       <section aria-labelledby="bookmarks-heading" class="flex max-w-prose flex-col gap-2">

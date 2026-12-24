@@ -6,6 +6,8 @@
   <span class="sr-row__main">
     <%= link_to title, book_path(book), class: "sr-row__title", data: { turbo_frame: "_top" } %>
     <span class="sr-row__meta"><%= meta %></span>
-    <% if snippet.present? %><span class="sr-row__snippet"><%= snippet %></span><% end %>
+    <% if snippet.present? || reason %>
+      <span class="sr-row__snippet"><% if reason %><strong class="sr-row__reason"><%= reason %></strong> <% end %><%= snippet %></span>
+    <% end %>
   </span>
 </li>

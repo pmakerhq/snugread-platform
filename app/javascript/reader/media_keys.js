@@ -18,9 +18,10 @@ const silence = () => {
 }
 
 export class MediaKeys {
-  // handlers: { play, pause, stop, previoustrack, nexttrack }
-  constructor(handlers) {
+  // handlers: the actions of the Media Session API. audio: what plays; without one, a silent sound stands for the voice.
+  constructor(handlers, audio) {
     this.handlers = handlers
+    this.audio = audio
   }
 
   play(metadata) {

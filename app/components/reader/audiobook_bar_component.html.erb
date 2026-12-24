@@ -1,0 +1,10 @@
+<div class="-mx-3 -my-3 flex flex-none items-center sm:gap-1" role="group" aria-label="<%= t("reader.audiobook.title") %>" data-reader-audiobook-target="bar" hidden>
+  <%= skip("arrow-uturn-left", 15, t("reader.audiobook.back"), "Shift+ArrowLeft", "back") %>
+  <button type="button" class="group sr-icon-btn" aria-label="<%= t("reader.audiobook.play") %>" aria-keyshortcuts="l" data-reader-audiobook-target="toggle" data-action="reader-audiobook#toggle">
+    <%= sr_icon "play", class: "sr-icon group-data-playing:hidden" %>
+    <%= sr_icon "pause", class: "sr-icon hidden group-data-playing:block" %>
+  </button>
+  <%= skip("arrow-uturn-right", 30, t("reader.audiobook.forward"), "Shift+ArrowRight", "forward") %>
+  <%= render Sr::IconButtonComponent.new(icon: "queue-list", label: t("reader.audiobook.options"), aria: { haspopup: "dialog" }, data: { action: "reader-tools#open", reader_tools_panel_param: "audiobook_options" }) %>
+  <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.audiobook.stop"), data: { action: "reader-audiobook#stop" }) %>
+</div>

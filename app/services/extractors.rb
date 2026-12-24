@@ -78,6 +78,9 @@ module Extractors
     nil
   end
 
+  # The text without its spaces, soft hyphens included: the measure that the server and the pages of the reader share.
+  def letters(text) = text.gsub(/[[:space:]\u00AD]+/, "")
+
   BLOCK_TAGS = "p,div,li,h1,h2,h3,h4,h5,h6,blockquote,tr".freeze
 
   # HTML to plain text, paragraphs kept as newlines. Never returns markup. The document <title> is not body text.

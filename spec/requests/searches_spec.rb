@@ -78,5 +78,50 @@ RSpec.describe "Search", :library_roots do
       get search_path(q: "x")
       expect(response).to have_http_status(:too_many_requests)
     end
+
+    it "looks for the closest books when a description is typed, not for a title" do
+      add("The Picture of Dorian Gray", body: "the picture of a man in a house")
+      frame = %r{<turbo-frame[^>]*src="/search/closest}
+
+      get search_path(q: "the picture of dorian gray")
+      expect(response.body).not_to match(frame)
+      expect(response.body).to include("See the closest books")
+
+      get search_path(q: "the picture of a man")
+      expect(response.body).to match(frame).and include("Books with all these words")
+      get search_path(q: "a portrait that grows old")
+      expect(response.body).to match(frame)
+      get search_path(q: '"a portrait that grows old"')
+      expect(response.body).not_to match(frame)
+      expect(response.body).to include("No books match")
+      get search_path(q: "picture", closest: 1)
+      expect(response.body).to match(frame)
+    end
+
+    it "says what matched, escaped" do
+      use_embeddings
+      add("Moby <b>Dick</b>", description: "A <i>captain</i> hunts a whale & talks <script>alert(1)</script>.", search_indexed_at: Time.current)
+      add("Whaling", search_indexed_at: Time.current)
+      read_meanings
+      get closest_search_path(q: "une baleine blanche")
+
+      expect(response.body).to include("Closest books", "Found by what they are about", "What it is about:", "A captain hunts a whale &amp; talks", "Matched by its title and author")
+      expect(response.body).not_to include("<script>alert", "Moby <b>")
+    end
+
+    it "marks the words found without a model, and says when there is nothing at all" do
+      add("The sea").tap { BookSearchEntry.where(rowid: it.id).update_all(description: "A lighthouse <b>keeper</b>") }
+      get closest_search_path(q: "a keeper of some lighthouse", alone: 1)
+      expect(response.body).to include("<mark>lighthouse</mark>", "&lt;b&gt;", "Each has some of your words", "No books match “a keeper of some lighthouse”")
+
+      get closest_search_path(q: "zzz qqq", alone: 1)
+      expect(response.body).to include("No books match “zzz qqq”").and include("sr-empty")
+    end
+
+    it "asks for a session in the frame too" do
+      delete session_path
+      get closest_search_path(q: "whale")
+      expect(response).to redirect_to(new_session_path)
+    end
   end
 end

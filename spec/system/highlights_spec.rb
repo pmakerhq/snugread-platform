@@ -68,4 +68,11 @@ RSpec.describe "Highlights page and highlights that come back", :library_roots, 
     expect(page).to have_css(".sr-passage", count: 2)
     expect(user.reading_progresses.sole.percentage).to eq(0.5)
   end
+
+  it "opens the passage of a native client, which has no CFI, at its words" do
+    highlight("Harbour was", locator: { href: "OEBPS/chapter2.xhtml", locations: { progression: 0.5 }, text: { highlight: "Harbour was" } })
+    click_link "All highlights"
+    within(".sr-passage", text: /\AHarbour was/) { click_link "Open in the book" }
+    expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 2")
+  end
 end

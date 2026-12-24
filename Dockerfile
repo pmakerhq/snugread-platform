@@ -28,6 +28,18 @@ ENV RAILS_ENV="production" \
     BUNDLE_WITHOUT="development" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
+# ffmpeg and ffprobe for audiobooks: they read chapters and cut pieces without decoding, so only those parts are built
+# (a few megabytes; the Debian package brings 360 MB of video libraries). Source from Debian, with its security fixes.
+FROM base AS ffmpeg
+RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/debian.sources && \
+    apt-get update -qq && \
+    apt-get install --no-install-recommends -y build-essential dpkg-dev && \
+    cd /tmp && apt-get source ffmpeg && cd ffmpeg-*/ && \
+    ./configure --prefix=/opt/ffmpeg --disable-everything --disable-autodetect --disable-network --disable-doc --disable-debug \
+      --disable-ffplay --disable-x86asm --disable-avdevice --disable-swscale --enable-small --enable-protocol=file \
+      --enable-demuxer=mov,mp3 --enable-muxer=ipod,mp3 --enable-parser=aac,mpegaudio --enable-bsf=aac_adtstoasc && \
+    make -j"$(nproc)" install
+
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
@@ -83,7 +95,8 @@ USER 1000:1000
 # Run Solid Queue inside Puma: a single container serves web and background jobs
 ENV SOLID_QUEUE_IN_PUMA="true"
 
-# Copy built artifacts: gems, application
+# Copy built artifacts: ffmpeg, gems, application
+COPY --from=ffmpeg /opt/ffmpeg/bin/ /usr/local/bin/
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
 COPY --chown=rails:rails --from=build /rails /rails
 

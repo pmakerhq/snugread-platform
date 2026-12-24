@@ -39,7 +39,7 @@
   <% if ReadingAssistant::USES.any? %>
     <section class="group/assistant grid gap-3" aria-labelledby="reading_assistant_heading">
       <h2 class="sr-h3" id="reading_assistant_heading"><%= t(".assistant.heading") %></h2>
-      <p class="text-ink-muted"><%= t(".assistant.description", uses: ReadingAssistant::USES.map { |use| t(".assistant.uses.#{use}") }.to_sentence) %></p>
+      <p class="text-ink-muted"><%= t(".assistant.description", uses: (ReadingAssistant::USES + (Embeddings.available? ? %i[ search ] : [])).map { |use| t(".assistant.uses.#{use}") }.to_sentence) %></p>
       <label class="sr-check">
         <%= form.check_box :reading_assistant, disabled: backend.nil?, "aria-describedby": "reading_assistant_help" %>
         <%= Setting.human_attribute_name(:reading_assistant) %>
@@ -61,6 +61,32 @@
           </label>
         </div>
       <% end %>
+      <% if Setting.search_by_meaning? %>
+        <%= render "search_by_meaning" %>
+      <% elsif Embeddings.available? %>
+        <p class="sr-help"><%= t(".meaning.before", model: Embeddings.model) %></p>
+      <% end %>
+    </section>
+  <% end %>
+
+  <% if (host = Audiobooks::Transcriber.host) || Audiobook.exists? %>
+    <section class="grid gap-3" aria-labelledby="transcription_heading">
+      <h2 class="sr-h3" id="transcription_heading"><%= t(".transcription.heading") %></h2>
+      <p class="text-ink-muted"><%= t(".transcription.description") %></p>
+      <% if host %>
+        <div class="sr-banner sr-banner--warning" id="transcription_banner">
+          <%= sr_icon "cloud-arrow-up" %>
+          <div class="sr-banner__body">
+            <p class="sr-banner__title wrap-anywhere"><%= t(".transcription.sent_title", host:) %></p>
+            <p><%= t(".transcription.sent") %></p>
+          </div>
+        </div>
+      <% end %>
+      <label class="sr-check">
+        <%= form.check_box :transcription, disabled: host.nil?, "aria-describedby": "transcription_help" %>
+        <%= host ? t(".transcription.allow", host:) : Setting.human_attribute_name(:transcription) %>
+      </label>
+      <p class="sr-help" id="transcription_help"><%= host ? t(".transcription.help") : t(".transcription.unavailable") %></p>
     </section>
   <% end %>
 

@@ -1,0 +1,17 @@
+<% content_for :title, "#{@query} · #{t("app_name")}" %>
+
+<%= turbo_frame_tag "closest_books", class: "block", target: "_top" do %>
+  <% if @search.matches.any? %>
+    <h2 class="sr-h2"><%= t(".title") %></h2>
+    <%# i18n-tasks-use t("searches.closest.by.meaning") %>
+    <%# i18n-tasks-use t("searches.closest.by.words") %>
+    <p class="sr-muted mt-1" role="status"><%= t(".none_exact", query: @query) if params[:alone] %> <%= t(".by.#{@search.by}") %></p>
+    <ul class="mt-2" aria-label="<%= t(".title") %>">
+      <% @search.matches.each do |match| %>
+        <%= render SearchResultComponent.new(book: match.book, snippet: match.text, match:) %>
+      <% end %>
+    </ul>
+  <% elsif params[:alone] || !turbo_frame_request? %>
+    <%= render Sr::EmptyStateComponent.new(title: t("searches.show.no_results_title", query: @query), text: t("searches.show.no_results_text"), art: :search, role: "status") %>
+  <% end %>
+<% end %>
