@@ -46,7 +46,7 @@ RSpec.describe "Reader tools", :library_roots, type: :system do
 
   it "opens one panel at a time and gives the focus back to the page" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
     open_epub
-    expect(tool_names).to eq([ "Search in this book", "Notes and highlights", "Bookmarks" ])
+    expect(tool_names).to eq([ "Search in this book", "Listen", "Notes and highlights", "Bookmarks", "Sleep timer" ])
     within("#reader_tools") { click_button "Notes and highlights" }
     expect(page).to have_css("#annotations_panel[open]")
     expect(page).to have_no_css("#reader_tools[open]")
@@ -101,12 +101,12 @@ RSpec.describe "Reader tools", :library_roots, type: :system do
     sample_books.pdf(root.join("guide.pdf"), title: "Guide")
     visit book_reader_path(create(:book, library:, relative_path: "guide.pdf", format: "pdf", status: "ready", title: "Guide"))
     expect(page).to have_no_css("[data-reader-pdf-target='loading']:not([hidden])")
-    expect(tool_names).to eq([ "Search in this book", "Bookmarks" ])
+    expect(tool_names).to eq([ "Search in this book", "Bookmarks", "Sleep timer" ])
 
     sample_books.cbz(root.join("saga.cbz"))
     visit book_reader_path(create(:book, library:, relative_path: "saga.cbz", format: "cbz", status: "ready", title: "Saga", checksum: SecureRandom.hex(32)))
     expect(page).to have_css(".sr-comic__page[data-state='loaded']")
-    expect(tool_names).to eq([ "Bookmarks" ])
+    expect(tool_names).to eq([ "Bookmarks", "Sleep timer" ])
     click_button "Close tools"
     find(".sr-comic__stage:focus").send_keys(:right)
     expect(page).to have_css(".sr-comic__counter", text: "2 / 3")

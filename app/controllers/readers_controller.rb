@@ -43,6 +43,7 @@ class ReadersController < ApplicationController
       request.content_security_policy.worker_src :self, :blob
       render :pdf, layout: "reader"
     else
+      @pace = ReadingPace.new(Current.user)
       render layout: "reader"
     end
   end

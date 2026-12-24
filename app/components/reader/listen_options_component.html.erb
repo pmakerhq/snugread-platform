@@ -1,0 +1,31 @@
+<div data-controller="dialog">
+  <dialog id="listen_options" class="sr-sheet" aria-labelledby="listen-options-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="listen-options-title"><%= t("reader.listen.options") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.listen.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <div class="sr-sheet__body">
+      <div class="sr-banner sr-banner--warning" role="status" data-reader-listen-target="notice" hidden>
+        <%= sr_icon "exclamation-triangle" %>
+        <p class="m-0"></p>
+      </div>
+
+      <div class="sr-sheet__group" data-reader-listen-target="voiceField">
+        <label class="sr-label" for="listen_voice"><%= t("reader.listen.voice") %></label>
+        <select id="listen_voice" class="sr-select w-full" aria-describedby="listen_voice_note" data-reader-listen-target="voice" data-action="reader-listen#chooseVoice"></select>
+        <p class="m-0 flex items-start gap-2 text-body-sm" id="listen_voice_note" data-reader-listen-target="onlineNote" hidden>
+          <%= sr_icon "globe-alt", small: true, class: "sr-icon sr-icon--sm mt-0.5 flex-none" %><span><%= t("reader.listen.online_note") %></span>
+        </p>
+      </div>
+
+      <fieldset class="sr-sheet__group">
+        <legend class="sr-label"><%= t("reader.listen.speed") %></legend>
+        <div class="flex items-center gap-3">
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { reader_listen_target: "slower", action: "reader-listen#slower" })) { t("reader.listen.slower") } %>
+          <output aria-label="<%= t("reader.listen.speed") %>" class="flex-1 text-center text-body-strong tabular-nums" data-reader-listen-target="rate">1×</output>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { reader_listen_target: "faster", action: "reader-listen#faster" })) { t("reader.listen.faster") } %>
+        </div>
+      </fieldset>
+    </div>
+  </dialog>
+</div>

@@ -1,0 +1,44 @@
+---
+en:
+  reader:
+    listen:
+      back: Previous sentence
+      close: Close listening options
+      faster: Faster
+      forward: Next sentence
+      labels:
+        choose: Choose a voice
+        device: On this device
+        failed: This voice doesn't answer. Choose another one.
+        none: This device has no voice for this language ({language}). Add one in its system settings, then open the book again.
+        online: Online, the text leaves this device
+        onlineOnly: This device has no voice of its own for this language ({language}). An online voice can read, but the text is sent to the company that makes it.
+        pause: Pause
+        play: Play
+        unreachable: This online voice can't be reached. Choose another one, or check the connection.
+      online_note: This is an online voice. Your browser sends the text it reads to the company that makes the voice.
+      online_voice: Online voice
+      options: Voice and speed
+      play: Play
+      slower: Slower
+      speed: Speed
+      stop: Stop listening
+      title: Listen
+      voice: Voice
+    pace:
+      book: "%{time} left in book"
+      chapter: "%{time} left in chapter"
+      long: "%{hours} h %{minutes} min"
+    sleep:
+      bookmark: Bookmark this page
+      bookmarked: Page bookmarked
+      chapter: End of chapter
+      close: Close sleep timer
+      keep_listening: Keep listening
+      keep_reading: Keep reading
+      minutes: "%{count} minutes"
+      'off': Turn off
+      stop: Good place to stop
+      title: Sleep timer
+      until_chapter: Stops at the end of the chapter
+      until_time: Stops in %{time}
