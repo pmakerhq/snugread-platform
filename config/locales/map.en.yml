@@ -1,0 +1,4 @@
+---
+en:
+  map:
+    around: Around “%{title}”
