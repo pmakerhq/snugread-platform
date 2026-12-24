@@ -172,6 +172,9 @@
   .sr-pill--danger { background: var(--danger-soft); color: var(--danger); }
   .sr-pill--info { background: var(--info-soft); color: var(--info); }
   .sr-pill--count { padding: 2px 8px; font-variant-numeric: tabular-nums; }
+  /* On a card, narrower than the longest labels: they wrap, and the corners stay those of one line. */
+  .sr-book .sr-pill { white-space: normal; border-radius: var(--radius-lg); }
+  .sr-book .sr-pill .sr-icon { flex: none; }
 
   /* ---------- Progress ---------- */
   .sr-progress { display: flex; align-items: center; gap: 12px; }
