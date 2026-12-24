@@ -1,0 +1,11 @@
+---
+en:
+  reader:
+    selection:
+      copied: Copied
+      copy: Copy text
+      copy_failed: Not copied
+    tools:
+      close: Close tools
+      open: Tools
+      title: Tools

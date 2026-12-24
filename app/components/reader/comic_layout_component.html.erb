@@ -1,7 +1,7 @@
 <div data-controller="dialog">
-  <%= render Sr::IconButtonComponent.new(icon: "view-columns", label: t("reader.comic.layout.title"), disabled: true, data: { reader_comic_target: "layoutButton", action: "dialog#open" }, aria: { haspopup: "dialog" }) %>
+  <%= render Sr::IconButtonComponent.new(icon: "view-columns", label: t("reader.comic.layout.title"), disabled: true, data: { reader_comic_target: "layoutButton", action: "reader-tools#open", reader_tools_panel_param: "comic_layout" }, aria: { haspopup: "dialog" }) %>
 
-  <dialog class="sr-sheet sr-sheet--clear" aria-labelledby="comic-layout-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose close->reader-comic#focusPage">
+  <dialog id="comic_layout" class="sr-sheet sr-sheet--clear" aria-labelledby="comic-layout-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
     <div class="sr-sheet__head">
       <h2 class="sr-h3" id="comic-layout-title"><%= t("reader.comic.layout.title") %></h2>
       <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.comic.layout.close"), data: { action: "dialog#close" }) %>

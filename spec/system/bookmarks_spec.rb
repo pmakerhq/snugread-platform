@@ -49,7 +49,7 @@ RSpec.describe "Bookmarks", :library_roots, type: :system do
     open_chapter("Chapter 1")
     expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='false']")
 
-    click_button "Bookmarks"
+    open_tool "Bookmarks"
     within("dialog[open]") do
       expect(page).to have_css("ul[aria-label='Bookmarks'] li", count: 1)
       find("a[href*='reader?bookmark']").click
@@ -57,7 +57,7 @@ RSpec.describe "Bookmarks", :library_roots, type: :system do
     expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 2")
     expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='true']")
 
-    click_button "Bookmarks"
+    open_tool "Bookmarks"
     within("dialog[open]") do
       click_link "Rename bookmark Chapter 2"
       fill_in "Bookmark name", with: "The good part"
@@ -116,7 +116,7 @@ RSpec.describe "Bookmarks", :library_roots, type: :system do
     expect(page).to have_field("Page", with: "1")
     expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='false']")
 
-    click_button "Bookmarks"
+    open_tool "Bookmarks"
     within("dialog[open]") { find("a[href*='reader?bookmark']", text: "Page 3").click }
     expect(page).to have_field("Page", with: "3")
 

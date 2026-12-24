@@ -1,0 +1,5 @@
+<div class="contents" data-controller="reader-copy" data-action="reader:selection@window->reader-copy#select"
+     data-reader-copy-copied-value="<%= t("reader.selection.copied") %>" data-reader-copy-failed-value="<%= t("reader.selection.copy_failed") %>">
+  <%= render Reader::SelectionActionComponent.new(icon: "clipboard-document", label: t("reader.selection.copy"), data: { action: "reader-copy#copy", reader_copy_target: "button" }) %>
+  <span class="sr-sr-only" role="status" data-reader-copy-target="status"></span>
+</div>

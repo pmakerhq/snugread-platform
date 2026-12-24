@@ -35,7 +35,7 @@ When not to use:
 
 ## Accessibility
 
-- `showModal()` traps focus, makes the page inert, closes on Escape and returns focus to the opener.
+- `showModal()` traps focus, makes the page inert, closes on Escape and returns focus to the opener. In the reader the focus goes to the page instead (ReaderTools).
 - Items are buttons of at least 44px; the current item is marked by `aria-current`, not by color alone (weight changes too).
 - Nested entries are nested lists, indented 16px.
 

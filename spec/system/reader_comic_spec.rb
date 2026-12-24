@@ -322,7 +322,7 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
     expect(page).to have_css(".sr-comic__counter", text: "1 / 5")
     expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='false']")
 
-    click_button "Bookmarks"
+    open_tool "Bookmarks"
     within("dialog[open]") { find("a[href*='reader?bookmark']", text: "Page 3").click }
     expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
 
