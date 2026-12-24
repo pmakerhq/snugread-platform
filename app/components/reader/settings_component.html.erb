@@ -2,9 +2,9 @@
 <div data-controller="dialog reader-settings" data-action="reader:layout@window->reader-settings#layout"
      data-reader-settings-url-value="<%= reader_settings_path %>"
      data-reader-settings-steps-value="<%= FONT_SIZE_STEPS.to_json %>">
-  <%= render Sr::IconButtonComponent.new(icon: "adjustments-horizontal", label: t("reader.settings_component.open"), data: { action: "dialog#open" }, aria: { haspopup: "dialog" }) %>
+  <%= render Sr::IconButtonComponent.new(icon: "adjustments-horizontal", label: t("reader.settings_component.open"), data: { action: "reader-tools#open", reader_tools_panel_param: "reader_settings" }, aria: { haspopup: "dialog" }) %>
 
-  <dialog class="sr-sheet" aria-labelledby="reader-settings-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+  <dialog id="reader_settings" class="sr-sheet" aria-labelledby="reader-settings-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
     <div class="sr-sheet__head">
       <h2 class="sr-h3" id="reader-settings-title"><%= t("reader.settings_component.title") %></h2>
       <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.settings_component.close"), data: { action: "dialog#close" }) %>

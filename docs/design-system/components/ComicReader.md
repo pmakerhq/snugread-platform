@@ -8,7 +8,7 @@ Full-height page viewer for CBZ and CBR books: one page, two facing pages or a s
 
 ## ViewComponent
 
-`Reader::ComicComponent` (`book:`). It renders `Reader::ToolbarComponent` (back, title) with the page layout panel in its actions slot, the page stage, an error panel, and a bottom bar with first, previous, slider, counter, next, last. `reader_comic_controller.js` fills the stage from `GET /books/:id/pages`.
+`Reader::ComicComponent` (`book:`). It renders `Reader::ToolbarComponent` (back, title) with bookmark, display settings, page layout and Tools in its actions slot, the page stage, an error panel, and a bottom bar with first, previous, slider, counter, next, last. `reader_comic_controller.js` fills the stage from `GET /books/:id/pages`.
 
 ## Page layout panel
 
@@ -23,7 +23,7 @@ Full-height page viewer for CBZ and CBR books: one page, two facing pages or a s
 
 - Two pages need a screen wider than it is tall. On an upright one the reader shows one page and a line under the choice says so.
 - "Settings not saved" (`sr-pill--warning`) when a choice could not be saved; it still applies to the open page.
-- Closing the panel gives the focus back to the page, so arrows and Space keep turning pages.
+- Closing the panel gives the focus back to the page, so arrows and Space keep turning pages. The `reader-tools` controller does it, as for every panel of the reader (ReaderTools).
 
 ## Markup and states
 

@@ -49,6 +49,11 @@ book_filter = {
   sort: { '$ref' => '#/components/schemas/BookSort' },
   direction: { '$ref' => '#/components/schemas/SortDirection' }
 }
+year_book = {
+  id: { type: :integer, format: :int64 }, title: { type: :string, description: 'The file name when the book has no title' },
+  authors: { type: :array, items: { '$ref' => '#/components/schemas/BookAuthor' } },
+  cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] }
+}
 nullable = ->(schema) { schema.key?('$ref') ? { nullable: true, allOf: [ schema ] } : schema.merge(nullable: true) }
 
 RSpec.configure do |config|
@@ -469,6 +474,47 @@ RSpec.configure do |config|
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadBook' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
           },
+          ReadingYearList: {
+            type: :object, required: %w[ data ],
+            properties: {
+              data: { type: :array, items: {
+                type: :object, required: %w[ year current ],
+                properties: { year: { type: :integer }, current: { type: :boolean, description: 'The year is not over' } }
+              } }
+            }
+          },
+          ReadingYear: {
+            type: :object, required: %w[ year current seconds books_count books_finished longest_evening authors finished also_read_count also_read marked_read_count marked_read ],
+            properties: {
+              year: { type: :integer }, current: { type: :boolean, description: 'The year is not over' },
+              seconds: { type: :integer, format: :int64, description: 'Reading time of the sessions started in the year' },
+              books_count: { type: :integer, description: 'Books with reading time in the year' },
+              books_finished: { type: :integer, description: 'Books whose last page was first reached in the year' },
+              longest_evening: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ReadingEvening' } ], description: 'Null when no evening had 15 minutes of reading' },
+              authors: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearAuthor' }, description: 'Most reading time first, 5 at most' },
+              finished: { type: :array, items: { '$ref' => '#/components/schemas/FinishedBook' }, description: 'In the order they were finished' },
+              also_read_count: { type: :integer },
+              also_read: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Books with reading time, neither finished nor marked as read in the year. Most time first, 12 at most' },
+              marked_read_count: { type: :integer },
+              marked_read: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Books marked as read in the year without their last page being read here; not in `books_finished`. Latest first, 12 at most' }
+            }
+          },
+          ReadingEvening: {
+            type: :object, required: %w[ date seconds books ], description: 'Reading from 18:00 to 05:00 the next morning',
+            properties: {
+              date: { type: :string, format: :date }, seconds: { type: :integer, format: :int64 },
+              books: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Most time first' }
+            }
+          },
+          ReadingYearAuthor: {
+            type: :object, required: %w[ id name seconds ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, seconds: { type: :integer, format: :int64 } }
+          },
+          ReadingYearBook: { type: :object, required: %w[ id title authors cover ], description: 'It may have been removed from its library since.', properties: year_book },
+          FinishedBook: {
+            type: :object, required: %w[ id title authors cover finished_on ], description: 'It may have been removed from its library since.',
+            properties: year_book.merge(finished_on: { type: :string, format: :date })
+          },
           Locator: {
             type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most. See docs/decisions/0001-web-reader.md',
             properties: {
@@ -807,6 +853,43 @@ RSpec.configure do |config|
           ComicDirection: { type: :string, enum: ComicSetting::DIRECTIONS, description: 'Side the next page comes from: `ltr` right, `rtl` left' },
           ComicLayout: { type: :string, enum: ComicSetting::LAYOUTS, description: '`single` one page, `double` two facing pages, `scroll` one strip without gaps' },
           ReaderSettings: { type: :object, required: %w[ font font_size theme margins ], properties: reader_settings },
+          Tonight: {
+            type: :object, required: %w[ suggestion refused ],
+            properties: {
+              suggestion: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/TonightSuggestion' } ], description: 'Null when nothing is left to suggest today, or when there is no book to read' },
+              refused: { type: :boolean, description: 'True while books refused today are kept away: `bringBackTonightBooks` undoes it' }
+            }
+          },
+          TonightSuggestion: {
+            type: :object, required: %w[ book reason ],
+            properties: { book: { '$ref' => '#/components/schemas/Book' }, reason: { '$ref' => '#/components/schemas/TonightReason' } }
+          },
+          TonightReason: {
+            type: :object, required: %w[ code text ], description: 'Why this book: a fact from the reading data of the user.',
+            properties: {
+              code: { type: :string, example: 'next_in_series', description: 'Stable name. New ones may appear.' },
+              text: { type: :string, example: 'Next in Sherlock Holmes. You finished The Memoirs 2 days ago.', description: 'For people, in the language of the account' }
+            }
+          },
+          TonightFit: {
+            type: :object, required: %w[ book kind text count minutes measured ],
+            properties: {
+              book: { '$ref' => '#/components/schemas/Book' },
+              kind: { type: :string, example: 'chapter', description: '`book` (all of it), `rest` (to its end), `chapter` (to the end of the current one), `chapters` or `pages` (`count` of them). New kinds may appear.' },
+              text: { type: :string, example: 'To the end of your chapter', description: 'For people, in the language of the account' },
+              count: { type: :integer, minimum: 1 },
+              minutes: { type: :integer, minimum: 1, description: 'Estimated reading time, never more than the time given' },
+              measured: { type: :boolean, description: "True when `minutes` follows the pace measured on the user's own reading, false for an average pace" }
+            }
+          },
+          TonightFits: { type: :object, required: %w[ data ], properties: { data: { type: :array, maxItems: Tonight::Fits::SIZE, items: { '$ref' => '#/components/schemas/TonightFit' } } } },
+          TonightRefusal: {
+            type: :object, required: %w[ book_id ],
+            properties: {
+              book_id: { type: :integer, format: :int64 },
+              time_zone: { type: :string, nullable: true, example: 'Europe/Paris', description: 'IANA name of the time zone of the device, which says when today ends. Without it the book stays away for 24 hours.' }
+            }
+          },
           ComicSettings: { type: :object, required: %w[ direction layout standalone_pages ], properties: comic_settings },
           ComicSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: comic_settings },
           ReaderSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: reader_settings }

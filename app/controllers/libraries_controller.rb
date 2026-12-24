@@ -15,6 +15,8 @@ class LibrariesController < ApplicationController
     @library = Library.find_by!(slug: params[:slug])
     @sort = Book::SORTS.key?(params[:sort]) ? params[:sort] : "title"
     @pagy, @books = pagy(:offset, filter_by_review(filter_by_read_status(@library.books.listable.with_card_data)).sorted_by(@sort), limit: 48)
+    # The only library is the home page (HomeController).
+    @tonight = Tonight.new(Current.user) if !turbo_frame_request? && Library.one?
   end
 
   private

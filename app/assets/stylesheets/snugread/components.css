@@ -500,6 +500,11 @@
   .sr-chart__bar:hover { fill: var(--accent-hover); }
   .sr-chart__base { stroke: var(--line-strong); stroke-width: 1; }
   .sr-chart__axis { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  /* ---------- Poster of a year ---------- */
+  .sr-poster { display: flex; flex-direction: column; gap: 16px; }
+  .sr-poster[hidden] { display: none; }
+  .sr-poster__picture { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); background: var(--paper); box-shadow: var(--elevation-lg); }
 }
 
 @keyframes sr-spin { to { transform: rotate(360deg); } }
@@ -546,6 +551,11 @@
   .sr-hl-popover { position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); box-sizing: border-box; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); }
   .sr-hl-popover__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .sr-hl-popover__colors { display: flex; gap: 2px; }
+  .sr-hl-popover__bar .sr-icon-btn { margin-left: auto; }
+  .sr-hl-popover__actions { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+  .sr-hl-action { display: flex; flex: 1 1 4rem; flex-direction: column; align-items: center; gap: 4px; min-width: min-content; min-height: 56px; padding: 8px 2px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 400 14px/18px var(--font-sans); text-align: center; cursor: pointer; }
+  .sr-hl-action[hidden] { display: none; }
+  .sr-hl-action:hover { background: var(--hover); }
   .sr-hl-popover__note { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
   .sr-hl-popover__note[hidden] { display: none; }
   .sr-hl-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: transparent; cursor: pointer; }

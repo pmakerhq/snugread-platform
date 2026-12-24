@@ -1,0 +1,49 @@
+---
+fr:
+  tonight:
+    about:
+      one: environ %{count} min
+      other: environ %{count} min
+    an_hour: 1 h ou plus
+    empty_text: Dès que la bibliothèque aura des livres, l'un d'eux vous attendra ici.
+    empty_title: Aucun livre à proposer pour l'instant
+    estimated: rythme moyen
+    fits:
+      book: Le livre entier
+      chapter: La fin de votre chapitre
+      chapters:
+        one: "%{count} chapitre"
+        other: "%{count} chapitres, dont le vôtre"
+      comic: La BD entière
+      pages:
+        one: Environ %{count} page
+        other: Environ %{count} pages
+      rest: La fin du livre
+    how_long: Combien de temps avez-vous ?
+    measured: à votre rythme
+    nothing_else: C'est tout pour aujourd'hui. Les livres écartés reviennent demain.
+    nothing_fits:
+      one: Rien ici ne tient en %{count} minute.
+      other: Rien ici ne tient en %{count} minutes.
+    reasons:
+      last_stretch:
+        one: Il vous reste environ %{count} minute, à votre rythme.
+        other: Il vous reste environ %{count} minutes, à votre rythme.
+      last_stretch_estimated:
+        one: Il vous reste environ %{count} minute, à un rythme moyen.
+        other: Il vous reste environ %{count} minutes, à un rythme moyen.
+      marked_reading: Il est marqué « En cours ».
+      newest: Ajouté il y a %{ago}. Vous ne l'avez pas encore ouvert.
+      next_in_series: La suite de %{series}. Vous avez terminé %{title} il y a %{ago}.
+      next_in_series_marked: La suite de %{series}, après %{title}, que vous avez lu.
+      opened: Vous l'avez ouvert il y a %{ago}.
+      read_again: Vous l'avez terminé il y a %{ago}. Le relire ?
+      read_again_marked: Vous l'avez déjà lu. Le relire ?
+      reading: Vous en êtes à %{percent} %. Dernière lecture il y a %{ago}.
+      reading_list: Le premier livre que vous n'avez pas terminé dans votre liste « %{list} ».
+      started: Vous en êtes à %{percent} %.
+      to_read: Vous l'avez marqué « À lire ».
+    show_fits: Voir ce qui convient
+    something_else: Autre chose
+    start_over: Les faire revenir
+    title: Ce soir

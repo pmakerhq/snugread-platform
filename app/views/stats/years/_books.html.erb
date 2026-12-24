@@ -1,0 +1,18 @@
+<%# locals: (title:, books:, id:, note: nil, count: books.size) -%>
+<section class="mt-12" aria-labelledby="<%= id %>">
+  <h2 id="<%= id %>" class="sr-h2"><%= title %></h2>
+  <% if note %><p class="sr-muted mt-2 max-w-[70ch]"><%= note %></p><% end %>
+  <ul class="sr-grid mt-5 list-none grid-cols-3 gap-x-4 p-0 sm:grid-cols-5 lg:grid-cols-7">
+    <% books.each do |book| %>
+      <li class="min-w-0">
+        <%# A book in the trash keeps its place here, without a page to open. %>
+        <%= content_tag(book.removed_at? || book.missing? ? :span : :a, class: "sr-book", href: (book_path(book) unless book.removed_at? || book.missing?)) do %>
+          <%= render Sr::CoverComponent.new(book: book, sizes: "(min-width: 1024px) 130px, (min-width: 640px) 18vw, 30vw") %>
+          <span class="sr-book__title"><%= stats_book_title(book) %></span>
+          <% if (author = book.authors.first) %><span class="sr-book__author"><%= author.name %></span><% end %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+  <% if count > books.size %><p class="sr-muted mt-5"><%= t("stats.years.more", count: count - books.size) %></p><% end %>
+</section>

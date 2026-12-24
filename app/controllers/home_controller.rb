@@ -7,6 +7,7 @@ class HomeController < ApplicationController
     @libraries = libraries
     @stats = Library.stats
     @shelves = Library.shelves
+    @tonight = Tonight.new(Current.user)
     render "libraries/index"
   end
 end
