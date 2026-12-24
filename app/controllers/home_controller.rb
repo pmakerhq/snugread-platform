@@ -11,6 +11,7 @@ class HomeController < ApplicationController
     @shelves = Library.shelves
     @tonight = Tonight.new(Current.user)
     @highlight_returns = HighlightReturn.today(Current.user)
+    @shared_goals = SharedGoal.pending_for(Current.user).for_display
     render "libraries/index"
   end
 end

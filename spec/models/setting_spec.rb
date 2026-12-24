@@ -1,5 +1,18 @@
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: settings
+#
+#  id                      :integer          not null, primary key
+#  ai_identification       :boolean          default(FALSE), not null
+#  reading_assistant       :boolean          default(FALSE), not null
+#  reading_assistant_cloud :boolean          default(FALSE), not null
+#  server_identifier       :string(36)       not null
+#  write_corrections       :boolean          default(TRUE), not null
+#  created_at              :datetime         not null
+#  updated_at              :datetime         not null
+#
 RSpec.describe Setting do
   it "writes corrections into files by default" do
     expect(described_class.instance.write_corrections).to be(true)

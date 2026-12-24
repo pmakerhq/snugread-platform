@@ -24,6 +24,7 @@
         <% tools.with_tool(icon: "queue-list", label: t("recaps.title"), panel: "story_panel") %>
         <% tools.with_tool(icon: "users", label: t("characters.title"), panel: "characters_panel") %>
       <% end %>
+      <% tools.with_tool(icon: "chat-bubble-left-right", label: t("reading_together.title"), panel: "together_panel") if ReadingTogether.available? %>
       <% tools.with_tool(icon: "pencil-square", label: t("annotations.panel.open"), panel: "annotations_panel") %>
       <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
     <% end %>
@@ -86,10 +87,12 @@
   <% dictionary = Dictionaries.available_for?(@book) %>
   <%= render Reader::DictionarySheetComponent.new(book: @book) if dictionary %>
   <%= render Reader::QuoteSheetComponent.new(book: @book) %>
+  <%= render "readers/together_panel", book: @book if ReadingTogether.available? %>
   <%= render Reader::AnnotationPopoverComponent.new do %>
     <%= render Reader::SelectionActionComponent.new(id: "look_up_action", icon: "book-open", label: t("reader.lookup.action"), data: { action: "reader-tools#open", reader_tools_panel_param: "dictionary_panel" }) if dictionary %>
     <%= render Reader::CharacterActionComponent.new if @recall %>
     <%= render Reader::SelectionActionComponent.new(icon: "share", label: t("reader.quote.action"), data: { action: "reader-tools#open", reader_tools_panel_param: "quote_panel" }) %>
     <%= render Reader::CopyTextComponent.new %>
+    <%= render Reader::NoteShareComponent.new(book: @book) if ReadingTogether.available? %>
   <% end %>
 </div>

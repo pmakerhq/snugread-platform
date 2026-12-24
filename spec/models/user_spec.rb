@@ -10,6 +10,7 @@ require "rails_helper"
 #  highlights_returned_on :date
 #  locale                 :string
 #  magic_link_consumed_at :datetime
+#  name                   :string(40)
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
 #  reader_settings        :json             not null

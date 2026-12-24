@@ -8,6 +8,8 @@ en:
       locales:
         en: English
         fr: Français
+      name: Name
+      name_help: The other readers see it with what you share with them. Without a name, you share nothing.
       submit: Save
       title: Account
     update:

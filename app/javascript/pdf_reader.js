@@ -17,6 +17,7 @@ import ReaderSearchController from "./reader/reader_search_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderTocController from "./reader/reader_toc_controller"
 import ReaderToolsController from "./reader/reader_tools_controller"
+import ReaderTogetherController from "./reader/reader_together_controller"
 import "pdfjs-dist/web/pdf_viewer.css"
 
 await prepare()
@@ -36,3 +37,4 @@ application.register("reader-tools", ReaderToolsController)
 application.register("reader-recall", ReaderRecallController)
 application.register("reader-search", ReaderSearchController)
 application.register("reader-return", ReaderReturnController)
+application.register("reader-together", ReaderTogetherController)

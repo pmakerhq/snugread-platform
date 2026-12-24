@@ -1,0 +1,32 @@
+<% content_for :title, "#{t("reading_together.title")} · #{t("app_name")}" %>
+<%= turbo_frame_tag together_panel? ? "reading_together_panel" : "reading_together", class: "block max-w-prose" do %>
+  <% unless together_panel? %><h2 class="sr-h3"><%= t("reading_together.title") %></h2><% end %>
+  <% if @error %>
+    <div class="sr-banner sr-banner--danger my-3" role="alert"><%= sr_icon "exclamation-circle" %><p class="sr-banner__body m-0"><%= @error %></p></div>
+  <% end %>
+
+  <% if @goals.any? %>
+    <ul class="m-0 list-none p-0">
+      <% @goals.each do |goal| %><%= render Together::GoalComponent.new(goal:, user: Current.user, percentage: @progress&.percentage) %><% end %>
+    </ul>
+  <% end %>
+  <% if @goals.none? { _1.user_id == Current.user.id } %>
+    <div class="flex flex-col items-start gap-3 py-4">
+      <p class="m-0"><%= @goals.any? ? t("reading_together.start_own") : t("reading_together.intro") %></p>
+      <%= link_to new_book_shared_goal_path(@book), class: "sr-btn sr-btn--secondary", data: (together_panel? ? {} : { turbo_frame: "_top" }) do %><%= sr_icon "flag" %><%= t("reading_together.choose") %><% end %>
+    </div>
+  <% end %>
+
+  <% if @book.reflowable? %>
+    <section class="border-t border-line pt-5" aria-labelledby="shared_notes_title">
+      <h3 class="m-0 font-semibold" id="shared_notes_title"><%= t("reading_together.notes.title") %></h3>
+      <% if @notes.any? %>
+        <ol class="m-0 list-none p-0" data-many="<%= t("reading_together.notes.cue_many") %>">
+          <% @notes.each do |note| %><%= render Together::NoteComponent.new(note:, book: @book, panel: together_panel?) %><% end %>
+        </ol>
+      <% else %>
+        <p class="m-0 mt-2 text-ink-muted"><%= t("reading_together.notes.none") %></p>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>
