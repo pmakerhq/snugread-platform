@@ -2,6 +2,8 @@
 <% content_for :wide, true %>
 <%= render "shared/live_books" %>
 
+<%= render TonightComponent.new(tonight: @tonight, class: "mb-12") if @tonight %>
+
 <div class="flex flex-wrap items-end justify-between gap-4">
   <div>
     <h1 class="font-display text-display-lg"><%= @library.name %></h1>

@@ -44,6 +44,7 @@ class User < ApplicationRecord
   has_many :comic_settings, dependent: :delete_all
   has_one :koreader_credential, dependent: :delete
   has_many :koreader_positions, dependent: :delete_all
+  has_many :tonight_refusals, dependent: :delete_all
 
   store_accessor :reader_settings, *READER_DEFAULTS.keys
 

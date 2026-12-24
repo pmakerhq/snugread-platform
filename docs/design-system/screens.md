@@ -13,6 +13,7 @@ Canvas: https://claude.ai/artifact/6UuHdQfXpgV8ASa97PcFr4 (board name in bracket
 | --- | --- | --- | --- |
 | Home | `ScreenHome` | light | Continue reading card with progress and last device, recently added shelf, on deck (next in series), quick stats line. |
 | Home, mobile | `ScreenHomeMobile` | dark, 390 x 844 | Same content stacked, bottom bar (Home, Library, Search, Lists, You). |
+| Tonight | `Tonight` (components/Tonight.md) | light, dark, sepia | On top of the home page: one book with its cover, the reason, Read and Something else; "How long do you have?" with up to three things that fit. Two columns from 1024px. With a single library, the library page is the home page. |
 | Libraries | `LibraryCard` (components/LibraryCard.md) | light, dark | One LibraryCard per library: a shelf of five covers on a plank (dashed places and the initial when empty), name, books, series and authors, size and last added, kind and read-only pills, importing pill; admins also see "to review" and "problem files" links. 1 column at 390, 2 from 768. |
 | Library | `ScreenLibrary` | light | Status tabs (All, Reading, To read, Read), smart-shelf chips, sort select, grid or list toggle, cover grid with status and format, bulk selection with a floating action bar, pagination. |
 | Series | `ScreenSeries` | dark | Series stack header, "6 of 20 read", books in reading order with numbers, a missing volume shown as "Not in library", continue the series card. |

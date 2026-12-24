@@ -15,7 +15,7 @@ RSpec.describe "Collections", :library_roots, type: :system do
   end
 
   it "creates a collection from the book page, then removes the book from the collection page" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
-    click_link "La Fortune"
+    within("#library_books") { click_link "La Fortune" }
     expect(page).to have_css("h1", text: "La Fortune")
 
     find("summary", text: "Add to collection").click

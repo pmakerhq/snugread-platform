@@ -92,6 +92,10 @@ Rails.application.routes.draw do
         get :books, on: :member
       end
       resources :saved_filters, only: %i[ index show create update destroy ]
+      resource :tonight, only: :show, controller: "tonight" do
+        get :fits
+        resource :refusals, only: %i[ create destroy ], controller: "tonight_refusals"
+      end
       resource :stats, only: :show do
         get :books
         get :export
@@ -190,6 +194,9 @@ Rails.application.routes.draw do
   end
 
   get "my_books", to: "my_books#index"
+  resource :tonight, only: :show, controller: "tonight" do
+    resource :refusals, only: %i[ create destroy ], controller: "tonight_refusals"
+  end
   resource :stats, only: :show do
     resources :years, only: %i[ index show ], param: :year, constraints: { year: /\d{4}/ }, module: :stats
   end

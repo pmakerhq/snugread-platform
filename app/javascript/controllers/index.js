@@ -60,3 +60,6 @@ application.register("year-poster", YearPosterController)
 
 import RefreshController from "./refresh_controller"
 application.register("refresh", RefreshController)
+
+import TonightController from "./tonight_controller"
+application.register("tonight", TonightController)
