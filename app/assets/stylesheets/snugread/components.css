@@ -155,6 +155,7 @@
   .sr-toast__icon { margin-top: 2px; }
   .sr-toast__body { flex: 1; display: flex; flex-direction: column; gap: 2px; }
   .sr-toast__title { font-weight: 600; }
+  .sr-toast__action { margin-top: 10px; }
   .sr-toast--success .sr-toast__icon { color: var(--success); }
   .sr-toast--danger .sr-toast__icon { color: var(--danger); }
   .sr-toast--info .sr-toast__icon { color: var(--info); }
@@ -172,6 +173,9 @@
   .sr-pill--danger { background: var(--danger-soft); color: var(--danger); }
   .sr-pill--info { background: var(--info-soft); color: var(--info); }
   .sr-pill--count { padding: 2px 8px; font-variant-numeric: tabular-nums; }
+  /* On a card, narrower than the longest labels: they wrap, and the corners stay those of one line. */
+  .sr-book .sr-pill { white-space: normal; border-radius: var(--radius-lg); }
+  .sr-book .sr-pill .sr-icon { flex: none; }
 
   /* ---------- Progress ---------- */
   .sr-progress { display: flex; align-items: center; gap: 12px; }
@@ -179,6 +183,8 @@
   .sr-progress__fill { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width var(--duration-base) var(--ease-out-soft); }
   .sr-progress__value { font: 600 14px/20px var(--font-sans); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: right; }
   .sr-progress--thin .sr-progress__track { height: 6px; }
+  .sr-gauge { height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--shelf) 28%, transparent); overflow: hidden; }
+  .sr-gauge__fill { width: 0; min-width: 4px; height: 100%; border-radius: inherit; background: var(--shelf); box-shadow: inset 0 2px 0 rgba(255,255,255,0.14); }
   .sr-ring { display: inline-flex; align-items: center; gap: 12px; }
   .sr-ring svg { width: 48px; height: 48px; transform: rotate(-90deg); }
   .sr-ring__track { fill: none; stroke: var(--line); stroke-width: 6; }
@@ -214,7 +220,7 @@
 
   /* ---------- Book cover card ---------- */
   .sr-book { display: flex; flex-direction: column; gap: 6px; color: var(--ink); text-decoration: none; min-width: 0; }
-  .sr-book__cover { position: relative; aspect-ratio: 2 / 3; border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); overflow: hidden; background: var(--cover-2); box-shadow: var(--elevation-cover); transform-origin: left center; transition: transform var(--duration-slow) var(--ease-out-soft); }
+  .sr-book__cover { display: block; position: relative; aspect-ratio: 2 / 3; border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); overflow: hidden; background: var(--cover-2); box-shadow: var(--elevation-cover); transform-origin: left center; transition: transform var(--duration-slow) var(--ease-out-soft); }
   .sr-book__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .sr-book__cover::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 12px; z-index: 1; background: repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0 2px, rgba(255,255,255,0.10) 2px 4px, transparent 4px 7px); }
   .sr-book:hover .sr-book__cover, .sr-book:focus-visible .sr-book__cover { transform: perspective(600px) rotateY(-14deg); }
@@ -474,11 +480,12 @@
   .sr-sheet[open] { display: flex; animation: sr-sheet-up var(--duration-slow) var(--ease-out-soft); }
   .sr-sheet[closing] { animation: sr-sheet-down var(--duration-base) var(--ease-out-soft) forwards; }
   .sr-sheet::backdrop { background: var(--scrim); }
+  .sr-sheet--clear::backdrop { background: transparent; }
   .sr-sheet__head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 12px 12px 24px; border-bottom: 1px solid var(--line); }
   .sr-sheet__body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 20px 24px 24px; }
   .sr-sheet__group { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
   @media (min-width: 640px) {
-    .sr-sheet { inset: 4rem 1rem auto auto; width: 24rem; border-radius: var(--radius-xl); }
+    .sr-sheet { inset: 4rem 1rem auto auto; width: 24rem; max-height: min(100dvh - 5rem, 40rem); border-radius: var(--radius-xl); }
     .sr-sheet[open] { animation-name: sr-rise; }
     .sr-sheet[closing] { animation-name: sr-fade-out; }
   }
@@ -496,6 +503,11 @@
   .sr-chart__bar:hover { fill: var(--accent-hover); }
   .sr-chart__base { stroke: var(--line-strong); stroke-width: 1; }
   .sr-chart__axis { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+  /* ---------- Poster of a year ---------- */
+  .sr-poster { display: flex; flex-direction: column; gap: 16px; }
+  .sr-poster[hidden] { display: none; }
+  .sr-poster__picture { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: var(--radius-xs) var(--radius-md) var(--radius-md) var(--radius-xs); background: var(--paper); box-shadow: var(--elevation-lg); }
 }
 
 @keyframes sr-spin { to { transform: rotate(360deg); } }
@@ -504,8 +516,14 @@
 @keyframes sr-rise { from { opacity: 0; transform: translateY(8px); } }
 @keyframes sr-breathe { 50% { opacity: 0.55; } }
 
+/* ---------- Page loading bar (Turbo) ---------- */
+/* Outside @layer: Turbo injects its own unlayered rule, which would beat any layered one. */
+.turbo-progress-bar {
+  height: 3px; border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--accent);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .sr-btn, .sr-book__cover, .sr-series__stack > *, .sr-toggle__track::after, .sr-progress__fill, .sr-ring__fill { transition: none; }
+  .sr-btn, .sr-book__cover, .sr-series__stack > *, .sr-toggle__track::after, .sr-progress__fill, .sr-ring__fill, .turbo-progress-bar { transition: none; }
   .sr-btn:active { transform: none; }
   .sr-book:hover .sr-book__cover, .sr-book:focus-visible .sr-book__cover { transform: none; }
   .sr-series:is(:hover, :focus-visible) .sr-series__stack > :nth-child(2) { transform: rotate(2deg); }
@@ -536,6 +554,11 @@
   .sr-hl-popover { position: fixed; inset: auto; margin: 0; width: min(26rem, calc(100vw - 16px)); box-sizing: border-box; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); }
   .sr-hl-popover__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .sr-hl-popover__colors { display: flex; gap: 2px; }
+  .sr-hl-popover__bar .sr-icon-btn { margin-left: auto; }
+  .sr-hl-popover__actions { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+  .sr-hl-action { display: flex; flex: 1 1 4rem; flex-direction: column; align-items: center; gap: 4px; min-width: min-content; min-height: 56px; padding: 8px 2px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 400 14px/18px var(--font-sans); text-align: center; cursor: pointer; }
+  .sr-hl-action[hidden] { display: none; }
+  .sr-hl-action:hover { background: var(--hover); }
   .sr-hl-popover__note { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
   .sr-hl-popover__note[hidden] { display: none; }
   .sr-hl-swatch { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: transparent; cursor: pointer; }
@@ -554,6 +577,47 @@
   .sr-annot__note { color: var(--ink-muted); overflow-wrap: anywhere; white-space: pre-line; }
 }
 
+/* ---------- Passages: highlights away from their book (see docs/design-system/components/Passage.md) ---------- */
+@layer components {
+  .sr-passage { padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .sr-passage:last-child { border-bottom: 0; }
+  .sr-passage__quote { margin: 0; max-width: 65ch; font: 400 20px/32px var(--font-reading); overflow-wrap: anywhere; }
+  .sr-passage__quote--clamp { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  /* As in the reader: a light fill and a solid underline, on the words only. */
+  .sr-passage__text { background: color-mix(in srgb, var(--hl) 22%, transparent); text-decoration: underline 2px var(--hl); text-underline-offset: 5px; text-decoration-skip-ink: none; }
+  .sr-passage__text mark { background: color-mix(in srgb, var(--hl) 32%, transparent); color: inherit; font-weight: 500; }
+  .sr-passage__note { display: flex; gap: 8px; max-width: 65ch; margin: 12px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .sr-passage__note .sr-icon { flex: none; margin-top: 4px; color: var(--ink-muted); }
+  .sr-passage__note mark { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+  .sr-passage__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin: 8px 0 0; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); overflow-wrap: anywhere; }
+  .sr-passage__meta > .sr-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Side by side like columns of one page; below 1024px they scroll sideways and the next one shows. */
+  .sr-returning { display: flex; margin: 4px -16px 0; padding: 8px 16px; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 16px; }
+  .sr-returning__item { display: flex; flex: 0 0 88%; flex-direction: column; box-sizing: border-box; min-width: 0; padding: 0 16px; scroll-snap-align: start; }
+  .sr-returning__item:first-child { padding-left: 0; }
+  .sr-returning__item:last-child { padding-right: 0; }
+  .sr-returning__item:only-child { flex-basis: 100%; }
+  .sr-returning__item + .sr-returning__item { border-left: 1px solid var(--line); }
+  .sr-returning__actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 12px; }
+  .sr-returning__actions .sr-btn { padding-inline: 12px; }
+  .sr-returning__answer { margin: 0 0 12px; }
+  @media (min-width: 640px) { .sr-returning__item { flex-basis: 46%; } }
+  @media (min-width: 1024px) { .sr-returning__item { flex: 1 1 0; } }
+}
+
+/* ---------- What was read so far (see docs/design-system/components/ReadingRecall.md) ---------- */
+@layer components {
+  .sr-excerpt { font: 400 18px/28px var(--font-reading); overflow-wrap: anywhere; }
+  .sr-excerpt > p { margin: 0; }
+  .sr-excerpt > p + p { margin-top: 12px; }
+  .sr-excerpt mark { padding: 1px 3px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
+  .sr-fold { border-bottom: 1px solid var(--line); }
+  .sr-fold > summary { min-height: 44px; box-sizing: border-box; padding: 10px 0; font-weight: 600; cursor: pointer; }
+  .sr-fold > summary:hover { color: var(--accent-ink); }
+  a.sr-drawer__item { box-sizing: border-box; text-decoration: none; }
+}
+
 /* ---------- Comic reader (see docs/design-system/components/ComicReader.md) ---------- */
 @layer components {
   .sr-comic { display: flex; flex-direction: column; height: 100dvh; }
@@ -561,18 +625,20 @@
   .sr-comic__body { position: relative; flex: 1; min-height: 0; background: var(--sunk); }
   .sr-comic__stage { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
   .sr-comic__stage, .sr-app .sr-comic__stage:focus-visible { outline: none; } /* programmatic focus target for key scrolling, never a tab stop */
-  .sr-comic[data-mode="single"] .sr-comic__stage { display: flex; }
-  .sr-comic__page { position: relative; margin: 0 auto; aspect-ratio: var(--ar, 2 / 3); background: var(--surface); }
-  .sr-comic[data-mode="single"] .sr-comic__page { flex: none; margin: auto; } /* auto margins: centered, never stretched past the aspect ratio */
-  .sr-comic[data-mode="continuous"] .sr-comic__page + .sr-comic__page { margin-top: 8px; }
-  .sr-comic[data-fit="height"] .sr-comic__page { height: 100%; max-width: 100%; }
-  .sr-comic[data-fit="width"] .sr-comic__page, .sr-comic[data-mode="single"] .sr-comic__page[data-landscape] { width: 100%; height: auto; max-width: none; }
+  .sr-comic:not([data-mode="scroll"]) .sr-comic__stage { display: flex; container-type: size; }
+  /* One page or two facing pages. --ar is the sum of their ratios (width / height), so both share one height and meet at the spine. */
+  .sr-comic__spread { flex: none; display: flex; margin: auto; aspect-ratio: var(--ar, .6667); width: min(100cqw, 100cqh * var(--ar, .6667)); }
+  .sr-comic[data-fit="width"] .sr-comic__spread { width: 100%; }
+  .sr-comic__page { position: relative; flex: calc(var(--ar, .6667) * 100) 0 0; min-width: 0; margin: 0; background: var(--surface); }
+  .sr-comic[data-mode="scroll"] .sr-comic__stage { overflow-anchor: none; } /* the controller keeps the place */
+  .sr-comic[data-mode="scroll"] .sr-comic__page { width: min(100%, 50rem); margin: 0 auto; aspect-ratio: var(--ar, .6667); }
   .sr-comic__page[data-state="loading"] { background: var(--sunk); animation: sr-breathe 1.6s ease-in-out infinite; }
-  .sr-comic__img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .sr-comic__img { display: block; width: 100%; height: 100%; } /* the box has the ratio of the image: filled, so no hairline shows between two strips */
   .sr-comic__page[data-state="error"] .sr-comic__img { visibility: hidden; }
   .sr-comic__broken { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; text-align: center; background: var(--sunk); color: var(--ink-muted); }
   .sr-comic__overlay { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; max-width: none; background: var(--paper); }
   .sr-comic__overlay[hidden] { display: none; }
+  .sr-comic__controls[dir="rtl"] .sr-icon-btn .sr-icon { transform: scaleX(-1); }
   .sr-comic__controls { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-top: 1px solid var(--line); }
   .sr-comic__slider { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--accent); }
   .sr-comic__counter { min-width: 4.5rem; text-align: center; color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }

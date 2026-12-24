@@ -28,6 +28,10 @@ class ReadersController < ApplicationController
     opened_highlight = Current.user.annotations.where(book: @book).find(params[:highlight]) if params[:highlight].present?
     @resume_locator = @opened_bookmark&.locator || opened_highlight&.locator || @progress&.locator || {}
     @resume_percentage = @opened_bookmark ? @opened_bookmark.locator.dig("locations", "totalProgression").to_f : @progress&.percentage.to_f
+    # "Story so far" and "Characters" need the text of the book. A link to a place is not someone coming back, and nobody
+    # is there when a browser fetches the page to keep it (app/javascript/offline/copies.js).
+    @recall = @book.sections.exists?
+    @offer_recap = @recall && params[:keep].blank? && @opened_bookmark.nil? && opened_highlight.nil? && @progress&.claim_recap_offer
     if @book.comic?
       render :comic, layout: "reader"
     elsif @book.format_pdf?

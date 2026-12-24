@@ -32,4 +32,60 @@ RSpec.describe Setting do
     expect { setting.touch }.not_to have_enqueued_job(MetadataWriteBackCatchUpJob)
     expect { setting.update!(write_corrections: false) }.not_to have_enqueued_job(MetadataWriteBackCatchUpJob)
   end
+
+  describe "reading assistant" do
+    let(:setting) { described_class.instance }
+
+    before { stub_const("ReadingAssistant::USES", %i[ recap ]) }
+
+    it "is off by default" do
+      use_ai_backend(:claude, enabled: false)
+      expect(setting).to have_attributes(reading_assistant: false, reading_assistant_cloud: false)
+      expect(described_class).not_to be_reading_assistant
+    end
+
+    it "cannot be turned on without a backend or a feature that uses it" do
+      use_ai_backend(nil)
+      expect(setting.update(reading_assistant: true)).to be(false)
+      expect(setting.errors.details[:reading_assistant]).to eq([ { error: :no_key } ])
+
+      use_ai_backend(:ollama, enabled: false)
+      stub_const("ReadingAssistant::USES", [])
+      expect(setting.update(reading_assistant: true)).to be(false)
+      expect(setting.errors.details[:reading_assistant]).to eq([ { error: :unused } ])
+    end
+
+    it "takes a separate confirmation with a cloud model, none with a local one" do
+      use_ai_backend(:claude, enabled: false)
+      expect(setting.update(reading_assistant: true)).to be(false)
+      expect(setting.errors.attribute_names).to eq([ :reading_assistant_cloud ])
+      expect(setting.update(reading_assistant: true, reading_assistant_cloud: true)).to be(true)
+      expect(described_class).to be_reading_assistant
+
+      setting.update!(reading_assistant: false)
+      expect(setting.reading_assistant_cloud).to be(false)
+
+      use_ai_backend(:ollama, enabled: false)
+      setting.update!(reading_assistant: true)
+      expect(described_class).to be_reading_assistant
+    end
+
+    it "asks for the confirmation again after a time with a local model" do
+      use_ai_backend(:ollama, enabled: false)
+      setting.update!(reading_assistant: true, reading_assistant_cloud: true)
+      expect(setting.reading_assistant_cloud).to be(false)
+
+      use_ai_backend(:claude, enabled: false)
+      expect(described_class).not_to be_reading_assistant
+    end
+
+    it "does not get in the way of the other switches when the backend is gone" do
+      use_ai_backend(:ollama, enabled: false)
+      setting.update!(reading_assistant: true)
+      use_ai_backend(nil)
+
+      expect(setting.update(write_corrections: false)).to be(true)
+      expect(described_class).not_to be_reading_assistant
+    end
+  end
 end

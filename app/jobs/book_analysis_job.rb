@@ -14,6 +14,7 @@ class BookAnalysisJob < ApplicationJob
 
     book.analyzing = true
     book.track(:analyzing)
+    BookDigest.record(book) # the scanner inserts its rows in bulk, without callbacks
     result = Extractors.for(book.format)&.call(book.absolute_path)&.without_junk(filename: book.relative_path)
     book.track(:extracting_cover) if result&.cover
     book.assign_metadata(result, source: "file") if result

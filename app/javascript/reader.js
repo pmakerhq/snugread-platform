@@ -5,17 +5,26 @@ import Dialog from "@stimulus-components/dialog"
 import Notification from "@stimulus-components/notification"
 import "./reader/turbo_frames"
 import AutofocusController from "./controllers/autofocus_controller"
+import OfflineReadingController from "./reader/offline_reading_controller"
+import { prepare } from "./offline/reader"
 import ReaderBookmarkController from "./reader/reader_bookmark_controller"
 import ReadingProgressController from "./reader/reading_progress_controller"
 import ReaderAnnotationsController from "./reader/reader_annotations_controller"
+import ReaderCopyController from "./reader/reader_copy_controller"
 import ReaderController from "./reader/reader_controller"
+import ReaderCharacterController from "./reader/reader_character_controller"
+import ReaderRecallController from "./reader/reader_recall_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderTocController from "./reader/reader_toc_controller"
+import ReaderToolsController from "./reader/reader_tools_controller"
 
 // Turbo Frames load the highlights panel; the reader page itself is never navigated by Turbo.
 Turbo.session.drive = false
 
+await prepare()
+
 const application = Application.start()
+application.register("offline-reading", OfflineReadingController)
 application.register("dialog", Dialog)
 application.register("bookmarks-dialog", Dialog)
 application.register("autofocus", AutofocusController)
@@ -26,3 +35,7 @@ application.register("reader-annotations", ReaderAnnotationsController)
 application.register("reading-progress", ReadingProgressController)
 application.register("reader-toc", ReaderTocController)
 application.register("reader-settings", ReaderSettingsController)
+application.register("reader-tools", ReaderToolsController)
+application.register("reader-recall", ReaderRecallController)
+application.register("reader-character", ReaderCharacterController)
+application.register("reader-copy", ReaderCopyController)

@@ -1,0 +1,46 @@
+---
+en:
+  stats:
+    poster:
+      alt: 'Poster of %{year}: %{text}'
+      download: Download the poster
+      private: Made in your browser and saved on your device. SnugRead never publishes it.
+      title: My year in reading
+      title_so_far: My year in reading, so far
+    years:
+      evening:
+        date_format: "%B %-d"
+        first_format: "%B %-d"
+        one_book: "%{time} on %{date}, with %{title}"
+        several_books: "%{time} on %{date}, mostly with %{title}"
+      more:
+        one: And one more
+        other: And %{count} more
+      nav: Year in reading
+      show:
+        also_read_title: Also read in %{year}
+        authors_line: With %{names}
+        authors_title: Authors you spent it with
+        counting: Same figures as your statistics. Time read on several devices at once is added up, and books deleted for good no longer count.
+        empty_text: Open a book, and your hours, evenings and covers gather here, whatever the day of the year.
+        empty_title: Nothing in %{year} yet
+        evening_line: 'Longest evening: %{evening}'
+        evening_title: Longest evening
+        finished_title: Finished in %{year}
+        marked_note: Their last page was not read here, so they are not counted as finished. The year is the one you marked them in.
+        marked_title: Marked as read in %{year}
+        read_title: Read in %{year}
+        so_far: So far, up to %{date}. Only you can see this page.
+        title: "%{year} in reading"
+        years: Years
+      summary:
+        finished:
+          one: one finished
+          other: "%{count} finished"
+        marked:
+          one: One book marked as read
+          other: "%{count} books marked as read"
+        only_one_finished: finished
+        read:
+          one: "%{time} with one book"
+          other: "%{time} with %{count} books"

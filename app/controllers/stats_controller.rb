@@ -1,6 +1,7 @@
 # The signed-in user's own reading statistics and CSV export. Never takes a user id: nobody sees another user's.
 class StatsController < ApplicationController
   include ReadingCsvSending
+  include ReaderTimeZone
 
   def show
     @stats = ReadingStats.new(user: Current.user, period: params[:period])

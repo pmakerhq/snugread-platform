@@ -2274,6 +2274,85 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/comic_settings":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Read how the current user reads this comic
+      operationId: getComicSettings
+      tags:
+      - Reader settings
+      description: CBZ and CBR books only. `direction` and `layout` are shared by
+        every volume of the series. The direction is the user's choice, else the one
+        the file states (ComicInfo `Manga`), else `ltr`.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the settings, with defaults for the ones never chosen
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ComicSettings"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or not a comic
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    patch:
+      summary: Update how the current user reads this comic
+      operationId: updateComicSettings
+      tags:
+      - Reader settings
+      description: Shared with the web reader. Omitted or null fields keep their current
+        value. `direction` and `layout` apply to the whole series; `standalone_pages`
+        replaces the list of this book, an empty list puts every page back in pairs.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the updated settings
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ComicSettings"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book, or not a comic
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid value
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ComicSettingsUpdate"
+        required: true
   "/api/v1/duplicate_groups":
     get:
       summary: List duplicates
@@ -2561,6 +2640,98 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/highlights/search":
+    get:
+      summary: Search the highlights and notes of the current user
+      operationId: searchHighlights
+      tags:
+      - Highlights
+      description: Every highlight without `q`. By book, the last highlighted first,
+        then in reading order. To keep a copy on the device, sync `/api/v1/highlights`
+        instead. Highlights of a removed book are listed until it is deleted for good.
+      security:
+      - bearer: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Words of the text or the note, whatever the accents and the order;
+          the last one can be unfinished
+        schema:
+          type: string
+      - name: book_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: highlights
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightPage"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/highlights/export":
+    get:
+      summary: Export highlights and notes as Markdown
+      operationId: exportHighlights
+      tags:
+      - Highlights
+      description: All of them, or those found by `q` and `book_id` as in the search,
+        by book title and in reading order.
+      security:
+      - bearer: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: book_id
+        in: query
+        schema:
+          type: integer
+          format: int64
+        required: false
+      responses:
+        '200':
+          description: the Markdown file
+          content:
+            text/markdown:
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/highlights":
     get:
       summary: List the current user's highlights changed since a date
@@ -2739,6 +2910,70 @@ paths:
                 "$ref": "#/components/schemas/ApiError"
         '404':
           description: unknown highlight
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/koreader":
+    get:
+      summary: KOReader sync of the current user
+      operationId: getKoreaderSync
+      tags:
+      - KOReader
+      description: 'What to type in KOReader, whose stock progress sync plugin talks
+        to `server_address`, and the last time a device did. Positions sent by KOReader
+        for a book of the library are ordinary progress: see `listProgresses`.'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the state of the sync
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/KoreaderSync"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Create the KOReader password
+      operationId: createKoreaderPassword
+      tags:
+      - KOReader
+      description: 'Turns the sync on. The generated password is in this answer only,
+        and replaces the previous one: devices have to sign in again. It opens nothing
+        but the sync.'
+      security:
+      - bearer: []
+      responses:
+        '201':
+          description: the password, and the state of the sync
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/KoreaderPassword"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    delete:
+      summary: Turn KOReader sync off
+      operationId: deleteKoreaderPassword
+      tags:
+      - KOReader
+      description: Revokes the password. The reading positions stay.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: off, or already off
+        '401':
+          description: missing or invalid token
           content:
             application/json:
               schema:
@@ -3135,7 +3370,8 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
     put:
-      summary: Save the current user's progress for a book (last write wins)
+      summary: Save the current user's progress for a book (the position read last
+        wins)
       operationId: updateBookProgress
       tags:
       - Progress
@@ -3831,6 +4067,201 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/recap":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Read the story so far
+      operationId: getRecap
+      tags:
+      - Reading assistant
+      description: |
+        What helps to pick up a book again: where the user stopped, their last highlights, the chapters behind them and the earlier
+        volumes of the series they finished. Nothing comes from pages they have not read: it follows the saved position, also when
+        they go back. A book whose text is not known (comics, scanned PDFs, not indexed yet) is never `started`.
+        Offer it once to someone who opens a book left for 14 days or more, without interrupting them.
+        With the reading assistant, `requestRecap` adds a summary, chapter by chapter.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the story so far
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Recap"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Ask the assistant to sum up what was read
+      operationId: requestRecap
+      tags:
+      - Reading assistant
+      description: 'Starts the work in the background, once whatever the number of
+        devices asking. Read `getRecap` every few seconds until `assistant.status`
+        is no longer `waiting`: chapters come one by one. To sum up an earlier volume,
+        send its id.'
+      security:
+      - bearer: []
+      responses:
+        '202':
+          description: the assistant is at work
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Recap"
+        '422':
+          description: the assistant is off, or there is nothing left to sum up
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/characters":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: List the names met so far
+      operationId: listCharacters
+      tags:
+      - Reading assistant
+      description: 'Names of people found in the pages the user has read, the most
+        mentioned first, then those only named in earlier volumes of the series they
+        finished. Found without a model: some may be missing, and any other word can
+        be given to `getCharacter`.'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the names
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CharacterNameList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/character":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    - name: name
+      in: query
+      required: true
+      schema:
+        type: string
+        maxLength: 80
+      description: A name of `listCharacters`, or any text selected in the book
+    get:
+      summary: Read who someone is
+      operationId: getCharacter
+      tags:
+      - Reading assistant
+      description: Every passage already read that mentions this name, first appearance
+        first, earlier volumes of the series included once finished.
+      security:
+      - bearer: []
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+        description: "`meta.next_cursor` of the previous page"
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          maximum: 100
+      responses:
+        '200':
+          description: the passages
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Character"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: no letter in the name, or too long
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Ask the assistant who someone is
+      operationId: requestCharacter
+      tags:
+      - Reading assistant
+      description: 'Starts the work in the background, once whatever the number of
+        devices asking. Read `getCharacter` until `assistant.status` is no longer
+        `waiting`: `description` is then one or two sentences about who this is so
+        far. Ask again after reading further.'
+      security:
+      - bearer: []
+      responses:
+        '202':
+          description: the assistant is at work
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Character"
+        '404':
+          description: unknown book, or a name the user has not met
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: the assistant is off
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books/{id}/epub_diagnosis":
     get:
       summary: Check an EPUB
@@ -4304,6 +4735,153 @@ paths:
             schema:
               "$ref": "#/components/schemas/FileRestoreCreate"
         required: true
+  "/api/v1/returning_highlights":
+    get:
+      summary: The highlights that come back today
+      operationId: listReturningHighlights
+      tags:
+      - Highlights
+      description: 'At most three past highlights of the current user, the same ones
+        all day and on every device, without those answered already. Often empty:
+        show nothing then. Never a passage ahead of the reading position.'
+      security:
+      - bearer: []
+      parameters:
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where the day begins. Default
+          the server''s, UTC'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: today's highlights
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReturningHighlights"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/returning_highlights/{id}/keep":
+    patch:
+      summary: Show a highlight again later
+      operationId: keepReturningHighlight
+      tags:
+      - Highlights
+      description: Two weeks after it was shown, then twice as long each time, up
+        to a year.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        description: Id of the highlight
+        required: true
+      responses:
+        '200':
+          description: what happens next
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightReturn"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a highlight that never came back, or of another user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/returning_highlights/{id}/dismiss":
+    patch:
+      summary: Never show a highlight again
+      operationId: dismissReturningHighlight
+      tags:
+      - Highlights
+      description: The highlight itself stays.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        description: Id of the highlight
+        required: true
+      responses:
+        '200':
+          description: what happens next
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightReturn"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a highlight that never came back, or of another user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/returning_highlights/{id}/restore":
+    patch:
+      summary: Undo a dismissal
+      operationId: restoreReturningHighlight
+      tags:
+      - Highlights
+      description: It can come back again.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        description: Id of the highlight
+        required: true
+      responses:
+        '200':
+          description: what happens next
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/HighlightReturn"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a highlight that never came back, or of another user
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/reviews":
     get:
       summary: List suggestions to review
@@ -4969,14 +5547,98 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/stats/years":
+    get:
+      summary: List the years of reading of the current user
+      operationId: listReadingYears
+      tags:
+      - Statistics
+      description: The years with reading time or books marked as read, latest first.
+      security:
+      - bearer: []
+      parameters:
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the years
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingYearList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/stats/years/{year}":
+    get:
+      summary: One year of reading of the current user
+      operationId: getReadingYear
+      tags:
+      - Statistics
+      description: The figures of the web page, with the definitions of the statistics.
+        The current year always exists, even empty.
+      security:
+      - bearer: []
+      parameters:
+      - name: year
+        in: path
+        description: Four digits
+        required: true
+        schema:
+          type: integer
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the year
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingYear"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: a year without reading, other users' reading included
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/stats":
     get:
       summary: Reading statistics of the current user
       operationId: getReadingStats
       tags:
       - Statistics
-      description: The figures of the web page. Days and months are those of the server's
-        time zone.
+      description: The figures of the web page. Days and months are those of `time_zone`.
       security:
       - bearer: []
       parameters:
@@ -4986,6 +5648,13 @@ paths:
           "$ref": "#/components/schemas/StatsPeriod"
         required: false
         description: Default month
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
       responses:
         '200':
           description: the statistics
@@ -5000,7 +5669,7 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
         '422':
-          description: unknown period
+          description: unknown period or time zone
           content:
             application/json:
               schema:
@@ -5021,6 +5690,13 @@ paths:
           "$ref": "#/components/schemas/StatsPeriod"
         required: false
         description: Default month
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
       - name: cursor
         in: query
         required: false
@@ -5047,7 +5723,7 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
         '422':
-          description: unknown period or invalid cursor
+          description: unknown period or time zone, or invalid cursor
           content:
             application/json:
               schema:
@@ -5060,6 +5736,14 @@ paths:
       - Statistics
       description: Every session of the current user, one row each, whatever the period.
         UTF-8 with a byte order mark.
+      parameters:
+      - name: time_zone
+        in: query
+        required: false
+        description: 'IANA name, such as Europe/Paris: where days, evenings and years
+          begin. Default the server''s, UTC'
+        schema:
+          type: string
       security:
       - bearer: []
       responses:
@@ -5070,6 +5754,141 @@ paths:
               schema:
                 type: string
                 format: binary
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/tonight":
+    get:
+      summary: One book for tonight
+      operationId: getTonight
+      tags:
+      - Tonight
+      description: 'One book with the reason it is suggested: a current one, the next
+        volume of a series, one the user planned, else a new one.'
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the suggestion
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tonight"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/tonight/fits":
+    get:
+      summary: What fits in the time the user has
+      operationId: listTonightFits
+      tags:
+      - Tonight
+      description: 'At most 3 answers: where the current books can stop, then whole
+        short books and comics. The times follow the pace of the user.'
+      security:
+      - bearer: []
+      parameters:
+      - name: minutes
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 5
+          maximum: 240
+        description: The web offers 15, 25, 45, and 60
+      responses:
+        '200':
+          description: the answers
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/TonightFits"
+        '400':
+          description: missing time
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid time
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/tonight/refusals":
+    post:
+      summary: Not this book tonight
+      operationId: refuseTonightBook
+      tags:
+      - Tonight
+      description: The book is not suggested again today, on any device of the user.
+        Answers with the next suggestion.
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: the next suggestion
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tonight"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: unknown time zone
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/TonightRefusal"
+        required: true
+    delete:
+      summary: Bring back the books refused today
+      operationId: bringBackTonightBooks
+      tags:
+      - Tonight
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the suggestion
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tonight"
         '401':
           description: missing or invalid token
           content:
@@ -5586,6 +6405,259 @@ components:
           allOf:
           - "$ref": "#/components/schemas/ApiErrorDetail"
           description: Null unless `failed`
+    AssistantState:
+      type: object
+      required:
+      - available
+      - askable
+      - status
+      - retry_at
+      - done
+      - total
+      description: What the reading assistant is doing about this. The admin turns
+        it on, everything else works without it.
+      properties:
+        available:
+          type: boolean
+          description: The admin turned the assistant on. When false, do not mention
+            it
+        askable:
+          type: boolean
+          description: There is something to ask it for
+        status:
+          type: string
+          enum:
+          - idle
+          - waiting
+          - failed
+          - unavailable
+          description: "`waiting`: at work, read this again in a few seconds. `failed`:
+            no usable answer to the last request. `unavailable`: it could not be reached
+            after several tries"
+        retry_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'While `waiting`: the model is busy, the next try is at this
+            time'
+        done:
+          type: integer
+          nullable: true
+          description: Parts of the book summed up; null for a character
+        total:
+          type: integer
+          nullable: true
+          description: Parts of the book read; null for a character
+    BookRecap:
+      type: object
+      required:
+      - book_id
+      - title
+      - series_position
+      - started
+      - stopped_in
+      - excerpt
+      - summary
+      - chapters
+      - assistant
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          nullable: true
+        series_position:
+          type: number
+          nullable: true
+        started:
+          type: boolean
+          description: False until the user reads past the first page
+        stopped_in:
+          type: string
+          nullable: true
+          description: Title of the chapter where the user stopped
+        excerpt:
+          type: array
+          items:
+            type: string
+          description: The last paragraphs before the position, plain text
+        summary:
+          type: string
+          nullable: true
+          description: 'The story so far, written by the assistant. Plain text that
+            can be wrong: say so'
+        chapters:
+          type: array
+          description: Chapters read, in order
+          items:
+            type: object
+            required:
+            - title
+            - href
+            - complete
+            - summary
+            properties:
+              title:
+                type: string
+                nullable: true
+              href:
+                type: string
+              complete:
+                type: boolean
+                description: False for the chapter being read
+              summary:
+                type: string
+                nullable: true
+                description: Written by the assistant
+        assistant:
+          "$ref": "#/components/schemas/AssistantState"
+    Recap:
+      description: The story so far of a book, up to the position of the user.
+      allOf:
+      - "$ref": "#/components/schemas/BookRecap"
+      - type: object
+        required:
+        - highlights
+        - earlier_volumes
+        properties:
+          highlights:
+            type: array
+            items:
+              "$ref": "#/components/schemas/Highlight"
+            description: The last three among the pages read
+          earlier_volumes:
+            type: array
+            items:
+              "$ref": "#/components/schemas/BookRecap"
+            description: Volumes of the series before this one, once finished; `excerpt`
+              is how each ended
+    CharacterName:
+      type: object
+      required:
+      - name
+      - full_name
+      - recent
+      - earlier_volume
+      properties:
+        name:
+          type: string
+          description: As the book writes it most; the `name` parameter of `getCharacter`
+        full_name:
+          type: string
+          nullable: true
+        recent:
+          type: boolean
+          description: Named in the latest pages
+        earlier_volume:
+          type: boolean
+          description: Only named in earlier volumes of the series
+    CharacterNameList:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/CharacterName"
+    Character:
+      type: object
+      required:
+      - name
+      - full_name
+      - also_written
+      - description
+      - assistant
+      - data
+      - meta
+      properties:
+        name:
+          type: string
+        full_name:
+          type: string
+          nullable: true
+        also_written:
+          type: array
+          items:
+            type: string
+          description: Other names this one shares a part with, such as `Mr. Bennet`
+            for `Bennet`
+        description:
+          type: string
+          nullable: true
+          description: 'Who this is so far, written by the assistant. Plain text that
+            can be wrong: say so'
+        assistant:
+          "$ref": "#/components/schemas/AssistantState"
+        data:
+          type: array
+          description: Passages, first appearance first
+          items:
+            type: object
+            required:
+            - book_id
+            - chapter
+            - page
+            - text
+            properties:
+              book_id:
+                type: integer
+                format: int64
+                description: This book, or an earlier volume of the series
+              chapter:
+                type: string
+                nullable: true
+              page:
+                type: integer
+                nullable: true
+                description: PDF only
+              text:
+                type: string
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    KoreaderSync:
+      type: object
+      required:
+      - enabled
+      - server_address
+      - username
+      - password_created_at
+      - last_used_at
+      - last_device
+      properties:
+        enabled:
+          type: boolean
+          description: Whether a KOReader password exists
+        server_address:
+          type: string
+          description: The custom sync server to type in KOReader
+        username:
+          type: string
+          description: The email address of the account
+        password_created_at:
+          type: string
+          format: date-time
+          nullable: true
+        last_used_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Last request of a device, to the minute
+        last_device:
+          type: string
+          nullable: true
+          description: Name KOReader gives the device of the latest position
+    KoreaderPassword:
+      type: object
+      required:
+      - password
+      allOf:
+      - "$ref": "#/components/schemas/KoreaderSync"
+      properties:
+        password:
+          type: string
+          pattern: "^[a-z]{16}$"
     BookAuthor:
       type: object
       required:
@@ -6794,6 +7866,170 @@ components:
             "$ref": "#/components/schemas/ReadBook"
         meta:
           "$ref": "#/components/schemas/PageMeta"
+    ReadingYearList:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required:
+            - year
+            - current
+            properties:
+              year:
+                type: integer
+              current:
+                type: boolean
+                description: The year is not over
+    ReadingYear:
+      type: object
+      required:
+      - year
+      - current
+      - seconds
+      - books_count
+      - books_finished
+      - longest_evening
+      - authors
+      - finished
+      - also_read_count
+      - also_read
+      - marked_read_count
+      - marked_read
+      properties:
+        year:
+          type: integer
+        current:
+          type: boolean
+          description: The year is not over
+        seconds:
+          type: integer
+          format: int64
+          description: Reading time of the sessions started in the year
+        books_count:
+          type: integer
+          description: Books with reading time in the year
+        books_finished:
+          type: integer
+          description: Books whose last page was first reached in the year
+        longest_evening:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/ReadingEvening"
+          description: Null when no evening had 15 minutes of reading
+        authors:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearAuthor"
+          description: Most reading time first, 5 at most
+        finished:
+          type: array
+          items:
+            "$ref": "#/components/schemas/FinishedBook"
+          description: In the order they were finished
+        also_read_count:
+          type: integer
+        also_read:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearBook"
+          description: Books with reading time, neither finished nor marked as read
+            in the year. Most time first, 12 at most
+        marked_read_count:
+          type: integer
+        marked_read:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearBook"
+          description: Books marked as read in the year without their last page being
+            read here; not in `books_finished`. Latest first, 12 at most
+    ReadingEvening:
+      type: object
+      required:
+      - date
+      - seconds
+      - books
+      description: Reading from 18:00 to 05:00 the next morning
+      properties:
+        date:
+          type: string
+          format: date
+        seconds:
+          type: integer
+          format: int64
+        books:
+          type: array
+          items:
+            "$ref": "#/components/schemas/ReadingYearBook"
+          description: Most time first
+    ReadingYearAuthor:
+      type: object
+      required:
+      - id
+      - name
+      - seconds
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        seconds:
+          type: integer
+          format: int64
+    ReadingYearBook:
+      type: object
+      required:
+      - id
+      - title
+      - authors
+      - cover
+      description: It may have been removed from its library since.
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          description: The file name when the book has no title
+        authors:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookAuthor"
+        cover:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookCover"
+    FinishedBook:
+      type: object
+      required:
+      - id
+      - title
+      - authors
+      - cover
+      - finished_on
+      description: It may have been removed from its library since.
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          description: The file name when the book has no title
+        authors:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookAuthor"
+        cover:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/BookCover"
+        finished_on:
+          type: string
+          format: date
     Locator:
       type: object
       description: Readium Locator; `href` or `locations` is required, 10 KB at most.
@@ -6867,6 +8103,7 @@ components:
       - locator
       - percentage
       - device_name
+      - read_at
       - updated_at
       properties:
         book_id:
@@ -6882,10 +8119,41 @@ components:
         device_name:
           type: string
           nullable: true
+        read_at:
+          type: string
+          format: date-time
+          description: When the position was read. The latest one wins between devices.
         updated_at:
           type: string
           format: date-time
-          description: ISO 8601 with milliseconds
+          description: 'When the server last changed it: the time for `updated_since`'
+        other:
+          description: 'Only in the answer to `updateBookProgress`, when the request
+            has `known_at`: the position of another device that this one replaced,
+            or that was kept because it was read later. Offer it to the reader.'
+          allOf:
+          - "$ref": "#/components/schemas/OtherPosition"
+    OtherPosition:
+      type: object
+      required:
+      - locator
+      - percentage
+      - device_name
+      - read_at
+      properties:
+        locator:
+          "$ref": "#/components/schemas/Locator"
+        percentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        device_name:
+          type: string
+          nullable: true
+        read_at:
+          type: string
+          format: date-time
     ProgressUpdate:
       type: object
       required:
@@ -6903,6 +8171,44 @@ components:
           type: string
           maxLength: 100
           nullable: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'When the position was read, for one sent later. Default: now.
+            Never in the future. An older position than the stored one does not replace
+            it.'
+        known_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: The `read_at` of the last position this device received from
+            the server. With it, the answer has `other` when another device read since.
+        trail:
+          type: array
+          maxItems: 500
+          nullable: true
+          description: Positions read offline before this one, oldest first, one per
+            minute at most. They only count as reading time. Sent twice, they count
+            once.
+          items:
+            type: object
+            required:
+            - percentage
+            - read_at
+            properties:
+              percentage:
+                type: number
+                format: double
+                minimum: 0
+                maximum: 1
+              read_at:
+                type: string
+                format: date-time
+              position:
+                type: integer
+                nullable: true
+                description: Page, in PDF and comics
     ProgressList:
       type: object
       required:
@@ -7097,6 +8403,9 @@ components:
       required:
       - ai_identification
       - write_corrections
+      - reading_assistant
+      - reading_assistant_cloud
+      - reading_assistant_available
       - ai_backend
       - identification_sources
       - automatic_identification
@@ -7107,6 +8416,17 @@ components:
         write_corrections:
           type: boolean
           description: Write metadata corrections into the book files
+        reading_assistant:
+          type: boolean
+          description: Sends the text a reader has already read to the AI backend
+        reading_assistant_cloud:
+          type: boolean
+          description: Confirmation that book text may leave the server. While it
+            is false, nothing is sent to a cloud backend (`claude`).
+        reading_assistant_available:
+          type: boolean
+          description: 'False: no feature of this version uses it, or no backend is
+            configured. It cannot be turned on.'
         ai_backend:
           nullable: true
           allOf:
@@ -7147,6 +8467,12 @@ components:
           type: boolean
         write_corrections:
           type: boolean
+        reading_assistant:
+          type: boolean
+        reading_assistant_cloud:
+          type: boolean
+          description: Must be true to turn the reading assistant on with a cloud
+            backend; ignored, and kept false, otherwise
     TrashEntry:
       type: object
       required:
@@ -7577,6 +8903,12 @@ components:
           maxLength: 200
           nullable: true
           description: 'Default: the chapter title, the page or the percentage'
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'When it was made, for one sent later. Default: now. Never
+            in the future.'
     BookmarkUpdate:
       type: object
       required:
@@ -7679,6 +9011,12 @@ components:
           type: string
           maxLength: 10000
           nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'When it was made, for one sent later. Default: now. Never
+            in the future.'
     HighlightUpdate:
       type: object
       description: An omitted or null field keeps its current value.
@@ -7701,6 +9039,47 @@ components:
             "$ref": "#/components/schemas/Highlight"
         meta:
           "$ref": "#/components/schemas/SyncMeta"
+    HighlightPage:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Highlight"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    ReturningHighlights:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          maxItems: 3
+          items:
+            "$ref": "#/components/schemas/Highlight"
+    HighlightReturn:
+      type: object
+      required:
+      - highlight_id
+      - due_on
+      - dismissed
+      description: What happens next to a highlight that came back.
+      properties:
+        highlight_id:
+          type: integer
+          format: int64
+        due_on:
+          type: string
+          format: date
+          nullable: true
+          description: The day from which it can come back; null without an answer
+        dismissed:
+          type: boolean
+          description: It does not come back any more
     ReadStatusValue:
       type: string
       enum:
@@ -7950,6 +9329,20 @@ components:
       - narrow
       - normal
       - wide
+    ComicDirection:
+      type: string
+      enum:
+      - ltr
+      - rtl
+      description: 'Side the next page comes from: `ltr` right, `rtl` left'
+    ComicLayout:
+      type: string
+      enum:
+      - single
+      - double
+      - scroll
+      description: "`single` one page, `double` two facing pages, `scroll` one strip
+        without gaps"
     ReaderSettings:
       type: object
       required:
@@ -7969,6 +9362,141 @@ components:
           "$ref": "#/components/schemas/ReaderTheme"
         margins:
           "$ref": "#/components/schemas/ReaderMargins"
+    Tonight:
+      type: object
+      required:
+      - suggestion
+      - refused
+      properties:
+        suggestion:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/TonightSuggestion"
+          description: Null when nothing is left to suggest today, or when there is
+            no book to read
+        refused:
+          type: boolean
+          description: 'True while books refused today are kept away: `bringBackTonightBooks`
+            undoes it'
+    TonightSuggestion:
+      type: object
+      required:
+      - book
+      - reason
+      properties:
+        book:
+          "$ref": "#/components/schemas/Book"
+        reason:
+          "$ref": "#/components/schemas/TonightReason"
+    TonightReason:
+      type: object
+      required:
+      - code
+      - text
+      description: 'Why this book: a fact from the reading data of the user.'
+      properties:
+        code:
+          type: string
+          example: next_in_series
+          description: Stable name. New ones may appear.
+        text:
+          type: string
+          example: Next in Sherlock Holmes. You finished The Memoirs 2 days ago.
+          description: For people, in the language of the account
+    TonightFit:
+      type: object
+      required:
+      - book
+      - kind
+      - text
+      - count
+      - minutes
+      - measured
+      properties:
+        book:
+          "$ref": "#/components/schemas/Book"
+        kind:
+          type: string
+          example: chapter
+          description: "`book` (all of it), `rest` (to its end), `chapter` (to the
+            end of the current one), `chapters` or `pages` (`count` of them). New
+            kinds may appear."
+        text:
+          type: string
+          example: To the end of your chapter
+          description: For people, in the language of the account
+        count:
+          type: integer
+          minimum: 1
+        minutes:
+          type: integer
+          minimum: 1
+          description: Estimated reading time, never more than the time given
+        measured:
+          type: boolean
+          description: True when `minutes` follows the pace measured on the user's
+            own reading, false for an average pace
+    TonightFits:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          maxItems: 3
+          items:
+            "$ref": "#/components/schemas/TonightFit"
+    TonightRefusal:
+      type: object
+      required:
+      - book_id
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        time_zone:
+          type: string
+          nullable: true
+          example: Europe/Paris
+          description: IANA name of the time zone of the device, which says when today
+            ends. Without it the book stays away for 24 hours.
+    ComicSettings:
+      type: object
+      required:
+      - direction
+      - layout
+      - standalone_pages
+      properties:
+        direction:
+          "$ref": "#/components/schemas/ComicDirection"
+        layout:
+          "$ref": "#/components/schemas/ComicLayout"
+        standalone_pages:
+          type: array
+          maxItems: 500
+          items:
+            type: integer
+            minimum: 1
+          description: Pages (Locator `position`) shown alone in the `double` layout,
+            besides the first page and the wide ones. The pages after one pair up
+            again, which fixes a badly cut scan.
+    ComicSettingsUpdate:
+      type: object
+      description: An omitted or null field keeps its current value.
+      properties:
+        direction:
+          "$ref": "#/components/schemas/ComicDirection"
+        layout:
+          "$ref": "#/components/schemas/ComicLayout"
+        standalone_pages:
+          type: array
+          maxItems: 500
+          items:
+            type: integer
+            minimum: 1
+          description: Pages (Locator `position`) shown alone in the `double` layout,
+            besides the first page and the wide ones. The pages after one pair up
+            again, which fixes a badly cut scan.
     ReaderSettingsUpdate:
       type: object
       description: An omitted or null field keeps its current value.

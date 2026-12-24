@@ -56,7 +56,7 @@ module Snugread
       path = prepare(path)
       uid = "urn:uuid:#{Digest::SHA1.hexdigest("#{author}/#{title}").unpack("a8a4a4a4a12").join("-")}"
       chapter_files = (1..chapters).map { |i| [ "chapter#{i}.xhtml", "Chapter #{i}", chapter_body(title, i, i == chapters ? text : nil) + (i == 1 ? extra_body : "") ] }
-      Zip::OutputStream.open(path.to_s) do |zip|
+      Zip::OutputStream.open(path.to_s, suppress_extra_fields: :zip64) do |zip|
         zip.put_next_entry(entry("mimetype", Zip::Entry::STORED))
         zip.write "application/epub+zip"
         put(zip, "META-INF/container.xml", <<~XML)

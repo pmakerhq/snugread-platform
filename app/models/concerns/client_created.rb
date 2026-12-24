@@ -16,5 +16,10 @@ module ClientCreated
 
       find_or_create_by!(uuid: uuid) { |record| record.assign_attributes(attributes) }
     end
+
+    # The web reader names what it made offline by its UUID, before and after it reaches the server.
+    def find_by_reference!(reference)
+      reference.to_s.match?(UUID) ? find_by!(uuid: reference.downcase) : find(reference)
+    end
   end
 end

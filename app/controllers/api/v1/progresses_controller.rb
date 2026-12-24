@@ -2,6 +2,7 @@ module Api
   module V1
     class ProgressesController < BaseController
       include IncrementalSync
+      include ClientTimes
 
       self.default_rate_limit = false
       api_rate_limit to: 600, name: "read", only: %i[ index show ]
@@ -23,7 +24,7 @@ module Api
       def update
         book = Book.find(params[:book_id])
         @progress = ReadingProgress.save_for!(user: Current.user, book: book, locator: locator_param,
-          percentage: params[:percentage], device_name: params[:device_name].presence)
+          percentage: params[:percentage], device_name: params[:device_name].presence, **offline_reading_params(book))
         render :show
       end
     end

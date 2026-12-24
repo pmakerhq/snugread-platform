@@ -1,6 +1,9 @@
 <% content_for :title, "#{t("browse.nav.libraries")} · #{t("app_name")}" %>
 <%= render "shared/live_books" %>
 
+<%= render TonightComponent.new(tonight: @tonight, class: "mb-12") if @tonight %>
+<%= render Annotations::ReturningComponent.new(returns: @highlight_returns, class: "mb-12") if @highlight_returns %>
+
 <h1 class="font-display text-display-lg"><%= t("browse.nav.libraries") %></h1>
 
 <% if @libraries.empty? %>

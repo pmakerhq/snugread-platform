@@ -1,0 +1,18 @@
+<%# Opened by the sign-out controller when signing out would lose something made without network. %>
+<dialog class="sr-modal" id="sign_out_dialog" aria-labelledby="sign_out_dialog_title">
+  <form method="dialog" data-turbo="false">
+    <div class="sr-modal__head">
+      <h2 class="sr-h2" id="sign_out_dialog_title">
+        <span data-reason="unsent"><%= t("offline.sign_out.unsent_title") %></span><span data-reason="offline" hidden><%= t("offline.sign_out.offline.title") %></span>
+      </h2>
+    </div>
+    <div class="sr-modal__body">
+      <p class="m-0" data-reason="unsent" data-one="<%= t("offline.sign_out.unsent_one") %>" data-other="<%= t("offline.sign_out.unsent_many", count: "{count}") %>"></p>
+      <p class="m-0" data-reason="offline" hidden><%= t("offline.sign_out.offline.text") %></p>
+    </div>
+    <div class="sr-modal__foot">
+      <button class="sr-btn sr-btn--secondary"><%= t("offline.sign_out.cancel") %></button>
+      <button class="sr-btn sr-btn--danger" value="sign-out" data-reason="unsent"><%= t("offline.sign_out.confirm") %></button>
+    </div>
+  </form>
+</dialog>

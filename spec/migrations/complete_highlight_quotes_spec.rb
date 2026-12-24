@@ -3,9 +3,12 @@ require Rails.root.join("db/migrate/20261224100000_complete_highlight_quotes")
 
 RSpec.describe CompleteHighlightQuotes do
   def annotation(text:, quote:, **locations)
-    create(:annotation, text: text, updated_at: 1.day.ago, locator: {
-      "href" => "OEBPS/ch1.xhtml", "locations" => { "progression" => 0.5, **locations.stringify_keys }, "text" => { "before" => "é ", "highlight" => quote, "after" => " <b>" }
-    })
+    # Past the model, which completes the quotes of new highlights itself.
+    create(:annotation, text: text).tap do |annotation|
+      annotation.update_columns(updated_at: 1.day.ago, locator: {
+        "href" => "OEBPS/ch1.xhtml", "locations" => { "progression" => 0.5, **locations.stringify_keys }, "text" => { "before" => "é ", "highlight" => quote, "after" => " <b>" }
+      })
+    end
   end
 
   it "completes the quotes cut by the web reader and leaves the others", :aggregate_failures do

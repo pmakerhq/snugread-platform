@@ -55,5 +55,20 @@ application.register("nav-menu", NavMenuController)
 import ReviewQueueController from "./review_queue_controller"
 application.register("review-queue", ReviewQueueController)
 
+import YearPosterController from "./year_poster_controller"
+application.register("year-poster", YearPosterController)
+
 import RefreshController from "./refresh_controller"
 application.register("refresh", RefreshController)
+
+import TonightController from "./tonight_controller"
+application.register("tonight", TonightController)
+
+import KeepBookController from "./keep_book_controller"
+application.register("keep-book", KeepBookController)
+
+import KeptBooksController from "./kept_books_controller"
+application.register("kept-books", KeptBooksController)
+
+import SignOutController from "./sign_out_controller"
+application.register("sign-out", SignOutController)

@@ -3,6 +3,7 @@
   <div class="sr-toast__body">
     <span class="sr-toast__title"><%= @title %></span>
     <% if @body %><span><%= @body %></span><% end %>
+    <% if action? %><div class="sr-toast__action"><%= action %></div><% end %>
   </div>
   <% if @dismissible %>
     <button type="button" class="sr-icon-btn" aria-label="<%= t("shared.dismiss") %>" data-action="notification#hide">

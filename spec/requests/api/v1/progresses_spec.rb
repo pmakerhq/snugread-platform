@@ -47,7 +47,7 @@ RSpec.describe "API v1 reading progress" do
       end
     end
 
-    put "Save the current user's progress for a book (last write wins)" do
+    put "Save the current user's progress for a book (the position read last wins)" do
       operationId "updateBookProgress"
       tags "Progress"
       consumes "application/json"
@@ -73,6 +73,23 @@ RSpec.describe "API v1 reading progress" do
         run_test! { expect(user.reading_progresses.sole.percentage).to eq(0.42) }
       end
 
+      response "200", "a position read offline, older than the one of another device", document: false do
+        schema "$ref" => "#/components/schemas/Progress"
+        let(:payload) do
+          { locator: locator, percentage: 0.42, device_name: "Pixel 8", read_at: 3.hours.ago.iso8601(3), known_at: 1.day.ago.iso8601(3),
+            trail: [ { percentage: 0.41, read_at: 182.minutes.ago.iso8601(3) } ] }
+        end
+        before do
+          book.update!(created_at: 1.month.ago)
+          create(:reading_progress, user: user, book: book, percentage: 0.6, device_name: "iPad", read_at: 1.hour.ago)
+        end
+
+        run_test! do |response|
+          expect(response.parsed_body).to include("percentage" => 0.6, "other" => include("device_name" => "iPad", "percentage" => 0.6))
+          expect(user.reading_sessions.sole.ended_at).to be_within(1.second).of(3.hours.ago)
+        end
+      end
+
       response "401", "missing or invalid token" do
         schema "$ref" => "#/components/schemas/ApiError"
         let(:Authorization) { "Bearer nope" }
@@ -92,6 +109,13 @@ RSpec.describe "API v1 reading progress" do
         let(:payload) { { locator: "text", percentage: 3 } }
 
         run_test! { |response| expect(response.parsed_body.dig("error", "code")).to eq("unprocessable") }
+      end
+
+      response "422", "a time that is not ISO 8601", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:payload) { { locator: locator, percentage: 0.1, read_at: "yesterday" } }
+
+        run_test! { expect(user.reading_progresses).to be_none }
       end
 
       response "422", "oversized locator", document: false do

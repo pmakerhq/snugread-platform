@@ -15,13 +15,14 @@ RSpec.describe "Status filter", :library_roots, type: :request do # rubocop:disa
   end
 
   it "filters the library, keeping the filter in pagination links" do
+    listed = -> { Nokogiri::HTML(response.body).at_css("#library_books").text }
     get library_path(library.slug, status: "reading")
-    expect(response.body).to include("Alpha")
-    expect(response.body).not_to include("Beta")
+    expect(listed.call).to include("Alpha")
+    expect(listed.call).not_to include("Beta")
 
     get library_path(library.slug, status: "none")
-    expect(response.body).to include("Beta")
-    expect(response.body).not_to include(">Alpha<")
+    expect(listed.call).to include("Beta")
+    expect(listed.call).not_to include("Alpha")
   end
 
   it "filters series and author pages" do

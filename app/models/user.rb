@@ -5,6 +5,7 @@
 #  id                     :integer          not null, primary key
 #  disabled_at            :datetime
 #  email_address          :string           not null
+#  highlights_returned_on :date
 #  locale                 :string
 #  magic_link_consumed_at :datetime
 #  onboarded_at           :datetime
@@ -41,6 +42,12 @@ class User < ApplicationRecord
   has_many :read_statuses, dependent: :delete_all
   has_many :reading_sessions, dependent: :destroy
   has_many :annotations, dependent: :destroy
+  has_many :comic_settings, dependent: :delete_all
+  has_many :assistant_requests, dependent: :delete_all
+  has_many :recaps, dependent: :delete_all
+  has_one :koreader_credential, dependent: :delete
+  has_many :koreader_positions, dependent: :delete_all
+  has_many :tonight_refusals, dependent: :delete_all
 
   store_accessor :reader_settings, *READER_DEFAULTS.keys
 

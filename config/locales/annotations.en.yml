@@ -27,9 +27,9 @@ en:
     not_found: Location not found in this version of the book
     note: Note
     panel:
-      close: Close highlights
-      open: Highlights
-      title: Highlights
+      close: Close notes and highlights
+      open: Notes and highlights
+      title: Notes and highlights
     popover:
       add_note: Add note
       cancel: Cancel

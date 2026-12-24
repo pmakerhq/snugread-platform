@@ -41,6 +41,11 @@ RSpec.describe ReadingStats do
     expect(buckets[-2].seconds).to eq(0)
   end
 
+  it "keeps a winter evening on its day when read from summer" do
+    session(at: zone.local(2025, 12, 31, 23, 30))
+    expect(stats("year").buckets.find { it.seconds.positive? }.date).to eq(Date.new(2025, 12, 1))
+  end
+
   it "buckets a year per month and a long history per year" do
     session(at: now - 1.month)
     expect(stats("year").buckets.size).to eq(12)

@@ -1,0 +1,31 @@
+<% book = @characters.book %>
+<turbo-frame id="characters" class="block">
+  <a class="sr-btn sr-btn--ghost -ml-3 mb-2" href="<%= book_characters_path(book) %>"><%= sr_icon "chevron-left" %><%= t(".back") %></a>
+  <h3 class="sr-h2 outline-none" lang="<%= book.language.presence %>" tabindex="-1" data-focus data-announce><%= @name.full || @name.label %></h3>
+  <% relatives = @characters.relatives(@name) %>
+  <% if relatives.any? %>
+    <p class="m-0 mt-2 text-ink-muted"><%= @name.shared.any? ? t(".shared") : t(".also") %>
+      <% relatives.each_with_index do |label, index| %><%= ", " if index.positive? %><a class="sr-link" href="<%= book_character_path(book, name: label) %>" lang="<%= book.language.presence %>"><%= label %></a><% end %>
+    </p>
+  <% end %>
+
+  <% if @passages.any? %>
+    <% if Setting.reading_assistant? %>
+      <turbo-frame id="portrait" class="mt-4 flex flex-col gap-3">
+        <% answered = @request&.covered_by?(@characters.text) %>
+        <% if answered %>
+          <p class="m-0" lang="<%= book.language.presence %>"><%= @request.answer %></p>
+          <p class="m-0 text-body-sm text-ink-muted"><%= t("recaps.assistant.disclaimer") %></p>
+        <% end %>
+        <% askable = !answered || @request.read_characters < @characters.text.length %>
+        <%= render "recaps/assistant", request: @request, askable:, done: answered, waiting: t(".waiting"), label: answered ? t(".again") : t(".ask"),
+              url: book_character_path(book, name: @name.label) %>
+      </turbo-frame>
+    <% end %>
+    <h4 class="m-0 mt-6 font-semibold"><%= t(".passages") %></h4>
+    <%= render "character/passages", name: @name, passages: @passages, pagy: @pagy, book: %>
+  <% else %>
+    <p class="m-0 mt-4 font-semibold"><%= t(".empty.title") %></p>
+    <p class="sr-muted m-0 mt-1"><%= t(".empty.text") %></p>
+  <% end %>
+</turbo-frame>

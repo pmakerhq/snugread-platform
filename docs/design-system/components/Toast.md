@@ -19,13 +19,13 @@ When not to use:
 
 | Param | Values | Default |
 | --- | --- | --- |
-| `tone:` | `:success`, `:info`, `:danger` (`:warning` once the modifier exists, see notes) | `:info` |
+| `tone:` | `:success`, `:info`, `:warning`, `:danger` | `:info` |
 | `title:` | One short sentence, no period (required) | |
 | `body:` | Detail line | `nil` |
 | `dismissible:` | Close button | `true` |
 | `timeout:` | Milliseconds before auto-dismiss; `nil` keeps it. `:danger` never auto-dismisses | `6000` |
 
-Slots: `with_action`: one link or ghost button ("Show import log", "Undo").
+Slots: `with_action`: one link or secondary button under the text, in `.sr-toast__action` ("Go to page 212", "Sign in"). A toast that asks something has `timeout: nil`.
 
 `Sr::ToastRegionComponent` renders the `.sr-toasts` container once in the layout, with `id="toasts"`, and turns `flash` into toasts.
 

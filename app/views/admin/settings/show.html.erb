@@ -1,5 +1,5 @@
 <% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
-<% backend = AiIdentification.backend %>
+<% backend = LanguageModel.backend %>
 <% public_url = Snugread::PublicUrl.current %>
 
 <h1 class="font-display text-display-lg"><%= t(".title") %></h1>
@@ -14,10 +14,10 @@
       <%# i18n-tasks-use t("admin.settings.show.ai.backend.claude") %>
       <%# i18n-tasks-use t("admin.settings.show.ai.backend.ollama") %>
       <div class="sr-banner" id="ai_backend">
-        <%= sr_icon backend == AiIdentification::Ollama ? "server" : "cloud" %>
+        <%= sr_icon backend == LanguageModel::Ollama ? "server" : "cloud" %>
         <div class="sr-banner__body">
-          <p class="sr-banner__title"><%= t(".ai.backend.#{backend.name.demodulize.underscore}", model: (AiIdentification::Ollama.model if backend == AiIdentification::Ollama)) %></p>
-          <p><%= backend == AiIdentification::Ollama ? t(".ai.privacy_local") : t(".ai.privacy_cloud") %></p>
+          <p class="sr-banner__title"><%= t(".ai.backend.#{backend.name.demodulize.underscore}", model: (LanguageModel::Ollama.model if backend == LanguageModel::Ollama)) %></p>
+          <p><%= backend == LanguageModel::Ollama ? t(".ai.privacy_local") : t(".ai.privacy_cloud") %></p>
         </div>
       </div>
     <% else %>
@@ -35,6 +35,34 @@
     </label>
     <p class="sr-help" id="ai_identification_help"><%= t(".ai.help") %></p>
   </section>
+
+  <% if ReadingAssistant::USES.any? %>
+    <section class="group/assistant grid gap-3" aria-labelledby="reading_assistant_heading">
+      <h2 class="sr-h3" id="reading_assistant_heading"><%= t(".assistant.heading") %></h2>
+      <p class="text-ink-muted"><%= t(".assistant.description", uses: ReadingAssistant::USES.map { |use| t(".assistant.uses.#{use}") }.to_sentence) %></p>
+      <label class="sr-check">
+        <%= form.check_box :reading_assistant, disabled: backend.nil?, "aria-describedby": "reading_assistant_help" %>
+        <%= Setting.human_attribute_name(:reading_assistant) %>
+      </label>
+      <p class="sr-help" id="reading_assistant_help"><%= backend ? t(".assistant.help") : t(".assistant.unavailable") %></p>
+      <% if LanguageModel.cloud? %>
+        <%# Only CSS: the confirmation appears once the switch is ticked. The server asks for it either way. %>
+        <div class="hidden gap-3 group-has-[#setting\_reading\_assistant:checked]/assistant:grid" id="reading_assistant_confirmation">
+          <div class="sr-banner sr-banner--warning" id="reading_assistant_cloud_banner">
+            <%= sr_icon "cloud" %>
+            <div class="sr-banner__body">
+              <p class="sr-banner__title"><%= t(".assistant.cloud_title") %></p>
+              <p><%= t(".assistant.cloud") %></p>
+            </div>
+          </div>
+          <label class="sr-check">
+            <%= form.check_box :reading_assistant_cloud, "aria-describedby": "reading_assistant_cloud_banner" %>
+            <%= Setting.human_attribute_name(:reading_assistant_cloud) %>
+          </label>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
 
   <section class="grid gap-3" aria-labelledby="write_corrections_heading">
     <h2 class="sr-h3" id="write_corrections_heading"><%= t(".write.heading") %></h2>

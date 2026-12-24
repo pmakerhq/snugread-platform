@@ -1,0 +1,16 @@
+<% tools.select(&:toolbar?).each do |tool| %>
+  <%= render Sr::IconButtonComponent.new(icon: tool.icon, label: tool.label, class: "max-lg:hidden", data: tool.data, aria: tool.aria) %>
+<% end %>
+<div data-controller="dialog">
+  <%= render Sr::IconButtonComponent.new(icon: "squares-2x2", label: t("reader.tools.open"), aria: { haspopup: "dialog" }, data: { action: "reader-tools#open", reader_tools_panel_param: "reader_tools" }) %>
+
+  <dialog id="reader_tools" class="sr-sheet" aria-labelledby="reader-tools-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="reader-tools-title"><%= t("reader.tools.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.tools.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <ul class="m-0 min-h-0 flex-1 list-none overflow-y-auto p-3">
+      <% tools.each do |tool| %><li><%= tool %></li><% end %>
+    </ul>
+  </dialog>
+</div>

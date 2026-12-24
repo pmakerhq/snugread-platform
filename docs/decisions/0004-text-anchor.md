@@ -101,6 +101,7 @@ To create a highlight (`POST /api/v1/highlights`):
   document, as DOM `Range.toString()` gives it, not trimmed or cleaned: Readium then finds it exactly. The text that Readium copies
   (`currentSelection()`) works in the web reader; Readium itself sometimes places it on another occurrence (table above).
 - `text` next to `locator` is what lists display: at most 5,000 characters, cut by the server. The locator is at most 32 KB.
+- `created_at` is optional: when the highlight was made, if it is sent later (0006).
 - Do not send `cfi`.
 
 To display a highlight, whoever made it: give its locator to the decorations of the section whose `href` it has. When
@@ -115,7 +116,8 @@ its text and do not draw it.
 
 They already have their text and 30 characters of context, so they work unchanged. New ones carry 200 characters, the whole text
 (up to 5,000 characters instead of 1,000) and `progression`. A migration completes the quotes that were cut at 1,000 characters
-and touches `updated_at`, so that clients fetch them again.
+and touches `updated_at`, so that clients fetch them again. A highlight made without network by a reader page older than this
+decision can arrive later (0006): the server completes its quote the same way.
 
 ## Limits
 

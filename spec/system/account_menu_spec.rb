@@ -27,7 +27,7 @@ RSpec.describe "Account menu", :library_roots, type: :system do
       expect(page).to have_css("#account_menu", text: "Administration")
       expect(focused_item).to have_text("Upload books")
       focused_item.send_keys(:down)
-      expect(focused_item).to have_text("Statistics")
+      expect(focused_item).to have_text("Highlights")
       focused_item.send_keys(:end)
       expect(focused_item).to have_text("Sign out")
     end

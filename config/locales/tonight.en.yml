@@ -1,0 +1,49 @@
+---
+en:
+  tonight:
+    about:
+      one: about %{count} min
+      other: about %{count} min
+    an_hour: 1 hr or more
+    empty_text: Once the library has books, one of them is waiting for you here.
+    empty_title: No book to suggest yet
+    estimated: average pace
+    fits:
+      book: The whole book
+      chapter: To the end of your chapter
+      chapters:
+        one: "%{count} chapter"
+        other: "%{count} chapters, yours included"
+      comic: The whole comic
+      pages:
+        one: About %{count} page
+        other: About %{count} pages
+      rest: To the end of the book
+    how_long: How long do you have?
+    measured: at your pace
+    nothing_else: That's all for today. The books you set aside come back tomorrow.
+    nothing_fits:
+      one: Nothing here fits in %{count} minute.
+      other: Nothing here fits in %{count} minutes.
+    reasons:
+      last_stretch:
+        one: About %{count} minute left at your pace.
+        other: About %{count} minutes left at your pace.
+      last_stretch_estimated:
+        one: About %{count} minute left at an average pace.
+        other: About %{count} minutes left at an average pace.
+      marked_reading: It's marked “Reading”.
+      newest: Added %{ago} ago. You haven't opened it yet.
+      next_in_series: Next in %{series}. You finished %{title} %{ago} ago.
+      next_in_series_marked: Next in %{series}, after %{title}, which you've read.
+      opened: You opened it %{ago} ago.
+      read_again: You finished it %{ago} ago. Read it again?
+      read_again_marked: You've read it before. Read it again?
+      reading: You're %{percent}% in. You last read it %{ago} ago.
+      reading_list: The first book you haven't finished in your list “%{list}”.
+      started: You're %{percent}% in.
+      to_read: You marked it “To read”.
+    show_fits: Show what fits
+    something_else: Something else
+    start_over: Bring them back
+    title: Tonight

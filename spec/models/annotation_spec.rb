@@ -99,6 +99,17 @@ RSpec.describe Annotation do
     end
   end
 
+  it "gets its whole quote from the text when a reader page older than 0004, kept on a device, cut it", :aggregate_failures do
+    locator = annotation.locator.deep_merge("text" => { "highlight" => "é" * 1_000 })
+    late = create(:annotation, text: "é" * 3_000, locator:)
+    expect(late.locator).to eq(locator.deep_merge("text" => { "highlight" => "é" * 3_000 }))
+
+    native = locator.merge("locations" => { "progression" => 0.4 })
+    expect(create(:annotation, text: "é" * 3_000, locator: native).locator).to eq(native)
+    without_text = locator.except("text")
+    expect(create(:annotation, text: "the sea", locator: without_text).locator).to eq(without_text)
+  end
+
   it "is destroyed with its user and its book" do
     created = create(:annotation)
     expect { created.book.destroy }.to change(described_class, :count).by(-1)

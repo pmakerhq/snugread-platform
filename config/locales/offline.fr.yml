@@ -1,0 +1,79 @@
+---
+fr:
+  offline:
+    errors:
+      evicted: Le navigateur l’a retiré pour libérer de l’espace
+      gone: N’est plus dans la bibliothèque
+      server: Le téléchargement a échoué
+      space: Espace insuffisant
+    keep:
+      action: Garder sur cet appareil
+      cancel: Annuler
+      cancel_download: Annuler le téléchargement
+      downloading: En cours de copie sur cet appareil
+      kept: Sur cet appareil
+      remove: Retirer de cet appareil
+      retry: Réessayer
+      waiting: En attente du réseau
+    page:
+      browse: Parcourir la bibliothèque
+      continue: Reprendre à %{percent}
+      empty:
+        text: Ouvrez un livre et choisissez « Garder sur cet appareil ». Il s’ouvrira ensuite dans le train, en avion ou sans réseau.
+        title: Aucun livre sur cet appareil
+      gone: N’est plus dans la bibliothèque, toujours lisible ici
+      intro: Ces livres s’ouvrent sans réseau, et votre lecture est envoyée plus tard.
+      nav: Sur cet appareil
+      next:
+        help: À 80 % d’un tome, le suivant est gardé aussi. Pas en données mobiles, quand le navigateur le signale.
+        label: Garder le tome suivant d’une série
+        'off': Désactivé
+        'on': Activé
+      offline:
+        retry: Réessayer
+        text: Votre position, vos surlignages et vos signets sont enregistrés ici et envoyés au retour du réseau.
+        title: Vous êtes hors ligne
+      outdated: Une version plus récente attend une connexion non limitée
+      part_of: "%{done} sur %{total}"
+      persist:
+        action: Demander à les garder
+        text: Ce navigateur peut retirer les livres gardés quand l’espace manque, ou après des semaines sans visite. Installer SnugRead sur l’écran d’accueil réduit ce risque.
+      read: Lire
+      read_percent: "%{percent} lu"
+      refused_action: Abandonner
+      refused_many: Le serveur a refusé %{count} modifications faites ici. Leurs livres ont peut-être été supprimés.
+      refused_one: Le serveur a refusé 1 modification faite ici. Son livre a peut-être été supprimé.
+      remove: Retirer %{title} de cet appareil
+      space:
+        left: "%{size} libres"
+        meter: Espace utilisé sur cet appareil
+        used: Vos livres occupent %{size}
+      title: Sur cet appareil
+      unsent_many: "%{count} modifications attendent le réseau"
+      unsent_one: 1 modification attend le réseau
+      unsupported:
+        text: Les navigateurs ne gardent des livres que par une connexion sécurisée. Demandez à la personne qui gère ce serveur de le servir en HTTPS.
+        title: Impossible de garder des livres ici
+    place:
+      page: la page %{number}
+      percent: "%{number} %"
+    reader:
+      delete_bookmark: Supprimer ce signet
+      go_to: Aller à %{place}
+      mine: Cet appareil était à un autre endroit
+      other: Vous avez aussi lu ce livre sur %{device}
+      signed_out:
+        action: Se connecter
+        text: Ce que vous avez lu et annoté est enregistré sur cet appareil.
+        title: Connectez-vous pour synchroniser votre lecture
+      somewhere: Vous avez aussi lu ce livre sur un autre appareil
+      waiting: En attente d’envoi
+    sign_out:
+      cancel: Rester connecté
+      confirm: Se déconnecter et les perdre
+      offline:
+        text: La déconnexion a besoin du réseau. Réessayez une fois en ligne.
+        title: Vous êtes hors ligne
+      unsent_many: "%{count} modifications faites sur cet appareil ne sont pas encore arrivées au serveur. Vous déconnecter les supprime, avec les livres gardés ici."
+      unsent_one: 1 modification faite sur cet appareil n’est pas encore arrivée au serveur. Vous déconnecter la supprime, avec les livres gardés ici.
+      unsent_title: Une partie de votre lecture n’est pas enregistrée

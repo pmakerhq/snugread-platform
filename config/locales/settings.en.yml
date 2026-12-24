@@ -4,6 +4,8 @@ en:
     attributes:
       setting:
         ai_identification: Identify books with AI
+        reading_assistant: Use the reading assistant
+        reading_assistant_cloud: Send the text of books to Anthropic
         write_corrections: Write corrected metadata into files
     errors:
       models:
@@ -11,6 +13,11 @@ en:
           attributes:
             ai_identification:
               no_key: needs ANTHROPIC_API_KEY or OLLAMA_URL in the server environment
+            reading_assistant:
+              no_key: needs ANTHROPIC_API_KEY or OLLAMA_URL in the server environment
+              unused: 'cannot be turned on: no feature uses it yet'
+            reading_assistant_cloud:
+              unconfirmed: must be ticked to use the reading assistant with Claude
   admin:
     settings:
       nav: Settings
@@ -26,6 +33,16 @@ en:
           privacy_local: Runs on your own server; nothing leaves it.
           unavailable: Set ANTHROPIC_API_KEY (Claude) or OLLAMA_URL (a local Ollama server) in the server environment, then restart SnugRead.
           unavailable_title: No AI backend configured
+        assistant:
+          cloud: Each time the assistant is used, the text of that book up to the reader’s position is sent to Anthropic. Without this confirmation, the assistant stays off.
+          cloud_title: Book text leaves your server
+          description: 'A language model helps with the book you are reading, using only the text up to your position. Used for: %{uses}.'
+          heading: Reading assistant
+          help: Off by default, for everyone on this server. It uses the AI backend named above.
+          unavailable: Set up an AI backend first, as explained above.
+          uses:
+            characters: who the characters are
+            recap: the story so far
         public_url:
           deprecated: Set from SNUGREAD_HOST, which is deprecated and only used for links. Set SNUGREAD_URL instead to also restrict hosts and enforce HTTPS.
           heading: Public address

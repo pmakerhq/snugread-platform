@@ -33,6 +33,40 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
     JS
   end
 
+  def swipe(distance)
+    page.execute_script(<<~JS, distance)
+      const stage = document.querySelector(".sr-comic__stage")
+      const touch = x => ({ bubbles: true, changedTouches: [ new Touch({ identifier: 1, target: stage, clientX: x, clientY: 300 }) ] })
+      stage.dispatchEvent(new TouchEvent("touchstart", touch(500)))
+      stage.dispatchEvent(new TouchEvent("touchend", touch(500 + arguments[0])))
+    JS
+  end
+
+  # Opens the panel, picks a value and goes back to the page.
+  def choose_layout(label)
+    in_layout_panel { find("label", text: label, exact_text: true).click }
+  end
+
+  def toggle_shift
+    in_layout_panel { find("[role='switch']").click }
+  end
+
+  def in_layout_panel(&)
+    click_button "Page layout"
+    within("dialog[open]", &)
+    find("dialog[open]").send_keys(:escape)
+    expect(page).to have_no_css("dialog[open]")
+  end
+
+  def next_spreads(*labels)
+    labels.each do |label|
+      find(".sr-comic__stage").send_keys(:right)
+      expect(page).to have_css(".sr-comic__counter", text: /\A#{label} \//)
+    end
+  end
+
+  def left_of(selector) = page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().left")
+
   def entries(count) = (1..count).to_h { [ format("page%02d.png", _1), comic_page(_1) ] }
 
   before do
@@ -69,32 +103,150 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
     end
   end
 
-  it "scrolls continuously, remembers the mode and reports each page" do # rubocop:disable RSpec/ExampleLength
-    book = comic("cbz", entries: entries(5))
+  it "scrolls without gaps, keeps few images loaded and reports each page" do # rubocop:disable RSpec/ExampleLength
+    pages = (1..40).to_h { [ format("page%02d.png", _1), comic_page(_1, width: 60, height: 90) ] }
+    book = comic("cbz", entries: pages)
     open_reader(book)
     page.execute_script("window.__locators = []; document.addEventListener('reader:relocate', e => window.__locators.push(e.detail.locator))")
 
-    click_button "Continuous scroll"
-    expect(page).to have_css("button[aria-label='Continuous scroll'][aria-pressed='true']")
-    expect(page).to have_css(".sr-comic[data-mode='continuous'][data-fit='width']")
+    choose_layout "Scroll"
+    expect(page).to have_css(".sr-comic[data-mode='scroll']")
+    expect(page.evaluate_script(<<~JS)).to eq([ 0, true ])
+      (() => {
+        const pages = [ ...document.querySelectorAll(".sr-comic__page") ]
+        const gaps = pages.slice(1).filter((figure, i) => Math.abs(figure.getBoundingClientRect().top - pages[i].getBoundingClientRect().bottom) > 0.01)
+        return [ gaps.length, document.querySelectorAll(".sr-comic__img[src]").length < 10 ]
+      })()
+    JS
+
     find(".sr-comic__stage").send_keys(:end)
-    expect(page).to have_css(".sr-comic__counter", text: "5 / 5")
-    expect(page).to have_css(".sr-comic__page[data-number='5'][data-state='loaded']")
-
+    expect(page).to have_css(".sr-comic__counter", text: "40 / 40")
+    expect(page).to have_css(".sr-comic__page[data-number='40'][data-state='loaded']")
     locator = page.evaluate_script("window.__locators.at(-1)")
-    expect(locator["locations"]).to include("position" => 5, "totalProgression" => 1)
-    expect(locator["href"]).to eq("page05.png")
-
-    visit book_reader_path(book)
-    expect(page).to have_css(".sr-comic[data-mode='continuous']")
+    expect(locator["locations"]).to include("position" => 40, "totalProgression" => 1)
+    expect(locator["href"]).to eq("page40.png")
   end
 
-  it "toggles the fit" do
+  it "keeps the place inside a long page across layouts, sizes and visits" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    book = comic("cbz", entries: (1..6).to_h { [ "page#{_1}.png", comic_page(_1, width: 40, height: 160) ] })
+    ComicSetting.save_for!(user:, book:, layout: "scroll")
+    open_reader(book)
+    top = -> { page.evaluate_script("Math.round(document.querySelector('.sr-comic__stage').scrollTop)") }
+    page.execute_script("document.querySelector('.sr-comic__stage').scrollTop = 8000")
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 6")
+    page.document.synchronize(10) do
+      locations = user.reading_progresses.find_by(book:)&.locator&.fetch("locations")
+      raise Capybara::ExpectationNotMet, "progress not saved: #{locations}" unless locations&.fetch("position") == 3 && locations["progression"].positive?
+    end
+
+    choose_layout "One page"
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 6")
+    choose_layout "Scroll"
+    expect(top.call).to be_within(2).of(8000)
+
+    page.current_window.resize_to(600, 900)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 6")
+    page.current_window.resize_to(1440, 900)
+    page.document.synchronize(5) { raise Capybara::ExpectationNotMet, top.call.to_s unless top.call.between?(7998, 8002) }
+
+    open_reader(book)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 6")
+    expect(top.call).to be_within(2).of(8000)
+  end
+
+  it "changes the fit" do
     open_reader(comic("cbz"))
-    click_button "Fit width"
+    choose_layout "Full width"
     expect(page).to have_css(".sr-comic[data-fit='width']")
-    click_button "Fit width"
+    choose_layout "Whole page"
     expect(page).to have_css(".sr-comic[data-fit='height']")
+  end
+
+  it "reads from right to left when the file says so: keys, taps, slider and buttons" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    open_reader(comic("cbz", entries: entries(5), info: comic_info("<Manga>YesAndRightToLeft</Manga>")))
+
+    find(".sr-comic__stage").send_keys(:left)
+    expect(page).to have_css(".sr-comic__counter", text: "2 / 5")
+    find(".sr-comic__stage").send_keys(:right)
+    expect(page).to have_css(".sr-comic__counter", text: "1 / 5")
+    find(".sr-comic__stage").send_keys(:space)
+    expect(page).to have_css(".sr-comic__counter", text: "2 / 5")
+    tap_stage(0.1)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
+    tap_stage(0.9)
+    expect(page).to have_css(".sr-comic__counter", text: "2 / 5")
+    swipe(200)
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
+    swipe(-200)
+    expect(page).to have_css(".sr-comic__counter", text: "2 / 5")
+    click_button "Next page"
+    expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
+    find("#comic-page").send_keys(:left)
+    expect(page).to have_css(".sr-comic__counter", text: "4 / 5")
+    expect(left_of("button[aria-label='Next page']")).to be < left_of("button[aria-label='Previous page']")
+  end
+
+  it "pairs the pages, with the cover alone, wide pages whole and a shift for a bad cut" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    wide = { "page05.png" => comic_page(5, width: 60) }
+    book = comic("cbz", entries: entries(9).merge(wide))
+    open_reader(book)
+    choose_layout "Two pages"
+    expect(page).to have_css(".sr-comic__counter", text: "1 / 9")
+
+    next_spreads("2–3", "4", "5", "6–7", "8–9")
+    expect(page).to have_css("[aria-live='polite']", text: "Pages 8 and 9 of 9", visible: :all)
+    expect(page).to have_button("Next page", disabled: true)
+    expect(left_of("[data-number='8']")).to be < left_of("[data-number='9']")
+    page.document.synchronize(10) { raise Capybara::ExpectationNotMet, "not finished" unless user.reading_progresses.find_by(book:)&.percentage == 1 }
+
+    find(".sr-comic__stage").send_keys(:home, :right)
+    expect(page).to have_css(".sr-comic__counter", text: "2–3 / 9")
+    toggle_shift
+    expect(page).to have_css(".sr-comic__counter", text: "2 / 9")
+    next_spreads("3–4", "5", "6–7")
+    expect(ComicSetting.find_by(book:).standalone_pages).to eq([ 2 ])
+
+    open_reader(book)
+    expect(page).to have_css(".sr-comic[data-mode='double']")
+    find(".sr-comic__stage").send_keys(:home, :right)
+    toggle_shift
+    expect(page).to have_css(".sr-comic__counter", text: "2–3 / 9")
+  end
+
+  it "puts the first page of a pair on the right in a manga, and shows one page on an upright screen" do # rubocop:disable RSpec/ExampleLength
+    open_reader(comic("cbz", entries: entries(5)))
+    choose_layout "Two pages"
+    choose_layout "Right to left"
+    find(".sr-comic__stage").send_keys(:left)
+    expect(page).to have_css(".sr-comic__counter", text: "2–3 / 5")
+    expect(left_of("[data-number='2']")).to be > left_of("[data-number='3']")
+    expect(all(".sr-comic__img").pluck(:alt)).to eq([ "Page 2 of 5", "Page 3 of 5" ])
+
+    page.current_window.resize_to(390, 844)
+    expect(page).to have_css(".sr-comic__counter", text: "2 / 5")
+    click_button "Page layout"
+    expect(page).to have_text("Two pages show when the screen is wider than it is tall")
+  end
+
+  it "shows a bookmark set on either page of a pair" do
+    book = comic("cbz", entries: entries(5))
+    ComicSetting.save_for!(user:, book:, layout: "double")
+    user.bookmarks.create!(book:, locator: { href: "page03.png", locations: { position: 3 } })
+    open_reader(book)
+    find(".sr-comic__stage").send_keys(:right)
+    expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='true']")
+  end
+
+  it "remembers the choices for the series" do
+    book = comic("cbz", entries: entries(3))
+    book.update!(series: Series.create!(name: "Saga"))
+    open_reader(book)
+    choose_layout "Right to left"
+    page.document.synchronize(5) { raise Capybara::ExpectationNotMet, "not saved" unless ComicSetting.find_by(series: book.series)&.direction == "rtl" }
+
+    open_reader(book)
+    find(".sr-comic__stage").send_keys(:left)
+    expect(page).to have_css(".sr-comic__counter", text: "2 / 3")
   end
 
   it "jumps with the slider" do
@@ -170,7 +322,7 @@ RSpec.describe "Comic reader", :library_roots, type: :system do
     expect(page).to have_css(".sr-comic__counter", text: "1 / 5")
     expect(page).to have_css("button[aria-label='Bookmark this page'][aria-pressed='false']")
 
-    click_button "Bookmarks"
+    open_tool "Bookmarks"
     within("dialog[open]") { find("a[href*='reader?bookmark']", text: "Page 3").click }
     expect(page).to have_css(".sr-comic__counter", text: "3 / 5")
 

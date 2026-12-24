@@ -83,6 +83,7 @@
         <%= render(Sr::ButtonComponent.new(variant: :secondary, href: edit_book_path(@book), icon: "pencil-square")) { t("book_form.edit") } %>
       <% end %>
       <%= render(Sr::ButtonComponent.new(variant: :secondary, href: download_book_path(@book), icon: "arrow-down-tray", data: { turbo: false })) { t("browse.download") } %>
+      <%= render Sr::KeepOfflineComponent.new(book: @book) %>
       <% if Current.user.admin? %>
         <div aria-live="polite"><%= render "books/enrichment", book: @book %></div>
         <%= render "books/trash_action", book: @book %>

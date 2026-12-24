@@ -53,6 +53,43 @@ RSpec.describe "Annotations" do
       end
     end
 
+    describe "highlights made offline" do
+      let(:uuid) { SecureRandom.uuid }
+
+      it "keeps their time and is created once when sent twice" do
+        book.update!(created_at: 1.month.ago)
+        2.times { post_annotation({ uuid:, text: "the sea", color: "blue", locator:, created_at: 2.days.ago.iso8601 }) }
+
+        expect(response.parsed_body).to include("uuid" => uuid, "color" => "blue")
+        expect(user.annotations.sole.created_at).to be_within(1.second).of(2.days.ago)
+      end
+
+      it "refuses a wrong time" do
+        post_annotation({ uuid:, text: "the sea", color: "blue", locator:, created_at: "yesterday" })
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "are changed and deleted by their uuid, never someone else's" do
+        mine = create(:annotation, user:, book:, uuid:)
+        other = create(:annotation, book:, uuid: SecureRandom.uuid)
+        patch "/books/#{book.id}/annotations/#{uuid}", params: { color: "pink" }.to_json, headers: headers
+        expect(mine.reload.color).to eq("pink")
+
+        [ uuid, other.uuid ].each { |id| delete "/books/#{book.id}/annotations/#{id}", headers: headers }
+        expect(response).to have_http_status(:not_found)
+        expect(Annotation.all).to eq([ other ])
+      end
+
+      it "keeps both notes when another device changed the note since" do
+        annotation = create(:annotation, user:, book:, note: "from the tablet")
+        2.times { patch book_annotation_path(book, annotation), params: { note: "from the train", previous_note: nil }.to_json, headers: headers }
+        expect(annotation.reload.note).to eq("from the tablet\n\nfrom the train")
+
+        patch book_annotation_path(book, annotation), params: { note: "both", previous_note: annotation.note }.to_json, headers: headers
+        expect(annotation.reload.note).to eq("both")
+      end
+    end
+
     describe "GET index.md" do
       it "exports my annotations as an escaped Markdown download" do
         author = Author.for_name("Jane Austen")

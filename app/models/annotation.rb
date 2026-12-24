@@ -39,6 +39,7 @@ class Annotation < ApplicationRecord
 
   belongs_to :user
   belongs_to :book
+  has_one :highlight_return # deleted by the database
 
   enum :color, { yellow: "yellow", green: "green", blue: "blue", pink: "pink" }, validate: true
 
@@ -46,11 +47,15 @@ class Annotation < ApplicationRecord
 
   # An excerpt longer than the limit is cut: the locator still covers the whole range.
   before_validation { self.text = text.to_s.strip.first(MAX_TEXT_LENGTH) if text }
+  before_validation :complete_quote, on: :create
 
   validates :text, presence: true
   validates :note, length: { maximum: MAX_NOTE_LENGTH }
   validate :locator_shape
   validate :reflowable_book
+
+  after_save -> { AnnotationSearchEntry.replace(self) }, if: -> { saved_change_to_text? || saved_change_to_note? }
+  after_destroy -> { AnnotationSearchEntry.delete_for(id) }
 
   # Reading order: position in the whole book, then creation.
   scope :in_reading_order, -> { order(Arel.sql("COALESCE(json_extract(annotations.locator, '$.locations.totalProgression'), 0)"), :id) }
@@ -58,8 +63,27 @@ class Annotation < ApplicationRecord
   def chapter = locator.is_a?(Hash) ? locator["title"].presence : nil
   def cfi = locations["cfi"]
 
+  # The note about to be saved replaces `seen`, the note its author was looking at. If the stored one changed since, it is
+  # someone's text too (the same user, on another device): it stays above the new one. Sent twice, it changes nothing.
+  def keep_both_notes(seen)
+    stored = note_in_database
+    return if note.nil? || stored.nil? || stored == seen.presence || note.include?(stored)
+
+    self.note = stored.include?(note) ? stored : "#{stored}\n\n#{note}"
+  end
+
   private
     def locations = locator.is_a?(Hash) && locator["locations"].is_a?(Hash) ? locator["locations"] : {}
+
+    # A reader page kept on a device can be older than 0004, whose web reader sends the whole quote: it cuts the quote at
+    # 1,000 characters. Complete it, as the CompleteHighlightQuotes migration did.
+    def complete_quote
+      words = locator["text"] if locator.is_a?(Hash)
+      return unless cfi.present? && words.is_a?(Hash) && words["highlight"].is_a?(String)
+
+      quote = words["highlight"].lstrip
+      self.locator = locator.merge("text" => words.merge("highlight" => text)) if quote.present? && quote.length < text.to_s.length && text.start_with?(quote)
+    end
 
     # A CFI range, or without any CFI the place inside a resource.
     def located?
