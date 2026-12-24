@@ -1,5 +1,6 @@
 class LibrariesController < ApplicationController
   include ReadStatusFilter
+  include ReaderTimeZone
 
   # i18n-tasks-use t("review_filter.needs_review")
   # i18n-tasks-use t("review_filter.verified")
@@ -16,7 +17,10 @@ class LibrariesController < ApplicationController
     @sort = Book::SORTS.key?(params[:sort]) ? params[:sort] : "title"
     @pagy, @books = pagy(:offset, filter_by_review(filter_by_read_status(@library.books.listable.with_card_data)).sorted_by(@sort), limit: 48)
     # The only library is the home page (HomeController).
-    @tonight = Tonight.new(Current.user) if !turbo_frame_request? && Library.one?
+    if !turbo_frame_request? && Library.one?
+      @tonight = Tonight.new(Current.user)
+      @highlight_returns = HighlightReturn.today(Current.user)
+    end
   end
 
   private

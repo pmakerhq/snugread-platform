@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_200001) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -327,6 +327,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_190000) do
     t.index ["created_at"], name: "index_file_backups_on_created_at"
   end
 
+  create_table "highlight_returns", force: :cascade do |t|
+    t.integer "annotation_id", null: false
+    t.date "shown_on", null: false
+    t.date "due_on"
+    t.integer "interval_days", default: 0, null: false
+    t.datetime "dismissed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["annotation_id"], name: "index_highlight_returns_on_annotation_id", unique: true
+    t.index ["shown_on"], name: "index_highlight_returns_on_shown_on"
+  end
+
   create_table "koreader_credentials", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "key_digest", limit: 64, null: false
@@ -515,6 +527,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_190000) do
     t.datetime "magic_link_consumed_at"
     t.datetime "onboarded_at"
     t.json "reader_settings", default: {}, null: false
+    t.date "highlights_returned_on"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end
 
@@ -550,6 +563,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_190000) do
   add_foreign_key "epub_repairs", "file_backups"
   add_foreign_key "epub_repairs", "users"
   add_foreign_key "file_backups", "books", on_delete: :nullify
+  add_foreign_key "highlight_returns", "annotations", on_delete: :cascade
   add_foreign_key "koreader_credentials", "users", on_delete: :cascade
   add_foreign_key "koreader_positions", "users", on_delete: :cascade
   add_foreign_key "read_statuses", "books", on_delete: :cascade
@@ -569,5 +583,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_190000) do
 
   # Virtual tables defined in this database.
   # Note that virtual tables may not work with other database engines. Be careful if changing database.
+  create_virtual_table "annotation_search_entries", "fts5", ["text", "note", "tokenize='unicode61 remove_diacritics 2'"]
   create_virtual_table "book_search_entries", "fts5", ["title", "authors", "series", "description", "subjects", "body", "book_id UNINDEXED", "tokenize='unicode61 remove_diacritics 2'"]
 end

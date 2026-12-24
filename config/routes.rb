@@ -74,7 +74,19 @@ Rails.application.routes.draw do
       resources :progresses, only: :index
       resources :read_statuses, only: :index
       resources :bookmarks, only: %i[ index create update destroy ]
-      resources :highlights, only: %i[ index create update destroy ]
+      resources :highlights, only: %i[ index create update destroy ] do
+        collection do
+          get :search
+          get :export
+        end
+      end
+      resources :returning_highlights, only: :index do
+        member do
+          patch :keep
+          patch :dismiss
+          patch :restore
+        end
+      end
       resources :collections, only: %i[ index create update destroy ] do
         resources :books, only: %i[ update destroy ], param: :book_id, controller: "collection_books"
       end
@@ -196,6 +208,13 @@ Rails.application.routes.draw do
   get "my_books", to: "my_books#index"
   resource :tonight, only: :show, controller: "tonight" do
     resource :refusals, only: %i[ create destroy ], controller: "tonight_refusals"
+  end
+  resources :highlights, only: :index do
+    member do
+      patch :keep
+      patch :dismiss
+      patch :restore
+    end
   end
   resource :stats, only: :show do
     resources :years, only: %i[ index show ], param: :year, constraints: { year: /\d{4}/ }, module: :stats

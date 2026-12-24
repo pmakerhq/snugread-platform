@@ -765,6 +765,22 @@ RSpec.configure do |config|
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Highlight' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
           },
+          HighlightPage: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Highlight' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          ReturningHighlights: {
+            type: :object, required: %w[ data ],
+            properties: { data: { type: :array, maxItems: HighlightReturn::PER_DAY, items: { '$ref' => '#/components/schemas/Highlight' } } }
+          },
+          HighlightReturn: {
+            type: :object, required: %w[ highlight_id due_on dismissed ], description: 'What happens next to a highlight that came back.',
+            properties: {
+              highlight_id: { type: :integer, format: :int64 },
+              due_on: { type: :string, format: :date, nullable: true, description: 'The day from which it can come back; null without an answer' },
+              dismissed: { type: :boolean, description: 'It does not come back any more' }
+            }
+          },
           ReadStatusValue: { type: :string, enum: ReadStatus.statuses.keys },
           ReadStatus: {
             type: :object, required: %w[ book_id updated_at ],

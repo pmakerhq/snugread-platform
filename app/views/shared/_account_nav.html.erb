@@ -4,6 +4,7 @@
 <% if upload_library %>
   <%= link_to new_library_upload_path(upload_library), class: link_class, role: item_role do %><%= sr_icon "arrow-up-tray" %><%= t("uploads.nav") %><% end %>
 <% end %>
+<%= link_to highlights_path, class: link_class, role: item_role do %><%= sr_icon "pencil-square" %><%= t("highlights.nav") %><% end %>
 <%= link_to stats_path, class: link_class, role: item_role do %><%= sr_icon "chart-bar" %><%= t("stats.nav") %><% end %>
 <%= link_to account_api_tokens_path, class: link_class, role: item_role do %><%= sr_icon "key" %><%= t("shared.api_tokens") %><% end %>
 <%= link_to edit_account_path, class: link_class, role: item_role do %><%= sr_icon "user-circle" %><%= t("shared.account") %><% end %>

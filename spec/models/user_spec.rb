@@ -7,6 +7,7 @@ require "rails_helper"
 #  id                     :integer          not null, primary key
 #  disabled_at            :datetime
 #  email_address          :string           not null
+#  highlights_returned_on :date
 #  locale                 :string
 #  magic_link_consumed_at :datetime
 #  onboarded_at           :datetime
