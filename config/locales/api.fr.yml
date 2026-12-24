@@ -38,6 +38,7 @@ fr:
       invalid_updated_since: updated_since doit être une date ISO 8601 qui n’est pas dans le futur
       invalid_value: n’est pas valide
       invalid_values: 'Valeur invalide : %{names}'
+      invalid_word: word doit avoir entre 1 et %{max} caractères
       mail_unavailable: Ce serveur n’envoie pas d’e-mails
       malformed_json: Corps JSON mal formé
       missing_parameter: 'paramètre absent, vide ou invalide : %{name}'

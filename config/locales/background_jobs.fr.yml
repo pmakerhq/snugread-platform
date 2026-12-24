@@ -66,6 +66,7 @@ fr:
       comic_cache_cleanup_job: Nettoyage du cache des pages de BD
       comic_page_hash_job: Comparaison des pages de BD
       database_backup_job: Sauvegarde de la base de données
+      dictionary_index_job: Indexation des dictionnaires
       duplicate_detection_job: Recherche de doublons
       epub_repair_job: Réparation d’un EPUB
       library_deletion_job: Suppression d’une bibliothèque

@@ -5,10 +5,11 @@ module Api
         before_action { @setting = Setting.instance }
 
         def show
+          Dictionaries.prepare
         end
 
         def update
-          @setting.update!(params.permit(:ai_identification, :write_corrections, :reading_assistant, :reading_assistant_cloud).compact)
+          @setting.update!(params.permit(:ai_identification, :write_corrections, :reading_assistant, :reading_assistant_cloud, :wiktionary_lookup).compact)
           render :show
         end
       end

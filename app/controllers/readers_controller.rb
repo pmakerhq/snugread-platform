@@ -22,6 +22,7 @@ class ReadersController < ApplicationController
   before_action :set_book
 
   def show
+    Dictionaries.prepare
     @progress = Current.user.reading_progresses.find_by(book: @book)
     @bookmarks = Current.user.bookmarks.where(book: @book).in_reading_order.to_a
     # A bookmark deep link opens there instead of at the saved position (404 for another user's bookmark).

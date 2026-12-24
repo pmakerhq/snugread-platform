@@ -526,6 +526,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
     t.string "server_identifier", limit: 36, null: false
     t.boolean "reading_assistant", default: false, null: false
     t.boolean "reading_assistant_cloud", default: false, null: false
+    t.boolean "wiktionary_lookup", default: false, null: false
   end
 
   create_table "tags", force: :cascade do |t|
