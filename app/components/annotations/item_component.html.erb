@@ -17,4 +17,13 @@
   <% if panel? %>
     <%= render Sr::IconButtonComponent.new(icon: "trash", label: t("annotations.delete"), data: { action: "reader-annotations#remove", annotation_id: annotation.id }) %>
   <% end %>
+  <% if sharing? %>
+    <%# A list kept on the device opens without network: sharing is left out of it. %>
+    <div class="sr-annot__share basis-full px-3 pb-3 in-data-offline:hidden" data-controller="reader-note-share" data-action="turbo:fetch-request-error->reader-note-share#failed">
+      <%= helpers.turbo_frame_tag "note_share_#{annotation.id}", class: "block" do %>
+        <%= render "annotation_shares/share", annotation: annotation %>
+      <% end %>
+      <p class="sr-help m-0" role="status" hidden data-reader-note-share-target="offline"><%= t("reading_together.share.offline") %></p>
+    </div>
+  <% end %>
 </li>

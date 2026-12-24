@@ -2,8 +2,8 @@
 # library, why it waits and why it failed. Reads the queue tables only; labels live in background_jobs.*.
 class BackgroundJob
   LISTED = 20
-  # They refresh open pages about once a second while books change: noise, not work.
-  HIDDEN = %w[ LiveUpdatesJob Turbo::Streams::ActionBroadcastJob Turbo::Streams::BroadcastJob Turbo::Streams::BroadcastStreamJob ].freeze
+  # They refresh open pages about once a second while books change: noise, not work. A shared note concerns its readers only.
+  HIDDEN = %w[ LiveUpdatesJob SharedNoteJob Turbo::Streams::ActionBroadcastJob Turbo::Streams::BroadcastJob Turbo::Streams::BroadcastStreamJob ].freeze
   # Jobs whose first argument is a book id rather than a Book record.
   BOOK_ID_JOBS = %w[ ComicPageHashJob DuplicateDetectionJob MetadataEnrichmentJob SearchIndexJob ].freeze
   # Records a job can be about, by the class name stored in its GlobalID argument.

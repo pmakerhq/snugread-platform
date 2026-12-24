@@ -34,7 +34,7 @@ module Api
       end
 
       def update
-        @highlight.update!(params.permit(:color, :note).compact)
+        @highlight.update!(params.permit(:color, :note, :shared).compact)
         render :show
       end
 

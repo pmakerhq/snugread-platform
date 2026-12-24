@@ -27,12 +27,18 @@ class ReadersController < ApplicationController
     @opened_bookmark = Current.user.bookmarks.where(book: @book).find(params[:bookmark]) if params[:bookmark].present?
     # So does a highlight link.
     opened_highlight = Current.user.annotations.where(book: @book).find(params[:highlight]) if params[:highlight].present?
-    @resume_locator = @opened_bookmark&.locator || opened_highlight&.locator || @progress&.locator || {}
+    # And the link of a note another reader shared, if the user may have it (SharedNotes). Otherwise it says nothing: a
+    # note that waits further on, a withdrawn one and an unknown one all open at the saved position.
+    if params[:shared_note].present?
+      no_store
+      opened_note = SharedNotes.new(book: @book, user: Current.user).to_a.find { _1.id == params[:shared_note] }
+    end
+    @resume_locator = @opened_bookmark&.locator || opened_highlight&.locator || opened_note&.locator || @progress&.locator || {}
     @resume_percentage = @opened_bookmark ? @opened_bookmark.locator.dig("locations", "totalProgression").to_f : @progress&.percentage.to_f
     # "Story so far" and "Characters" need the text of the book. A link to a place is not someone coming back, and nobody
     # is there when a browser fetches the page to keep it (app/javascript/offline/copies.js).
     @recall = @book.sections.exists?
-    @offer_recap = @recall && params[:keep].blank? && @opened_bookmark.nil? && opened_highlight.nil? && @progress&.claim_recap_offer
+    @offer_recap = @recall && params[:keep].blank? && @opened_bookmark.nil? && opened_highlight.nil? && opened_note.nil? && @progress&.claim_recap_offer
     @finished = Books::ReadText.new(book: @book, user: Current.user).finished?
     if @book.comic?
       render :comic, layout: "reader"

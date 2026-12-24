@@ -11,6 +11,7 @@ module Annotations
       attr_reader :annotation
 
       def panel? = @panel
+      def sharing? = annotation.note.present? && ReadingTogether.available?
 
       def book = annotation.book
 

@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { sectionIndex } from "./section_index"
-import { locate, quote, sameText } from "./text_quote"
+import { quote, sameText, search } from "./text_quote"
 import { passageText } from "./passage_text"
 import { credentials, userId } from "../offline/page"
 import { book } from "../offline/reader"
@@ -114,15 +114,10 @@ export default class extends Controller {
     if (stored && await this.holds(stored, words.highlight)) return this.found(annotation, stored.index)
 
     const home = await sectionIndex(this.view.book, href) ?? stored?.index
-    const order = [ home, ...this.view.book.sections.keys() ].filter((index, at, all) => index != null && index >= 0 && all.indexOf(index) === at)
-    for (const index of order) {
-      const doc = await this.sectionDoc(index)
-      const range = doc?.body && locate(doc.body, words, { progression: locations.progression, contextOnly: index !== home })
-      if (range) {
-        annotation.value = this.cfiFor(index, range, locations.cfi)
-        return this.found(annotation, index)
-      }
-    }
+    const place = await search(this.view.book, home, words, locations.progression, index => this.sectionDoc(index))
+    if (!place) return
+    annotation.value = this.cfiFor(place.index, place.range, locations.cfi)
+    this.found(annotation, place.index)
   }
 
   async holds({ index, anchor }, highlight) {
@@ -336,6 +331,7 @@ export default class extends Controller {
     this.deleteButtonTarget.hidden = !this.current
     const label = this.current?.note ? this.editNoteValue : this.addNoteValue
     this.noteButtonTarget.lastChild.textContent = label
+    this.dispatch("current", { detail: { annotation: this.current } }) // for the actions about the note
   }
 
   // ---- Create, update, delete ----
@@ -414,12 +410,12 @@ export default class extends Controller {
 
   async update(annotation, changes) {
     const ref = this.reference(annotation)
-    const body = "note" in changes ? { ...changes, previous_note: annotation.note ?? null } : changes
+    const body = "note" in changes ? { ...changes, previous_note: annotation.note ?? null, previous_shared: Boolean(annotation.shared) } : changes
     const answer = await this.send({ method: "PATCH", ref, path: `${this.urlValue}/${ref}`, body })
     if (!answer) return null
 
-    const { color = annotation.color, note = annotation.note, pending } = { ...changes, ...answer }
-    Object.assign(annotation, { color, note, pending })
+    const { color = annotation.color, note = annotation.note, shared = annotation.shared, pending } = { ...changes, ...answer }
+    Object.assign(annotation, { color, note, shared, pending })
     this.drawOne(annotation)
     this.syncControls()
     this.reloadPanel()

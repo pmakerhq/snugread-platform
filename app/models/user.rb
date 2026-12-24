@@ -8,6 +8,7 @@
 #  highlights_returned_on :date
 #  locale                 :string
 #  magic_link_consumed_at :datetime
+#  name                   :string(40)
 #  onboarded_at           :datetime
 #  password_digest        :string           not null
 #  reader_settings        :json             not null
@@ -48,12 +49,14 @@ class User < ApplicationRecord
   has_one :koreader_credential, dependent: :delete
   has_many :koreader_positions, dependent: :delete_all
   has_many :tonight_refusals, dependent: :delete_all
+  has_many :shared_goals # deleted by the database
 
   store_accessor :reader_settings, *READER_DEFAULTS.keys
 
   enum :role, { admin: "admin", member: "member" }, validate: true
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
+  normalizes :name, with: ->(name) { name.gsub(/\p{C}/, "").squish.presence }
 
   # Single use: the token embeds password_digest, which changes once the invitee picks a password.
   generates_token_for :invitation, expires_in: 7.days do
@@ -68,6 +71,9 @@ class User < ApplicationRecord
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :password, length: { minimum: PASSWORD_MINIMUM_LENGTH }, allow_nil: true
   validates :locale, inclusion: { in: ->(_) { I18n.available_locales.map(&:to_s) } }, allow_nil: true
+  # Other readers only see it next to what the user shares with them (ReadingTogether).
+  validates :name, length: { maximum: 40 }
+  validate :keep_name_in_use, if: -> { name.nil? && name_was }
   validates :font, inclusion: { in: READER_FONTS }
   validates :font_size, numericality: { only_integer: true, in: READER_FONT_SIZES }
   validates :theme, inclusion: { in: READER_THEMES }
@@ -161,6 +167,10 @@ class User < ApplicationRecord
   private
     def drop_unknown_reader_settings
       self.reader_settings = reader_settings.slice(*READER_DEFAULTS.keys)
+    end
+
+    def keep_name_in_use
+      errors.add(:name, :in_use) if annotations.shared.exists? || SharedGoalMember.joined.exists?(user: self)
     end
 
     def keep_one_active_admin

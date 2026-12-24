@@ -1,0 +1,35 @@
+<% content_for :title, "#{t("reading_together.new.title")} · #{t("app_name")}" %>
+<%= turbo_frame_tag together_panel? ? "reading_together_panel" : "reading_together", class: "block max-w-lg" do %>
+  <%# data-hold: a live refresh must not take the form away. %>
+  <%= form_with url: book_shared_goals_path(@book), class: class_names("flex flex-col gap-5", "py-4": together_panel?), data: { hold: true, turbo_frame: (together_panel? ? nil : "_top") }.compact do |form| %>
+    <div>
+      <% if together_panel? %>
+        <h3 class="sr-h3"><%= t("reading_together.new.title") %></h3>
+      <% else %>
+        <p class="text-ink-muted"><%= link_to @book.title.presence || File.basename(@book.relative_path, ".*"), book_path(@book), class: "sr-link" %></p>
+        <h1 class="mt-2 font-display text-display-lg"><%= t("reading_together.new.title") %></h1>
+      <% end %>
+      <p class="mt-2"><%= t("reading_together.new.intro") %></p>
+    </div>
+    <% if @error %>
+      <div class="sr-banner sr-banner--danger" role="alert"><%= sr_icon "exclamation-circle" %><p class="sr-banner__body m-0"><%= @error %></p></div>
+    <% end %>
+
+    <div class="sr-field">
+      <% if @stops.pages %>
+        <%= form.label :page, t("reading_together.new.page", count: @stops.pages), class: "sr-label" %>
+        <%= form.number_field :page, value: params[:page], in: 1..@stops.pages, required: true, class: "sr-input tabular-nums", inputmode: "numeric" %>
+      <% else %>
+        <%= form.label :percentage, @stops.chapters? ? t("reading_together.new.stop") : t("reading_together.new.stop_share"), class: "sr-label" %>
+        <%= form.select :percentage, options_for_select(@stops.to_a.map { |stop| [ stop_option(stop, chapters: @stops.chapters?), stop.percentage ] }, params[:percentage]&.to_f || @suggested.percentage), {}, class: "sr-select" %>
+      <% end %>
+    </div>
+    <%= render "reading_together/name_field", id: "goal_name" if Current.user.name.blank? %>
+
+    <p class="sr-help m-0"><%= t("reading_together.new.who") %><% if @current %> <%= t("reading_together.new.replaces") %><% end %></p>
+    <div class="flex flex-wrap gap-3">
+      <%= render(Sr::ButtonComponent.new(type: :submit)) { t("reading_together.new.submit") } %>
+      <%= link_to t("reading_together.cancel"), together_panel? ? book_reading_together_path(@book) : book_path(@book), class: "sr-btn sr-btn--ghost" %>
+    </div>
+  <% end %>
+<% end %>

@@ -5,7 +5,9 @@ class AccountsController < ApplicationController
   end
 
   def update
-    if @user.update(locale: params.expect(user: [ :locale ])[:locale].presence)
+    changes = params.expect(user: [ :locale, :name ])
+    changes[:locale] = nil if changes[:locale].blank? && changes.key?(:locale)
+    if @user.update(changes)
       # Redirect so the next page renders in the newly chosen language.
       redirect_to edit_account_path, notice: t(".updated", locale: @user.locale&.to_sym || preferred_locale)
     else

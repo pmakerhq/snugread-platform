@@ -46,6 +46,9 @@ class ReadStatus < ApplicationRecord
   # The book has a status again: clients get this row only, not the deletion of the previous one.
   after_create { Deletion.where(user: user, record_type: self.class.name, record_id: book_id).delete_all }
 
+  # Marked as read by hand: there without a reading position.
+  after_save_commit -> { SharedGoalMember.catch_up(user:, book:) }, if: -> { read? && manual? }
+
   scope :recent_first, -> { order(updated_at: :desc, id: :desc) }
 
   # Concurrent writers (two devices) meet on the unique index; the last write wins.

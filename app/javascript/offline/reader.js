@@ -21,7 +21,7 @@ async function restore(isLate) {
   if (rendered) await learnPosition(userId(), book, rendered)
   const known = await positionOf(userId(), book)
   const { searchParams } = new URL(location)
-  const asked = !isKept() && [ "bookmark", "highlight" ].some(name => searchParams.has(name))
+  const asked = !isKept() && [ "bookmark", "highlight", "shared_note" ].some(name => searchParams.has(name))
   if (isLate() || !known || asked || !(known.at > Date.parse(rendered?.read_at ?? 0))) return
 
   // What the server knew is older: neither its position nor its "Continued from" holds.

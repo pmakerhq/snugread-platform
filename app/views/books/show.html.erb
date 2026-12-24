@@ -119,6 +119,11 @@
       </section>
     <% end %>
 
+    <% if !@book.failed? && ReadingTogether.available? %>
+      <%= render "reading_together/stream" %>
+      <%= turbo_frame_tag "reading_together", src: book_reading_together_path(@book), loading: :lazy, refresh: :morph, class: "block max-w-prose" %>
+    <% end %>
+
     <% if @annotations&.any? %>
       <section aria-labelledby="annotations-heading" class="flex max-w-prose flex-col gap-2">
         <h2 class="sr-h3" id="annotations-heading"><%= t("annotations.section_title") %></h2>

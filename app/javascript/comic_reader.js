@@ -11,6 +11,7 @@ import ReadingProgressController from "./reader/reading_progress_controller"
 import ReaderComicController from "./reader/reader_comic_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderToolsController from "./reader/reader_tools_controller"
+import ReaderTogetherController from "./reader/reader_together_controller"
 
 await prepare()
 
@@ -25,3 +26,4 @@ application.register("reading-progress", ReadingProgressController)
 application.register("reader-comic", ReaderComicController)
 application.register("reader-settings", ReaderSettingsController)
 application.register("reader-tools", ReaderToolsController)
+application.register("reader-together", ReaderTogetherController)

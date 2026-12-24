@@ -41,6 +41,8 @@ class AnnotationsController < ApplicationController
   def update
     @annotation.assign_attributes(params.permit(:color, :note))
     @annotation.keep_both_notes(params[:previous_note]) if params.key?(:previous_note)
+    # Written while the note was private, and shared since from another device: the new text was not meant for others.
+    @annotation.shared = false if @annotation.note_changed? && params[:previous_shared] != true
     save @annotation, status: :ok
   end
 
@@ -75,6 +77,6 @@ class AnnotationsController < ApplicationController
     end
 
     def payload(annotation)
-      annotation.slice(:id, :uuid, :locator, :text, :color, :note)
+      annotation.slice(:id, :uuid, :locator, :text, :color, :note, :shared)
     end
 end

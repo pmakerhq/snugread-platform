@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { locate } from "./text_quote"
+import { search } from "./text_quote"
 import "foliate-js/view.js"
 import { sectionIndex } from "./section_index"
 
@@ -54,11 +54,14 @@ export default class extends Controller {
   }
 
   // Shows a place without taking it for the reading position: a search result, a note. It is held until the
-  // reader turns a page or goes somewhere else. target: { index, anchor }, as foliate-js resolves them.
-  async peek({ detail: { target } }) {
+  // reader turns a page or goes somewhere else. target: { index, anchor }, as foliate-js resolves them, or a locator.
+  async peek({ detail: { target, locator } }) {
+    target ??= this.view.resolveNavigation(this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
     this.held = "going"
     try {
-      await this.view.renderer.goTo(target)
+      // A note shared from a native client has no CFI: its words tell the place.
+      const words = locator && await this.quoteTarget(this.view, locator)
+      await this.view.renderer.goTo(words ? this.view.resolveNavigation(words) : target)
     } finally {
       this.held = "there"
     }
@@ -144,18 +147,16 @@ export default class extends Controller {
   // Where to reopen the book: the exact CFI, else the book-wide fraction (the file may have changed, or
   // the locator may come from another reader), else the stored percentage, else the beginning.
   resumeTarget(view) {
-    return this.quoteTarget(view).then(target => target ?? this.locatorTarget(view, this.resumeValue, this.resumePercentageValue))
+    return this.quoteTarget(view, this.resumeValue).then(target => target ?? this.locatorTarget(view, this.resumeValue, this.resumePercentageValue))
   }
 
   // A highlight without a CFI (native clients) opens the book at its words.
-  async quoteTarget(view) {
-    const { href, text, locations } = this.resumeValue
+  async quoteTarget(view, { href, text, locations }) {
     if (locations?.cfi || !text?.highlight) return null
     try {
-      const index = await sectionIndex(view.book, href)
-      const doc = await view.book.sections[index].createDocument()
-      const range = locate(doc.body, text, { progression: locations?.progression })
-      return range && view.getCFI(index, range)
+      const place = await search(view.book, await sectionIndex(view.book, href), text, locations?.progression,
+        async index => { try { return await view.book.sections[index].createDocument() } catch { return null } })
+      return place && view.getCFI(place.index, place.range)
     } catch {
       return null
     }

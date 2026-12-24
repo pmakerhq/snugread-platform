@@ -97,6 +97,11 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
     "text that the book shows in capitals" => [
       "<p id='it' style='text-transform: uppercase'>Die große Straße</p>", { highlight: "GROSSE STRASSE" }, "große Straße"
     ],
+    "a word, not the start of an accented one" => [
+      "<p>Her resum\u00E9, her resume\u0301.</p><p id='it'>They resume.</p>", { highlight: "resume", progression: 0 }, "resume"
+    ],
+    "a word, not the end of an accented one" => [ "<p>\u01C6ivot</p><p id='it'>\u017Eivot</p>", { highlight: "\u017Eivot", progression: 0 }, "\u017Eivot" ],
+    "a Korean syllable, not the start of another" => [ "<p>각각</p><p id='it'>가</p>", { highlight: "가", progression: 0 }, "가" ],
     "Arabic" => [ "<p id='it' dir='rtl'>كان يا ما\n      كان في قديم الزمان</p>", { highlight: "يا ما كان في", before: "كان " }, "يا ما\n      كان في" ],
     "Chinese" => [ "<p id='it'>詩曰：\n      混沌未分天地亂</p>", { highlight: "詩曰： 混沌未分" }, "詩曰：\n      混沌未分" ],
     "Hindi" => [ "<p id='it'>आदि पर्व\n      अध्याय एक</p>", { highlight: "पर्व अध्याय" }, "पर्व\n      अध्याय" ],
@@ -133,6 +138,31 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
     end
   end
 
+  context "with a word that a section holds alone, and an unknown href" do
+    let(:book) do
+      pages = { "title" => "<h1>Emma</h1>", "one" => "<p id='it'>Then Emma walked home.</p>" }
+      build_epub(Pathname(library.path).join("emma.epub"), metadata: "<dc:title>Emma</dc:title>",
+        manifest: %(#{pages.keys.map { %(<item id="#{_1}" href="#{_1}.xhtml" media-type="application/xhtml+xml"/>) }.join}</manifest><spine>#{pages.keys.map { %(<itemref idref="#{_1}"/>) }.join}</spine><manifest>),
+        entries: pages.to_h { |id, body| [ "OEBPS/#{id}.xhtml", %(<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body>#{body}</body></html>) ] })
+      create(:book, library: library, relative_path: "emma.epub", format: "epub", status: "ready", title: "Emma")
+    end
+
+    it "draws it where the words around it match, not on the title page" do
+      annotation = native_highlight(highlight: "Emma", href: "part0003.html", before: "Then ", after: " walked home.")
+      open_reader
+      open_tool "Notes and highlights"
+      find("[data-annotation-id='#{annotation.id}'] a").click
+      expect_drawn(annotation, "Emma", element: "it")
+    end
+
+    it "keeps it as not found when only the title page has the word" do
+      annotation = native_highlight(highlight: "Emma", href: "part0003.html", before: "Miss ", after: " Woodhouse, handsome, clever, and rich")
+      open_reader
+      open_tool "Notes and highlights"
+      expect(page).to have_css("[data-annotation-id='#{annotation.id}'] [data-annotation-missing]")
+    end
+  end
+
   context "when a highlight is opened from the book page" do
     let(:book) { epub_book(text: "The old harbour was quiet.") }
 
@@ -142,6 +172,53 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
       click_link "old harbour"
       expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
       expect_drawn(annotation, "old harbour")
+    end
+
+    it "opens the book at its words when its href is unknown, as in a converted file" do
+      native_highlight(highlight: "chapter 3, paragraph 2", href: "part0003.html",
+        before: "The quick brown fox jumps over the lazy dog. Emma, ", after: ". The quick brown fox jumps over the lazy dog.")
+      visit book_path(book)
+      click_link "chapter 3, paragraph 2"
+      expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
+    end
+  end
+
+  context "with a note another reader shared from a native client" do
+    let(:book) { epub_book("<p>Ring, ring.</p>#{"<p>A line of the song.</p>" * 200}<p id='it'>He closed the door.</p>") }
+
+    before do
+      SearchIndexJob.perform_now(book.id)
+      ReadStatus.set(user:, book:, status: :read)
+      # A progression counted on other pages: the words tell the place.
+      native_highlight(highlight: "closed the door", before: "He ", after: ".", progression: 0.1)
+        .update!(user: create(:user, name: "Camille"), note: "Look at this", shared: true)
+    end
+
+    def expect_words_on_screen
+      page.document.synchronize(5) do
+        on_screen = page.evaluate_script(<<~JS)
+          (() => {
+            const { doc } = document.querySelector("foliate-view").renderer.getContents()[0]
+            const frame = doc.defaultView.frameElement.getBoundingClientRect()
+            const left = frame.left + (doc.getElementById("it")?.getBoundingClientRect().left ?? NaN)
+            return left >= 0 && left < innerWidth
+          })()
+        JS
+        raise Capybara::ExpectationNotMet, "the words of the note are not on screen" unless on_screen
+      end
+    end
+
+    it "opens it at its words, in the reader and from the book page" do
+      open_reader
+      click_button "Camille left a note"
+      within("#together_panel[open]") { click_link "Open in the book" }
+      expect(page).to have_css(".sr-return", text: "Back to")
+      expect_words_on_screen
+
+      visit book_path(book)
+      click_link "Open in the book"
+      expect(page).to have_no_css("[data-reader-target='loading']:not([hidden])")
+      expect_words_on_screen
     end
   end
 
@@ -161,6 +238,19 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
       annotation.update!(locator: annotation.locator.merge("locations" => annotation.locator["locations"].except("cfi")))
       open_reader
       expect_drawn(annotation, "He closed the door.\n    Twice.", element: "it")
+    end
+  end
+
+  context "with a selection longer than the quote, cut in the middle of an emoji" do
+    let(:book) { epub_book("<p id='it'>#{"a" * 4_999}😀#{"b" * 50}</p>") }
+
+    it "keeps whole characters, and is found again" do
+      open_reader
+      highlight_element("it")
+      annotation = user.annotations.sole
+      expect(annotation.locator["text"]).to include("highlight" => "a" * 4_999, "after" => start_with("😀b"))
+      open_reader
+      expect_drawn(annotation, "#{"a" * 4_999}😀#{"b" * 50}", element: "it")
     end
   end
 

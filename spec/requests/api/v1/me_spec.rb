@@ -17,7 +17,7 @@ RSpec.describe "API v1 me" do
         schema "$ref" => "#/components/schemas/User"
 
         run_test! do |response|
-          expect(JSON.parse(response.body)).to eq("id" => user.id, "email_address" => user.email_address, "role" => "admin", "locale" => "en", "automatic_locale" => true)
+          expect(JSON.parse(response.body)).to eq("id" => user.id, "email_address" => user.email_address, "role" => "admin", "name" => nil, "locale" => "en", "automatic_locale" => true)
         end
 
         it "records last use" do |example|
@@ -40,7 +40,7 @@ RSpec.describe "API v1 me" do
     patch "Update the current user" do
       operationId "updateCurrentUser"
       tags "Account"
-      description "The language of the account. Reader settings have their own operation."
+      description "The language of the account, and the name other readers see. Reader settings have their own operation."
       consumes "application/json"
       produces "application/json"
       security [ { bearer: [] } ]
@@ -75,6 +75,12 @@ RSpec.describe "API v1 me" do
         before { user.update!(locale: "fr") }
 
         run_test! { expect(user.reload).to have_attributes(locale: "fr", role: "member", email_address: user.email_address) }
+      end
+
+      response "200", "a name for what the user shares", document: false do
+        let(:payload) { { name: " Ana " } }
+
+        run_test! { |response| expect(response.parsed_body).to include("name" => "Ana", "automatic_locale" => true) }
       end
 
       response "401", "missing or invalid token" do

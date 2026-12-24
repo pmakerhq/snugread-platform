@@ -32,13 +32,15 @@ each highlight, and the clients would still need the text when the file changes.
 What readers copy is not the text of the file: line breaks and indentation become one space, a new paragraph is a space that
 the file may not have, soft hyphens may be missing, `text-transform` changes the case, MathML letters become italic ones.
 Both sides are therefore compared without spaces, soft hyphens, zero-width spaces and word joiners, and with case and
-compatibility forms (NFKD) folded. The words themselves must be identical.
+compatibility forms (NFKD) folded. The words themselves must be identical, and end where a character ends: "resume" is not found in
+"resumé".
 
 1. The CFI, when there is one and its text is the quoted one.
 2. The section of `href`: every occurrence of the quote. The one with the most matching characters around it wins, then the one
    nearest to `progression`.
 3. The other sections (unknown `href`: another edition, a converted Kindle book). The 30 characters on each side must match
-   too, or as many as the context or the section has.
+   too, or as many as the context or the section has, and 30 in all, or the whole context when it is shorter: a title page that
+   holds only the quoted words proves nothing.
 4. Otherwise the highlight stays in the list with its text, marked as not found. It is never deleted, and never drawn on
    other words.
 
@@ -74,6 +76,8 @@ selection was copied by the script of the Readium Kotlin toolkit 3.4.0, then sea
 - Not a full success: a linear algebra textbook whose text is mostly MathML. Native highlights were found in 205 of 248 cases; the
   others are one or two symbols repeated in a matrix, where 200 characters of context are only indentation. Web
   highlights were found by Readium in 213 of 248.
+- These figures were measured before two rules were added: where a character ends, and 30 characters of context in all outside
+  the section of `href`. The selections were whole words, which the first one does not refuse.
 - In a fixed-layout book, only the visible text was checked. Vertical Japanese was placed correctly but not compared by eye.
 
 ## What clients send and read
@@ -125,3 +129,10 @@ decision can arrive later (0006): the server completes its quote the same way.
 - A selection of more than 5,000 characters is drawn whole by the web reader, through its CFI, and up to 5,000 characters elsewhere.
 - Spaces are ignored, so "a nice" also matches "an ice". The context separates them.
 - PDF and comics still have no highlights (0001).
+
+## Shared notes
+
+A note shared with other readers (0010) carries the same anchor, and opens at its words. What decides who gets it does not
+change: the quote must be in the text they read. The words after it can be on the page they have on screen, never further
+than 200 characters past what they read. Its link names the note (`?shared_note=`), not its place, so the server decides again
+each time it is opened.
