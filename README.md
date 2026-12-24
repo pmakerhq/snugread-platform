@@ -54,7 +54,7 @@
 - **KOReader sync**: an e-reader running KOReader shares its reading position with SnugRead, both ways, through
   the progress sync plugin it ships with and a password made for it. Set it up in three steps from your account
   page. How it works: [decision 0005](docs/decisions/0005-koreader-sync.md).
-- **Statistics**: reading activity over time, with CSV export.
+- **Statistics**: reading activity over time, with CSV export, and a private page per year with a poster to download.
 - **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their
   own progress, statuses, bookmarks, annotations and lists. Sign in with a password or a magic link.
   English and French.

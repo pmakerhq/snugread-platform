@@ -1,0 +1,46 @@
+---
+fr:
+  stats:
+    poster:
+      alt: 'Affiche de %{year} : %{text}'
+      download: Télécharger l'affiche
+      private: Créée dans votre navigateur et enregistrée sur votre appareil. SnugRead ne la publie jamais.
+      title: Mon année de lecture
+      title_so_far: Mon année de lecture, jusqu'ici
+    years:
+      evening:
+        date_format: "%-d %B"
+        first_format: "%-der %B"
+        one_book: "%{time} le %{date}, avec %{title}"
+        several_books: "%{time} le %{date}, surtout avec %{title}"
+      more:
+        one: Et %{count} autre
+        other: Et %{count} autres
+      nav: Année de lecture
+      show:
+        also_read_title: Lus aussi en %{year}
+        authors_line: Avec %{names}
+        authors_title: Vos auteurs de l'année
+        counting: Les mêmes chiffres que vos statistiques. Le temps lu sur plusieurs appareils en même temps est additionné, et les livres supprimés définitivement ne comptent plus.
+        empty_text: Ouvrez un livre, et vos heures, vos soirées et vos couvertures se rassemblent ici, quel que soit le jour de l'année.
+        empty_title: Rien encore en %{year}
+        evening_line: 'La plus longue soirée : %{evening}'
+        evening_title: La plus longue soirée
+        finished_title: Terminés en %{year}
+        marked_note: 'Leur dernière page n''a pas été lue ici : ils ne comptent donc pas parmi les livres terminés. L''année est celle où vous les avez marqués.'
+        marked_title: Marqués comme lus en %{year}
+        read_title: Lus en %{year}
+        so_far: Jusqu'ici, au %{date}. Cette page n'est visible que par vous.
+        title: "%{year} en lecture"
+        years: Années
+      summary:
+        finished:
+          one: dont %{count} terminé
+          other: dont %{count} terminés
+        marked:
+          one: "%{count} livre marqué comme lu"
+          other: "%{count} livres marqués comme lus"
+        only_one_finished: terminé
+        read:
+          one: "%{time} avec %{count} livre"
+          other: "%{time} avec %{count} livres"
