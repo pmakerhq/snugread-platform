@@ -44,4 +44,9 @@ RSpec.describe "Tonight", :library_roots, type: :system do
     expect(page).to have_css("#tonight_fits", text: "About 25 pages")
     expect(page).to have_no_css("#tonight_fits", text: "Emma")
   end
+
+  it "gives a book without a cover image its full cover" do
+    ratio = page.evaluate_script("(r => r.height / r.width)(document.querySelector('#tonight .sr-book__cover').getBoundingClientRect())")
+    expect(ratio).to be_within(0.01).of(1.5)
+  end
 end
