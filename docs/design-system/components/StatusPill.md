@@ -55,6 +55,7 @@ Status to look: `reading` uses `.sr-pill--reading` with book-open; `finished` `-
 | Metadata review | `verified` "Verified" (check-badge, success tone): confirmed title and authors, written in the file, file at its layout path. `needs_review` "Needs review" (eye, warning tone): an AI suggestion waits or title and authors are only guessed. Admins only | `.sr-pill--success`, `.sr-pill--warning` |
 | Error | `danger-soft` background, `danger` text and icon | `.sr-pill--danger` |
 | Success, reading, warning | `success-soft`, `accent-soft` or `warning-soft` background with matching text | `.sr-pill--success`, `--reading`, `--warning` |
+| On a book card | A label wider than the card wraps instead of widening the page | `.sr-book .sr-pill` |
 | Count | 2px by 8px padding, tabular numbers | `.sr-pill--count` |
 | Attention badge | `count` + `danger`: on the account menu button (from lg) and on the menu button (below lg), the number of things waiting for an admin (suggestions to review, duplicates, problem files, failed jobs). Visible number plus a visually hidden "3 items need your attention"; hidden at zero; updated live by Turbo Stream. Admins only | `.sr-pill--count.sr-pill--danger` |
 
