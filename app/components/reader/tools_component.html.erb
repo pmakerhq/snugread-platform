@@ -1,5 +1,5 @@
 <% tools.select(&:toolbar?).each do |tool| %>
-  <%= render Sr::IconButtonComponent.new(icon: tool.icon, label: tool.label, class: "max-lg:hidden", data: tool.data, aria: tool.aria) %>
+  <%= render Sr::IconButtonComponent.new(icon: tool.icon, label: tool.label, class: "max-lg:hidden", hidden: tool.hidden, data: tool.data, aria: tool.aria) %>
 <% end %>
 <div data-controller="dialog">
   <%= render Sr::IconButtonComponent.new(icon: "squares-2x2", label: t("reader.tools.open"), aria: { haspopup: "dialog" }, data: { action: "reader-tools#open", reader_tools_panel_param: "reader_tools" }) %>

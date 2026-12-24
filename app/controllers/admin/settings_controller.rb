@@ -9,7 +9,7 @@ module Admin
 
     def update
       @setting = Setting.instance
-      if @setting.update(params.expect(setting: %i[ ai_identification write_corrections reading_assistant reading_assistant_cloud wiktionary_lookup ]))
+      if @setting.update(params.expect(setting: %i[ ai_identification write_corrections reading_assistant reading_assistant_cloud wiktionary_lookup transcription ]))
         redirect_to admin_settings_path, notice: t(".updated")
       else
         render :show, status: :unprocessable_entity

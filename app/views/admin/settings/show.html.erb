@@ -64,6 +64,27 @@
     </section>
   <% end %>
 
+  <% if (host = Audiobooks::Transcriber.host) || Audiobook.exists? %>
+    <section class="grid gap-3" aria-labelledby="transcription_heading">
+      <h2 class="sr-h3" id="transcription_heading"><%= t(".transcription.heading") %></h2>
+      <p class="text-ink-muted"><%= t(".transcription.description") %></p>
+      <% if host %>
+        <div class="sr-banner sr-banner--warning" id="transcription_banner">
+          <%= sr_icon "cloud-arrow-up" %>
+          <div class="sr-banner__body">
+            <p class="sr-banner__title wrap-anywhere"><%= t(".transcription.sent_title", host:) %></p>
+            <p><%= t(".transcription.sent") %></p>
+          </div>
+        </div>
+      <% end %>
+      <label class="sr-check">
+        <%= form.check_box :transcription, disabled: host.nil?, "aria-describedby": "transcription_help" %>
+        <%= host ? t(".transcription.allow", host:) : Setting.human_attribute_name(:transcription) %>
+      </label>
+      <p class="sr-help" id="transcription_help"><%= host ? t(".transcription.help") : t(".transcription.unavailable") %></p>
+    </section>
+  <% end %>
+
   <section class="grid gap-3" aria-labelledby="write_corrections_heading">
     <h2 class="sr-h3" id="write_corrections_heading"><%= t(".write.heading") %></h2>
     <label class="sr-check">

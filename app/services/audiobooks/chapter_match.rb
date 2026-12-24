@@ -5,7 +5,7 @@ module Audiobooks
   class ChapterMatch
     # Chapters without a telling title pair up when they are this close, as a share of the whole.
     NEAR = 0.03
-    # The same number further apart than this is another chapter: numbers start again in each part of a book.
+    # A number used in several parts of the book pairs up when it is this close.
     FAR = 0.25
     WORDS = /\A(?:chapters?|chapitres?|ch|chap|kapitel|capitulo|capitolo|hoofdstuk|part|partie|teil|book|livre|section)\z/
     NUMBERS = [ %w[ one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty ],
@@ -31,7 +31,8 @@ module Audiobooks
 
       pairs = pair(audio_entries, book_entries)
       points = pairs.map { |audio, text| [ @audiobook.chapters[audio]["start"], book_entries[text].place ] }
-      points.unshift([ 0.0, 0.0 ])
+      # A first chapter that starts with the audio leaves the title page and the preface before it unread.
+      points.unshift([ 0.0, 0.0 ]) unless points.first&.first&.zero?
       points << [ @audiobook.duration, last_place(pairs) ]
       points.each_with_object([]) { |point, kept| kept << point if kept.empty? || (point[0] > kept.last[0] && point[1] > kept.last[1]) }
             .map { |time, place| [ time.round(3), place.round(6) ] }
@@ -94,14 +95,21 @@ module Audiobooks
 
     # 0 to 2. Two different numbers never match, unless the words say it is the same chapter.
     def score(audio, text)
-      near = [ 1 - ((audio.share - text.share).abs / NEAR), -1.0 ].max
+      apart = (audio.share - text.share).abs
+      near = [ 1 - (apart / NEAR), -1.0 ].max
       common = audio.words.empty? || text.words.empty? ? 0 : 2.0 * (audio.words & text.words).size / (audio.words.uniq.size + text.words.uniq.size)
       return common + (near / 10) if common >= 0.6
-      return 0.8 + (near / 10) if audio.number && audio.number == text.number && (audio.share - text.share).abs < FAR && (audio.words.empty? || text.words.empty?)
       return 0 if audio.words.any? && text.words.any?
 
-      [ near / 2, 0 ].max
+      # Numbers that start again in each part of a book count only at about the right place.
+      same = numbers[audio.number] if audio.number
+      return same == 1 || apart < FAR ? 0.8 + (near / 10) : 0 if same && audio.number == text.number
+
+      same ? 0 : [ near / 2, 0 ].max
     end
+
+    # How many chapters of the book have each number.
+    def numbers = @numbers ||= book_entries.filter_map(&:number).tally
 
     # The best pairs in order, [ [ audio, text ], ... ].
     def pair(audio, text)

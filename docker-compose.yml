@@ -45,6 +45,12 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Optional: a transcription server that speaks the OpenAI protocol (http://host:port, with or without /v1),
+      # to follow audiobooks sentence by sentence. The audio is sent to it only once an admin allowed it in
+      # Settings and started it for a book. The model name and the key depend on the server.
+      SNUGREAD_TRANSCRIBE_URL: ${SNUGREAD_TRANSCRIBE_URL:-}
+      SNUGREAD_TRANSCRIBE_MODEL: ${SNUGREAD_TRANSCRIBE_MODEL:-}
+      SNUGREAD_TRANSCRIBE_KEY: ${SNUGREAD_TRANSCRIBE_KEY:-}
 
   # Optional: Caddy in front of SnugRead, with automatic HTTPS certificates for SNUGREAD_URL.
   # Point your domain's DNS at this server, set SNUGREAD_URL, then: docker compose --profile caddy up -d

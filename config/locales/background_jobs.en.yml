@@ -59,6 +59,8 @@ en:
       active_storage_analyze_job: Reading image details
       active_storage_purge_job: Deleting old images
       active_storage_transform_job: Creating thumbnails
+      audiobook_alignment_job: Matching an audiobook to its text
+      audiobook_analysis_job: Reading an audiobook
       book_analysis_job: Reading the file
       book_digest_backfill_job: Recognizing books for KOReader
       book_organize_job: Organizing files

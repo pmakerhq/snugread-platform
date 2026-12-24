@@ -76,6 +76,10 @@ Rails.application.routes.draw do
         resource :recap, only: %i[ show create ]
         resources :characters, only: :index
         resource :character, only: %i[ show create ], controller: "character"
+        resource :audiobook, only: %i[ show update destroy ] do
+          resources :tracks, only: :show, param: :number, controller: "audiobook_tracks"
+          resource :alignment, only: %i[ create destroy ], controller: "audiobook_alignments"
+        end
       end
       resources :progresses, only: :index
       resources :read_statuses, only: :index
@@ -151,6 +155,7 @@ Rails.application.routes.draw do
           post :retry, on: :member
         end
         resource :settings, only: %i[ show update ]
+        resources :audiobooks, only: :index
         resources :trash, only: %i[ index destroy ] do
           post :restore, on: :member
         end
@@ -272,6 +277,10 @@ Rails.application.routes.draw do
     resources :epub_repairs, only: :create, module: :books
     resource :pdf_repair, only: :create, module: :books
     resources :file_restores, only: :create, module: :books
+    resource :audiobook, only: %i[ show new create destroy ], module: :books do
+      resources :tracks, only: :show, param: :number, controller: "audiobook_tracks"
+      resource :alignment, only: %i[ create destroy ], controller: "audiobook_alignments"
+    end
     get :duplicated_pages, on: :member
     resources :pages, only: %i[ index show ], param: :number, module: :books
   end

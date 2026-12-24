@@ -10,8 +10,12 @@ const ALMOST_READ = 0.8
 // Browsers refuse a larger body on a request that outlives its page.
 const MAX_KEEPALIVE = 60000
 
-// Reflowable books locate by CFI, PDFs and comics by page (and how far down it, for a comic that scrolls).
-const placeOf = ({ locations = {} }) => locations.cfi ?? (locations.position && `${locations.position}@${locations.progression ?? 0}`)
+// Reflowable books locate by CFI, PDFs and comics by page (and how far down it, for a comic that scrolls). An audiobook
+// goes on while the page stays: its time counts too.
+const placeOf = ({ locations = {} }) => {
+  const page = locations.cfi ?? (locations.position && `${locations.position}@${locations.progression ?? 0}`)
+  return locations.fragments ? `${page}${locations.fragments}` : page
+}
 
 // Saves the reading position announced by `reader:relocate`: on this device at once, and on the server at most once every
 // 5 seconds (trailing), and when the tab is hidden or closed. Never blocks reading. Without network the position waits on

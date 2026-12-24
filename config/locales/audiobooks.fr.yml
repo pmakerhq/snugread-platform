@@ -1,0 +1,64 @@
+---
+fr:
+  activerecord:
+    errors:
+      models:
+        audiobook:
+          attributes:
+            book:
+              no_text: n’a pas de texte à suivre
+  audiobooks:
+    alignment_errors:
+      no_match: La transcription ne correspond pas à ce livre. Le livre audio est peut-être abrégé, dans une autre langue ou dans une autre traduction.
+      refused: Le serveur de transcription a refusé le son, ou a répondu sans indiquer les temps. Vérifiez son modèle et sa clé.
+      unavailable: Le serveur de transcription n’a pas répondu après plusieurs essais.
+      unreadable: Les fichiers audio n’ont pas pu être lus.
+    errors:
+      missing: Les fichiers audio ont disparu, ou leur disque n’est pas monté.
+      no_text: Les livres audio accompagnent les livres EPUB, MOBI et AZW3.
+      no_tool: ffmpeg n’est pas installé sur le serveur, les fichiers audio ne peuvent pas être lus.
+      not_ready: Ce livre audio n’est pas encore prêt.
+      transcription_off: Aucun serveur de transcription n’est autorisé dans les réglages.
+      unreadable: Ces fichiers audio sont illisibles. Ils sont peut-être abîmés ou protégés.
+    panel:
+      attach: Associer un livre audio
+      change: En choisir un autre
+      chapters:
+        one: "%{count} chapitre"
+        other: "%{count} chapitres"
+      detach: Dissocier
+      detach_confirm: Dissocier ce livre audio ? Ses fichiers restent à leur place. Si ses phrases ont été retrouvées, ce travail est perdu.
+      estimate: Suit la page grâce à ses chapitres, à une page près.
+      expected: Cela prend environ %{time}, en arrière-plan.
+      expected_between: Cela prend de %{shortest} à %{longest} selon ce serveur, en arrière-plan.
+      left: Encore %{time} environ.
+      listen: Écouter
+      match: Suivre phrase par phrase
+      match_help: Envoie le son à %{host}, qui retrouve où chaque phrase est lue.
+      matching: Recherche des phrases
+      no_server: Un serveur de transcription peut le suivre phrase par phrase.
+      preparing: Lecture des fichiers. Vous pourrez écouter dans un instant.
+      resume: Reprendre la recherche
+      sentence: Suit chaque phrase.
+      settings: Ouvrir les réglages
+      starting: Le temps restant s’affiche après quelques minutes.
+      stop: Arrêter la recherche
+      title: Livre audio
+  books:
+    audiobooks:
+      create:
+        attached: Livre audio associé
+      destroy:
+        detached: Livre audio dissocié
+      new:
+        all: Livres audio de vos bibliothèques
+        attach: Associer
+        attach_named: Associer %{title}
+        empty: Aucun livre audio sans livre. Placez un fichier M4B, ou un dossier de fichiers MP3, dans le dossier d’une bibliothèque.
+        intro: Les fichiers M4B et les dossiers de fichiers MP3 trouvés dans vos bibliothèques. Ils restent à leur place, inchangés.
+        likely: Ressemble à ce livre
+        no_match: Aucun livre audio ne correspond à « %{query} ».
+        others: Autres livres audio
+        search: Titre, auteur ou dossier
+        submit: Rechercher
+        title: Associer un livre audio

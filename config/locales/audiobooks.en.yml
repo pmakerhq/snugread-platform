@@ -1,0 +1,64 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        audiobook:
+          attributes:
+            book:
+              no_text: has no flowing text to follow
+  audiobooks:
+    alignment_errors:
+      no_match: The transcription does not match this book. The audiobook may be abridged, in another language, or another translation.
+      refused: The transcription server refused the audio, or answered without times. Check its model and its key.
+      unavailable: The transcription server did not answer after several tries.
+      unreadable: The audio files could not be read.
+    errors:
+      missing: The audio files are gone, or their disk is not mounted.
+      no_text: Audiobooks go with EPUB, MOBI and AZW3 books.
+      no_tool: ffmpeg is not installed on the server, so audio files cannot be read.
+      not_ready: This audiobook is not ready yet.
+      transcription_off: No transcription server is allowed in Settings.
+      unreadable: These audio files cannot be read. They may be damaged or protected.
+    panel:
+      attach: Attach an audiobook
+      change: Choose another one
+      chapters:
+        one: "%{count} chapter"
+        other: "%{count} chapters"
+      detach: Detach
+      detach_confirm: Detach this audiobook? Its files stay where they are. If its sentences were matched, that work is lost.
+      estimate: Follows the page from its chapters, give or take a page.
+      expected: This takes about %{time}, in the background.
+      expected_between: This takes from %{shortest} to %{longest} depending on that server, in the background.
+      left: About %{time} left.
+      listen: Listen
+      match: Match sentence by sentence
+      match_help: Sends the audio to %{host}, which finds where each sentence is read.
+      matching: Matching the sentences
+      no_server: A transcription server can match it sentence by sentence.
+      preparing: Reading the files. You can listen in a moment.
+      resume: Go on matching
+      sentence: Follows each sentence.
+      settings: Open settings
+      starting: The time left shows after a few minutes.
+      stop: Stop matching
+      title: Audiobook
+  books:
+    audiobooks:
+      create:
+        attached: Audiobook attached
+      destroy:
+        detached: Audiobook detached
+      new:
+        all: Audiobooks in your libraries
+        attach: Attach
+        attach_named: Attach %{title}
+        empty: No audiobook without a book. Put an M4B file, or a folder of MP3 files, in a library folder.
+        intro: M4B files and folders of MP3 files found in your libraries. They stay where they are, unchanged.
+        likely: Looks like this book
+        no_match: No audiobook matches “%{query}”.
+        others: Other audiobooks
+        search: Title, author or folder
+        submit: Search
+        title: Attach an audiobook

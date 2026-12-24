@@ -1,0 +1,54 @@
+<% if offer? %>
+  <p class="m-0">
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, href: helpers.new_book_audiobook_path(book), icon: "speaker-wave")) { t("audiobooks.panel.attach") } %>
+  </p>
+<% else %>
+  <section aria-labelledby="audiobook-heading" class="flex max-w-prose flex-col gap-4 rounded-xl bg-surface p-6 shadow-sm">
+    <div class="flex flex-col gap-1">
+      <h2 class="sr-h3" id="audiobook-heading"><%= t("audiobooks.panel.title") %></h2>
+      <p class="m-0 wrap-anywhere"><%= audiobook.name %></p>
+      <% unless audiobook.pending? %><p class="m-0 text-body-sm text-ink-muted"><%= details %></p><% end %>
+    </div>
+
+    <% if audiobook.failed? || audiobook.missing? %>
+      <div class="sr-banner sr-banner--danger">
+        <%= sr_icon "exclamation-triangle" %>
+        <p class="m-0"><%= audiobook.missing? ? t("audiobooks.errors.missing") : audiobook.error_reason %></p>
+      </div>
+    <% else %>
+      <p class="m-0"><%= precision %></p>
+    <% end %>
+
+    <% if admin? && alignment&.working? %>
+      <% percent = (alignment.share * 100).floor %>
+      <div class="flex flex-col gap-2">
+        <div class="sr-progress sr-progress--thin" role="progressbar" aria-label="<%= t("audiobooks.panel.matching") %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= percent %>">
+          <div class="sr-progress__track"><div class="sr-progress__fill" style="width: <%= percent %>%"></div></div>
+          <span class="sr-progress__value"><%= percent %>%</span>
+        </div>
+        <p class="m-0 text-body-sm text-ink-muted"><%= t("audiobooks.panel.matching") %>. <%= left %></p>
+      </div>
+      <%= button_to t("audiobooks.panel.stop"), helpers.book_audiobook_alignment_path(book), method: :delete, class: "sr-btn sr-btn--secondary" %>
+    <% elsif match? %>
+      <% if alignment&.failed? %>
+        <div class="sr-banner sr-banner--warning"><%= sr_icon "exclamation-triangle" %><p class="m-0"><%= alignment.error_reason %></p></div>
+      <% end %>
+      <div class="flex flex-col items-start gap-2">
+        <%= button_to alignment ? t("audiobooks.panel.resume") : t("audiobooks.panel.match"), helpers.book_audiobook_alignment_path(book), class: "sr-btn sr-btn--secondary", "aria-describedby": "audiobook-match-help" %>
+        <p class="sr-help m-0" id="audiobook-match-help"><%= t("audiobooks.panel.match_help", host: Audiobooks::Transcriber.host) %> <%= expected unless alignment %></p>
+      </div>
+    <% elsif suggest_server? %>
+      <p class="sr-help m-0"><%= t("audiobooks.panel.no_server") %> <%= link_to t("audiobooks.panel.settings"), helpers.admin_settings_path, class: "sr-link" %></p>
+    <% end %>
+
+    <% if admin? %>
+      <div class="flex flex-wrap items-center gap-3 border-0 border-t border-solid border-line pt-4">
+        <% if Audiobook.attachable.exists? %>
+          <%= render(Sr::ButtonComponent.new(variant: :quiet, href: helpers.new_book_audiobook_path(book))) { t("audiobooks.panel.change") } %>
+        <% end %>
+        <%= button_to t("audiobooks.panel.detach"), helpers.book_audiobook_path(book), method: :delete, class: "sr-btn sr-btn--quiet",
+                      form: { data: { turbo_confirm: t("audiobooks.panel.detach_confirm") } } %>
+      </div>
+    <% end %>
+  </section>
+<% end %>

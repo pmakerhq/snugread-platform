@@ -179,6 +179,7 @@ ignore_unused:
   - "recaps.assistant.{failed,unavailable}.*"
   - "characters.index.{earlier,others,recent}"
   - "admin.settings.show.assistant.uses.*"
+  - "audiobooks.{errors,alignment_errors}.*"
   - "reader.comic.errors.*"
   - "koreader.errors.*"
   - "reader.comic.layout.{layout,direction,fit}.*"

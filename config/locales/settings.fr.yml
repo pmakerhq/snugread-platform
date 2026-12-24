@@ -6,6 +6,7 @@ fr:
         ai_identification: Identifier les livres avec l’IA
         reading_assistant: Utiliser l’assistant de lecture
         reading_assistant_cloud: Envoyer le texte des livres à Anthropic
+        transcription: Envoyer le son des livres audio au serveur de transcription
         write_corrections: Écrire les métadonnées corrigées dans les fichiers
     errors:
       models:
@@ -18,6 +19,8 @@ fr:
               unused: 'ne peut pas être activé : aucune fonction ne l’utilise encore'
             reading_assistant_cloud:
               unconfirmed: doit être coché pour utiliser l’assistant de lecture avec Claude
+            transcription:
+              no_server: nécessite SNUGREAD_TRANSCRIBE_URL dans l’environnement du serveur
   admin:
     settings:
       nav: Réglages
@@ -52,6 +55,14 @@ fr:
           unset: Non définie. Définissez SNUGREAD_URL dans l’environnement du serveur (par exemple https://books.example.com) pour que les liens des e-mails pointent vers cette instance, puis redémarrez SnugRead.
         submit: Enregistrer les réglages
         title: Réglages
+        transcription:
+          allow: Autoriser l’envoi du son à %{host}
+          description: Un livre audio suit la page grâce à ses chapitres, à une page près. Un serveur de transcription l’écoute et retrouve chaque phrase. Le son n’est envoyé qu’à ce serveur, et seulement quand un administrateur le lance depuis la page d’un livre.
+          heading: Livres audio
+          help: L’accord ne vaut que pour ce serveur. Si son adresse change, SnugRead redemande.
+          sent: Quelques minutes à la fois, sans le titre ni le nom du fichier. Le texte du livre reste ici, et ce que le serveur entend n’est pas gardé. Selon l’endroit où se trouve ce serveur, le son peut quitter votre réseau.
+          sent_title: Le son est envoyé à %{host}
+          unavailable: Indiquez dans SNUGREAD_TRANSCRIBE_URL un serveur compatible avec le protocole de transcription d’OpenAI, puis redémarrez SnugRead. Les livres audio fonctionnent sans lui.
         write:
           heading: Fichiers
           help: Les valeurs trouvées ou confirmées par un catalogue sont écrites dans les fichiers EPUB, CBZ (ComicInfo.xml) et PDF des bibliothèques modifiables, comme vos modifications le sont déjà. L’original est sauvegardé d’abord. Les fichiers CBR ne sont jamais écrits ; les bibliothèques en lecture seule ne sont jamais touchées.

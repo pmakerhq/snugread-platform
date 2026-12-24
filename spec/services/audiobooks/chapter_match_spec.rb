@@ -33,6 +33,15 @@ RSpec.describe Audiobooks::ChapterMatch, :library_roots do
     expect(places({ "001" => 0.0, "002" => 58.0 })).to eq([ [ 0.0, 0.0 ], [ 60.0, 1.0 ] ])
   end
 
+  it "takes a number used once as it is, for an audiobook that has only the start of the book" do
+    expect(places({ "Chapter 1" => 0.0, "Chapter 2" => 55.0 })).to include([ 55.0, starts[1].round(6) ])
+  end
+
+  it "starts at the chapter the audio starts with, not at the title page" do
+    audio = { "Chapter 2" => 0.0, "Chapter 3" => 45.0 }
+    expect(places(audio).first).to eq([ 0.0, starts[1].round(6) ])
+  end
+
   it "ends before the notes that follow the last chapter" do
     text["Notes"] = [ words * 20 ]
     last = book.sections.last.start_fraction.round(6)

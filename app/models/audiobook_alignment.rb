@@ -49,6 +49,17 @@ class AudiobookAlignment < ApplicationRecord
     alignment.reload
   end
 
+  # Seconds of work for an audiobook that was not started, at the pace of those done on this server. Without any, from a
+  # graphics card to a small processor: [ shortest, longest ].
+  def self.expected_seconds(audiobook)
+    pace = where("listened > 0").pick(Arel.sql("SUM(seconds_spent) / SUM(listened)"))
+    pace ? [ pace * audiobook.duration ] : [ audiobook.duration / 30, audiobook.duration ]
+  end
+
+  def error_reason
+    I18n.t("audiobooks.alignment_errors.#{error_code}") if error_code
+  end
+
   def stop = self.class.where(id:, status: "running").update_all(status: "stopped", updated_at: Time.current)
 
   def lost? = running? && [ updated_at, retry_at ].compact.max < LOST_AFTER.ago

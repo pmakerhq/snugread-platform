@@ -192,6 +192,7 @@ RSpec.configure do |config|
               readable_format: { type: :string, enum: Book.formats.values.uniq - Book::READABLE_FORMATS.keys,
                                  description: 'Format of the file to read in a native client. When it differs from `format`, the file is converted on request: see `readable_file_url`' },
               readable_file_url: { type: :string, description: 'State of the file to read (`getReadableFile`)' },
+              audiobook_url: { type: :string, nullable: true, description: 'The audiobook attached to the book (`getAudiobook`), null without one' },
               created_at: { type: :string, format: 'date-time' }, updated_at: { type: :string, format: 'date-time' },
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' },
               removed_at: { type: :string, format: 'date-time', description: 'Only present on a tombstone' }
@@ -208,6 +209,51 @@ RSpec.configure do |config|
               file_size: { type: :integer, format: :int64, nullable: true, description: 'Null unless `ready`' },
               download_url: { type: :string, nullable: true, description: 'Null unless `ready`' },
               error: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ApiErrorDetail' } ], description: 'Null unless `failed`' }
+            }
+          },
+          Audiobook: {
+            type: :object, required: %w[ id title author duration status error precision tracks chapters places sentences alignment updated_at ],
+            description: 'An audiobook and where each moment of it is in the book. Times are seconds from the start of the first track, as if all tracks were ' \
+              'one file. Places are shares of the book, the `totalProgression` of a locator; inside one section they count letters, without spaces and soft hyphens.',
+            properties: {
+              id: { type: :integer, format: :int64 }, title: { type: :string, nullable: true }, author: { type: :string, nullable: true },
+              duration: { type: :number, nullable: true }, status: { type: :string, enum: Audiobook.statuses.keys, description: 'Only `ready` can be played. `pending`: its files are being read' },
+              error: { type: :string, nullable: true, enum: [ 'unreadable', 'no_tool', 'missing', nil ] },
+              precision: { type: :string, enum: %w[ estimate sentence ], description: '`estimate`: the place comes from the chapters, tell the reader. ' \
+                '`sentence`: known around `sentences`, still an estimate far from them' },
+              tracks: { type: :array, items: {
+                type: :object, required: %w[ url content_type duration size ],
+                properties: { url: { type: :string, description: 'Needs the token. Accepts Range' }, content_type: { type: :string }, duration: { type: :number, nullable: true }, size: { type: :integer } }
+              } },
+              chapters: { type: :array, items: { type: :object, required: %w[ title start ], properties: { title: { type: :string, nullable: true }, start: { type: :number } } } },
+              places: { type: :array, description: '`[time, place]`, both growing. Between two of them, the place moves with the time. After the last one, the pages are not read aloud',
+                        items: { type: :array, items: { type: :number }, minItems: 2, maxItems: 2 } },
+              sentences: { type: :array, description: '`[time, start, end]`: when a sentence starts, and its first and last place. Not every sentence is known',
+                           items: { type: :array, items: { type: :number }, minItems: 3, maxItems: 3 } },
+              alignment: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AudiobookAlignment' } ] },
+              updated_at: { type: :string, format: 'date-time' }
+            }
+          },
+          AudiobookAlignment: {
+            type: :object, required: %w[ status share seconds_left error ], description: 'The search for each sentence in the audio, by a transcription server.',
+            properties: {
+              status: { type: :string, enum: AudiobookAlignment.statuses.keys }, share: { type: :number, description: 'From 0 to 1' },
+              seconds_left: { type: :integer, nullable: true, description: 'Null before the first minutes are done' },
+              error: { type: :string, nullable: true, enum: [ 'no_match', 'refused', 'unavailable', 'unreadable', nil ] }
+            }
+          },
+          UnattachedAudiobookPage: {
+            type: :object, required: %w[ data meta ],
+            properties: {
+              data: { type: :array, items: {
+                type: :object, required: %w[ id library_id title author duration status relative_path updated_at ],
+                properties: {
+                  id: { type: :integer, format: :int64 }, library_id: { type: :integer, format: :int64 }, title: { type: :string, nullable: true }, author: { type: :string, nullable: true },
+                  duration: { type: :number, nullable: true }, status: { type: :string, enum: %w[ pending ready ] },
+                  relative_path: { type: :string, description: 'The M4B file, or the folder of MP3 files, in its library' }, updated_at: { type: :string, format: 'date-time' }
+                }
+              } },
+              meta: { '$ref' => '#/components/schemas/PageMeta' }
             }
           },
           AssistantState: {
@@ -695,12 +741,14 @@ RSpec.configure do |config|
             properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
           },
           AdminSettings: {
-            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available ai_backend identification_sources automatic_identification public_url wiktionary_lookup dictionaries ],
+            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available transcription transcription_available ai_backend identification_sources automatic_identification public_url wiktionary_lookup dictionaries ],
             properties: {
               ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
               reading_assistant: { type: :boolean, description: 'Sends the text a reader has already read to the AI backend' },
               reading_assistant_cloud: { type: :boolean, description: 'Confirmation that book text may leave the server. While it is false, nothing is sent to a cloud backend (`claude`).' },
               reading_assistant_available: { type: :boolean, description: 'False: no feature of this version uses it, or no backend is configured. It cannot be turned on.' },
+              transcription: { type: :boolean, description: 'The audio of audiobooks may be sent to the transcription server configured now. False again when its address changes' },
+              transcription_available: { type: :boolean, description: 'False: no transcription server is configured. It cannot be turned on.' },
               ai_backend: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AiBackend' } ], description: 'Configured on the server. Null: AI identification cannot be turned on.' },
               identification_sources: { type: :array, items: { type: :string, enum: %w[ isbn_text isbn_barcode ocr cover_match open_library google_books bnf ai ] },
                                         description: 'What can identify a book on this server' },
@@ -723,7 +771,8 @@ RSpec.configure do |config|
             type: :object, description: 'An omitted or null field keeps its current value.',
             properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean }, reading_assistant: { type: :boolean },
                           reading_assistant_cloud: { type: :boolean, description: 'Must be true to turn the reading assistant on with a cloud backend; ignored, and kept false, otherwise' },
-                          wiktionary_lookup: { type: :boolean } }
+                          wiktionary_lookup: { type: :boolean },
+                          transcription: { type: :boolean, description: 'Allow the audio of audiobooks to be sent to the transcription server configured now' } }
           },
           TrashEntry: {
             type: :object, required: %w[ id title book_id library_id path cover file_size removed_at removed_by ],

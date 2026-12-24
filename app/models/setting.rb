@@ -25,6 +25,7 @@ class Setting < ApplicationRecord
   before_validation :forget_cloud_confirmation
   validate :ai_identification_needs_key, if: :ai_identification?
   validate :reading_assistant_needs_backend, if: -> { reading_assistant? && reading_assistant_changed? }
+  validate -> { errors.add(:transcription, :no_server) if @transcription_without_server }
   validate :cloud_needs_confirmation, if: -> { reading_assistant? && (reading_assistant_changed? || reading_assistant_cloud_changed?) }
   after_update_commit -> { MetadataWriteBackCatchUpJob.perform_later }, if: -> { saved_change_to_write_corrections?(to: true) }
 
@@ -47,7 +48,9 @@ class Setting < ApplicationRecord
   def transcription = transcription_host.present? && transcription_host == Audiobooks::Transcriber.host
 
   def transcription=(value)
-    self.transcription_host = (Audiobooks::Transcriber.host if ActiveModel::Type::Boolean.new.cast(value))
+    wanted = ActiveModel::Type::Boolean.new.cast(value)
+    self.transcription_host = (Audiobooks::Transcriber.host if wanted)
+    @transcription_without_server = wanted && transcription_host.nil?
   end
 
   private

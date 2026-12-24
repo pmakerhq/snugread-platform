@@ -968,6 +968,271 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/audiobook":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: Read the audiobook of a book
+      operationId: getAudiobook
+      tags:
+      - Audiobooks
+      description: |
+        The audio files to play and where each moment is in the text, so that a player follows the page and the page follows the player.
+        Find the place of a time between the two nearest entries of `places` and `sentences` together, and the other way round. The book
+        says whether it has an audiobook (`audiobook_url`). An EPUB with its own narration (Media Overlays) needs nothing from here.
+        To keep one position for both, save the locator of the page with the time in `locations.fragments`, as `t=81.5`.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the audiobook
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Audiobook"
+        '404':
+          description: no audiobook, or unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    put:
+      summary: Attach an audiobook
+      operationId: attachAudiobook
+      tags:
+      - Audiobooks
+      description: 'Replaces the audiobook the book had. Its places follow within
+        seconds: read it again until `places` is not empty. Files are never changed.
+        Admins only.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '200':
+          description: attached
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Audiobook"
+        '404':
+          description: unknown audiobook, or it has another book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: a book without flowing text
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: admins only
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - audiobook_id
+              properties:
+                audiobook_id:
+                  type: integer
+                  format: int64
+                  description: From `listUnattachedAudiobooks`
+        required: true
+    delete:
+      summary: Detach the audiobook
+      operationId: detachAudiobook
+      tags:
+      - Audiobooks
+      description: The files stay. What was found by the transcription server is dropped.
+        Admins only.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: detached
+        '401':
+          description: missing or invalid token
+        '403':
+          description: admins only
+  "/api/v1/books/{book_id}/audiobook/tracks/{number}":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    - name: number
+      in: path
+      schema:
+        type: integer
+      description: From 0, in the order of `tracks`
+      required: true
+    get:
+      summary: Download or stream an audio file
+      operationId: getAudiobookTrack
+      tags:
+      - Audiobooks
+      description: The file as it is in the library. Rate limited to 1200 per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: Range
+        in: header
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: the file
+        '206':
+          description: a part of it
+        '404':
+          description: no such file
+          content:
+            audio/mp4:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+            audio/mpeg:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            audio/mp4:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+            audio/mpeg:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/audiobook/alignment":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    post:
+      summary: Match the audiobook sentence by sentence
+      operationId: startAudiobookAlignment
+      tags:
+      - Audiobooks
+      description: |
+        Sends the audio, a few minutes at a time, to the transcription server configured and allowed in the settings. It goes on in the
+        background, for minutes or hours: read `alignment` of the audiobook now and then. Goes on where it stopped. Admins only.
+      security:
+      - bearer: []
+      responses:
+        '202':
+          description: started, or already running
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Audiobook"
+        '422':
+          description: no transcription server is configured and allowed
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: admins only
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+    delete:
+      summary: Stop matching
+      operationId: stopAudiobookAlignment
+      tags:
+      - Audiobooks
+      description: The sentences already found are kept. Admins only.
+      security:
+      - bearer: []
+      responses:
+        '204':
+          description: stopped
+        '401':
+          description: missing or invalid token
+        '403':
+          description: admins only
+  "/api/v1/admin/audiobooks":
+    get:
+      summary: List the audiobooks without a book
+      operationId: listUnattachedAudiobooks
+      tags:
+      - Audiobooks
+      description: M4B files and folders of MP3 files found in the libraries that
+        no book has yet. Admins only.
+      security:
+      - bearer: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Words of the title, the author or the path
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: the audiobooks
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UnattachedAudiobookPage"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: admins only
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/authors":
     get:
       summary: List authors
@@ -6765,6 +7030,11 @@ components:
         readable_file_url:
           type: string
           description: State of the file to read (`getReadableFile`)
+        audiobook_url:
+          type: string
+          nullable: true
+          description: The audiobook attached to the book (`getAudiobook`), null without
+            one
         created_at:
           type: string
           format: date-time
@@ -6830,6 +7100,203 @@ components:
           allOf:
           - "$ref": "#/components/schemas/ApiErrorDetail"
           description: Null unless `failed`
+    Audiobook:
+      type: object
+      required:
+      - id
+      - title
+      - author
+      - duration
+      - status
+      - error
+      - precision
+      - tracks
+      - chapters
+      - places
+      - sentences
+      - alignment
+      - updated_at
+      description: An audiobook and where each moment of it is in the book. Times
+        are seconds from the start of the first track, as if all tracks were one file.
+        Places are shares of the book, the `totalProgression` of a locator; inside
+        one section they count letters, without spaces and soft hyphens.
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          nullable: true
+        author:
+          type: string
+          nullable: true
+        duration:
+          type: number
+          nullable: true
+        status:
+          type: string
+          enum:
+          - pending
+          - ready
+          - failed
+          - missing
+          description: 'Only `ready` can be played. `pending`: its files are being
+            read'
+        error:
+          type: string
+          nullable: true
+          enum:
+          - unreadable
+          - no_tool
+          - missing
+          -
+        precision:
+          type: string
+          enum:
+          - estimate
+          - sentence
+          description: "`estimate`: the place comes from the chapters, tell the reader.
+            `sentence`: known around `sentences`, still an estimate far from them"
+        tracks:
+          type: array
+          items:
+            type: object
+            required:
+            - url
+            - content_type
+            - duration
+            - size
+            properties:
+              url:
+                type: string
+                description: Needs the token. Accepts Range
+              content_type:
+                type: string
+              duration:
+                type: number
+                nullable: true
+              size:
+                type: integer
+        chapters:
+          type: array
+          items:
+            type: object
+            required:
+            - title
+            - start
+            properties:
+              title:
+                type: string
+                nullable: true
+              start:
+                type: number
+        places:
+          type: array
+          description: "`[time, place]`, both growing. Between two of them, the place
+            moves with the time. After the last one, the pages are not read aloud"
+          items:
+            type: array
+            items:
+              type: number
+            minItems: 2
+            maxItems: 2
+        sentences:
+          type: array
+          description: "`[time, start, end]`: when a sentence starts, and its first
+            and last place. Not every sentence is known"
+          items:
+            type: array
+            items:
+              type: number
+            minItems: 3
+            maxItems: 3
+        alignment:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/AudiobookAlignment"
+        updated_at:
+          type: string
+          format: date-time
+    AudiobookAlignment:
+      type: object
+      required:
+      - status
+      - share
+      - seconds_left
+      - error
+      description: The search for each sentence in the audio, by a transcription server.
+      properties:
+        status:
+          type: string
+          enum:
+          - running
+          - stopped
+          - failed
+          - done
+        share:
+          type: number
+          description: From 0 to 1
+        seconds_left:
+          type: integer
+          nullable: true
+          description: Null before the first minutes are done
+        error:
+          type: string
+          nullable: true
+          enum:
+          - no_match
+          - refused
+          - unavailable
+          - unreadable
+          -
+    UnattachedAudiobookPage:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - library_id
+            - title
+            - author
+            - duration
+            - status
+            - relative_path
+            - updated_at
+            properties:
+              id:
+                type: integer
+                format: int64
+              library_id:
+                type: integer
+                format: int64
+              title:
+                type: string
+                nullable: true
+              author:
+                type: string
+                nullable: true
+              duration:
+                type: number
+                nullable: true
+              status:
+                type: string
+                enum:
+                - pending
+                - ready
+              relative_path:
+                type: string
+                description: The M4B file, or the folder of MP3 files, in its library
+              updated_at:
+                type: string
+                format: date-time
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
     AssistantState:
       type: object
       required:
@@ -8826,6 +9293,8 @@ components:
       - reading_assistant
       - reading_assistant_cloud
       - reading_assistant_available
+      - transcription
+      - transcription_available
       - ai_backend
       - identification_sources
       - automatic_identification
@@ -8849,6 +9318,14 @@ components:
           type: boolean
           description: 'False: no feature of this version uses it, or no backend is
             configured. It cannot be turned on.'
+        transcription:
+          type: boolean
+          description: The audio of audiobooks may be sent to the transcription server
+            configured now. False again when its address changes
+        transcription_available:
+          type: boolean
+          description: 'False: no transcription server is configured. It cannot be
+            turned on.'
         ai_backend:
           nullable: true
           allOf:
@@ -8938,6 +9415,10 @@ components:
             backend; ignored, and kept false, otherwise
         wiktionary_lookup:
           type: boolean
+        transcription:
+          type: boolean
+          description: Allow the audio of audiobooks to be sent to the transcription
+            server configured now
     TrashEntry:
       type: object
       required:
