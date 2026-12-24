@@ -78,4 +78,4 @@ and write the same locator (0001, section 4).
   of the text, so a position can move by a few pages when switching between the web and a native client. `href`, `position`
   and `cfi` describe one file only: a client must ignore an `href` it does not know (`section/12` on the web).
 - A MOBI 6 book is a single page in the EPUB, so `progression` and `totalProgression` are nearly equal there.
-- Highlights made on the web in a MOBI or AZW3 book use a CFI of the original and cannot be placed exactly in the converted EPUB.
+- Highlights are found by their text and its context in both files, whatever their `href` and CFI ([0004](0004-text-anchor.md)).

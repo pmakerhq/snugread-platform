@@ -1,0 +1,10 @@
+<div class="-mx-3 -my-3 flex flex-none items-center gap-1" role="group" aria-label="<%= t("reader.listen.title") %>" data-reader-listen-target="bar" hidden>
+  <%= render Sr::IconButtonComponent.new(icon: "backward", label: t("reader.listen.back"), aria: { keyshortcuts: "Shift+ArrowLeft" }, data: { action: "reader-listen#back" }) %>
+  <button type="button" class="group sr-icon-btn" aria-label="<%= t("reader.listen.play") %>" aria-keyshortcuts="l" data-reader-listen-target="toggle" data-action="reader-listen#toggle">
+    <%= sr_icon "play", class: "sr-icon group-data-playing:hidden" %>
+    <%= sr_icon "pause", class: "sr-icon hidden group-data-playing:block" %>
+  </button>
+  <%= render Sr::IconButtonComponent.new(icon: "forward", label: t("reader.listen.forward"), aria: { keyshortcuts: "Shift+ArrowRight" }, data: { action: "reader-listen#forward" }) %>
+  <%= render Sr::IconButtonComponent.new(icon: "adjustments-vertical", label: t("reader.listen.options"), aria: { haspopup: "dialog" }, data: { action: "reader-tools#open", reader_tools_panel_param: "listen_options" }) %>
+  <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.listen.stop"), data: { action: "reader-listen#stop" }) %>
+</div>

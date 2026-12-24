@@ -72,6 +72,7 @@ Rails.application.routes.draw do
         resource :comic_settings, only: %i[ show update ]
         resources :dictionaries, :definitions, only: :index
         resources :shared_notes, :stopping_points, only: :index
+        resource :reading_time, only: :show
         resource :readable_file, only: %i[ show create ] do
           get :download
         end

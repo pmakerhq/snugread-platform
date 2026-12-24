@@ -181,14 +181,14 @@ RSpec.describe SharedGoal, :library_roots do
       expect(described_class.new(create(:book)).to_a.map(&:percentage)).to eq([ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1 ])
     end
 
-    it "measures a page as the reader of the format does" do
-      pdf = described_class.new(create(:book, format: "pdf", page_count: 101))
-      comic = described_class.new(create(:book, format: "cbz", page_count: 100))
-      expect(pdf.find(page: "51")).to eq(percentage: 0.5, page: 51)
-      expect(pdf.find(page: 1)[:percentage]).to be_positive
-      expect(comic.find(page: 50)).to eq(percentage: 0.5, page: 50)
-      expect(comic.find(page: 100)).to eq(percentage: 1, page: 100)
-      expect([ comic.find(page: 101), comic.find(page: -1), comic.find(page: "x") ]).to all(eq(percentage: 0))
+    %w[ pdf cbz ].each do |format|
+      it "measures a page as the reader does (#{format})" do
+        stops = described_class.new(create(:book, format:, page_count: 5))
+        expect(stops.find(page: "3")).to eq(percentage: 0.5, page: 3)
+        expect(stops.find(page: 1)[:percentage]).to be_positive
+        expect(stops.find(page: 5)).to eq(percentage: 1, page: 5)
+        expect([ stops.find(page: 6), stops.find(page: -1), stops.find(page: "x") ]).to all(eq(percentage: 0))
+      end
     end
   end
 end

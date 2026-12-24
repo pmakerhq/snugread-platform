@@ -4277,6 +4277,42 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/reading_time":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: How long a book takes the user
+      operationId: getReadingTime
+      tags:
+      - Progress
+      description: The whole book at the pace measured on the user's latest sessions,
+        or at an average pace until enough was read.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the time
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingTime"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books/{book_id}/recap":
     parameters:
     - name: book_id
@@ -8650,8 +8686,8 @@ components:
           format: date
     Locator:
       type: object
-      description: Readium Locator; `href` or `locations` is required, 10 KB at most.
-        See docs/decisions/0001-web-reader.md
+      description: Readium Locator; `href` or `locations` is required, 10 KB at most,
+        or 32 KB for a highlight. See docs/decisions/0001-web-reader.md
       properties:
         href:
           type: string
@@ -8699,16 +8735,21 @@ components:
             it
     LocatorText:
       type: object
+      description: 'The words at this place. For a highlight they are its anchor:
+        docs/decisions/0004-text-anchor.md'
       properties:
         before:
           type: string
           nullable: true
+          description: The text just before, about 200 characters
         highlight:
           type: string
           nullable: true
+          description: The highlighted text
         after:
           type: string
           nullable: true
+          description: The text just after, about 200 characters
     Progress:
       type: object
       required:
@@ -9657,8 +9698,9 @@ components:
           format: int64
         locator:
           description: 'With `href` and `locations.progression`, or a CFI range in
-            `locations.cfi`. Send the words around the highlight in `text`: they find
-            it again in another reader.'
+            `locations.cfi`; 32 KB at most. The highlight is found by `text` in every
+            reader: send `text.highlight` with `before` and `after`, best as the text
+            of the document itself (DOM `Range.toString()`), not cleaned.'
           allOf:
           - "$ref": "#/components/schemas/Locator"
         text:
@@ -10358,6 +10400,26 @@ components:
           example: Europe/Paris
           description: IANA name of the time zone of the device, which says when today
             ends. Without it the book stays away for 24 hours.
+    ReadingTime:
+      type: object
+      required:
+      - book_id
+      - minutes
+      - measured
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        minutes:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: For the whole book; null when its length is not known. Multiply
+            by a share of the book for the time left in a chapter.
+        measured:
+          type: boolean
+          description: True when `minutes` follows the pace measured on the user's
+            own reading, false for an average pace
     ComicSettings:
       type: object
       required:
