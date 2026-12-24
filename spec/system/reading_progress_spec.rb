@@ -91,6 +91,18 @@ RSpec.describe "Reading progress", :library_roots, type: :system do
     expect_resumed({ "href" => "OEBPS/Text/part0001.xhtml", "locations" => { "progression" => 0, "totalProgression" => 0.9 } }, href: "OEBPS/chapter3.xhtml", progression: 0.7..0.95)
   end
 
+  # The engine gives it no share of the book, and takes its number, 0, for no position at all.
+  it "resumes in a first section that is outside the reading order" do # rubocop:disable RSpec/ExampleLength
+    documents = { "cover" => "The cover", "one" => "The first chapter" }
+    build_epub(Pathname(library.path).join("emma.epub"), metadata: "<dc:title>Emma</dc:title>",
+      manifest: %(#{documents.keys.map { %(<item id="#{_1}" href="#{_1}.xhtml" media-type="application/xhtml+xml"/>) }.join}</manifest><spine><itemref idref="cover" linear="no"/><itemref idref="one"/></spine><manifest>),
+      entries: documents.to_h { |id, text| [ "OEBPS/#{id}.xhtml", %(<html xmlns="http://www.w3.org/1999/xhtml"><head><title>T</title></head><body><p>#{text}</p></body></html>) ] })
+    create(:reading_progress, user:, book:, percentage: 0, locator: { "href" => "OEBPS/cover.xhtml", "locations" => { "progression" => 0, "totalProgression" => 0 } })
+    sign_in
+    open_reader
+    expect(page.evaluate_script("document.querySelector('foliate-view').renderer.getContents()[0].doc.body.textContent.trim()")).to eq("The cover")
+  end
+
   it "saves a PDF page, resumes on it after a reload and continues from the book page" do # rubocop:disable RSpec/ExampleLength
     sample_books.pdf(Pathname(library.path).join("guide.pdf"), title: "Guide", pages: 5)
     pdf = create(:book, library: library, relative_path: "guide.pdf", format: "pdf", status: "ready", title: "Guide")

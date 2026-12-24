@@ -55,8 +55,8 @@ export default class extends Controller {
   // Shows a place without taking it for the reading position: a search result, a note. It is held until the
   // reader turns a page or goes somewhere else. target: { index, anchor }, as foliate-js resolves them, or a locator.
   async peek({ detail: { target, locator } }) {
-    target ??= this.view.resolveNavigation(await this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
     this.held = "going"
+    target ??= this.view.resolveNavigation(await this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
     try {
       await this.view.renderer.goTo(target)
     } finally {
@@ -163,10 +163,11 @@ export default class extends Controller {
   }
 
   // A place inside a section, as the fraction of the book that the engine understands. The end of a section is also the
-  // start of the next one, so stay just before it. A section outside the reading order has no length: open its start.
+  // start of the next one, so stay just before it. A section outside the reading order has no length: open its start,
+  // by its name since the engine takes the number 0 for no place at all.
   sectionTarget(view, index, progression) {
     const [ start, end ] = view.getSectionFractions().slice(index, index + 2)
-    return end > start ? { fraction: start + Math.min(progression, 0.9999) * (end - start) } : index
+    return end > start ? { fraction: start + Math.min(progression, 0.9999) * (end - start) } : view.book.sections[index].id || index
   }
 
   // Colors come from the app theme (the reader chrome and the book always match). Size and font override
