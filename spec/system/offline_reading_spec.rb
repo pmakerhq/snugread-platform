@@ -47,6 +47,28 @@ RSpec.describe "Offline reading", :library_roots, type: :system do
     expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
   end
 
+  it "reads an EPUB aloud and stops for the night without network" do # rubocop:disable RSpec/ExampleLength
+    with_voices
+    epub.update!(word_count: 10_000)
+    keep_on_this_device(epub)
+    go_offline
+    navigate book_reader_path(epub)
+    expect_epub_open
+    expect(page).to have_css("[data-controller='reader-pace']", text: "min left in chapter")
+    find("header button[aria-label='Listen']").click
+    hear "Chapter 1"
+    end_sentence
+    hear "Emma, chapter 1, paragraph 1."
+
+    open_tool "Sleep timer"
+    click_button "15 minutes"
+    expect(page).to have_no_css("dialog[open]")
+    page.execute_script("const now = Date.now; Date.now = () => now() + 16 * 60_000; speech.end()")
+    expect(page).to have_css("h2", text: "Good place to stop")
+    click_button "Keep listening"
+    hear "The quick brown fox jumps over the lazy dog."
+  end
+
   it "reads, highlights and bookmarks an EPUB without network, and sends it all with its time" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
     keep_on_this_device(epub)
     go_offline

@@ -4155,6 +4155,42 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/reading_time":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: How long a book takes the user
+      operationId: getReadingTime
+      tags:
+      - Progress
+      description: The whole book at the pace measured on the user's latest sessions,
+        or at an average pace until enough was read.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the time
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ReadingTime"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books/{book_id}/recap":
     parameters:
     - name: book_id
@@ -10129,6 +10165,26 @@ components:
           example: Europe/Paris
           description: IANA name of the time zone of the device, which says when today
             ends. Without it the book stays away for 24 hours.
+    ReadingTime:
+      type: object
+      required:
+      - book_id
+      - minutes
+      - measured
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        minutes:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: For the whole book; null when its length is not known. Multiply
+            by a share of the book for the time left in a chapter.
+        measured:
+          type: boolean
+          description: True when `minutes` follows the pace measured on the user's
+            own reading, false for an average pace
     ComicSettings:
       type: object
       required:

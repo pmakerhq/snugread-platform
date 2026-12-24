@@ -629,6 +629,18 @@
   .sr-annot:has(> .sr-annot__share) { flex-wrap: wrap; }
 }
 
+/* ---------- Sleep timer (see docs/design-system/components/Listen.md) ---------- */
+@layer components {
+  .sr-dim { position: fixed; inset: 0; z-index: var(--z-overlay); background: #000; opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) linear; }
+  .sr-rest { position: fixed; z-index: var(--z-overlay); inset: auto 16px calc(72px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; width: fit-content; max-width: 30rem; margin: 0 auto; padding: 20px; border-radius: var(--radius-xl); background: var(--surface); color: var(--ink); box-shadow: var(--elevation-lg); animation: sr-rise var(--duration-slow) var(--ease-out-soft); }
+  .sr-rest[hidden] { display: none; }
+  body:has(.sr-return:not([hidden])) .sr-rest { bottom: calc(122px + env(safe-area-inset-bottom)); } /* over the way back, not on it */
+}
+@media (prefers-reduced-motion: reduce) {
+  .sr-dim { transition: none !important; } /* small steps, 5 seconds apart */
+  .sr-rest { animation: none; }
+}
+
 /* ---------- Comic reader (see docs/design-system/components/ComicReader.md) ---------- */
 @layer components {
   .sr-comic { display: flex; flex-direction: column; height: 100dvh; }
