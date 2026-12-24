@@ -11,7 +11,7 @@ RSpec.describe Audiobooks::Scan, :library_roots do
 
   before { dir.mkpath }
 
-  it "finds M4B files and folders of MP3 files, reads their chapters and leaves them as they are" do
+  it "finds M4B files and folders of MP3 files, reads their chapters and leaves them as they are" do # rubocop:disable RSpec/ExampleLength
     m4b(dir.join("Austen/Emma/Emma.m4b"))
     mp3(dir.join("Austen/Persuasion/CD 2/01.mp3"), seconds: 4, title: "Chapter 3")
     mp3(dir.join("Austen/Persuasion/CD 1/10.mp3"), seconds: 3, title: "Chapter 2")

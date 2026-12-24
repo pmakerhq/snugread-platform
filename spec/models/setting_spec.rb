@@ -101,4 +101,30 @@ RSpec.describe Setting do
       expect(described_class).not_to be_reading_assistant
     end
   end
+
+  describe "transcription" do
+    let(:setting) { described_class.instance }
+
+    def server(url) = stub_const("ENV", ENV.to_h.merge("SNUGREAD_TRANSCRIBE_URL" => url))
+
+    it "is a yes to one server, asked again when its address changes" do
+      server("http://whisper.example.com:8000/v1")
+      setting.update!(transcription: "1")
+      expect(described_class).to be_transcription
+
+      server("https://api.example.org")
+      expect(described_class).not_to be_transcription
+      server("http://whisper.example.com:8000")
+      expect(described_class).to be_transcription
+      setting.update!(transcription: "0")
+      expect(setting.transcription_host).to be_nil
+    end
+
+    it "cannot be allowed without a server" do
+      server(nil)
+      expect(setting.update(transcription: "1")).to be(false)
+      server("file:///etc/passwd")
+      expect(setting.update(transcription: "1")).to be(false)
+    end
+  end
 end

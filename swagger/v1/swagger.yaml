@@ -1053,14 +1053,7 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required:
-              - audiobook_id
-              properties:
-                audiobook_id:
-                  type: integer
-                  format: int64
-                  description: From `listUnattachedAudiobooks`
+              "$ref": "#/components/schemas/AudiobookAttachment"
         required: true
     delete:
       summary: Detach the audiobook
@@ -7217,6 +7210,15 @@ components:
         updated_at:
           type: string
           format: date-time
+    AudiobookAttachment:
+      type: object
+      required:
+      - audiobook_id
+      properties:
+        audiobook_id:
+          type: integer
+          format: int64
+          description: From `listUnattachedAudiobooks`
     AudiobookAlignment:
       type: object
       required:

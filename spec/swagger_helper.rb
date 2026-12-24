@@ -234,6 +234,9 @@ RSpec.configure do |config|
               updated_at: { type: :string, format: 'date-time' }
             }
           },
+          AudiobookAttachment: {
+            type: :object, required: %w[ audiobook_id ], properties: { audiobook_id: { type: :integer, format: :int64, description: 'From `listUnattachedAudiobooks`' } }
+          },
           AudiobookAlignment: {
             type: :object, required: %w[ status share seconds_left error ], description: 'The search for each sentence in the audio, by a transcription server.',
             properties: {

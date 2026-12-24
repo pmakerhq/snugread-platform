@@ -79,9 +79,7 @@ RSpec.describe "API v1 audiobooks", :library_roots do
       consumes "application/json"
       produces "application/json"
       security [ { bearer: [] } ]
-      parameter name: :payload, in: :body, required: true, schema: {
-        type: :object, required: %w[ audiobook_id ], properties: { audiobook_id: { type: :integer, format: :int64, description: "From `listUnattachedAudiobooks`" } }
-      }
+      parameter name: :payload, in: :body, required: true, schema: { "$ref" => "#/components/schemas/AudiobookAttachment" }
       let(:other) { create(:audiobook, library: book.library) }
       let(:payload) { { audiobook_id: other.id } }
 
