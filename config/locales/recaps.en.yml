@@ -49,6 +49,7 @@ en:
     offer:
       body: You last read this book %{time} ago.
       title: Need a reminder?
+    offline_text: The server prepares this from the pages you have read. It opens here by itself when the network is back.
     recap:
       ask: Sum up what I have read
       chapters: Chapters read

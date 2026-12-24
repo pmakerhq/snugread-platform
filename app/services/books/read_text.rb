@@ -118,7 +118,7 @@ module Books
     end
 
     def marked_as_read?
-      status&.read? && (progress.nil? || (status.manual? && status.updated_at > progress.updated_at))
+      status&.read? && (progress.nil? || (status.manual? && status.updated_at > progress.read_at))
     end
 
     def locations = progress.locator["locations"].to_h

@@ -61,6 +61,15 @@ class Annotation < ApplicationRecord
   def chapter = locator.is_a?(Hash) ? locator["title"].presence : nil
   def cfi = locations["cfi"]
 
+  # The note about to be saved replaces `seen`, the note its author was looking at. If the stored one changed since, it is
+  # someone's text too (the same user, on another device): it stays above the new one. Sent twice, it changes nothing.
+  def keep_both_notes(seen)
+    stored = note_in_database
+    return if note.nil? || stored.nil? || stored == seen.presence || note.include?(stored)
+
+    self.note = stored.include?(note) ? stored : "#{stored}\n\n#{note}"
+  end
+
   private
     def locations = locator.is_a?(Hash) && locator["locations"].is_a?(Hash) ? locator["locations"] : {}
 

@@ -11,9 +11,5 @@ module Reader
       @user = user
       @device_name = device_name
     end
-
-    def continued_from_other_device?
-      @progress&.device_name.present? && @progress.device_name != @device_name
-    end
   end
 end

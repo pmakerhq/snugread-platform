@@ -32,6 +32,7 @@ en:
       invalid_code_challenge: must be the unpadded base64url SHA-256 of the verifier
       invalid_credentials: Invalid email address or password
       invalid_cursor: Invalid cursor
+      invalid_offline_time: A time must be in ISO 8601, and trail a list of positions with their percentage and time
       invalid_position: position must be an integer
       invalid_size: size must be thumb or full
       invalid_updated_since: updated_since must be an ISO 8601 time that is not in the future

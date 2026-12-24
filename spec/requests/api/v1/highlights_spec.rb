@@ -95,6 +95,14 @@ RSpec.describe "API v1 highlights" do
         end
       end
 
+      response "201", "made offline two days ago", document: false do
+        schema "$ref" => "#/components/schemas/Highlight"
+        let(:payload) { super().merge(created_at: 2.days.ago.iso8601) }
+        before { book.update!(created_at: 1.month.ago) }
+
+        run_test! { expect(user.annotations.sole).to have_attributes(created_at: be_within(1.second).of(2.days.ago), updated_at: be_within(1.minute).of(Time.current)) }
+      end
+
       response "201", "a uuid another user has is free", document: false do
         schema "$ref" => "#/components/schemas/Highlight"
         before { create(:annotation, book: book, uuid: uuid) }

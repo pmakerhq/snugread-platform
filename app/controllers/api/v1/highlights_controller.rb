@@ -3,6 +3,7 @@ module Api
     # What the web app stores as an Annotation: a highlight with an optional note.
     class HighlightsController < BaseController
       include IncrementalSync
+      include ClientTimes
 
       self.default_rate_limit = false
       api_rate_limit to: 600, name: "read", only: %i[ index search export ]
@@ -27,7 +28,8 @@ module Api
       # Generated clients send null for the fields they leave out, so null means not given.
       def create
         book = Book.browsable.find(params.expect(:book_id))
-        @highlight = Current.user.annotations.create_once!(book: book, locator: locator_param, **params.permit(:uuid, :text, :color, :note).compact.to_h.symbolize_keys)
+        @highlight = Current.user.annotations.create_once!(book: book, locator: locator_param, **{ created_at: client_time(params[:created_at], book) }.compact,
+          **params.permit(:uuid, :text, :color, :note).compact.to_h.symbolize_keys)
         render :show, status: @highlight.previously_new_record? ? :created : :ok
       end
 

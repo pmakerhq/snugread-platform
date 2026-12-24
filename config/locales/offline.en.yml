@@ -1,0 +1,79 @@
+---
+en:
+  offline:
+    errors:
+      evicted: The browser removed it to free space
+      gone: No longer in the library
+      server: The download failed
+      space: Not enough space
+    keep:
+      action: Keep on this device
+      cancel: Cancel
+      cancel_download: Cancel the download
+      downloading: Keeping on this device
+      kept: On this device
+      remove: Remove from this device
+      retry: Try again
+      waiting: Waiting for the network
+    page:
+      browse: Browse the library
+      continue: Continue at %{percent}
+      empty:
+        text: Open a book and choose "Keep on this device". It then opens on a train, a plane or a dead spot.
+        title: No books on this device yet
+      gone: No longer in the library, still readable here
+      intro: These books open without a network, and what you read finds its way back later.
+      nav: On this device
+      next:
+        help: At 80% of a volume, the next one is kept too. Not on mobile data, when the browser can tell.
+        label: Keep the next volume of a series
+        'off': 'Off'
+        'on': 'On'
+      offline:
+        retry: Try again
+        text: Your place, highlights and bookmarks are saved here and sent when the network is back.
+        title: You're offline
+      outdated: A newer version is waiting for a free connection
+      part_of: "%{done} of %{total}"
+      persist:
+        action: Ask the browser to keep them
+        text: This browser may remove kept books when space runs short, or after weeks without a visit. Installing SnugRead on the home screen makes that less likely.
+      read: Read
+      read_percent: "%{percent} read"
+      refused_action: Discard
+      refused_many: The server refused %{count} changes made here. Their books may have been removed.
+      refused_one: The server refused 1 change made here. Its book may have been removed.
+      remove: Remove %{title} from this device
+      space:
+        left: "%{size} left"
+        meter: Space used on this device
+        used: Your books use %{size}
+      title: On this device
+      unsent_many: "%{count} changes wait for the network"
+      unsent_one: 1 change waits for the network
+      unsupported:
+        text: Browsers only keep books over a secure connection. Ask the person who runs this server to serve it over HTTPS.
+        title: Books can't be kept here
+    place:
+      page: page %{number}
+      percent: "%{number}%"
+    reader:
+      delete_bookmark: Delete this bookmark
+      go_to: Go to %{place}
+      mine: This device was somewhere else
+      other: You also read this on %{device}
+      signed_out:
+        action: Sign in
+        text: What you read and marked is saved on this device.
+        title: Sign in to sync your reading
+      somewhere: You also read this on another device
+      waiting: Waiting to be sent
+    sign_out:
+      cancel: Stay signed in
+      confirm: Sign out and lose them
+      offline:
+        text: Signing out needs the network. Try again when you are back online.
+        title: You're offline
+      unsent_many: "%{count} changes made on this device have not reached the server yet. Signing out deletes them, with the books kept here."
+      unsent_one: 1 change made on this device has not reached the server yet. Signing out deletes it, with the books kept here.
+      unsent_title: Some reading is not saved yet

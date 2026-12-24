@@ -36,7 +36,7 @@ RSpec.describe "Read status", :library_roots, type: :system do
 
   it "sets the status from a card menu and filters the library" do
     find("#library_books").find_link("Persuasion").hover
-    find("button[aria-label='Reading status for Persuasion']").click
+    find("button[aria-label='Options for Persuasion']").click
     click_button "Reading"
     expect(page).to have_css(".sr-pill", text: "Reading")
 

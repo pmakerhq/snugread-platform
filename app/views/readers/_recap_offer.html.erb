@@ -1,8 +1,6 @@
 <%# Shown once to someone back after two weeks. It leaves by itself: the panel stays in Tools. %>
-<div class="sr-toasts" id="toasts">
-  <%= render Sr::ToastComponent.new(title: t("recaps.offer.title"), body: t("recaps.offer.body", time: time_ago_in_words(progress.updated_at)), timeout: 15_000) do |toast| %>
-    <% toast.with_action do %>
-      <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "reader-tools#open notification#hide", reader_tools_panel_param: "story_panel" })) { t("recaps.title") } %>
-    <% end %>
+<%= render Sr::ToastComponent.new(title: t("recaps.offer.title"), body: t("recaps.offer.body", time: time_ago_in_words(progress.read_at)), timeout: 15_000) do |toast| %>
+  <% toast.with_action do %>
+    <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "reader-tools#open notification#hide", reader_tools_panel_param: "story_panel" })) { t("recaps.title") } %>
   <% end %>
-</div>
+<% end %>

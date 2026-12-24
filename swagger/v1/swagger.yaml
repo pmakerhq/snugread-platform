@@ -3370,7 +3370,8 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
     put:
-      summary: Save the current user's progress for a book (last write wins)
+      summary: Save the current user's progress for a book (the position read last
+        wins)
       operationId: updateBookProgress
       tags:
       - Progress
@@ -8097,6 +8098,7 @@ components:
       - locator
       - percentage
       - device_name
+      - read_at
       - updated_at
       properties:
         book_id:
@@ -8112,10 +8114,41 @@ components:
         device_name:
           type: string
           nullable: true
+        read_at:
+          type: string
+          format: date-time
+          description: When the position was read. The latest one wins between devices.
         updated_at:
           type: string
           format: date-time
-          description: ISO 8601 with milliseconds
+          description: 'When the server last changed it: the time for `updated_since`'
+        other:
+          description: 'Only in the answer to `updateBookProgress`, when the request
+            has `known_at`: the position of another device that this one replaced,
+            or that was kept because it was read later. Offer it to the reader.'
+          allOf:
+          - "$ref": "#/components/schemas/OtherPosition"
+    OtherPosition:
+      type: object
+      required:
+      - locator
+      - percentage
+      - device_name
+      - read_at
+      properties:
+        locator:
+          "$ref": "#/components/schemas/Locator"
+        percentage:
+          type: number
+          format: double
+          minimum: 0
+          maximum: 1
+        device_name:
+          type: string
+          nullable: true
+        read_at:
+          type: string
+          format: date-time
     ProgressUpdate:
       type: object
       required:
@@ -8133,6 +8166,44 @@ components:
           type: string
           maxLength: 100
           nullable: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'When the position was read, for one sent later. Default: now.
+            Never in the future. An older position than the stored one does not replace
+            it.'
+        known_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: The `read_at` of the last position this device received from
+            the server. With it, the answer has `other` when another device read since.
+        trail:
+          type: array
+          maxItems: 500
+          nullable: true
+          description: Positions read offline before this one, oldest first, one per
+            minute at most. They only count as reading time. Sent twice, they count
+            once.
+          items:
+            type: object
+            required:
+            - percentage
+            - read_at
+            properties:
+              percentage:
+                type: number
+                format: double
+                minimum: 0
+                maximum: 1
+              read_at:
+                type: string
+                format: date-time
+              position:
+                type: integer
+                nullable: true
+                description: Page, in PDF and comics
     ProgressList:
       type: object
       required:
@@ -8827,6 +8898,12 @@ components:
           maxLength: 200
           nullable: true
           description: 'Default: the chapter title, the page or the percentage'
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'When it was made, for one sent later. Default: now. Never
+            in the future.'
     BookmarkUpdate:
       type: object
       required:
@@ -8928,6 +9005,12 @@ components:
           type: string
           maxLength: 10000
           nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'When it was made, for one sent later. Default: now. Never
+            in the future.'
     HighlightUpdate:
       type: object
       description: An omitted or null field keeps its current value.

@@ -131,6 +131,15 @@ RSpec.describe HighlightReturn do
         expect(today).to eq([ marked ])
       end
 
+      it "does not take a position read before the mark, and sent after it, for a new start" do
+        marked = highlight(at: 0.9, read: 0.2)
+        travel 2.hours
+        ReadStatus.set(user:, book: marked.book, status: :read)
+        travel 1.hour
+        ReadingProgress.save_for!(user:, book: marked.book, locator: marked.locator, percentage: 0.3, read_at: 2.hours.ago)
+        expect(today).to eq([ marked ])
+      end
+
       it "waits for the end of the book when the highlight does not say where it is" do
         vague = highlight(at: nil, read: 0.9)
         expect(today).to eq([])

@@ -164,6 +164,40 @@ RSpec.describe "Story so far and characters", :library_roots do
       finish(user, book)
       expect(open_after(20)).not_to include(offer)
     end
+
+    it "waits for the reader when a browser fetches the page to keep it" do
+      read_until(user, book, 1)
+      user.reading_progresses.update_all(updated_at: 20.days.ago)
+      get book_reader_path(book, keep: 1)
+      expect(response.body).to include("story_panel")
+      expect(response.body).not_to include(offer)
+
+      get book_reader_path(book)
+      expect(response.body).to include(offer)
+    end
+
+    describe "with a position sent long after it was read" do
+      before do
+        read_until(user, book, 1)
+        user.reading_progresses.update_all(updated_at: 40.days.ago)
+      end
+
+      def send_late(read_at) = ReadingProgress.save_for!(user:, book:, locator: user.reading_progresses.sole.locator, percentage: 0.4, read_at:)
+
+      it "counts from the day it was read, and says so" do
+        send_late(19.days.ago)
+        get book_reader_path(book)
+        expect(response.body).to include(offer, "19 days")
+      end
+
+      it "does not come twice for one absence" do
+        get book_reader_path(book)
+        expect(response.body).to include(offer)
+        send_late(19.days.ago)
+        get book_reader_path(book)
+        expect(response.body).not_to include(offer)
+      end
+    end
   end
 
   it "leaves the tools out of a book without text" do

@@ -1,11 +1,14 @@
 import { Controller } from "@hotwired/stimulus"
 
 const POLL = 4000
+// A server that is down behind its proxy is as far away as no network.
+const UNREACHABLE = [ 502, 503, 504 ]
 
 // A panel about what was read so far. It is loaded each time it opens, never kept: the reader may have gone back
-// since. While the reading assistant works, the frame around the waiting line is loaded again every few seconds.
+// since. While the reading assistant works, the frame around the waiting line is loaded again every few seconds. So is
+// the whole panel while it says that there is no network, until it opens.
 export default class extends Controller {
-  static targets = [ "body", "error", "frame", "loading", "status", "waiting" ]
+  static targets = [ "body", "error", "frame", "loading", "offline", "status", "waiting" ]
   static values = { url: String, nameUrl: String }
 
   open({ detail: { name } }) {
@@ -24,7 +27,15 @@ export default class extends Controller {
 
   failed(event) {
     event.preventDefault()
-    this.show(this.errorTarget)
+    const { response } = event.detail
+    if (response && !UNREACHABLE.includes(response.status)) return this.show(this.errorTarget)
+    if (this.frameTarget.querySelector("[data-no-network]")) return
+
+    const focused = this.frameTarget.contains(document.activeElement)
+    this.url = this.frameTarget.src // what was asked for, a name of the list for instance
+    this.show(this.offlineTarget)
+    this.frameTarget.querySelector("[data-no-network]").dataset.url = this.url
+    if (focused) this.frameTarget.querySelector("[data-focus]").focus({ preventScroll: true })
   }
 
   show(template) {

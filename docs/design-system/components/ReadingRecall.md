@@ -41,6 +41,7 @@ The book's own words come first; what the assistant writes comes after and says 
 | State | What changes | Driven by |
 | --- | --- | --- |
 | Loading | Spinner and "Looking back at what you have read" | `loading` template |
+| No network | Banner with `signal-slash`, "You're offline", "Try again". Asked again every 4 seconds while the panel is open: it opens by itself, on the name that was chosen | `offline` template |
 | Not loaded | Danger Banner, "Try again" | `error` template |
 | Nothing read, no names, name not found | One bold line and one muted line, no illustration | server |
 | Can be asked | One secondary Button: "Sum up what I have read", "Ask the assistant who this is" | server |

@@ -32,7 +32,7 @@ RSpec.describe "PWA" do
 
     expect(response).to have_http_status(:ok)
     expect(response.media_type).to eq("text/javascript")
-    expect(response.body).to include("addEventListener(\"fetch\"")
+    expect(response.body).to match(%r{importScripts\("/assets/service_worker-\h+\.js"\)})
   end
 
   it "links the manifest and theme tags from the layout" do

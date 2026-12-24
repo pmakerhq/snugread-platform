@@ -1,0 +1,23 @@
+<%# The page a browser keeps and opens when there is no network: nothing here may need the server. %>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>" class="[scrollbar-gutter:stable]">
+  <head>
+    <title><%= content_for(:title) %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= tag.meta name: "snugread-user", content: Current.user.id %>
+    <meta name="theme-color" content="#F5F2ED" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0E1C18" media="(prefers-color-scheme: dark)">
+    <%= stylesheet_link_tag "application" %>
+    <%= javascript_include_tag "application", type: "module" %>
+  </head>
+
+  <body class="sr-app min-h-dvh">
+    <header class="border-b border-line bg-surface">
+      <div class="mx-auto flex w-full max-w-5xl items-center px-4 py-3 sm:px-8">
+        <span class="inline-flex min-h-11 items-center"><%= render Sr::LogoComponent.new(variant: :lockup, class: "h-9 w-auto") %></span>
+      </div>
+    </header>
+    <main id="main" class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8"><%= yield %></main>
+  </body>
+</html>

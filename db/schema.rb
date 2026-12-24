@@ -452,6 +452,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
     t.string "device_name", limit: 100
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "read_at"
     t.datetime "recap_offered_at"
     t.index ["book_id"], name: "index_reading_progresses_on_book_id"
     t.index ["user_id", "book_id"], name: "index_reading_progresses_on_user_id_and_book_id", unique: true

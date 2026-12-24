@@ -49,7 +49,7 @@
     <span class="sr-comic__counter" dir="ltr" aria-hidden="true" data-reader-comic-target="counter"></span>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-right", label: t("reader.next_page"), disabled: true, data: { reader_comic_target: "next", action: "reader-comic#next" }) %>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.comic.last"), disabled: true, data: { reader_comic_target: "last", action: "reader-comic#last" }) %>
-    <span class="sr-pill sr-pill--warning" dir="ltr" role="status" data-reading-progress-target="error" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reading_progress.not_saved") %></span>
+    <%= render Reader::SyncPillsComponent.new(compact: true) %>
   </div>
 
   <template data-reader-comic-target="broken">
@@ -62,12 +62,7 @@
 
   <div class="sr-sr-only" aria-live="polite" data-reader-comic-target="announcer"></div>
 
-  <% if continued_from_other_device? %>
-    <div class="sr-toasts" id="toasts">
-      <%= render Sr::ToastComponent.new(tone: :info, title: t("reading_progress.continued_from", device: @progress.device_name),
-            body: t("reading_progress.continued_from_body", time: time_ago_in_words(@progress.updated_at)), timeout: 8000) %>
-    </div>
-  <% end %>
+  <%= render Reader::OfflineComponent.new(book: @book, progress: @progress, device_name: @device_name) %>
 
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
 </div>

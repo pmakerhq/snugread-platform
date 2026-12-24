@@ -49,6 +49,7 @@ fr:
     offer:
       body: Vous avez lu ce livre pour la dernière fois il y a %{time}.
       title: Besoin d’un rappel ?
+    offline_text: Le serveur prépare ce contenu à partir des pages que vous avez lues. Il s’ouvrira ici tout seul au retour du réseau.
     recap:
       ask: Résumer ce que j’ai lu
       chapters: Chapitres lus

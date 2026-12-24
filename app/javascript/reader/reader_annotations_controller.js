@@ -1,5 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 import { passageText } from "./passage_text"
+import { credentials, userId } from "../offline/page"
+import { book } from "../offline/reader"
+import { changesFor, submit, uuid } from "../offline/outbox"
+import { listen } from "../offline/store"
 
 const SVG = "http://www.w3.org/2000/svg"
 const CONTEXT = 30
@@ -80,23 +84,26 @@ const drawHighlight = (rects, { color }) => {
 // loaded as JSON, checked against the file (re-anchored by their text when the range no longer matches)
 // and drawn with the engine's overlay API, which keeps them out of the book's DOM.
 export default class extends Controller {
-  static targets = [ "popover", "noteButton", "deleteButton", "noteForm", "noteField", "status", "panel" ]
+  static targets = [ "popover", "noteButton", "deleteButton", "noteForm", "noteField", "status", "panel", "pending" ]
   static values = { url: String, error: String, addNote: String, editNote: String }
 
   connect() {
     this.annotations = []
     this.byValue = new Map()
     this.docs = new Map()
+    this.removed = new Set()
     this.keydown = this.keydown.bind(this)
     this.pointerdown = this.pointerdown.bind(this)
     document.addEventListener("keydown", this.keydown)
     document.addEventListener("pointerdown", this.pointerdown)
+    this.stopListening = listen(({ type, state }) => { if (type === "outbox" && state === "sent") this.settle() })
   }
 
   disconnect() {
     document.removeEventListener("keydown", this.keydown)
     document.removeEventListener("pointerdown", this.pointerdown)
     clearTimeout(this.selectionTimer)
+    this.stopListening()
   }
 
   // The engine view exists (dispatched by the reader before the first section loads).
@@ -115,13 +122,31 @@ export default class extends Controller {
     try {
       const response = await fetch(this.urlValue, { headers: { Accept: "application/json" }, credentials: "same-origin" })
       if (!response.ok) return
-      this.annotations = await response.json()
+      this.annotations = await this.withChanges(await response.json(), response.headers.has("X-SnugRead-Kept"))
       await Promise.all(this.annotations.map(annotation => this.anchor(annotation)))
       this.drawAll()
       this.markMissing()
     } catch (error) {
       console.error(error)
     }
+  }
+
+  // What was changed without network is not in the server's list yet, and in a kept list not even once it was sent.
+  async withChanges(annotations, kept) {
+    const changes = await changesFor(userId(), book, "highlight").catch(() => [])
+    for (const { method, ref, body, sent } of changes) {
+      if (sent && !kept) continue
+      const annotation = annotations.find(entry => [ entry.uuid, String(entry.id) ].includes(ref))
+      if (method === "DELETE") {
+        this.removed.add(ref)
+        annotations = annotations.filter(entry => entry !== annotation)
+      } else if (annotation) {
+        Object.assign(annotation, { ...body, pending: true })
+      } else if (method === "POST") {
+        annotations.push({ uuid: ref, locator: body.locator, color: body.color, note: null, pending: true })
+      }
+    }
+    return annotations
   }
 
   // Resolves where an annotation lives now. Stored range first; if the text there differs (the file
@@ -202,10 +227,61 @@ export default class extends Controller {
 
   // Flags the panel entries whose place could not be found in this version of the file.
   markMissing() {
+    this.showPending()
     for (const annotation of this.annotations) {
-      const badge = this.element.querySelector(`[data-annotation-id="${annotation.id}"] [data-annotation-missing]`)
+      const badge = this.element.querySelector(`[data-annotation-id="${this.reference(annotation)}"] [data-annotation-missing]`)
       if (badge) badge.hidden = !annotation.missing
     }
+  }
+
+  // The service worker sent what waited: these highlights have an id now, and the panel can come from the server.
+  async settle() {
+    const pending = this.annotations.filter(annotation => annotation.pending)
+    if (!pending.length) return
+    try {
+      const response = await fetch(this.urlValue, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+      if (!response.ok || response.headers.has("X-SnugRead-Kept")) return
+      const known = await response.json()
+      for (const annotation of pending) {
+        const saved = known.find(({ id, uuid }) => id === annotation.id || (uuid && uuid === annotation.uuid))
+        if (saved) Object.assign(annotation, { id: saved.id, color: saved.color, note: saved.note, pending: false })
+      }
+      this.reloadPanel()
+    } catch (error) {
+      console.error(error)
+    }
+  }
+
+  // Without network the panel is the kept one, or not there at all: its entries follow the highlights of this page.
+  showPending() {
+    const frame = this.element.querySelector("turbo-frame#annotations_list")
+    if (!frame) return
+    for (const entry of frame.querySelectorAll("li[data-annotation-id]")) {
+      if (this.removed.has(entry.dataset.annotationId)) entry.remove()
+    }
+    for (const annotation of this.annotations.filter(({ pending }) => pending)) {
+      const fragment = this.pendingTarget.content.cloneNode(true)
+      const entry = fragment.querySelector("li")
+      entry.dataset.annotationId = this.reference(annotation)
+      entry.classList.add(`sr-hl--${annotation.color}`)
+      entry.querySelector("[data-color]").textContent = JSON.parse(entry.dataset.colors)[annotation.color]
+      entry.querySelector("blockquote").textContent = annotation.locator.text?.highlight ?? ""
+      const note = entry.querySelector("[data-note]")
+      note.hidden = !annotation.note
+      note.querySelector("[data-note-text]").textContent = annotation.note ?? ""
+      const known = frame.querySelector(`[data-annotation-id="${this.reference(annotation)}"]`)
+      const list = frame.querySelector("ol")
+      if (known) known.replaceWith(entry)
+      else if (list) list.append(entry)
+      else frame.replaceChildren(fragment)
+    }
+  }
+
+  // The id the server gave, or the one given here to a highlight it does not know yet.
+  reference(annotation) { return String(annotation.id ?? annotation.uuid) }
+
+  find(element) {
+    return this.annotations.find(annotation => this.reference(annotation) === element.dataset.annotationId)
   }
 
   reloadPanel() {
@@ -216,7 +292,7 @@ export default class extends Controller {
 
   jump(event) {
     event.preventDefault()
-    const annotation = this.annotations.find(entry => entry.id === Number(event.currentTarget.closest("[data-annotation-id]").dataset.annotationId))
+    const annotation = this.find(event.currentTarget.closest("[data-annotation-id]"))
     if (!annotation) return
     this.panelTarget.querySelector("dialog")?.close()
     if (annotation.missing) {
@@ -227,7 +303,7 @@ export default class extends Controller {
   }
 
   async remove(event) {
-    const annotation = this.annotations.find(entry => entry.id === Number(event.currentTarget.dataset.annotationId))
+    const annotation = this.find(event.currentTarget.closest("li[data-annotation-id]"))
     if (annotation) await this.destroy(annotation)
   }
 
@@ -356,7 +432,13 @@ export default class extends Controller {
     if (this.current) this.destroy(this.current)
   }
 
-  async create(color) {
+  // Two quick presses (a color, then "Add note") are about the same highlight.
+  create(color) {
+    this.creating ??= this.highlight(color).finally(() => { this.creating = null })
+    return this.creating
+  }
+
+  async highlight(color) {
     const { doc, index, range, text } = this.pending
     const body = doc.body
     const full = textOf(body)
@@ -374,10 +456,11 @@ export default class extends Controller {
       locations: { ...(typeof location.fraction === "number" && { totalProgression: location.fraction }), cfi },
       text: { before: full.slice(Math.max(0, start - CONTEXT), start), highlight: text.slice(0, MAX_HIGHLIGHT_IN_LOCATOR), after: full.slice(end, end + CONTEXT) }
     }
-    const saved = await this.send("POST", this.urlValue, { text: text.slice(0, MAX_TEXT), color, locator })
-    if (!saved) return null
+    const ref = uuid()
+    const answer = await this.send({ method: "POST", ref, path: this.urlValue, body: { text: text.slice(0, MAX_TEXT), color, locator } })
+    if (!answer) return null
 
-    Object.assign(saved, { index, value: cfi, missing: false, fraction: locator.locations.totalProgression })
+    const saved = { uuid: ref, locator, color, note: null, ...answer, index, value: cfi, missing: false, fraction: locator.locations.totalProgression }
     this.annotations.push(saved)
     this.byValue.set(cfi, saved)
     this.drawOne(saved)
@@ -390,10 +473,13 @@ export default class extends Controller {
   }
 
   async update(annotation, changes) {
-    const saved = await this.send("PATCH", `${this.urlValue}/${annotation.id}`, changes)
-    if (!saved) return null
+    const ref = this.reference(annotation)
+    const body = "note" in changes ? { ...changes, previous_note: annotation.note ?? null } : changes
+    const answer = await this.send({ method: "PATCH", ref, path: `${this.urlValue}/${ref}`, body })
+    if (!answer) return null
 
-    Object.assign(annotation, { color: saved.color, note: saved.note })
+    const { color = annotation.color, note = annotation.note, pending } = { ...changes, ...answer }
+    Object.assign(annotation, { color, note, pending })
     this.drawOne(annotation)
     this.syncControls()
     this.reloadPanel()
@@ -401,7 +487,9 @@ export default class extends Controller {
   }
 
   async destroy(annotation) {
-    if (!await this.send("DELETE", `${this.urlValue}/${annotation.id}`)) return
+    const ref = this.reference(annotation)
+    if (!await this.send({ method: "DELETE", ref, path: `${this.urlValue}/${ref}` })) return
+    this.removed.add(ref)
     this.erase(annotation)
     this.annotations = this.annotations.filter(entry => entry !== annotation)
     this.byValue.delete(annotation.value)
@@ -409,21 +497,14 @@ export default class extends Controller {
     this.reloadPanel()
   }
 
-  // JSON request; null (and a role=status message in the popover) on failure.
-  async send(method, url, body) {
-    try {
-      const response = await fetch(url, {
-        method,
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
-        body: body && JSON.stringify(body)
-      })
-      if (!response.ok) throw new Error(response.status)
-      return response.status === 204 ? true : await response.json()
-    } catch {
-      this.statusTarget.textContent = this.errorValue
-      return null
-    }
+  // Sends a change, or keeps it on this device until the network is back ({ pending: true }). Null, and a role=status message
+  // in the popover, when the server refuses it.
+  async send(change) {
+    const { status, result } = await submit({ book, kind: "highlight", ...change }, credentials())
+    if (status === "queued") return { pending: true }
+    if (status === "sent") return result
+    this.statusTarget.textContent = this.errorValue
+    return null
   }
 
   // ---- Keyboard and dismissal ----

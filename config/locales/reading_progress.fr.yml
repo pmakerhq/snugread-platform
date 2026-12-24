@@ -15,5 +15,6 @@ fr:
     continued_from: Repris depuis %{device}
     continued_from_body: il y a %{time}
     not_saved: Progression non enregistrée
+    offline: Hors ligne, enregistré ici
     percent_read: "%{percent} % lu"
     progress_label: Progression de lecture
