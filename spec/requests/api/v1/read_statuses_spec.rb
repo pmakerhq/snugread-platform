@@ -49,7 +49,10 @@ RSpec.describe "API v1 read statuses" do
     put "Set the current user's read status of a book" do
       operationId "updateBookReadStatus"
       tags "Read status"
-      description "Reading progress also moves the status forward by itself: to `reading`, then to `read` near the end."
+      description "Reading progress also moves the status forward by itself: to `reading`, then to `read` near the end. " \
+                  "The latest choice wins, whatever the order of arrival, and the answer is always the status kept: a tombstone " \
+                  "(`deleted: true`) when it was cleared after `chosen_at`. Clearing counts from its arrival: a client that kept " \
+                  "both a clear and a later choice only sends the choice."
       consumes "application/json"
       produces "application/json"
       security [ { bearer: [] } ]
@@ -64,6 +67,52 @@ RSpec.describe "API v1 read statuses" do
           expect(response.parsed_body).to include("book_id" => book.id, "status" => "read", "finished_at" => be_present)
           expect(user.read_statuses.sole).to be_read.and be_manual
         end
+      end
+
+      response "200", "a choice made offline", document: false do
+        schema "$ref" => "#/components/schemas/ReadStatus"
+        let(:book) { create(:book, status: "ready", created_at: 2.years.ago) }
+        let(:payload) { { status: "read", chosen_at: 1.year.ago.iso8601(3) } }
+
+        run_test! { |response| expect(response.parsed_body).to include("status" => "read", "finished_at" => payload[:chosen_at]) }
+      end
+
+      response "200", "a choice older than the stored one", document: false do
+        schema "$ref" => "#/components/schemas/ReadStatus"
+        let(:book) { create(:book, status: "ready", created_at: 1.year.ago) }
+        let(:payload) { { status: "read", chosen_at: 1.hour.ago.iso8601(3) } }
+        before { ReadStatus.set(user: user, book: book, status: :to_read) }
+
+        run_test! { |response| expect(response.parsed_body).to include("status" => "to_read", "finished_at" => nil) }
+      end
+
+      response "200", "a choice older than the clearing of the status", document: false do
+        schema "$ref" => "#/components/schemas/ReadStatus"
+        let(:book) { create(:book, status: "ready", created_at: 1.year.ago) }
+        let(:payload) { { status: "read", chosen_at: 1.hour.ago.iso8601(3) } }
+        before do
+          ReadStatus.set(user: user, book: book, status: :to_read)
+          ReadStatus.clear(user: user, book: book)
+        end
+
+        run_test! do |response|
+          expect(response.parsed_body).to eq("book_id" => book.id, "deleted" => true, "updated_at" => Deletion.sole.deleted_at.iso8601(3))
+          expect(user.read_statuses).to be_empty
+        end
+      end
+
+      response "200", "a time in the future counts as now", document: false do
+        schema "$ref" => "#/components/schemas/ReadStatus"
+        let(:payload) { { status: "read", chosen_at: 1.day.from_now.iso8601(3) } }
+
+        run_test! { expect(user.read_statuses.sole.finished_at).to be_between(1.minute.ago, Time.current) }
+      end
+
+      response "200", "a time before the book counts as its arrival", document: false do
+        schema "$ref" => "#/components/schemas/ReadStatus"
+        let(:payload) { { status: "read", chosen_at: "2001-01-01T00:00:00Z" } }
+
+        run_test! { expect(user.read_statuses.sole.finished_at).to eq(book.reload.created_at.floor(3)) }
       end
 
       response "401", "missing or invalid token" do
@@ -87,9 +136,16 @@ RSpec.describe "API v1 read statuses" do
         run_test!
       end
 
-      response "422", "unknown status" do
+      response "422", "unknown status, or chosen_at is not ISO 8601" do
         schema "$ref" => "#/components/schemas/ApiError"
         let(:payload) { { status: "abandoned" } }
+
+        run_test! { expect(user.read_statuses).to be_empty }
+      end
+
+      response "422", "chosen_at is not ISO 8601", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:payload) { { status: "read", chosen_at: "yesterday" } }
 
         run_test! { expect(user.read_statuses).to be_empty }
       end

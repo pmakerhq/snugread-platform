@@ -1,4 +1,4 @@
-# A private, unordered group of books owned by one user.
+# A private group of books owned by one user. The books are in the order they were added; the web sorts them itself.
 # == Schema Information
 #
 # Table name: collections
@@ -28,7 +28,7 @@ class Collection < ApplicationRecord
   include ClientCreated
 
   belongs_to :user
-  has_many :collection_books, dependent: :delete_all
+  has_many :collection_books, -> { order(:id) }, dependent: :delete_all
   has_many :books, through: :collection_books
 
   normalizes :name, with: ->(name) { name.to_s.strip }

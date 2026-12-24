@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_230100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -468,6 +468,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
     t.integer "source", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "chosen_at"
     t.index ["book_id"], name: "index_read_statuses_on_book_id"
     t.index ["user_id", "book_id"], name: "index_read_statuses_on_user_id_and_book_id", unique: true
     t.index ["user_id", "status", "updated_at"], name: "index_read_statuses_on_user_id_and_status_and_updated_at"

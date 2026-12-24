@@ -5,6 +5,7 @@
 # Table name: read_statuses
 #
 #  id          :integer          not null, primary key
+#  chosen_at   :datetime
 #  finished_at :datetime
 #  source      :integer          default("manual"), not null
 #  status      :integer          not null
@@ -39,8 +40,8 @@ class ReadStatus < ApplicationRecord
   enum :status, { to_read: 0, reading: 1, read: 2 }, validate: true
   enum :source, { manual: 0, automatic: 1 }, validate: true
 
-  # When the status was reached, for finished_at: earlier than now when the reading was offline.
-  attr_accessor :reached_at
+  # When the status was chosen or reached, in SQL. Never updated_at: a choice made without network arrives days later.
+  CHOSEN_AT = "COALESCE(read_statuses.chosen_at, read_statuses.updated_at)".freeze
 
   before_save :track_finished_at, if: :will_save_change_to_status?
   # The book has a status again: clients get this row only, not the deletion of the previous one.
@@ -51,12 +52,29 @@ class ReadStatus < ApplicationRecord
 
   scope :recent_first, -> { order(updated_at: :desc, id: :desc) }
 
-  # Concurrent writers (two devices) meet on the unique index; the last write wins.
+  # The latest choice wins, whatever the order of arrival; a tie goes to this one, so that it can be sent twice.
+  # Returns what is kept: this choice, a later one, or the tombstone of a status cleared later.
   def self.set(user:, book:, status:, source: :manual, at: Time.current)
-    attributes = { status:, source:, reached_at: at }
-    record = user.read_statuses.create_or_find_by!(book: book) { |new_record| new_record.assign_attributes(attributes) }
-    record.update!(attributes) unless record.previously_new_record?
-    record
+    attributes = { status:, source:, chosen_at: at.floor(3) }
+    new(user:, book:, **attributes).validate!
+
+    # The read is inside the transaction (immediate in SQLite): two devices are compared one after the other.
+    transaction do
+      kept = latest(user:, book:)
+      next kept if kept&.overrides?(status, attributes[:chosen_at])
+
+      record = kept&.persisted? ? kept : new(user:, book:)
+      record.assign_attributes(attributes)
+      # The same status chosen again is not a change to sync.
+      record.save!(touch: record.status_changed? || record.source_changed?)
+      record
+    end
+  end
+
+  # The status of a book, or the tombstone of a cleared one. nil when it never had any.
+  def self.latest(user:, book:)
+    user.read_statuses.find_by(book: book) ||
+      Deletion.where(user: user, record_type: name, record_id: book.id).pick(:deleted_at)&.then { new(user:, book:, deleted: true, updated_at: _1) }
   end
 
   def self.clear(user:, book:)
@@ -64,14 +82,14 @@ class ReadStatus < ApplicationRecord
   end
 
   # Automatic rules, called with the progress fraction (0.0-1.0) of the user's reading.
-  # They only move forward, and never touch a status that is already read or that the user chose after `at`.
+  # They only move forward, and never touch a status that is already read, or that the user chose or cleared after `at`.
   def self.record_progress(user:, book:, percentage:, at: Time.current)
-    current = user.read_statuses.find_by(book: book)
-    return if current&.read? || (current&.manual? && current.updated_at > at)
+    current = latest(user:, book:)
+    return if current&.read? || (current&.manual? && current.chosen_at > at)
 
     if percentage >= FINISHED_AT
       set(user:, book:, status: :read, source: :automatic, at:)
-    elsif percentage.positive? && (current.nil? || current.to_read?)
+    elsif percentage.positive? && (current.nil? || current.deleted? || current.to_read?)
       set(user:, book:, status: :reading, source: :automatic, at:)
     end
   end
@@ -83,8 +101,17 @@ class ReadStatus < ApplicationRecord
     user.read_statuses.where(book_id: books.map(&:id)).index_by(&:book_id)
   end
 
+  # Older rows only know when they were written. In milliseconds, like the times clients send.
+  def chosen_at = super || updated_at&.floor(3)
+
+  # Whether this stays when `status`, chosen at `time`, arrives after it. A book opened again after it was marked as read
+  # stays read: the automatic "reading" is no choice.
+  def overrides?(status, time)
+    chosen_at > time && !(automatic? && reading? && status.to_s == "read")
+  end
+
   private
     def track_finished_at
-      self.finished_at = read? ? (finished_at || reached_at || Time.current) : nil
+      self.finished_at = read? ? (finished_at || chosen_at || Time.current) : nil
     end
 end

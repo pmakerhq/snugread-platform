@@ -6,4 +6,5 @@ json.ai_backend LanguageModel.backend&.name&.demodulize&.underscore
 json.identification_sources Identification.sources
 json.automatic_identification Enrichment.auto?
 json.public_url Snugread::PublicUrl.current&.to_s
+json.external_library_roots Library.external_roots.map(&:to_s)
 json.dictionaries(Dictionaries.all) { |dictionary| json.(dictionary, :name, :language, :words, :state, :error) }

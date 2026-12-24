@@ -212,8 +212,43 @@ RSpec.describe "API v1 books", :library_roots do
       get "/api/v1/books", headers: headers
       item = response.parsed_body["data"].find { _1["id"] == book.id }
       expect(item["authors"].pluck("name")).to eq([ "Ada Lovelace", "Amy", "Zed" ])
-      expect(item).to include("series" => { "id" => series.id, "name" => "Saga", "position" => 2.0 }, "subjects" => [ "Poetry" ])
-      expect(item["cover"]).to eq("full_url" => cover_api_v1_book_url(book, v: book.cover.blob_id), "thumb_url" => cover_api_v1_book_url(book, size: "thumb", v: book.cover.blob_id))
+      expect(item["authors"].pluck("sort_name")).to eq([ "Lovelace, Ada", "Amy", "Zed" ])
+      expect(item).to include("series" => { "id" => series.id, "name" => "Saga", "sort_name" => "Saga", "position" => 2.0 }, "subjects" => [ "Poetry" ],
+                              "tags" => [ { "id" => Tag.sole.id, "name" => "Poetry" } ])
+      expect(item["cover"]).to eq("full_url" => cover_api_v1_book_url(book, v: book.cover.blob_id), "medium_url" => cover_api_v1_book_url(book, size: "medium", v: book.cover.blob_id),
+                                  "thumb_url" => cover_api_v1_book_url(book, size: "thumb", v: book.cover.blob_id))
+    end
+
+    it "gives the names authors and series are sorted by, from the file when it has one", :aggregate_failures do
+      book.update!(series: Series.for_name("Les Rougon-Macquart"))
+      book.book_authors.create!(author: Author.for_name("Ludwig van Beethoven", sort_name: "Beethoven, Ludwig van"), role: "author", position: 1)
+      item = -> { get("/api/v1/books/#{book.id}", headers: headers) && response.parsed_body }
+      expect(item.call["authors"].pluck("sort_name")).to eq([ "Lovelace, Ada", "Beethoven, Ludwig van" ])
+      expect(item.call.dig("series", "sort_name")).to eq("Rougon-Macquart")
+    end
+
+    it "gives the reading time the `length` filter and the `reading_time` sort use" do
+      book.update!(word_count: 30_000)
+      get "/api/v1/books/#{book.id}", headers: headers
+      expect(response.parsed_body["estimated_reading_minutes"]).to eq(120)
+    end
+
+    it "sends the books again to a client with an ETag, once an update of the server changed their fields", :aggregate_failures do
+      %W[ /api/v1/books /api/v1/books/#{book.id} ].each do |path|
+        get path, headers: headers
+        known = headers.merge("If-None-Match" => response.headers["ETag"], "If-Modified-Since" => response.headers["Last-Modified"])
+        get path, headers: known
+        expect(response).to have_http_status(:not_modified)
+        allow(ActionView::Digestor).to receive(:digest).and_return("other fields")
+        get path, headers: known
+        expect(response).to have_http_status(:ok)
+        allow(ActionView::Digestor).to receive(:digest).and_call_original
+      end
+    end
+
+    it "follows the partials of a book in its ETag" do
+      templates = ActionView::LookupContext.new([ Rails.root.join("app/views").to_s ], {}, [])
+      expect(ActionView::Digestor.tree("api/v1/books/index", templates).to_dep_map.to_s).to include("api/v1/books/book", "api/v1/shared/cover")
     end
   end
 
@@ -339,7 +374,8 @@ RSpec.describe "API v1 books", :library_roots do
       produces "application/json"
       security [ { bearer: [] } ]
       parameter name: :id, in: :path, schema: { type: :integer, format: :int64 }
-      parameter name: :size, in: :query, schema: { type: :string, enum: %w[ full thumb ] }, required: false, description: "Default full"
+      parameter name: :size, in: :query, schema: { type: :string, enum: %w[ full medium thumb ] }, required: false,
+                description: "Default full, the original image. `medium` fits in 400x600 pixels and `thumb` in 200x300, both WebP."
 
       let(:id) { book.id }
       let(:size) { nil }
@@ -353,12 +389,14 @@ RSpec.describe "API v1 books", :library_roots do
         end
       end
 
-      response "302", "redirect to the thumbnail", document: false do
-        let(:size) { "thumb" }
+      %w[ thumb medium ].each do |name|
+        response "302", "redirect to the #{name} size", document: false do
+          let(:size) { name }
 
-        before { create_cover(book) }
+          before { create_cover(book) }
 
-        run_test! { |response| expect(response.location).to include("/rails/active_storage/representations/proxy/") }
+          run_test! { |response| expect(response.location).to eq(rails_storage_proxy_url(book.cover.variant(name.to_sym))) }
+        end
       end
 
       response "401", "missing or invalid token" do
