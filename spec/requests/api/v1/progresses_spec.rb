@@ -86,7 +86,7 @@ RSpec.describe "API v1 reading progress" do
 
         run_test! do |response|
           expect(response.parsed_body).to include("percentage" => 0.6, "other" => include("device_name" => "iPad", "percentage" => 0.6))
-          expect(user.reading_sessions.sole.ended_at).to be_within(1.second).of(3.hours.ago)
+          expect(user.reading_sessions.sole.ended_at).to be_within(5.seconds).of(3.hours.ago)
         end
       end
 

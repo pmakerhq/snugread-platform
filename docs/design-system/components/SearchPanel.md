@@ -37,7 +37,7 @@ The search stops at the furthest page the reader reached. "Include pages I haven
 this.dispatch("peek", { prefix: "reader", detail: { target } })
 ```
 
-`target` is anything foliate-js can go to (`{ index, anchor }`, a CFI), or `{ page, show }` in a PDF. Until the reader turns a page, every `reader:relocate` has `held: true`: the position is not saved, and nothing that follows the reader should take the page as read. The next page turn ends it, and the position is saved from there, as after a jump from the contents.
+`target` is anything foliate-js can go to (`{ index, anchor }`, a CFI), or `{ page, show }` in a PDF. Give `locator` instead for a place saved as one. Until the reader turns a page, every `reader:relocate` has `held: true`: the position is not saved, and nothing that follows the reader should take the page as read. The next page turn ends it, and the position is saved from there, as after a jump from the contents.
 
 ## States
 

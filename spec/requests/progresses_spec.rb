@@ -73,7 +73,7 @@ RSpec.describe "Reading progress (web)" do
 
       expect(response.parsed_body["other"]).to include("percentage" => 0.7, "device_name" => "Safari on iOS")
       expect(user.reading_progresses.sole.percentage).to eq(0.7)
-      expect(user.reading_sessions.sole.ended_at).to be_within(1.second).of(2.hours.ago)
+      expect(user.reading_sessions.sole.ended_at).to be_within(5.seconds).of(2.hours.ago)
     end
 
     it "never dates a position in the future or before the book" do

@@ -5,7 +5,7 @@ fr:
       completed:
         one: "%{count} champ complété"
         other: "%{count} champs complétés"
-      find: Compléter les métadonnées manquantes
+      find: Compléter les métadonnées
       looking_up: Recherche en cours…
       nothing_found: Rien trouvé
       source:

@@ -20,6 +20,7 @@ class LibrariesController < ApplicationController
     if !turbo_frame_request? && Library.one?
       @tonight = Tonight.new(Current.user)
       @highlight_returns = HighlightReturn.today(Current.user)
+      @shared_goals = SharedGoal.pending_for(Current.user).for_display
     end
   end
 

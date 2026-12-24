@@ -5,20 +5,22 @@
 #
 # Table name: annotations
 #
-#  id         :integer          not null, primary key
-#  color      :string           default("yellow"), not null
-#  locator    :json             not null
-#  note       :text
-#  text       :text             not null
-#  uuid       :string(36)
-#  created_at :datetime         not null
-#  updated_at :datetime         not null
-#  book_id    :integer          not null
-#  user_id    :integer          not null
+#  id          :integer          not null, primary key
+#  color       :string           default("yellow"), not null
+#  locator     :json             not null
+#  note        :text
+#  share_token :string(22)
+#  text        :text             not null
+#  uuid        :string(36)
+#  created_at  :datetime         not null
+#  updated_at  :datetime         not null
+#  book_id     :integer          not null
+#  user_id     :integer          not null
 #
 # Indexes
 #
 #  index_annotations_on_book_id                 (book_id)
+#  index_annotations_on_share_token             (share_token) UNIQUE
 #  index_annotations_on_user_id_and_book_id     (user_id,book_id)
 #  index_annotations_on_user_id_and_updated_at  (user_id,updated_at)
 #  index_annotations_on_user_id_and_uuid        (user_id,uuid) UNIQUE
@@ -46,15 +48,20 @@ class Annotation < ApplicationRecord
 
   # An excerpt longer than the limit is cut: the locator still covers the whole range.
   before_validation { self.text = text.to_s.strip.first(MAX_TEXT_LENGTH) if text }
+  # A shared note that is emptied is not shared any more, whatever is written there later.
+  before_validation { self.share_token = nil if note.blank? && !share_token_changed? }
 
   validates :text, presence: true
   validates :note, length: { maximum: MAX_NOTE_LENGTH }
   validate :locator_shape
   validate :reflowable_book
+  validate :shareable, if: -> { share_token? && share_token_changed? }
 
   after_save -> { AnnotationSearchEntry.replace(self) }, if: -> { saved_change_to_text? || saved_change_to_note? }
   after_destroy -> { AnnotationSearchEntry.delete_for(id) }
+  after_commit -> { SharedNoteJob.perform_later(book_id, user_id, locator, text) }, if: :sharing_changed?
 
+  scope :shared, -> { where.not(share_token: nil) }
   # Reading order: position in the whole book, then creation.
   scope :in_reading_order, -> { order(Arel.sql("COALESCE(json_extract(annotations.locator, '$.locations.totalProgression'), 0)"), :id) }
 
@@ -70,7 +77,27 @@ class Annotation < ApplicationRecord
     self.note = stored.include?(note) ? stored : "#{stored}\n\n#{note}"
   end
 
+  # Private unless the author shares it. Other readers get it through SharedNotes, once they have read past it.
+  def shared? = share_token.present?
+  alias_method :shared, :shared?
+
+  def shared=(value)
+    value = ActiveModel::Type::Boolean.new.cast(value)
+    self.share_token = value ? share_token || SecureRandom.urlsafe_base64(16) : nil
+  end
+
   private
+    def shareable
+      errors.add(:shared, :note_missing) if note.blank?
+      errors.add(:shared, :name_missing) if user&.name.blank?
+    end
+
+    def sharing_changed?
+      return shared? if destroyed?
+
+      saved_change_to_share_token? || (shared? && (saved_change_to_note? || saved_change_to_text?))
+    end
+
     def locations = locator.is_a?(Hash) && locator["locations"].is_a?(Hash) ? locator["locations"] : {}
 
     # A CFI range, or without any CFI the place inside a resource.

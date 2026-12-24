@@ -1,0 +1,27 @@
+<%# "Reading together": loaded with the page for the line of the footer, and again each time it opens. %>
+<div data-controller="dialog">
+  <dialog id="together_panel" class="sr-drawer" aria-labelledby="together-title" data-dialog-target="dialog" data-controller="reader-together"
+          data-action="click->dialog#backdropClose reader-tools:opened->reader-together#open reader:relocate@document->reader-together#relocated turbo:frame-load->reader-together#loaded turbo:frame-missing->reader-together#failed turbo:fetch-request-error->reader-together#failed"
+          data-reader-together-url-value="<%= book_reading_together_path(book) %>" data-reader-together-seen-value="snugread.notes.<%= Current.user.id %>.<%= book.id %>"
+          data-reader-together-chapters-value="<%= book.reflowable? %>">
+    <div class="sr-drawer__head">
+      <h2 class="sr-h3" id="together-title"><%= t("reading_together.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reading_together.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <div class="sr-drawer__body px-6">
+      <turbo-frame id="reading_together_panel" refresh="morph" tabindex="-1" class="block outline-none" src="<%= book_reading_together_path(book) %>" data-reader-together-target="frame"></turbo-frame>
+      <div class="flex flex-col items-start gap-4 py-4" hidden data-reader-together-target="error">
+        <p class="m-0"><%= t("reading_together.offline") %></p>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "arrow-path", data: { action: "reader-together#open" })) { t("reading_together.try_again") } %>
+      </div>
+    </div>
+    <template data-reader-together-target="cue">
+      <button type="button" class="sr-together-cue"><%= sr_icon "chat-bubble-left-ellipsis", small: true %><span class="truncate"></span></button>
+    </template>
+    <template data-reader-together-target="arrived">
+      <%= render Sr::ToastComponent.new(tone: :success, title: t("reading_together.arrived.title"), body: t("reading_together.arrived.body"), timeout: 10_000) %>
+    </template>
+  </dialog>
+  <p class="sr-sr-only" role="status" id="together_status"></p>
+</div>
+<%= render "reading_together/stream" %>
