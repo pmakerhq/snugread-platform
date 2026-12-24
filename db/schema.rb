@@ -85,6 +85,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
     t.index ["user_id", "book_id", "name"], name: "index_assistant_requests_on_user_id_and_book_id_and_name", unique: true
   end
 
+  create_table "audiobook_alignments", force: :cascade do |t|
+    t.integer "audiobook_id", null: false
+    t.integer "book_id", null: false
+    t.string "status", null: false
+    t.string "error_code"
+    t.float "listened", default: 0.0, null: false
+    t.float "seconds_spent", default: 0.0, null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "retry_at"
+    t.json "sentences", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["audiobook_id"], name: "index_audiobook_alignments_on_audiobook_id", unique: true
+    t.index ["book_id"], name: "index_audiobook_alignments_on_book_id"
+  end
+
+  create_table "audiobooks", force: :cascade do |t|
+    t.integer "library_id", null: false
+    t.integer "book_id"
+    t.string "relative_path", null: false
+    t.string "fingerprint", limit: 64, null: false
+    t.string "status", default: "pending", null: false
+    t.string "error_code"
+    t.string "title"
+    t.string "author"
+    t.float "duration"
+    t.json "tracks", default: [], null: false
+    t.json "chapters", default: [], null: false
+    t.json "places", default: [], null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_audiobooks_on_book_id", unique: true
+    t.index ["library_id", "relative_path"], name: "index_audiobooks_on_library_id_and_relative_path", unique: true
+  end
+
   create_table "authors", force: :cascade do |t|
     t.string "name", null: false
     t.string "sort_name", null: false
@@ -561,6 +596,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
     t.boolean "reading_assistant", default: false, null: false
     t.boolean "reading_assistant_cloud", default: false, null: false
     t.boolean "wiktionary_lookup", default: false, null: false
+    t.string "transcription_host"
   end
 
   create_table "shared_goal_members", force: :cascade do |t|
@@ -627,6 +663,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_230000) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "assistant_requests", "books", on_delete: :cascade
   add_foreign_key "assistant_requests", "users", on_delete: :cascade
+  add_foreign_key "audiobook_alignments", "audiobooks", on_delete: :cascade
+  add_foreign_key "audiobook_alignments", "books", on_delete: :cascade
+  add_foreign_key "audiobooks", "books", on_delete: :nullify
+  add_foreign_key "audiobooks", "libraries", on_delete: :cascade
   add_foreign_key "book_authors", "authors"
   add_foreign_key "book_authors", "books"
   add_foreign_key "book_changes", "books", on_delete: :cascade

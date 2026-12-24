@@ -6,17 +6,18 @@ module Reader
 
     # One row. `panel:` is the id of the dialog it opens; without one, `data: { action: }` says what it does
     # once the sheet is closed. `toolbar: true` adds a toolbar button from 1024px. The block is the tool's
-    # state, shown at the end of the row ("12 min left").
+    # state, shown at the end of the row ("12 min left"). `hidden: true` for a tool its controller shows when it can work.
     class Tool < ApplicationComponent
-      attr_reader :icon, :label
+      attr_reader :icon, :label, :hidden
 
-      def initialize(icon:, label:, panel: nil, toolbar: false, data: {})
+      def initialize(icon:, label:, panel: nil, toolbar: false, hidden: false, data: {})
         raise ArgumentError, "a tool needs a panel or an action" unless panel || data[:action]
 
         @icon = icon
         @label = label
         @panel = panel
         @toolbar = toolbar
+        @hidden = hidden
         @data = data
       end
 
@@ -32,7 +33,7 @@ module Reader
       def aria = @panel ? { haspopup: "dialog" } : {}
 
       def call
-        tag.button(type: :button, class: "sr-menu__item", data:, aria:) do
+        tag.button(type: :button, class: "sr-menu__item", data:, aria:, hidden:) do
           safe_join([ sr_icon(icon), tag.span(label), (tag.span(content, class: "ml-auto text-body-sm text-ink-muted") if content?) ])
         end
       end

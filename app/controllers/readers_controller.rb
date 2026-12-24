@@ -48,6 +48,7 @@ class ReadersController < ApplicationController
       render :pdf, layout: "reader"
     else
       @pace = ReadingPace.new(Current.user)
+      @audiobook_url = book_audiobook_path(@book) if @book.audiobook&.playable?
       render layout: "reader"
     end
   end

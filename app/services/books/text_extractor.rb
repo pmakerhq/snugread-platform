@@ -81,20 +81,55 @@ module Books
       end
     end
 
-    # Archive path => first label of the table of contents pointing to it (EPUB 3 nav, else EPUB 2 NCX).
+    # Archive path => first label of the table of contents pointing to it.
     def epub_titles(zip, opf, items, base)
+      epub_contents(zip, opf, items, base).each_with_object({}) { |(path, _, label), found| found[path] ||= label }
+    end
+
+    # The table of contents in order, one level: [ archive path, fragment, label ] (EPUB 3 nav, else EPUB 2 NCX).
+    def epub_contents(zip, opf, items, base)
       nav = items.values.find { _1["properties"].to_s.split.include?("nav") }
       ncx = items[opf.at_xpath("//*[local-name()='spine']/@toc")&.value] || items.values.find { _1["media-type"] == "application/x-dtbncx+xml" }
       [ [ nav, "//*[local-name()='nav'][@*[local-name()='type']='toc']//*[local-name()='a'][@href]", "@href", "." ],
         [ ncx, "//*[local-name()='navPoint']", "*[local-name()='content']/@src", "*[local-name()='navLabel']" ] ].each do |item, entries, href, label|
         name = resolve(base, item["href"]) if item
-        titles = (xml(zip, name) if name)&.xpath(entries)&.each_with_object({}) do |entry, found|
+        contents = (xml(zip, name) if name)&.xpath(entries)&.filter_map do |entry|
           target = entry.at_xpath(href)&.value.presence or next
-          found[resolve(File.dirname(name), target)] ||= Extractors.clean(entry.at_xpath(label)&.text)&.truncate(255)
+          [ resolve(File.dirname(name), target), target.split("#", 2)[1].presence, Extractors.clean(entry.at_xpath(label)&.text)&.truncate(255) ]
         end
-        return titles if titles.present?
+        return contents if contents.present?
       end
-      {}
+      []
+    end
+
+    # The table of contents of an EPUB, each entry with how far into its document it points: [ href, share, label ].
+    # The share counts letters, as the reader's own script does: spaces differ between the two.
+    def epub_places(book)
+      reading(book) do
+        Zip::File.open(book.absolute_path) do |zip|
+          opf_path = xml(zip, "META-INF/container.xml")&.at_xpath("//*[local-name()='rootfile']/@full-path")&.value or next
+          opf = xml(zip, opf_path) or next
+          items = opf.xpath("//*[local-name()='manifest']/*[local-name()='item']").index_by { _1["id"] }
+          epub_contents(zip, opf, items, File.dirname(opf_path)).group_by(&:first).flat_map do |path, entries|
+            shares = entries.any?(&:second) ? fragment_shares(read(zip, path), entries.filter_map(&:second)) : {}
+            entries.map { |_, fragment, label| [ path, shares.fetch(fragment, 0.0), label ] }
+          end
+        end
+      end || []
+    end
+
+    def fragment_shares(html, fragments)
+      body = Nokogiri::HTML5.parse(html.to_s.dup.force_encoding(Encoding::UTF_8).scrub).at_css("body") or return {}
+      body.css("script,style,title").remove
+      wanted = fragments.map { CGI.unescapeURIComponent(_1) }.zip(fragments).to_h
+      found = {}
+      letters = 0
+      body.xpath(".//text() | .//*[@id or @name]").each do |node| # in document order
+        if node.text? then letters += Extractors.letters(node.text).length
+        elsif (fragment = wanted[node["id"] || node["name"]]) then found[fragment] ||= letters
+        end
+      end
+      letters.zero? ? {} : found.transform_values { _1.fdiv(letters) }
     end
 
     # Path of an href inside the archive, without its fragment.

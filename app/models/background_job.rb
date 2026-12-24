@@ -7,7 +7,7 @@ class BackgroundJob
   # Jobs whose first argument is a book id rather than a Book record.
   BOOK_ID_JOBS = %w[ ComicPageHashJob DuplicateDetectionJob MetadataEnrichmentJob SearchIndexJob ].freeze
   # Records a job can be about, by the class name stored in its GlobalID argument.
-  SUBJECTS = { "Book" => Book, "Library" => Library }.freeze
+  SUBJECTS = { "Book" => Book, "Library" => Library, "Audiobook" => Audiobook }.freeze
   DATABASE_BUSY = /BusyException|StatementTimeout|database is locked/
   UNREACHABLE = /Net::ReadTimeout|Net::OpenTimeout|Errno::ECONNREFUSED|Errno::ECONNRESET|SocketError|OpenSSL::SSL/
 
@@ -108,7 +108,7 @@ class BackgroundJob
   def subject_name
     case subject
     when Book then subject.title.presence || File.basename(subject.relative_path, ".*")
-    when Library then subject.name
+    when Library, Audiobook then subject.name
     end
   end
 

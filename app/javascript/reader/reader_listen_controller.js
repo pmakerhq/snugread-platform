@@ -5,7 +5,7 @@ import { Sentences, canonicalLanguage, spokenText } from "./sentences"
 import { Speaker } from "./speaker"
 import { voiceFor, voicesFor, voicesReady, languageOf } from "./voices"
 
-const RATES = [ 0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2 ]
+export const RATES = [ 0.6, 0.75, 0.9, 1, 1.15, 1.3, 1.5, 1.75, 2 ]
 // After a page turned by hand, time to turn a few more before the voice goes on.
 const SETTLE = 700
 const BAND = "listen"
@@ -55,7 +55,12 @@ export default class extends Controller {
     if (fixed) this.leave()
   }
 
-  leave() { this.entryTargets.forEach(entry => entry.remove()) }
+  // Also when the book has a real narrator (reader-audiobook): one player, one key.
+  leave() {
+    this.disconnect()
+    this.speaker = null
+    this.entryTargets.forEach(entry => entry.remove())
+  }
 
   // ---- Controls ----
 

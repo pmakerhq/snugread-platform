@@ -168,7 +168,7 @@ module Books
     # Native clients may send a leading slash or percent-encoding.
     def path(href) = CGI.unescapeURIComponent(href.to_s.delete_prefix("/").split("#").first.to_s)
 
-    def letters(text) = text.gsub(/[[:space:]\u00AD]+/, "")
+    def letters(text) = Extractors.letters(text)
 
     def fraction = (locations["totalProgression"] || progress.percentage).to_f
     def at_end? = fraction >= 1 - EPSILON

@@ -1,0 +1,8 @@
+<li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 py-3 [&+&]:border-0 [&+&]:border-t [&+&]:border-solid [&+&]:border-line">
+  <div class="min-w-0 flex-1 basis-60">
+    <p class="m-0 text-body-strong wrap-anywhere"><%= audiobook.name %></p>
+    <p class="m-0 text-body-sm text-ink-muted"><%= [ audiobook.author, (stats_duration(audiobook.duration) if audiobook.duration), audiobook.library.name ].compact_blank.join(", ") %></p>
+    <p class="m-0 text-body-sm text-ink-muted"><%= sr_path(audiobook.tracks.many? ? "#{audiobook.relative_path}/" : audiobook.relative_path) %></p>
+  </div>
+  <%= button_to t("books.audiobooks.new.attach"), book_audiobook_path(book, audiobook_id: audiobook.id), class: "sr-btn sr-btn--secondary", "aria-label": t("books.audiobooks.new.attach_named", title: audiobook.name) %>
+</li>

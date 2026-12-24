@@ -43,6 +43,7 @@ class SearchIndexJob < ApplicationJob
       BookSection.replace(book.id, sections) if sections
     end
     book.update_columns(search_indexed_at: Time.current)
+    AudiobookAnalysisJob.perform_later(book.audiobook) if sections && book.audiobook
     MeaningIndexJob.wake
   end
 
@@ -52,8 +53,9 @@ class SearchIndexJob < ApplicationJob
     book.search_indexed_at.nil? || book.search_indexed_at <= book.file_mtime || !BookSearchEntry.indexed?(book.id)
   end
 
-  # What the reading assistant wrote is about the text it read.
+  # What the reading assistant wrote is about the text it read, and so are the places of the audiobook.
   def forget_answers(book)
+    book.audiobook&.forget_text
     Recap.where(book:).delete_all
     AssistantRequest.where(book:).delete_all
   end

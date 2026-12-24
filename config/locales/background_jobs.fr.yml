@@ -59,6 +59,8 @@ fr:
       active_storage_analyze_job: Lecture des images
       active_storage_purge_job: Suppression d’anciennes images
       active_storage_transform_job: Création des miniatures
+      audiobook_alignment_job: Mise en correspondance d’un livre audio
+      audiobook_analysis_job: Lecture d’un livre audio
       book_analysis_job: Lecture du fichier
       book_digest_backfill_job: Reconnaissance des livres pour KOReader
       book_organize_job: Rangement des fichiers
