@@ -38,11 +38,11 @@ RSpec.describe "Definitions", :dictionaries do
 
     it "credits and links Wiktionary" do
       Setting.instance.update!(wiktionary_lookup: true)
-      stub_request(:get, /en.wiktionary.org/).to_return(body: { query: { pages: [ { extract: "<h2>English</h2><h3>Noun</h3><ol><li>A tower</li></ol>" } ] } }.to_json)
+      stub_request(:get, %r{\Ahttps://en\.wiktionary\.org/}).to_return(body: { query: { pages: [ { extract: "<h2>English</h2><h3>Noun</h3><ol><li>A tower</li></ol>" } ] } }.to_json)
       get book_definitions_path(book, word: "lighthouse")
       expect(response.body).to include("A tower", 'href="https://en.wiktionary.org/wiki/lighthouse"', "CC BY-SA 4.0")
 
-      stub_request(:get, /en.wiktionary.org/).to_return(status: 503)
+      stub_request(:get, %r{\Ahttps://en\.wiktionary\.org/}).to_return(status: 503)
       get book_definitions_path(book, word: "beacon")
       expect(response.body).to include("Wiktionary did not answer")
     end
