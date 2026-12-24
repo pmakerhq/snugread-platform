@@ -1,0 +1,70 @@
+---
+en:
+  character:
+    passages:
+      more: Show more passages
+      page: Page %{page}
+    show:
+      again: Ask again with the latest pages
+      also: 'Also written:'
+      ask: Ask the assistant who this is
+      back: All characters
+      empty:
+        text: Only the pages you have read are searched.
+        title: Not in what you have read
+      passages: Where you met this name
+      shared: 'Shared by:'
+      waiting: The assistant is reading the passages. You can keep reading.
+  characters:
+    index:
+      earlier: Only in earlier volumes
+      empty:
+        text: Names appear here as you read. You can also look for one above.
+        title: No names yet
+      find: Find a name
+      others: In this book
+      recent: In the latest pages
+      search: Search
+    select: Character
+    title: Characters
+  recaps:
+    assistant:
+      disclaimer: Written by the assistant from the pages you have read. It can be wrong.
+      failed:
+        text: The assistant gave no usable answer for this passage.
+        title: That did not work
+      later: The assistant is busy. It tries again in %{time}. You can keep reading.
+      ready: The assistant has answered.
+      unavailable:
+        text: It was tried several times. The rest of this panel works without it.
+        title: The assistant cannot be reached
+    chapters:
+      from_page: From page %{page}
+      untitled: Untitled chapter
+    close: Close %{panel}
+    loading: Looking back at what you have read
+    nothing_read:
+      text: The story appears here once you have read past the first page.
+      title: Nothing read yet
+    offer:
+      body: You last read this book %{time} ago.
+      title: Need a reminder?
+    recap:
+      ask: Sum up what I have read
+      chapters: Chapters read
+      continue: Add the latest pages
+      earlier_chapters:
+        one: "%{count} earlier chapter"
+        other: "%{count} earlier chapters"
+      happened: What happened
+      nothing_to_tell: The assistant found no story to sum up in these pages.
+      waiting: Summing up part %{step} of %{total}. You can keep reading.
+    show:
+      ended: How it ended
+      highlights: Your last highlights
+      previously: Previously in this series
+      stopped: Where you stopped
+    title: Story so far
+    try_again: Try again
+    unavailable: This could not be loaded
+    unavailable_text: Check the connection to your server.

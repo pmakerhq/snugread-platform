@@ -1,0 +1,4 @@
+<% if story.stopped_in %><p class="sr-annot__meta m-0"><%= story.stopped_in %></p><% end %>
+<div class="sr-excerpt" lang="<%= story.book.language.presence %>">
+  <% story.excerpt.each do |paragraph| %><p><%= paragraph %></p><% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_24_200001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -65,6 +65,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200001) do
     t.datetime "updated_at", null: false
     t.index ["token_digest"], name: "index_api_tokens_on_token_digest", unique: true
     t.index ["user_id"], name: "index_api_tokens_on_user_id"
+  end
+
+  create_table "assistant_requests", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "book_id", null: false
+    t.string "name", default: "", null: false
+    t.string "status", null: false
+    t.integer "attempts", default: 0, null: false
+    t.datetime "retry_at"
+    t.text "answer"
+    t.integer "read_characters"
+    t.string "read_digest", limit: 64
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id"], name: "index_assistant_requests_on_book_id"
+    t.index ["user_id", "book_id", "name"], name: "index_assistant_requests_on_user_id_and_book_id_and_name", unique: true
   end
 
   create_table "authors", force: :cascade do |t|
@@ -436,6 +452,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200001) do
     t.string "device_name", limit: 100
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "recap_offered_at"
     t.index ["book_id"], name: "index_reading_progresses_on_book_id"
     t.index ["user_id", "book_id"], name: "index_reading_progresses_on_user_id_and_book_id", unique: true
     t.index ["user_id", "updated_at"], name: "index_reading_progresses_on_user_id_and_updated_at"
@@ -457,6 +474,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200001) do
     t.index ["user_id", "book_id", "ended_at"], name: "index_reading_sessions_on_user_id_and_book_id_and_ended_at"
     t.index ["user_id", "started_at"], name: "index_reading_sessions_on_user_id_and_started_at"
     t.index ["user_id"], name: "index_reading_sessions_on_user_id"
+  end
+
+  create_table "recaps", force: :cascade do |t|
+    t.integer "book_id", null: false
+    t.integer "user_id"
+    t.string "digest", limit: 64, null: false
+    t.text "chapter"
+    t.text "story"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "digest"], name: "index_recaps_on_book_id_and_digest", unique: true
+    t.index ["user_id"], name: "index_recaps_on_user_id"
   end
 
   create_table "saved_filters", force: :cascade do |t|
@@ -536,6 +565,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200001) do
   add_foreign_key "annotations", "books", on_delete: :cascade
   add_foreign_key "annotations", "users"
   add_foreign_key "api_tokens", "users"
+  add_foreign_key "assistant_requests", "books", on_delete: :cascade
+  add_foreign_key "assistant_requests", "users", on_delete: :cascade
   add_foreign_key "book_authors", "authors"
   add_foreign_key "book_authors", "books"
   add_foreign_key "book_changes", "books", on_delete: :cascade
@@ -576,6 +607,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_200001) do
   add_foreign_key "reading_progresses", "users"
   add_foreign_key "reading_sessions", "books", on_delete: :cascade
   add_foreign_key "reading_sessions", "users"
+  add_foreign_key "recaps", "books", on_delete: :cascade
+  add_foreign_key "recaps", "users", on_delete: :cascade
   add_foreign_key "saved_filters", "users", on_delete: :cascade
   add_foreign_key "sessions", "users"
   add_foreign_key "tonight_refusals", "books", on_delete: :cascade

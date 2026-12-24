@@ -1,0 +1,8 @@
+<ol class="m-0 list-none p-0">
+  <% chapters.each do |chapter| %>
+    <li class="border-b border-line py-3 last:border-b-0">
+      <p class="m-0<%= " font-semibold" if chapter.summary %>" lang="<%= book.language.presence if chapter.title.present? %>"><%= chapter.title.presence || (page = chapter.href[/\Apage=(\d+)\z/, 1] and t("recaps.chapters.from_page", page:)) || t("recaps.chapters.untitled") %></p>
+      <% if chapter.summary %><p class="m-0 mt-1" lang="<%= book.language.presence %>"><%= chapter.summary %></p><% end %>
+    </li>
+  <% end %>
+</ol>

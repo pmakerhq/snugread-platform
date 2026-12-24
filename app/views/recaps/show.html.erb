@@ -1,0 +1,49 @@
+<turbo-frame id="story" class="block">
+  <% if @story.started? %>
+    <div class="flex flex-col gap-8">
+      <% if @story.excerpt.any? %>
+        <section class="flex flex-col gap-2" aria-labelledby="story-stopped">
+          <h3 class="sr-h3" id="story-stopped"><%= t(".stopped") %></h3>
+          <%= render "recaps/excerpt", story: @story %>
+        </section>
+      <% end %>
+
+      <%= render "recaps/recap", story: @story %>
+
+      <% if @story.highlights.any? %>
+        <section class="flex flex-col gap-2" aria-labelledby="story-highlights">
+          <h3 class="sr-h3" id="story-highlights"><%= t(".highlights") %></h3>
+          <ul class="m-0 flex list-none flex-col gap-4 p-0">
+            <% @story.highlights.each do |highlight| %>
+              <li class="sr-hl--<%= highlight.color %> flex flex-col gap-1">
+                <blockquote class="sr-annot__quote"><%= highlight.text.truncate(300) %></blockquote>
+                <% if highlight.note.present? %><p class="sr-annot__note m-0"><span class="sr-sr-only"><%= t("annotations.note") %>: </span><%= highlight.note.truncate(300) %></p><% end %>
+                <% if highlight.chapter %><p class="sr-annot__meta m-0"><%= highlight.chapter %></p><% end %>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+
+      <% if @story.volumes.any? %>
+        <section class="flex flex-col gap-2" aria-labelledby="story-series">
+          <h3 class="sr-h3" id="story-series"><%= t(".previously") %></h3>
+          <% @story.volumes.each do |volume| %>
+            <details class="sr-fold" id="volume_<%= volume.book.id %>">
+              <summary><%= volume.book.title %></summary>
+              <div class="flex flex-col gap-6 pb-4 pt-2">
+                <section class="flex flex-col gap-2">
+                  <h4 class="m-0 font-semibold"><%= t(".ended") %></h4>
+                  <%= render "recaps/excerpt", story: volume %>
+                </section>
+                <%= render "recaps/recap", story: volume, nested: true %>
+              </div>
+            </details>
+          <% end %>
+        </section>
+      <% end %>
+    </div>
+  <% else %>
+    <%= render "recaps/nothing_read" %>
+  <% end %>
+</turbo-frame>

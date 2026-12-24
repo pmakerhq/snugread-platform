@@ -9,6 +9,7 @@ import AutofocusController from "./controllers/autofocus_controller"
 import ReaderBookmarkController from "./reader/reader_bookmark_controller"
 import ReadingProgressController from "./reader/reading_progress_controller"
 import ReaderPdfController from "./reader/reader_pdf_controller"
+import ReaderRecallController from "./reader/reader_recall_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderTocController from "./reader/reader_toc_controller"
 import ReaderToolsController from "./reader/reader_tools_controller"
@@ -25,3 +26,4 @@ application.register("reader-pdf", ReaderPdfController)
 application.register("reader-toc", ReaderTocController)
 application.register("reader-settings", ReaderSettingsController)
 application.register("reader-tools", ReaderToolsController)
+application.register("reader-recall", ReaderRecallController)

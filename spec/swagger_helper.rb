@@ -208,6 +208,70 @@ RSpec.configure do |config|
               error: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ApiErrorDetail' } ], description: 'Null unless `failed`' }
             }
           },
+          AssistantState: {
+            type: :object, required: %w[ available askable status retry_at done total ],
+            description: 'What the reading assistant is doing about this. The admin turns it on, everything else works without it.',
+            properties: {
+              available: { type: :boolean, description: 'The admin turned the assistant on. When false, do not mention it' },
+              askable: { type: :boolean, description: 'There is something to ask it for' },
+              status: { type: :string, enum: %w[ idle waiting failed unavailable ], description: '`waiting`: at work, read this again in a few seconds. ' \
+                '`failed`: no usable answer to the last request. `unavailable`: it could not be reached after several tries' },
+              retry_at: { type: :string, format: 'date-time', nullable: true, description: 'While `waiting`: the model is busy, the next try is at this time' },
+              done: { type: :integer, nullable: true, description: 'Parts of the book summed up; null for a character' },
+              total: { type: :integer, nullable: true, description: 'Parts of the book read; null for a character' }
+            }
+          },
+          BookRecap: {
+            type: :object, required: %w[ book_id title series_position started stopped_in excerpt summary chapters assistant ],
+            properties: {
+              book_id: { type: :integer, format: :int64 }, title: { type: :string, nullable: true }, series_position: { type: :number, nullable: true },
+              started: { type: :boolean, description: 'False until the user reads past the first page' },
+              stopped_in: { type: :string, nullable: true, description: 'Title of the chapter where the user stopped' },
+              excerpt: { type: :array, items: { type: :string }, description: 'The last paragraphs before the position, plain text' },
+              summary: { type: :string, nullable: true, description: 'The story so far, written by the assistant. Plain text that can be wrong: say so' },
+              chapters: { type: :array, description: 'Chapters read, in order', items: {
+                type: :object, required: %w[ title href complete summary ],
+                properties: { title: { type: :string, nullable: true }, href: { type: :string }, complete: { type: :boolean, description: 'False for the chapter being read' },
+                              summary: { type: :string, nullable: true, description: 'Written by the assistant' } }
+              } },
+              assistant: { '$ref' => '#/components/schemas/AssistantState' }
+            }
+          },
+          Recap: {
+            description: 'The story so far of a book, up to the position of the user.',
+            allOf: [ { '$ref' => '#/components/schemas/BookRecap' }, {
+              type: :object, required: %w[ highlights earlier_volumes ],
+              properties: {
+                highlights: { type: :array, items: { '$ref' => '#/components/schemas/Highlight' }, description: 'The last three among the pages read' },
+                earlier_volumes: { type: :array, items: { '$ref' => '#/components/schemas/BookRecap' }, description: 'Volumes of the series before this one, once finished; `excerpt` is how each ended' }
+              }
+            } ]
+          },
+          CharacterName: {
+            type: :object, required: %w[ name full_name recent earlier_volume ],
+            properties: {
+              name: { type: :string, description: 'As the book writes it most; the `name` parameter of `getCharacter`' }, full_name: { type: :string, nullable: true },
+              recent: { type: :boolean, description: 'Named in the latest pages' }, earlier_volume: { type: :boolean, description: 'Only named in earlier volumes of the series' }
+            }
+          },
+          CharacterNameList: {
+            type: :object, required: %w[ data ], properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/CharacterName' } } }
+          },
+          Character: {
+            type: :object, required: %w[ name full_name also_written description assistant data meta ],
+            properties: {
+              name: { type: :string }, full_name: { type: :string, nullable: true },
+              also_written: { type: :array, items: { type: :string }, description: 'Other names this one shares a part with, such as `Mr. Bennet` for `Bennet`' },
+              description: { type: :string, nullable: true, description: 'Who this is so far, written by the assistant. Plain text that can be wrong: say so' },
+              assistant: { '$ref' => '#/components/schemas/AssistantState' },
+              data: { type: :array, description: 'Passages, first appearance first', items: {
+                type: :object, required: %w[ book_id chapter page text ],
+                properties: { book_id: { type: :integer, format: :int64, description: 'This book, or an earlier volume of the series' }, chapter: { type: :string, nullable: true },
+                              page: { type: :integer, nullable: true, description: 'PDF only' }, text: { type: :string } }
+              } },
+              meta: { '$ref' => '#/components/schemas/PageMeta' }
+            }
+          },
           KoreaderSync: {
             type: :object, required: %w[ enabled server_address username password_created_at last_used_at last_device ],
             properties: {

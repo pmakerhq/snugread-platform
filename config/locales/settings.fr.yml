@@ -40,6 +40,9 @@ fr:
           heading: Assistant de lecture
           help: Désactivé par défaut, pour toutes les personnes de ce serveur. Il utilise le service d’IA indiqué plus haut.
           unavailable: Configurez d’abord un service d’IA, comme expliqué plus haut.
+          uses:
+            characters: qui sont les personnages
+            recap: l’histoire jusqu’ici
         public_url:
           deprecated: Défini par SNUGREAD_HOST, obsolète et utilisé seulement pour les liens. Définissez plutôt SNUGREAD_URL pour aussi restreindre les hôtes et imposer HTTPS.
           heading: Adresse publique

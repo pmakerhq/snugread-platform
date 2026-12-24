@@ -25,6 +25,7 @@ en:
     errors:
       admins_only: Admins only
       already_joined: This user already joined
+      assistant_off: The reading assistant is off on this server
       file_unavailable: File not available
       forbidden: Forbidden
       invalid_code: Invalid, expired or already used code
@@ -45,6 +46,7 @@ en:
       not_found: "%{model} not found"
       not_in_group: This book is not in the group
       not_ready: The readable file is not ready
+      nothing_to_sum_up: 'There is nothing to sum up: nothing was read, or it already is'
       rate_limited: Too many requests
       record: Record
       required: is required
@@ -52,5 +54,6 @@ en:
       too_many_suggestions: Accept at most %{max} suggestions at a time
       unauthorized: Invalid or missing API token
       unknown_failed_job: Failed job not found
+      unknown_name: This name is not in what you have read
       unknown_route: Route not found
       unreadable_file: The file cannot be read

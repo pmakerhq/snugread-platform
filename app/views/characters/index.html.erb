@@ -1,0 +1,36 @@
+<turbo-frame id="characters" class="block">
+  <%= form_with url: book_character_path(@characters.book), method: :get, class: "mb-6 flex flex-col gap-2" do |form| %>
+    <%= form.label :name, t(".find"), class: "sr-label" %>
+    <div class="flex gap-2">
+      <%= form.search_field :name, class: "sr-input min-w-0 flex-1", required: true, maxlength: AssistantRequest::MAX_NAME_LENGTH, autocomplete: "off" %>
+      <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass", label: t(".search"), type: :submit) %>
+    </div>
+  <% end %>
+
+  <% names = @characters.names %>
+  <% earlier = @characters.earlier_names %>
+  <% if names.empty? && earlier.empty? %>
+    <p class="m-0 font-semibold"><%= t(".empty.title") %></p>
+    <p class="sr-muted m-0 mt-1"><%= t(".empty.text") %></p>
+  <% else %>
+    <div class="flex flex-col gap-6">
+      <% recent, others = names.partition(&:recent) %>
+      <% { recent: recent, others: others, earlier: earlier }.each do |group, people| %>
+        <% next if people.empty? %>
+        <section aria-labelledby="characters-<%= group %>">
+          <h3 class="sr-h3 mb-1 outline-none" id="characters-<%= group %>" tabindex="-1" data-focus><%= t(".#{group}") %></h3>
+          <ul class="sr-drawer__list -mx-3">
+            <% people.each do |name| %>
+              <li>
+                <a class="sr-drawer__item" href="<%= book_character_path(@characters.book, name: name.label) %>">
+                  <span lang="<%= @characters.book.language.presence %>"><%= name.label %></span>
+                  <% if name.full %><span class="ml-2 text-body-sm text-ink-muted" lang="<%= @characters.book.language.presence %>"><%= name.full %></span><% end %>
+                </a>
+              </li>
+            <% end %>
+          </ul>
+        </section>
+      <% end %>
+    </div>
+  <% end %>
+</turbo-frame>
