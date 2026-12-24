@@ -1,0 +1,44 @@
+---
+fr:
+  reader:
+    listen:
+      back: Phrase précédente
+      close: Fermer les options d'écoute
+      faster: Plus vite
+      forward: Phrase suivante
+      labels:
+        choose: Choisir une voix
+        device: Sur cet appareil
+        failed: Cette voix ne répond pas. Choisissez-en une autre.
+        none: Cet appareil n'a pas de voix pour cette langue ({language}). Ajoutez-en une dans les réglages du système, puis rouvrez le livre.
+        online: En ligne, le texte quitte cet appareil
+        onlineOnly: Cet appareil n'a pas sa propre voix pour cette langue ({language}). Une voix en ligne peut lire, mais le texte est envoyé à l'entreprise qui la fournit.
+        pause: Pause
+        play: Lecture
+        unreachable: Cette voix en ligne est injoignable. Choisissez-en une autre ou vérifiez la connexion.
+      online_note: C'est une voix en ligne. Votre navigateur envoie le texte lu à l'entreprise qui fournit la voix.
+      online_voice: Voix en ligne
+      options: Voix et vitesse
+      play: Lecture
+      slower: Moins vite
+      speed: Vitesse
+      stop: Arrêter l'écoute
+      title: Écouter
+      voice: Voix
+    pace:
+      book: Encore %{time} de lecture
+      chapter: Encore %{time} de chapitre
+      long: "%{hours} h %{minutes} min"
+    sleep:
+      bookmark: Ajouter un signet
+      bookmarked: Signet ajouté
+      chapter: Fin du chapitre
+      close: Fermer la minuterie
+      keep_listening: Continuer l'écoute
+      keep_reading: Continuer la lecture
+      minutes: "%{count} minutes"
+      'off': Désactiver
+      stop: Bon endroit pour s'arrêter
+      title: Minuterie de sommeil
+      until_chapter: Arrêt à la fin du chapitre
+      until_time: Arrêt dans %{time}

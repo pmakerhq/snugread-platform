@@ -57,6 +57,9 @@
 - **Highlights**: one page gathers every passage you highlighted, with a search in quotes and notes and a Markdown
   export, for one book or all. Up to three of them a day come back on the home page, further and further apart as you
   keep them; one you dismiss stays away.
+- **Listen**: the voices of your device read the book from the current page, sentence by sentence, and the page follows.
+  Online voices are used only if you choose one. A sleep timer stops at the end of the chapter or after 15, 30 or 45
+  minutes, and the footer shows the time left in the chapter at your own pace.
 - **KOReader sync**: an e-reader running KOReader shares its reading position with SnugRead, both ways, through
   the progress sync plugin it ships with and a password made for it. Set it up in three steps from your account
   page. How it works: [decision 0005](docs/decisions/0005-koreader-sync.md).
@@ -366,7 +369,7 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 
 REST JSON API under `/api/v1`: server identifier, limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
 ([converted](docs/decisions/0003-readable-files.md) from CBR, MOBI and AZW3 when a native client needs it), cover, reading progress (Readium Locator format), bookmarks, highlights, read status, collections, reading lists,
-series, authors, smart shelves, book filters, saved filters, a suggestion for tonight, reading statistics, story so far and characters, shared notes and stopping points, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
+series, authors, smart shelves, book filters, saved filters, a suggestion for tonight, reading times, reading statistics, story so far and characters, shared notes and stopping points, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
 metadata editing, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API
 tokens and send it as `Authorization: Bearer <token>`. A native client gets its own token by signing in with
 a password or a [magic link](docs/decisions/0002-native-sign-in.md). Interactive OpenAPI documentation, generated from

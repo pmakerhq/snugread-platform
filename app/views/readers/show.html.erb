@@ -1,7 +1,7 @@
 <% content_for :title, "#{@book.title.presence || File.basename(@book.relative_path, ".*")} · #{t("app_name")}" %>
 
-<div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog bookmarks-dialog reader-bookmark reading-progress reader-annotations reader-tools"
-     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader#goTo reader-bookmark:goto->reader#goToLocator reader-return:goto->reader#goToLocator reader:peek->reader#peek reader:open->reader-annotations#attach reader:relocate->reader-annotations#close turbo:frame-load->reader-annotations#markMissing"
+<div class="flex h-dvh flex-col" data-controller="reader reader-toc dialog bookmarks-dialog reader-bookmark reading-progress reader-annotations reader-tools reader-listen"
+     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader-settings:change->reader#applySettings reader:toc->reader-toc#load reader:relocate->reader-toc#highlight reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-toc:goto->reader#goTo reader-bookmark:goto->reader#goToLocator reader-return:goto->reader#goToLocator reader:peek->reader#peek reader:open->reader-annotations#attach reader:relocate->reader-annotations#close turbo:frame-load->reader-annotations#markMissing reader:open->reader-listen#attach reader:layout->reader-listen#layout reader:relocate->reader-listen#relocated reader-sleep:resume->reader-listen#play"
      data-reader-dyslexic-url-value="<%= asset_path("opendyslexic-400.woff2") %>"
      data-reader-settings-value="<%= Current.user.reader_settings_with_defaults.to_json %>"
      data-reader-resume-value="<%= @resume_locator.to_json %>"
@@ -13,6 +13,11 @@
      data-reader-annotations-error-value="<%= t("annotations.popover.error") %>"
      data-reader-annotations-add-note-value="<%= t("annotations.popover.add_note") %>"
      data-reader-annotations-edit-note-value="<%= t("annotations.popover.edit_note") %>"
+     data-reader-listen-key-value="listen-<%= Current.user.id %>"
+     data-reader-listen-language-value="<%= @book.language %>"
+     data-reader-listen-title-value="<%= @book.title %>"
+     data-reader-listen-author-value="<%= @book.authors.map(&:name).to_sentence %>"
+     data-reader-listen-labels-value="<%= t("reader.listen.labels", deep_interpolation: true, language: "{language}").to_json %>"
      data-reader-no-toc-value="<%= t("reader.toc.none") %>"
      data-reader-announce-value="<%= t("reader.announce", chapter: "{chapter}", percent: "{percent}") %>">
   <%= render Reader::ToolbarComponent.new(book: @book) do %>
@@ -20,6 +25,7 @@
     <%= render Reader::SettingsComponent.new(settings: Current.user.reader_settings_with_defaults.symbolize_keys) %>
     <%= render Reader::ToolsComponent.new do |tools| %>
       <% tools.with_tool(icon: "magnifying-glass", label: t("reader.search.title"), panel: "search_panel", toolbar: true) %>
+      <% tools.with_tool(icon: "speaker-wave", label: t("reader.listen.title"), toolbar: true, data: { reader_listen_target: "entry", action: "reader-listen#toggle" }) %>
       <% if @recall %>
         <% tools.with_tool(icon: "queue-list", label: t("recaps.title"), panel: "story_panel") %>
         <% tools.with_tool(icon: "users", label: t("characters.title"), panel: "characters_panel") %>
@@ -27,6 +33,7 @@
       <% tools.with_tool(icon: "chat-bubble-left-right", label: t("reading_together.title"), panel: "together_panel") if ReadingTogether.available? %>
       <% tools.with_tool(icon: "pencil-square", label: t("annotations.panel.open"), panel: "annotations_panel") %>
       <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
+      <% tools.with_tool(icon: "moon", label: t("reader.sleep.title"), panel: "sleep_panel") { tag.span(data: { sleep_left: true }) } %>
     <% end %>
   <% end %>
 
@@ -60,27 +67,38 @@
     </div>
   </div>
 
-  <footer data-reader-target="footer" class="flex flex-none flex-col gap-2 px-4 pb-4 pt-3 sm:px-[92px] sm:pb-5">
+  <footer data-reader-target="footer" class="group/foot flex flex-none flex-col gap-2 px-4 pb-4 pt-3 sm:px-[92px] sm:pb-5">
     <div class="sr-progress sr-progress--thin" role="progressbar" aria-label="<%= t("reader.position") %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-reader-target="bar">
       <div class="sr-progress__track"><div class="sr-progress__fill" style="width: 0%" data-reader-target="fill"></div></div>
     </div>
-    <p class="m-0 flex justify-between gap-4 text-body-sm tabular-nums text-ink-muted">
-      <span class="truncate" data-reader-target="footChapter"></span>
-      <span class="flex flex-none items-center gap-3">
-        <%= render Reader::SyncPillsComponent.new %>
-        <span><%= t("reader.percent_html", percent: tag.span("0", data: { reader_target: "percent" })) %></span>
+    <div class="flex h-5 items-center justify-between gap-4 text-body-sm tabular-nums text-ink-muted">
+      <%= render Reader::ListenBarComponent.new %>
+      <span class="flex min-w-0 flex-1 gap-4 max-lg:group-data-listening/foot:hidden">
+        <span class="truncate has-[+:not([hidden])]:max-sm:hidden" data-reader-target="footChapter"></span>
+        <% if (minutes = @pace.minutes(@book)) %>
+          <span class="flex-none [&[hidden]]:hidden [.sr-together-cue:not([hidden])~&]:max-sm:hidden" hidden data-controller="reader-pace" data-action="reader:open@document->reader-pace#attach reader:relocate@document->reader-pace#update"
+                data-reader-pace-minutes-value="<%= minutes %>" data-reader-pace-labels-value="<%= t("reader.pace", deep_interpolation: true, time: "{time}", hours: "{hours}", minutes: "{minutes}").to_json %>"></span>
+        <% end %>
       </span>
-    </p>
+      <span class="flex flex-none items-center gap-3 max-sm:group-data-listening/foot:flex-col max-sm:group-data-listening/foot:items-end max-sm:group-data-listening/foot:gap-0 max-sm:group-data-listening/foot:leading-4">
+        <span class="flex items-center gap-1 [&[hidden]]:hidden" data-reader-listen-target="online" hidden><%= sr_icon "globe-alt", small: true %><%= t("reader.listen.online_voice") %></span>
+        <%= render Reader::SleepChipComponent.new %>
+        <%= render Reader::SyncPillsComponent.new(compact: true) %>
+        <span class="max-sm:group-data-listening/foot:hidden"><%= t("reader.percent_html", percent: tag.span("0", data: { reader_target: "percent" })) %></span>
+      </span>
+    </div>
   </footer>
 
   <%= render Reader::OfflineComponent.new(book: @book, progress: @progress, device_name: ReadingProgress.device_name_from(request.user_agent)) do %>
     <%= render "readers/recap_offer", progress: @progress if @offer_recap %>
   <% end %>
 
-  <div class="sr-sr-only" aria-live="polite" data-reader-target="announcer"></div>
+  <div class="sr-sr-only" aria-live="polite" data-reader-target="announcer" data-reader-listen-target="announcer"></div>
   <%= render Reader::TocComponent.new %>
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
   <%= render "readers/recall_panels", book: @book if @recall %>
+  <%= render Reader::ListenOptionsComponent.new %>
+  <%= render Reader::SleepComponent.new(chapters: true) %>
   <%= render "readers/annotations_panel", book: @book %>
   <%= render Reader::NotePopoverComponent.new %>
   <%= render Reader::SearchPanelComponent.new(book: @book, finished: @finished) %>

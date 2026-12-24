@@ -12,6 +12,7 @@ import ReaderComicController from "./reader/reader_comic_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderToolsController from "./reader/reader_tools_controller"
 import ReaderTogetherController from "./reader/reader_together_controller"
+import ReaderSleepController from "./reader/reader_sleep_controller"
 
 await prepare()
 
@@ -27,3 +28,4 @@ application.register("reader-comic", ReaderComicController)
 application.register("reader-settings", ReaderSettingsController)
 application.register("reader-tools", ReaderToolsController)
 application.register("reader-together", ReaderTogetherController)
+application.register("reader-sleep", ReaderSleepController)
