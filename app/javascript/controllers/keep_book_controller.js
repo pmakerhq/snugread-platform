@@ -32,7 +32,7 @@ export default class extends Controller {
 
     if (downloading) {
       const percent = percentDone(job)
-      this.percentTarget.textContent = `${percent}%`
+      this.percentTarget.textContent = new Intl.NumberFormat(document.documentElement.lang, { style: "percent" }).format(percent / 100)
       if (this.hasBarTarget) {
         this.barTarget.setAttribute("aria-valuenow", percent)
         this.barTarget.querySelector(".sr-progress__fill").style.width = `${percent}%`

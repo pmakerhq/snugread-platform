@@ -16,12 +16,12 @@ class KeptBooks
 
   def self.title_of(book) = book.title.presence || File.basename(book.relative_path, ".*")
 
-  Copy = Data.define(:book, :path, :stamp, :progress, :next_volume) do
+  Copy = Data.define(:book, :file, :stamp, :progress, :next_volume) do
     delegate :id, :format, to: :book
 
     # Names the bytes: a new version is downloaded next to the old one, never mixed with it.
-    def version = KeptBooks.digest(book.checksum, size, File.mtime(path).to_i)
-    def size = File.size(path)
+    def version = KeptBooks.digest(book.checksum, size, file.mtime.to_i)
+    def size = file.size
     def title = KeptBooks.title_of(book)
   end
 
@@ -32,12 +32,19 @@ class KeptBooks
 
   def copies
     @books.filter_map do |book|
-      path = book.readable_path
-      Copy.new(book:, path:, stamp: stamp(book), progress: progresses[book.id], next_volume: next_volumes[book.id]) if path
+      file = stat(book)
+      Copy.new(book:, file:, stamp: stamp(book), progress: progresses[book.id], next_volume: next_volumes[book.id]) if file
     end
   end
 
   private
+    # Nil when the file is not there, or leaves at this very moment.
+    def stat(book)
+      book.readable_path&.then { File.stat(_1) }
+    rescue Errno::ENOENT
+      nil
+    end
+
     def book_ids = @books.map(&:id)
 
     def progresses = @progresses ||= @user.reading_progresses.where(book_id: book_ids).index_by(&:book_id)

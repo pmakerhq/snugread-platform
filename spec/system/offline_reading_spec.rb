@@ -136,6 +136,38 @@ RSpec.describe "Offline reading", :library_roots, type: :system do
     eventually { expect(kept_caches.size).to eq(1) }
   end
 
+  it "goes on with an interrupted download, and never calls it kept before the end" do # rubocop:disable RSpec/ExampleLength
+    OfflineHelpers::ServerDown.active = %r{/pages/[45]\z}
+    visit book_path(comic)
+    find_button("Keep on this device").send_keys(:enter)
+    expect(page).to have_css(".sr-pill", text: "Waiting for the network", wait: 30)
+    expect(page).to have_no_css(".sr-pill", text: "On this device")
+    expect(page).to have_css("button:focus", text: "Cancel")
+    go_offline
+    navigate book_reader_path(comic)
+    expect(page).to have_css("h1", text: "You're offline")
+
+    go_online
+    navigate book_path(comic)
+    expect(page).to have_css(".sr-pill", text: "On this device", wait: 30)
+    go_offline
+    navigate book_reader_path(comic)
+    click_button "Last page"
+    expect(page).to have_css(".sr-comic__page[data-state='loaded']")
+    expect(page).to have_no_css(".sr-comic__broken")
+  end
+
+  it "replaces the copy of a book whose file changed on the server" do
+    keep_on_this_device(pdf)
+    before = kept_caches
+    sample_books.pdf(file_path("guide.pdf"), title: "Guide", pages: 9)
+    visit kept_books_path
+    eventually { expect(kept_caches.sole).not_to eq(before.sole) }
+    go_offline
+    navigate book_reader_path(pdf)
+    expect(page).to have_css("[data-reader-pdf-target='count']", text: "9")
+  end
+
   it "offers the position read on another device meanwhile, and never loses either" do # rubocop:disable RSpec/ExampleLength
     keep_on_this_device(pdf)
     go_offline

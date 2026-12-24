@@ -36,7 +36,7 @@ fr:
       outdated: Une version plus récente attend une connexion non limitée
       part_of: "%{done} sur %{total}"
       persist:
-        action: Demander au navigateur de les garder
+        action: Demander à les garder
         text: Ce navigateur peut retirer les livres gardés quand l’espace manque, ou après des semaines sans visite. Installer SnugRead sur l’écran d’accueil réduit ce risque.
       read: Lire
       read_percent: "%{percent} lu"

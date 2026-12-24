@@ -3,8 +3,9 @@ import { adopt, copiesOf, listen } from "./store"
 import { flush } from "./outbox"
 
 const PING = 15000
-// A server that was down comes back without an "online" event.
-const RETRY = 30000
+// A server that was down comes back without an "online" event, and a network that just came back is not always ready.
+const FIRST_RETRY = 2000
+const LAST_RETRY = 60000
 
 const meta = name => document.querySelector(`meta[name="${name}"]`)?.content
 // Read each time: Turbo changes the page after a sign-in without loading it again.
@@ -28,10 +29,16 @@ export async function start() {
   addEventListener("online", () => catchUp())
   document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && catchUp())
   let retry
+  let delay = FIRST_RETRY
+  addEventListener("online", () => { delay = FIRST_RETRY })
   listen(({ type, state }) => {
     if (type !== "outbox") return
     clearTimeout(retry)
-    if (state === "offline") retry = setTimeout(() => catchUp(), RETRY)
+    if (state !== "offline") delay = FIRST_RETRY
+    else {
+      retry = setTimeout(() => catchUp(), delay)
+      delay = Math.min(delay * 2, LAST_RETRY)
+    }
   })
   // After a visit that signed someone in.
   let known = userId()
@@ -57,7 +64,7 @@ async function welcome() {
 async function nurseDownloads() {
   let timer
   const check = async () => {
-    const downloading = userId() && (await copiesOf(userId())).some(({ job }) => job && !job.error && !job.waiting)
+    const downloading = userId() && (await copiesOf(userId())).some(({ job }) => job && !job.error && job.waiting !== "signed-out")
     if (downloading) timer ??= setInterval(() => tellWorker({ type: "work" }), PING)
     else timer = clearInterval(timer)
   }

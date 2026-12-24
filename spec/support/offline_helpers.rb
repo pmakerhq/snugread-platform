@@ -1,13 +1,16 @@
 # Cuts the network of the browser for real (pages and service worker alike), and reads what it keeps.
 module OfflineHelpers
-  # In front of the app while the network is cut.
+  # In front of the app while the network is cut; a Regexp only cuts the paths it matches.
   class ServerDown
     class << self
       attr_accessor :active
     end
 
     def initialize(app) = @app = app
-    def call(env) = self.class.active ? [ 503, {}, [] ] : @app.call(env)
+    def call(env) = down?(env["PATH_INFO"]) ? [ 503, {}, [] ] : @app.call(env)
+
+    private
+      def down?(path) = self.class.active.is_a?(Regexp) ? self.class.active.match?(path) : self.class.active
   end
 
   # Chromium still lets out the last request of a closing page (keepalive): the server is down too.
@@ -55,8 +58,16 @@ module OfflineHelpers
     JS
   end
 
+  # Capybara only waits for the page; this waits for the server or the browser's stores.
   def eventually(seconds = 20)
-    page.document.synchronize(seconds, errors: [ RSpec::Expectations::ExpectationNotMetError, ActiveRecord::RecordNotFound, NoMethodError ]) { yield }
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds
+    begin
+      yield
+    rescue RSpec::Expectations::ExpectationNotMetError, ActiveRecord::RecordNotFound, Enumerable::SoleItemExpectedError
+      raise if Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+      sleep 0.1
+      retry
+    end
   end
 end
 

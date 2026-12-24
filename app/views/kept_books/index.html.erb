@@ -35,9 +35,9 @@
     <% end %>
   </div>
 
-  <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14" data-kept-books-target="content" hidden>
+  <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14" data-kept-books-target="content" hidden>
     <div class="min-w-0">
-      <section class="mb-8 grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-5 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-7" data-kept-books-target="current" hidden></section>
+      <section class="mb-8 grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-7" data-kept-books-target="current" hidden></section>
       <ul class="m-0 list-none p-0" aria-label="<%= t("offline.page.title") %>" data-kept-books-target="list"></ul>
     </div>
 
@@ -64,11 +64,11 @@
   </div>
 
   <template data-kept-books-target="currentTemplate">
-    <span class="sr-book__cover"><span class="sr-book__generated" aria-hidden="true"></span></span>
+    <span class="sr-book__cover"><span class="sr-book__generated max-sm:hidden" aria-hidden="true"></span></span>
     <div class="min-w-0">
       <h2 class="m-0 line-clamp-3 font-display text-display-sm" data-title></h2>
       <p class="m-0 mb-4 mt-1 text-body-sm text-ink-muted" data-meta></p>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center gap-1 sm:gap-2">
         <%= render(Sr::ButtonComponent.new(href: "#", icon: "book-open", data: { turbo: false, read: true })) { tag.span("", data: { read_text: true }) } %>
         <%= render Sr::IconButtonComponent.new(icon: "trash", label: "…", data: { action: "kept-books#remove", remove: true }) %>
       </div>
@@ -78,7 +78,7 @@
     <li class="sr-row">
       <span class="sr-row__thumb sr-book__cover"></span>
       <span class="sr-row__main">
-        <a class="sr-row__title inline-flex min-h-6 text-ink" data-turbo="false" data-title></a>
+        <a class="sr-row__title text-ink" data-turbo="false" data-title></a>
         <span class="sr-row__meta" data-meta></span>
         <span class="flex items-start gap-1.5 text-body-sm text-warning" data-notice hidden><%= sr_icon "exclamation-triangle", small: true, class: "sr-icon mt-0.5 flex-none" %><span data-notice-text></span></span>
         <span class="sr-progress sr-progress--thin" role="progressbar" aria-label="<%= t("offline.keep.downloading") %>" aria-valuemin="0" aria-valuemax="100" data-progress hidden>

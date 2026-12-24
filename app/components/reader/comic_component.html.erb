@@ -49,7 +49,7 @@
     <span class="sr-comic__counter" dir="ltr" aria-hidden="true" data-reader-comic-target="counter"></span>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-right", label: t("reader.next_page"), disabled: true, data: { reader_comic_target: "next", action: "reader-comic#next" }) %>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.comic.last"), disabled: true, data: { reader_comic_target: "last", action: "reader-comic#last" }) %>
-    <%= render Reader::SyncPillsComponent.new %>
+    <%= render Reader::SyncPillsComponent.new(compact: true) %>
   </div>
 
   <template data-reader-comic-target="broken">

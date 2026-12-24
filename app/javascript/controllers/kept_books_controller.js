@@ -20,9 +20,12 @@ export default class extends Controller {
     }
     this.stopWatching = watchCopies(copies => this.show(copies))
     this.stopListening = listen(({ type }) => type === "outbox" && this.showWaiting())
-    // The page kept for offline use goes back to the library as soon as it can.
-    this.online = () => isKept() && this.reload()
+    // The page kept for offline use goes back to the library as soon as it can, unless a book is opening: a reload would
+    // cancel that.
+    this.online = () => isKept() && !this.leaving && this.reload()
+    this.leave = () => { this.leaving = true }
     addEventListener("online", this.online)
+    addEventListener("beforeunload", this.leave)
     this.showWaiting()
     this.showOptions()
   }
@@ -31,6 +34,7 @@ export default class extends Controller {
     this.stopWatching?.()
     this.stopListening?.()
     removeEventListener("online", this.online)
+    removeEventListener("beforeunload", this.leave)
   }
 
   // ---- Books ----
@@ -97,7 +101,7 @@ export default class extends Controller {
         const percent = percentDone(job)
         progress.setAttribute("aria-valuenow", percent)
         progress.querySelector(".sr-progress__fill").style.width = `${percent}%`
-        progress.querySelector(".sr-progress__value").textContent = `${percent}%`
+        progress.querySelector(".sr-progress__value").textContent = this.percent({ percentage: percent / 100 })
       }
     }
     const notice = job?.error ? this.textsValue[`error_${job.error}`] : downloading && job.waiting ? this.textsValue.waiting : copy.gone ? this.textsValue.gone : copy.outdated ? this.textsValue.outdated : ""
@@ -117,7 +121,7 @@ export default class extends Controller {
   // The service worker answers with the kept cover; without one the color stays.
   cover(element, copy) {
     element.style.background = `var(--cover-${copy.book % COVER_COLORS + 1})`
-    if (!copy.copy) return
+    if (!copy.copy || !copy.cover) return
     const image = new Image()
     image.alt = ""
     image.onload = () => element.replaceChildren(image)

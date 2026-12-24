@@ -74,7 +74,8 @@ async function download(record, attempts = 3) {
 
     name = cacheName(user, book, info.version)
     const cache = await caches.open(name)
-    if (record.copy !== info.version) await deleteCaches(cacheName(user, book, ""), record.copy ? cacheName(user, book, record.copy) : name)
+    // The former copy opens until the new one is complete.
+    await deleteCaches(cacheName(user, book, ""), name, cacheName(user, book, record.copy))
     const bytes = info.format === "cbz" || info.format === "cbr" ? await downloadPages(record, info, cache) : await downloadFile(record, info, cache)
     await keepPages(user, info, cache, server)
     await keepShell(server.stamp)
@@ -84,9 +85,10 @@ async function download(record, attempts = 3) {
       if (attempts > 1) return download(record, attempts - 1)
       throw new Failure("server")
     }
+    if (!await caches.has(name)) throw new Failure("evicted")
     const kept = await revise("copies", [ user, book ], current => current && {
       ...current, title: info.title, author: info.author, format: info.format,
-      copy: info.version, stamp: info.stamp, bytes, keptAt: Date.now(), gone: false, outdated: false, job: null
+      copy: info.version, stamp: info.stamp, cover: Boolean(info.cover), bytes, keptAt: Date.now(), gone: false, outdated: false, job: null
     })
     if (!kept) throw new Removed()
     await deleteCaches(cacheName(user, book, ""), name)
@@ -228,7 +230,7 @@ export function refresh() {
         const cache = await caches.open(cacheName(user, book, copy))
         const sent = (await changesOf(user)).some(change => change.book === book && change.sent)
         if (info.stamp !== stamp || sent) await keepPages(user, info, cache, server)
-        await set({ gone: false, outdated: false, stamp: info.stamp, title: info.title, author: info.author })
+        await set({ gone: false, outdated: false, stamp: info.stamp, cover: Boolean(info.cover), title: info.title, author: info.author })
       }
     }
     await prune(user)

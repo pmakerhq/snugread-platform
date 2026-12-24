@@ -83,9 +83,9 @@ export function listen(callback) {
 }
 
 export const cacheName = (user, book, version) => `snugread-book-${user}-${book}-${version}`
-export async function deleteCaches(prefix, except) {
+export async function deleteCaches(prefix, ...except) {
   if (!globalThis.caches) return
-  const names = (await caches.keys()).filter(name => name.startsWith(prefix) && name !== except)
+  const names = (await caches.keys()).filter(name => name.startsWith(prefix) && !except.includes(name))
   await Promise.all(names.map(name => caches.delete(name)))
 }
 
