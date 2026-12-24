@@ -41,7 +41,7 @@ module Api
         form = Books::MetadataForm.new(@book)
         form.assign_attributes(metadata_params)
         if form.save
-          @book.update!(ai_suggestion: nil) if params[:from_review] == true
+          @book.update!(ai_suggestion: nil) if ActiveModel::Type::Boolean.new.cast(params[:from_review])
           set_book
           render :show
         else

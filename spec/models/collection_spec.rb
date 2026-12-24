@@ -52,6 +52,13 @@ RSpec.describe Collection do
     expect(build(:collection, name: "Favorites")).to be_valid
   end
 
+  it "gives its books in the order they were added" do
+    books = create_list(:book, 3).reverse
+    books.each { collection.add(_1) }
+    # Read from the index on the books alone, which has another order: the one asked of the database is what counts.
+    expect(collection.collection_books.pluck(:book_id)).to eq(books.map(&:id))
+  end
+
   describe "#add" do
     let(:book) { create(:book, status: "ready") }
 

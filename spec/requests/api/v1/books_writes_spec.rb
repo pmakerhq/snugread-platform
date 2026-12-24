@@ -94,6 +94,13 @@ RSpec.describe "API v1 book management", :backup_root, :library_roots do
           expect(Book.awaiting_review).to be_empty
         end
 
+        it "reads from_review like the other booleans", :aggregate_failures do
+          patch "/api/v1/books/#{id}", params: { title: "Emma", from_review: "false" }, headers: headers, as: :json
+          expect(Book.awaiting_review).to eq([ book ])
+          patch "/api/v1/books/#{id}", params: { title: "Emma", from_review: "true" }, headers: headers, as: :json
+          expect(Book.awaiting_review).to be_empty
+        end
+
         it "stays in the queue without it, or when the values are refused", :aggregate_failures do
           patch "/api/v1/books/#{id}", params: { title: "Emma, volume 1" }, headers: headers, as: :json
           expect(Book.awaiting_review).to eq([ book ])
