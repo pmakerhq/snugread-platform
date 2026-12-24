@@ -3976,7 +3976,10 @@ paths:
       tags:
       - Read status
       description: 'Reading progress also moves the status forward by itself: to `reading`,
-        then to `read` near the end.'
+        then to `read` near the end. The latest choice wins, whatever the order of
+        arrival, and the answer is always the status kept: a tombstone (`deleted:
+        true`) when it was cleared after `chosen_at`. Clearing counts from its arrival:
+        a client that kept both a clear and a later choice only sends the choice.'
       security:
       - bearer: []
       parameters: []
@@ -4000,7 +4003,7 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
         '422':
-          description: unknown status
+          description: unknown status, or chosen_at is not ISO 8601
           content:
             application/json:
               schema:
@@ -10548,6 +10551,13 @@ components:
       properties:
         status:
           "$ref": "#/components/schemas/ReadStatusValue"
+        chosen_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'When the user chose the status, for a choice sent later. Default:
+            now. Never in the future, nor before the book arrived. An older choice
+            than the stored one does not replace it. `finished_at` follows it.'
     ReadStatusList:
       type: object
       required:
@@ -10621,7 +10631,8 @@ components:
           nullable: true
     CollectionUpdate:
       type: object
-      description: An omitted or null field keeps its current value.
+      description: An omitted or null field keeps its current value. Between two devices,
+        the last request wins.
       properties:
         name:
           type: string
@@ -10703,7 +10714,8 @@ components:
           nullable: true
     ReadingListUpdate:
       type: object
-      description: An omitted or null field keeps its current value.
+      description: An omitted or null field keeps its current value. Between two devices,
+        the last request wins.
       properties:
         name:
           type: string

@@ -1046,7 +1046,13 @@ RSpec.configure do |config|
               deleted: { type: :boolean, description: 'Only present, and true, on a tombstone' }
             }
           },
-          ReadStatusUpdate: { type: :object, required: %w[ status ], properties: { status: { '$ref' => '#/components/schemas/ReadStatusValue' } } },
+          ReadStatusUpdate: {
+            type: :object, required: %w[ status ],
+            properties: { status: { '$ref' => '#/components/schemas/ReadStatusValue' },
+                          chosen_at: { type: :string, format: 'date-time', nullable: true,
+                                       description: 'When the user chose the status, for a choice sent later. Default: now. Never in the future, nor before the book arrived. ' \
+                                                    'An older choice than the stored one does not replace it. `finished_at` follows it.' } }
+          },
           ReadStatusList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadStatus' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
@@ -1073,7 +1079,7 @@ RSpec.configure do |config|
             }
           },
           CollectionUpdate: {
-            type: :object, description: 'An omitted or null field keeps its current value.',
+            type: :object, description: 'An omitted or null field keeps its current value. Between two devices, the last request wins.',
             properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' },
                           description: { type: :string, description: 'An empty description removes it' } }
           },
@@ -1103,7 +1109,7 @@ RSpec.configure do |config|
             }
           },
           ReadingListUpdate: {
-            type: :object, description: 'An omitted or null field keeps its current value.',
+            type: :object, description: 'An omitted or null field keeps its current value. Between two devices, the last request wins.',
             properties: { name: { type: :string, maxLength: 100, description: 'Unique per user, ignoring case' },
                           description: { type: :string, description: 'An empty description removes it' } }
           },

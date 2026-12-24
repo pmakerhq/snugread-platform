@@ -65,14 +65,14 @@ class Tonight
     end
 
     def current
-      last_read = "COALESCE(#{ReadingProgress::READ_AT}, read_statuses.updated_at)"
+      last_read = "COALESCE(#{ReadingProgress::READ_AT}, #{ReadStatus::CHOSEN_AT})"
       statuses = user.read_statuses.reading.joins(:book).merge(books)
         .joins("LEFT JOIN reading_progresses ON reading_progresses.book_id = books.id AND reading_progresses.user_id = read_statuses.user_id")
         .order(Arel.sql("#{last_read} DESC, books.id DESC")).limit(READING).preload(:book).to_a
       progresses = progresses_of(statuses.map(&:book_id))
       statuses.map do |status|
         progress = progresses[status.book_id]
-        Candidate.new(status.book, current_reason(status.book, progress), progress&.read_at || status.updated_at)
+        Candidate.new(status.book, current_reason(status.book, progress), progress&.read_at || status.chosen_at)
       end
     end
 
