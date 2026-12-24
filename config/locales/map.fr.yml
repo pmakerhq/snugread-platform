@@ -2,3 +2,19 @@
 fr:
   map:
     around: Autour de « %{title} »
+  map_areas:
+    show:
+      around: Tout près d’ici
+  maps:
+    nav: Carte de la bibliothèque
+    read:
+      one: "%{count} lu"
+      other: "%{count} lus"
+    show:
+      close_to: 'À côté de : %{names}'
+      intro: Les livres qui parlent des mêmes choses sont sur la même étagère, et les étagères qui se ressemblent sont côte à côte.
+      list: Liste
+      map: Carte
+      title: Carte de la bibliothèque
+      views: Affichage
+      with: 'Des livres comme : %{titles}'

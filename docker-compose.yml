@@ -44,6 +44,7 @@ services:
       # metadata are then sent to Anthropic. Never the file, never its text. Ollama wins when both are set.
       OLLAMA_URL: ${OLLAMA_URL:-}
       OLLAMA_MODEL: ${OLLAMA_MODEL:-}
+      OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
 
   # Optional: Caddy in front of SnugRead, with automatic HTTPS certificates for SNUGREAD_URL.
@@ -67,6 +68,8 @@ services:
 
   # Optional: a local Ollama server for AI identification. Uncomment, set OLLAMA_URL=http://ollama:11434,
   # then pull a vision model once: docker compose exec ollama ollama pull gemma3
+  # For search by meaning and the library map, set OLLAMA_EMBED_MODEL=embeddinggemma:300m-qat-q8_0 and pull it too.
+  # To keep some cores free, limit them with cpuset (cpuset: "0-1"), not cpus: Ollama starts one thread per core it sees.
   # ollama:
   #   image: ollama/ollama
   #   restart: unless-stopped

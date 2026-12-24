@@ -193,4 +193,34 @@ RSpec.describe Books::ReadText, :library_roots do
     ReadStatus.set(user:, book:, status: :read)
     expect(read(book).sections).to eq([])
   end
+
+  describe ".opening" do
+    let(:paragraph) { "It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife. " }
+
+    def opening(chapters, title = "Emma") = described_class.opening(started_book(chapters, title:))
+
+    it "is the first paragraphs, without the title page and the table of contents" do
+      section, offset, text = opening({ "Title" => [ "Pride and Prejudice", "by Jane Austen" ], "Contents" => [ "Chapter 1. The secret wedding" ],
+                                        "Chapter 1" => [ "Chapter 1", paragraph * 80 ] })
+
+      expect(section).to eq(2)
+      expect(text).to start_with("It is a truth").and end_with("of a wife.")
+      expect(text.length).to be_between(200, 2_000)
+      expect(BookSearchEntry.pick(:body)[offset, text.length]).to eq(text)
+    end
+
+    it "is never more than a twentieth of the book, and nothing for a very short one" do
+      expect(opening({ "One" => [ paragraph * 50 ] }).last.length).to be <= paragraph.length * 50 / 20
+      expect(opening({ "One" => [ paragraph * 10 ] }, "Short")).to be_nil
+    end
+  end
+
+  it "counts the sections read to their end" do
+    book = started_book
+    expect(read(book).complete_sections).to eq(0)
+    read_until(user, book, 1, 1)
+    expect(read(book).complete_sections).to eq(1)
+    finish(user, book)
+    expect(read(book).complete_sections).to eq(3)
+  end
 end

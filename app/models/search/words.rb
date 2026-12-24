@@ -20,7 +20,7 @@ module Search
       ids = best
       books = Book.browsable.with_card_data.where(id: ids).index_by(&:id)
       snippets = BookSearchEntry.snippets(ids, expression(@telling))
-      ids.filter_map { |id| Closest::Match.new(book: books[id], kind: "about", text: snippets[id]) if books[id] }
+      ids.filter_map { |id| Closest::Match.new(book: books[id], kind: "words", text: snippets[id]) if books[id] }
     end
 
     private

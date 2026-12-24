@@ -406,8 +406,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_24_210002) do
   create_table "map_areas", force: :cascade do |t|
     t.json "subjects", default: [], null: false
     t.binary "centre", null: false
-    t.float "x", null: false
-    t.float "y", null: false
+    t.integer "position", null: false
     t.integer "drawn_books", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

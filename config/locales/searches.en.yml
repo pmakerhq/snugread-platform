@@ -4,15 +4,30 @@ en:
     label: Search library
     placeholder: Search titles, authors, text
     submit: Search
+  search_result_component:
+    reasons:
+      about: 'What it is about:'
+      metadata: Matched by its title and author
+      opening: 'How it begins:'
+      passage: 'A page you have read:'
+      passage_in: 'A page you have read, in “%{section}”:'
   searches:
+    closest:
+      by:
+        meaning: Found by what they are about, not by the exact words.
+        words: Each has some of your words in its title, description or subjects.
+      none_exact: No books match “%{query}”. These are the closest.
+      title: Closest books
     show:
       count:
         one: "%{count} book found"
         other: "%{count} books found"
+      exact: Books with all these words
       no_results_text: Check the spelling or try fewer words.
       no_results_title: No books match “%{query}”
       pages: Pages
       prompt_text: Type a title, an author, a series or a phrase from inside a book.
       prompt_title: Search your library
       results: Search results
+      see_closest: See the closest books
       title: Search

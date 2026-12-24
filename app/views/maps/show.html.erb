@@ -1,0 +1,34 @@
+<% content_for :title, "#{t(".title")} · #{t("app_name")}" %>
+<% content_for :wide, true %>
+
+<h1 class="font-display text-display-lg"><%= t(".title") %></h1>
+<p class="mt-1 max-w-[65ch] text-ink-muted"><%= t(".intro") %></p>
+
+<nav class="sr-tabs mt-6" aria-label="<%= t(".views") %>">
+  <%= link_to t(".map"), map_path, class: "sr-tab", "aria-current": ("page" if @view == "map") %>
+  <%= link_to t(".list"), map_path(view: "list"), class: "sr-tab", "aria-current": ("page" if @view == "list") %>
+</nav>
+
+<% if @view == "map" %>
+  <div class="sr-map__pan mt-8">
+    <ul class="sr-map" aria-label="<%= t(".title") %>">
+      <% @places.each do |place| %><%= render Sr::MapAreaComponent.new(place:, placed: true) %><% end %>
+    </ul>
+  </div>
+<% else %>
+  <ul class="mt-6" aria-label="<%= t(".title") %>">
+    <% @places.each do |place| %>
+      <li class="sr-row" id="<%= dom_id(place.area) %>">
+        <span class="sr-row__thumb" aria-hidden="true">
+          <% if (book = place.books.first)&.cover&.attached? %><%= image_tag book.cover.variant(:thumb), alt: "", loading: "lazy", class: "h-full w-full object-cover" %><% end %>
+        </span>
+        <span class="sr-row__main">
+          <%= link_to place.name, map_area_path(place.area), class: "sr-row__title whitespace-normal" %>
+          <span class="sr-row__meta"><%= map_counts(place) %></span>
+          <span class="sr-row__snippet"><%= t(".with", titles: place.books.map { MapArea.short_title(it) }.join(", ")) %></span>
+          <% if place.close_to.any? %><span class="sr-row__snippet"><%= t(".close_to", names: place.close_to.first(2).map(&:name).join(", ")) %></span><% end %>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

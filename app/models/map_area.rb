@@ -1,6 +1,6 @@
-# A neighbourhood of the library map: books that are about the same things (LibraryMap). x and y, from 0 to 1, put
-# the neighbourhoods that are close in meaning next to each other. Everyone has the same map: it is drawn from what the
-# books are about, never from what somebody has read.
+# A neighbourhood of the library map: books that are about the same things (LibraryMap). Its position counts the places of
+# the map from the top left, row by row. Everyone has the same map: it is drawn from what the books are about, never from
+# what somebody has read.
 # == Schema Information
 #
 # Table name: map_areas
@@ -8,17 +8,16 @@
 #  id          :integer          not null, primary key
 #  centre      :binary           not null
 #  drawn_books :integer          default(0), not null
+#  position    :integer          not null
 #  subjects    :json             not null
-#  x           :float            not null
-#  y           :float            not null
 #  created_at  :datetime         not null
 #  updated_at  :datetime         not null
 #
 class MapArea < ApplicationRecord
   SUBJECTS = 2
   # A subject names an area when this share of its books have it, and it is this much more common there than elsewhere.
-  SHARE = 0.15
-  LIFT = 1.5
+  SHARE = 0.25
+  LIFT = 2
   FEWEST = 3
   # Shelf marks and years that catalogues put among the subjects.
   CODE = /\A[A-Z]{1,3}\d|\A\d/
@@ -27,6 +26,13 @@ class MapArea < ApplicationRecord
   has_many :books, through: :book_meanings
 
   class << self
+    # "The Lives and Opinions of Eminent Philosophers" without its subtitle.
+    def short_title(book)
+      return "" unless book
+
+      (book.title.presence || File.basename(book.relative_path, ".*")).split(%r{\s*[/:;(]}).find(&:present?).to_s.truncate(48, separator: " ", omission: "…")
+    end
+
     # Names the areas after what their books have in common and the others have not.
     def name_all
       subjects = BookTag.joins(:tag, book: :meaning).merge(Book.browsable).where.not(book_meanings: { map_area_id: nil })
@@ -60,8 +66,11 @@ class MapArea < ApplicationRecord
     end
   end
 
+  def row = position / LibraryMap::COLUMNS
+  def column = position % LibraryMap::COLUMNS
+
   # The book in the middle of it when its books have no subject in common.
-  def name = subjects.any? ? subjects.join(" · ") : I18n.t("map.around", title: typical.first&.title.to_s.split(%r{\s*[/:;(]}).first.to_s.truncate(48, separator: " "))
+  def name = subjects.any? ? subjects.join(" · ") : I18n.t("map.around", title: self.class.short_title(typical.first))
 
   # Its books, the most typical first.
   def typical = books.merge(Book.browsable).reorder("book_meanings.map_distance", "books.id")

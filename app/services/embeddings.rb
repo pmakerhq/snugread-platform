@@ -6,7 +6,8 @@ require "net/http"
 # check Setting.search_by_meaning?.
 #
 # A vector is a string of signed bytes, one per dimension, scaled so that its length is SCALE: the product of two of
-# them, over SCALE², is their cosine.
+# them, over SCALE², is their cosine. A number above 127 is cut, which takes a dimension that holds more than a quarter of
+# the length: rare with the hundreds of dimensions of these models.
 module Embeddings
   SCALE = 500.0
   # Longer texts cost more and say less: a vector is an average.
@@ -14,6 +15,10 @@ module Embeddings
   # A question has a reader waiting; it is shorter than loading the model from a slow disk, the next one will do.
   QUESTION_TIMEOUT = 15
   TIMEOUT = 300
+
+  # After a question it did not answer, Ollama is left alone this long: nobody waits for a server that is down.
+  PAUSE = 1.minute
+  DOWN = "embeddings/down".freeze
 
   # Ollama does not have the model.
   class UnknownModel < Enrichment::TemporaryError; end
@@ -39,7 +44,14 @@ module Embeddings
 
   # What a reader typed; asked again for the next page or by the back button.
   def question(text)
-    Rails.cache.fetch([ "embeddings", model, Digest::SHA256.hexdigest(text) ], expires_in: 1.hour) { call([ text ], timeout: QUESTION_TIMEOUT).first }
+    Rails.cache.fetch([ "embeddings", model, Digest::SHA256.hexdigest(text) ], expires_in: 1.hour) do
+      raise Enrichment::TemporaryError, "did not answer a moment ago" if Rails.cache.exist?(DOWN)
+
+      call([ text ], timeout: QUESTION_TIMEOUT).first
+    rescue Enrichment::TemporaryError
+      Rails.cache.write(DOWN, true, expires_in: PAUSE, unless_exist: true)
+      raise
+    end
   end
 
   def pack(numbers)

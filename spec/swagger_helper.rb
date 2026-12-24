@@ -452,6 +452,40 @@ RSpec.configure do |config|
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Book' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
           },
+          ClosestBooks: {
+            type: :object, required: %w[ by data ],
+            properties: {
+              by: { type: :string, example: 'meaning', description: "`meaning` (what the text says, in any language) or `words` (some of the words, in the title, authors, series, description or subjects), when the server has no embedding model or it does not answer" },
+              data: { type: :array, maxItems: Search::Closest::SIZE, items: { '$ref' => '#/components/schemas/ClosestBook' }, description: 'Closest first' }
+            }
+          },
+          ClosestBook: {
+            type: :object, required: %w[ book kind text section ],
+            properties: {
+              book: { '$ref' => '#/components/schemas/Book' },
+              kind: { type: :string, example: 'passage', description: 'What matched: `about` (the description or the subjects), `opening` (how the book begins), `passage` (a page this user has read) or `words`. New kinds may appear.' },
+              text: { type: :string, nullable: true, description: 'Excerpt of what matched. Never a page the user has not read, beyond the opening. Null when the title and the author matched.' },
+              section: { type: :string, nullable: true, description: 'Title of the chapter of an opening or a passage' }
+            }
+          },
+          LibraryMap: {
+            type: :object, required: %w[ columns data ],
+            properties: {
+              columns: { type: :integer, example: LibraryMap::COLUMNS, description: 'Width of the map, in areas' },
+              data: { type: :array, items: { '$ref' => '#/components/schemas/LibraryMapArea' }, description: 'From the top left, row by row' }
+            }
+          },
+          LibraryMapArea: {
+            type: :object, required: %w[ id name subjects row column books_count read_count book_ids close_to ],
+            properties: {
+              id: { type: :integer, format: :int64 }, name: { type: :string, example: 'Detective and mystery stories', description: 'For people, in the language of the account' },
+              subjects: { type: :array, items: { type: :string }, description: 'What sets its books apart from the others; may be empty' },
+              row: { type: :integer, minimum: 0 }, column: { type: :integer, minimum: 0 },
+              books_count: { type: :integer }, read_count: { type: :integer, description: 'How many of them the user has read' },
+              book_ids: { type: :array, maxItems: LibraryMap::COVERS, items: { type: :integer, format: :int64 }, description: 'Its most typical books' },
+              close_to: { type: :array, items: { type: :integer, format: :int64 }, description: 'The other areas, closest first' }
+            }
+          },
           Series: {
             type: :object, required: %w[ id name sort_name books_count cover ],
             properties: {

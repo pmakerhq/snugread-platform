@@ -322,6 +322,27 @@
   .sr-row__snippet { margin-top: 4px; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .sr-row__snippet mark { background: var(--accent-soft); color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; border-radius: 2px; }
 
+  .sr-row__reason { color: var(--ink); font-weight: 600; }
+  /* What matched and why: one line more than a plain snippet. */
+  .sr-row__snippet:has(> .sr-row__reason) { -webkit-line-clamp: 3; }
+
+  /* ---------- Library map ---------- */
+  /* Four columns at every width, so that neighbours stay side by side: a narrow screen pans over it. */
+  .sr-map__pan { margin-inline: -16px; padding: 4px 16px 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+  .sr-map { display: grid; grid-template-columns: repeat(4, minmax(152px, 1fr)); gap: 40px 28px; margin: 0; padding: 0; list-style: none; }
+  .sr-map--row { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+  .sr-area { position: relative; display: flex; flex-direction: column; min-width: 0; scroll-snap-align: start; }
+  .sr-area__books { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 8px; align-items: end; padding: 0 6px; }
+  .sr-area__books .sr-book__generated { padding: 8px 4px 0 14px; font-size: 20px; line-height: 1; }
+  @media (max-width: 1023px) { .sr-area__books { grid-template-columns: repeat(3, minmax(0, 1fr)); } .sr-area__books > :nth-child(4 of .sr-book__cover) { display: none; } }
+  .sr-area__plank { grid-column: 1 / -1; height: 10px; margin: 0 -6px; }
+  .sr-area__name { margin-top: 10px; font: 400 20px/26px var(--font-display); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+  .sr-area__name::after { content: ""; position: absolute; inset: -4px; border-radius: var(--radius-md); }
+  .sr-area__name:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  .sr-area__name:focus-visible { outline: none; }
+  .sr-area__name:focus-visible::after { outline: 3px solid var(--focus); }
+  .sr-area__meta { margin-top: 2px; font: 400 14px/20px var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
   /* ---------- Book selection (bulk actions) ---------- */
   .sr-book-select { position: relative; }
   .sr-book-select__check { position: absolute; z-index: 3; top: 4px; left: 4px; justify-content: center; min-width: 44px; padding: 0; border-radius: var(--radius-full); background: var(--surface); box-shadow: var(--elevation-sm); }

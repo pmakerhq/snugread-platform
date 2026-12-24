@@ -72,6 +72,7 @@ en:
       library_deletion_job: Deleting a library
       library_scan_job: Scanning a library
       live_updates_job: Refreshing open pages
+      meaning_index_job: Reading books for search by meaning
       metadata_enrichment_job: Looking up metadata
       metadata_write_back_catch_up_job: Writing earlier corrections into files
       metadata_write_back_job: Writing metadata into the file

@@ -2041,6 +2041,51 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/closest":
+    get:
+      summary: Books closest to a description
+      operationId: listClosestBooks
+      tags:
+      - Books
+      description: 'For a book the user half remembers: "the novel with a lighthouse
+        and two sisters". The search is by meaning when the admin has set up an embedding
+        model, by the words otherwise. Unread pages never count: neither the answers
+        nor their order tell anything about them.'
+      security:
+      - bearer: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 500
+        description: What the user remembers, in any language
+      responses:
+        '200':
+          description: the closest books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ClosestBooks"
+        '400':
+          description: missing description
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: too long
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/collections":
     get:
       summary: List the current user's collections changed since a date
@@ -3217,6 +3262,83 @@ paths:
             schema:
               "$ref": "#/components/schemas/MagicLinkExchange"
         required: true
+  "/api/v1/map":
+    get:
+      summary: The library as neighbourhoods of close books
+      operationId: getLibraryMap
+      tags:
+      - Library map
+      description: Books about the same things are in the same area, and areas with
+        something in common are next to each other. Areas keep their place while the
+        library stays about the same.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the map
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/LibraryMap"
+        '404':
+          description: 'no map: no embedding model, or too few books'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/map/areas/{id}/books":
+    get:
+      summary: Books of an area
+      operationId: listLibraryMapAreaBooks
+      tags:
+      - Library map
+      description: The most typical of the area first.
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookPage"
+        '404':
+          description: unknown area
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/me":
     get:
       summary: Current user
@@ -7516,6 +7638,113 @@ components:
             "$ref": "#/components/schemas/Book"
         meta:
           "$ref": "#/components/schemas/PageMeta"
+    ClosestBooks:
+      type: object
+      required:
+      - by
+      - data
+      properties:
+        by:
+          type: string
+          example: meaning
+          description: "`meaning` (what the text says, in any language) or `words`
+            (some of the words, in the title, authors, series, description or subjects),
+            when the server has no embedding model or it does not answer"
+        data:
+          type: array
+          maxItems: 10
+          items:
+            "$ref": "#/components/schemas/ClosestBook"
+          description: Closest first
+    ClosestBook:
+      type: object
+      required:
+      - book
+      - kind
+      - text
+      - section
+      properties:
+        book:
+          "$ref": "#/components/schemas/Book"
+        kind:
+          type: string
+          example: passage
+          description: 'What matched: `about` (the description or the subjects), `opening`
+            (how the book begins), `passage` (a page this user has read) or `words`.
+            New kinds may appear.'
+        text:
+          type: string
+          nullable: true
+          description: Excerpt of what matched. Never a page the user has not read,
+            beyond the opening. Null when the title and the author matched.
+        section:
+          type: string
+          nullable: true
+          description: Title of the chapter of an opening or a passage
+    LibraryMap:
+      type: object
+      required:
+      - columns
+      - data
+      properties:
+        columns:
+          type: integer
+          example: 4
+          description: Width of the map, in areas
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/LibraryMapArea"
+          description: From the top left, row by row
+    LibraryMapArea:
+      type: object
+      required:
+      - id
+      - name
+      - subjects
+      - row
+      - column
+      - books_count
+      - read_count
+      - book_ids
+      - close_to
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          example: Detective and mystery stories
+          description: For people, in the language of the account
+        subjects:
+          type: array
+          items:
+            type: string
+          description: What sets its books apart from the others; may be empty
+        row:
+          type: integer
+          minimum: 0
+        column:
+          type: integer
+          minimum: 0
+        books_count:
+          type: integer
+        read_count:
+          type: integer
+          description: How many of them the user has read
+        book_ids:
+          type: array
+          maxItems: 4
+          items:
+            type: integer
+            format: int64
+          description: Its most typical books
+        close_to:
+          type: array
+          items:
+            type: integer
+            format: int64
+          description: The other areas, closest first
     Series:
       type: object
       required:

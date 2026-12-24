@@ -38,9 +38,9 @@ module Search
 
     # Passages only of the books this reader has opened or finished.
     def scope
-      own = @user.reading_progresses.select(:book_id).arel.union(@user.read_statuses.read.select(:book_id).arel)
-      MeaningVector.joins(book_meaning: :book).merge(BookMeaning.current).merge(Book.browsable)
-                   .where("meaning_vectors.kind <> 'passage' OR book_meanings.book_id IN #{own.to_sql}")
+      vectors = MeaningVector.joins(book_meaning: :book).merge(BookMeaning.current).merge(Book.browsable)
+      own = [ @user.reading_progresses, @user.read_statuses.read ].map { vectors.where(book_meanings: { book_id: it.select(:book_id) }) }
+      own.reduce(vectors.where.not(kind: :passage), :or)
     end
 
     def visible?(candidate)
@@ -51,19 +51,17 @@ module Search
     end
 
     def describe(found)
-      books = Book.with_card_data.where(id: found.keys).index_by(&:id)
+      books = Book.with_card_data.includes(:tags).where(id: found.keys).index_by(&:id)
       titles = BookSection.where(book_id: found.keys).where(position: found.values.filter_map(&:section)).pluck(:book_id, :position, :title).to_h { |id, position, title| [ [ id, position ], title ] }
       found.filter_map do |id, candidate|
         book = books[id] or next
         about = candidate.kind == "about"
-        text = about ? Extractors.plain_text(book.description) : stored_text(candidate)
+        text = about ? Extractors.plain_text(book.description).presence || book.tags.map(&:name).join(", ") : stored_text(candidate)
         Closest::Match.new(book:, kind: candidate.kind, text: excerpt(text), section: (titles[[ id, candidate.section ]] unless about))
       end
     end
 
-    def stored_text(candidate)
-      BookSearchEntry.where(rowid: candidate.book_id).pick(Arel.sql("substr(body, #{candidate.text_offset + 1}, #{candidate.characters})"))
-    end
+    def stored_text(candidate) = BookSearchEntry.where(rowid: candidate.book_id).pick(:body).to_s[candidate.text_offset, candidate.characters]
 
     def excerpt(text) = (Books::Sentences.first(text.squish, EXCERPT) if text.present?)
   end

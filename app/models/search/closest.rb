@@ -9,8 +9,9 @@ module Search
     # From this many words, a query describes a book more than it names one.
     DESCRIPTION = 4
 
-    # kind: about (metadata), opening or passage (one the reader has read). text: an excerpt, with the words found between
-    # the sentinels of BookSearchEntry. section: title of the chapter of a passage, when it has one.
+    # kind: about (what the book is about), opening, passage (one the reader has read) or words. text: an excerpt of what
+    # matched, nil when it is the title and the author; the words found are between the sentinels of
+    # BookSearchEntry. section: title of the chapter of a passage, when it has one.
     Match = Data.define(:book, :kind, :text, :section) do
       def initialize(book:, kind:, text: nil, section: nil) = super
     end
