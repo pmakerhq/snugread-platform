@@ -121,5 +121,33 @@ RSpec.describe "Admin settings" do
       patch admin_settings_path, params: { setting: { wiktionary_lookup: "1" } }
       expect(Setting.instance).to be_wiktionary_lookup
     end
+
+    it "says how far search by meaning is, and what keeps it waiting" do
+      allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+      use_embeddings
+      books = create_list(:book, 2, status: "ready", title: "Emma", search_indexed_at: Time.current)
+      BookMeaning.describe([ books.first ])
+      get admin_settings_path
+      expect(response.body).to include("Search by meaning: 1 of 2 books read so far", "embeddinggemma", "finding a book by what it is about")
+
+      read_meanings
+      get admin_settings_path
+      expect(response.body).to include("Search by meaning: ready, 2 books")
+
+      Rails.cache.write(MeaningIndexJob::PROBLEM, "unknown_model")
+      get admin_settings_path
+      expect(response.body).to include("ollama pull embeddinggemma")
+    end
+
+    it "says what search by meaning reads before it is on, and nothing without a model for it" do
+      use_embeddings
+      Setting.instance.update!(reading_assistant: false)
+      get admin_settings_path
+      expect(response.body).to include("the description and the first page of every book")
+
+      ENV.delete("OLLAMA_EMBED_MODEL")
+      get admin_settings_path
+      expect(response.body).not_to include("Search by meaning", "library map")
+    end
   end
 end

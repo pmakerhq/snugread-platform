@@ -5,19 +5,45 @@
 <turbo-frame id="search_results" data-turbo-action="advance" class="mt-6 block">
   <% if @books.nil? %>
     <%= render Sr::EmptyStateComponent.new(title: t(".prompt_title"), text: t(".prompt_text"), art: :search, role: "status") %>
-  <% elsif @books.blank? %>
-    <%= render Sr::EmptyStateComponent.new(title: t(".no_results_title", query: @query), text: t(".no_results_text"), art: :search, role: "status") %>
   <% else %>
-    <p class="sr-muted" role="status" aria-live="polite"><%= t(".count", count: @pagy.count) %></p>
-    <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
-      <ul class="mt-2" aria-label="<%= t(".results") %>">
-        <% @books.each do |book| %>
-          <%= render SearchResultComponent.new(book: book, snippet: @snippets[book.id], selectable: true) %>
-        <% end %>
-      </ul>
+    <% if @closest %>
+      <%= turbo_frame_tag "closest_books", src: closest_search_path(q: @query, alone: (1 if @books.empty?)), class: "block", target: "_top", "aria-busy": true do %>
+        <noscript><%= link_to t(".see_closest"), closest_search_path(q: @query), class: "sr-link" %></noscript>
+        <div aria-hidden="true">
+          <span class="sr-skel h-7 w-48"></span>
+          <span class="sr-skel sr-skel--line mt-2 w-72 max-w-full"></span>
+          <div class="mt-2">
+            <% 5.times do %>
+              <div class="sr-row h-26">
+                <span class="sr-skel h-15 w-10"></span>
+                <span class="grid gap-2"><span class="sr-skel sr-skel--line w-2/5"></span><span class="sr-skel sr-skel--line w-1/4"></span><span class="sr-skel sr-skel--line w-4/5"></span></span>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
     <% end %>
-    <% if @pagy.last > 1 %>
-      <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
+
+    <% if @books.any? %>
+      <% if @closest %><h2 class="sr-h2 mt-10"><%= t(".exact") %></h2><% end %>
+      <div class="flex flex-wrap items-center gap-x-4">
+        <p class="sr-muted" role="status" aria-live="polite"><%= t(".count", count: @pagy.count) %></p>
+        <% if !@closest && @query.include?(" ") %>
+          <%= link_to t(".see_closest"), search_path(q: @query, closest: 1), class: "sr-link inline-flex min-h-11 items-center", data: { turbo_frame: "_top" } %>
+        <% end %>
+      </div>
+      <%= render Sr::BookSelectionComponent.new(user: Current.user, count: @books.size) do %>
+        <ul class="mt-2" aria-label="<%= t(".results") %>">
+          <% @books.each do |book| %>
+            <%= render SearchResultComponent.new(book: book, snippet: @snippets[book.id], selectable: true) %>
+          <% end %>
+        </ul>
+      <% end %>
+      <% if @pagy.last > 1 %>
+        <div class="sr-pagination mt-6"><%== @pagy.series_nav(aria_label: t(".pages")) %></div>
+      <% end %>
+    <% elsif !@closest %>
+      <%= render Sr::EmptyStateComponent.new(title: t(".no_results_title", query: @query), text: t(".no_results_text"), art: :search, role: "status") %>
     <% end %>
   <% end %>
 </turbo-frame>

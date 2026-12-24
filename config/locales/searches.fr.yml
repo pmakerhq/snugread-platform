@@ -4,15 +4,30 @@ fr:
     label: Rechercher dans la bibliothèque
     placeholder: Titres, auteurs, texte
     submit: Rechercher
+  search_result_component:
+    reasons:
+      about: 'De quoi il parle :'
+      metadata: Trouvé par son titre et son auteur
+      opening: 'Comment il commence :'
+      passage: 'Une page que vous avez lue :'
+      passage_in: 'Une page que vous avez lue, dans « %{section} » :'
   searches:
+    closest:
+      by:
+        meaning: Trouvés par ce dont ils parlent, pas par les mots exacts.
+        words: Chacun a quelques-uns de vos mots dans son titre, sa description ou ses sujets.
+      none_exact: Aucun livre ne correspond à « %{query} ». Voici les plus proches.
+      title: Les livres les plus proches
     show:
       count:
         one: "%{count} livre trouvé"
         other: "%{count} livres trouvés"
+      exact: Livres avec tous ces mots
       no_results_text: Vérifiez l’orthographe ou essayez moins de mots.
       no_results_title: Aucun livre ne correspond à « %{query} »
       pages: Pages
       prompt_text: Saisissez un titre, un auteur, une série ou une phrase tirée d’un livre.
       prompt_title: Rechercher dans votre bibliothèque
       results: Résultats de la recherche
+      see_closest: Voir les livres les plus proches
       title: Recherche

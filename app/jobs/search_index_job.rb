@@ -27,6 +27,7 @@ class SearchIndexJob < ApplicationJob
     unless book&.browsable?
       BookSearchEntry.delete_for(book_id)
       BookSection.where(book_id:).delete_all
+      BookMeaning.where(book_id:).delete_all
       book&.update_columns(search_indexed_at: nil)
       return
     end
@@ -34,12 +35,15 @@ class SearchIndexJob < ApplicationJob
     body, sections = extract(book) if body_stale?(book)
     metadata = metadata(book)
     changed = sections && BookSearchEntry.where(rowid: book.id).pick(:body) != body
+    described = BookSearchEntry.where(rowid: book.id).pick(*BookSearchEntry::METADATA) == metadata.values_at(*BookSearchEntry::METADATA)
     BookSearchEntry.transaction do
       forget_answers(book) if changed
+      BookMeaning.where(book:).delete_all if changed || !described
       BookSearchEntry.replace(book.id, metadata, body:)
       BookSection.replace(book.id, sections) if sections
     end
     book.update_columns(search_indexed_at: Time.current)
+    MeaningIndexJob.wake
   end
 
   private

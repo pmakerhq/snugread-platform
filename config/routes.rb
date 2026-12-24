@@ -56,7 +56,10 @@ Rails.application.routes.draw do
           get :download
           get :cover
         end
-        get :filter, on: :collection
+        collection do
+          get :filter
+          get :closest, to: "closest_books#index"
+        end
         resource :cover, only: %i[ create update destroy ], controller: "book_covers"
         resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
         resource :epub_diagnosis, only: :show
@@ -112,6 +115,9 @@ Rails.application.routes.draw do
       end
       resources :shelves, only: :index do
         get :books, on: :member
+      end
+      resource :map, only: :show do
+        get "areas/:id/books", action: :books, as: :area_books
       end
       resources :saved_filters, only: %i[ index show create update destroy ]
       resource :tonight, only: :show, controller: "tonight" do
@@ -173,7 +179,11 @@ Rails.application.routes.draw do
   end
   mount ResumableUpload => "/uploads", as: :resumable_uploads
   resources :epub_repairs, only: %i[ index show ]
-  resource :search, only: :show
+  resource :search, only: :show do
+    get :closest
+  end
+  resource :map, only: :show
+  resources :map_areas, only: :show, path: "map/areas"
 
   resources :problem_files, only: :index do
     post :retry, on: :member

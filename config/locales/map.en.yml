@@ -1,0 +1,18 @@
+---
+en:
+  map:
+    around: Around “%{title}”
+  map_areas:
+    show:
+      around: Close to here
+  maps:
+    nav: Library map
+    read: "%{count} read"
+    show:
+      close_to: 'Next to: %{names}'
+      intro: Books about the same things stand on the same shelf, and shelves with something in common stand next to each other.
+      list: List
+      map: Map
+      title: Library map
+      views: View
+      with: 'Books such as: %{titles}'

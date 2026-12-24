@@ -43,6 +43,17 @@ fr:
           uses:
             characters: qui sont les personnages
             recap: l’histoire jusqu’ici
+            search: retrouver un livre par ce dont il parle, et la carte de la bibliothèque
+        meaning:
+          before: Pour la recherche par le sens, %{model} lit aussi la description et la première page de chaque livre, et les chapitres que quelqu’un a lus. Tout reste sur votre propre serveur.
+          getting_ready: 'Recherche par le sens : %{done} livres lus sur %{total}'
+          model: Lus par %{model}, sur votre propre serveur. La suite se fait en arrière-plan.
+          ready: 'Recherche par le sens : prête, %{total} livres'
+          ready_text: Lus par %{model}, sur votre propre serveur. Les nouveaux livres s’ajoutent tout seuls.
+          unknown_model: Votre serveur Ollama n’a pas le modèle %{model}. Lancez-y « ollama pull %{model} ». SnugRead réessaie toutes les 10 minutes.
+          unknown_model_title: Il manque son modèle à la recherche par le sens
+          unreachable: SnugRead réessaie toutes les 10 minutes. D’ici là, la recherche se fait avec les mots seuls.
+          unreachable_title: La recherche par le sens ne joint pas Ollama
         public_url:
           deprecated: Défini par SNUGREAD_HOST, obsolète et utilisé seulement pour les liens. Définissez plutôt SNUGREAD_URL pour aussi restreindre les hôtes et imposer HTTPS.
           heading: Adresse publique
