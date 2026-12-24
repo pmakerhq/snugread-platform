@@ -29,7 +29,9 @@ kept: without network every other address opens **On this device**.
 
 The page is fetched with `?keep=1`: nobody is reading it, so the server must not spend on it what it shows only once, like the
 offer of a recap after two weeks away. Panels that the server makes for the position of the moment (story so far, characters)
-are not kept. They say that they need the network and open by themselves when it returns.
+are not kept. They say that they need the network and open by themselves when it returns. The dictionaries stay on the server
+and do the same. Searching in the book, notes in place and quotes only need the file, so they work without network; the image
+of a quote takes the kept cover.
 
 ## Where things are
 
@@ -87,8 +89,8 @@ signed in, and range requests need the whole file in memory.
 - Safari has no Background Sync, may clear a site after weeks without a visit, and separates the storage of a home screen app
   from the one of the browser. "Ask the browser to keep them" calls `navigator.storage.persist`. An evicted book is noticed at
   the next visit and says so.
-- Reader settings, comic layout, renaming a bookmark, the story so far, the characters and everything outside the readers need
-  the network.
+- Reader settings, comic layout, renaming a bookmark, the story so far, the characters, the dictionaries and everything
+  outside the readers need the network.
 - When the server takes more than 4 seconds to send a page, the kept one opens. If that answer held the offer of a recap, the
   offer is not seen; the panel stays in Tools.
 - "Not on mobile data" depends on `navigator.connection`, which Safari and Firefox do not have.

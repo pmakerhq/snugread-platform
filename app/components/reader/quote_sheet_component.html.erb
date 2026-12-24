@@ -1,0 +1,21 @@
+<%= tag.div data: controller_data do %>
+  <dialog id="quote_panel" class="sr-sheet" aria-labelledby="quote-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose reader-tools:opened->reader-quote#draw">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="quote-title"><%= t("reader.quote.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.quote.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <div class="sr-sheet__body">
+      <div class="grid gap-2">
+        <canvas class="sr-quote" role="img" width="1200" height="1200" data-reader-quote-target="canvas"></canvas>
+        <p class="m-0 text-body-sm text-ink-muted" data-reader-quote-target="cut" hidden><%= t("reader.quote.cut") %></p>
+      </div>
+      <div class="grid gap-2">
+        <%= render(Sr::ButtonComponent.new(icon: "share", block: true, hidden: true, data: { reader_quote_target: "shareImage", action: "reader-quote#shareImage" })) { t("reader.quote.share_image") } %>
+        <%= render(Sr::ButtonComponent.new(icon: "arrow-down-tray", block: true, data: { reader_quote_target: "download", action: "reader-quote#download" })) { t("reader.quote.download") } %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "chat-bubble-bottom-center-text", block: true, hidden: true, data: { reader_quote_target: "shareText", action: "reader-quote#shareText" })) { t("reader.quote.share_text") } %>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "clipboard-document", block: true, data: { reader_quote_target: "copy", action: "reader-quote#copy" })) { t("reader.quote.copy_text") } %>
+        <p class="m-0 min-h-5 text-center text-body-sm text-ink-muted" role="status" data-reader-quote-target="status"></p>
+      </div>
+    </div>
+  </dialog>
+<% end %>

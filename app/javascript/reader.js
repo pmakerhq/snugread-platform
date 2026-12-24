@@ -14,6 +14,11 @@ import ReaderCopyController from "./reader/reader_copy_controller"
 import ReaderController from "./reader/reader_controller"
 import ReaderCharacterController from "./reader/reader_character_controller"
 import ReaderRecallController from "./reader/reader_recall_controller"
+import ReaderFootnotesController from "./reader/reader_footnotes_controller"
+import ReaderLookupController from "./reader/reader_lookup_controller"
+import ReaderQuoteController from "./reader/reader_quote_controller"
+import ReaderReturnController from "./reader/reader_return_controller"
+import ReaderSearchController from "./reader/reader_search_controller"
 import ReaderSettingsController from "./reader/reader_settings_controller"
 import ReaderTocController from "./reader/reader_toc_controller"
 import ReaderToolsController from "./reader/reader_tools_controller"
@@ -39,3 +44,8 @@ application.register("reader-tools", ReaderToolsController)
 application.register("reader-recall", ReaderRecallController)
 application.register("reader-character", ReaderCharacterController)
 application.register("reader-copy", ReaderCopyController)
+application.register("reader-search", ReaderSearchController)
+application.register("reader-return", ReaderReturnController)
+application.register("reader-footnotes", ReaderFootnotesController)
+application.register("reader-quote", ReaderQuoteController)
+application.register("reader-lookup", ReaderLookupController)

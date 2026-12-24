@@ -2353,6 +2353,93 @@ paths:
             schema:
               "$ref": "#/components/schemas/ComicSettingsUpdate"
         required: true
+  "/api/v1/books/{book_id}/dictionaries":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    get:
+      summary: List the dictionaries that can answer for a book
+      operationId: listBookDictionaries
+      tags:
+      - Dictionaries
+      description: The dictionaries an admin added to the server, for the language
+        of the book. Offer to look up a word only when there is one, or when `wiktionary`
+        is true.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the dictionaries
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookDictionaries"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{book_id}/definitions":
+    parameters:
+    - name: book_id
+      in: path
+      schema:
+        type: integer
+        format: int64
+      required: true
+    - name: word
+      in: query
+      required: true
+      schema:
+        type: string
+        maxLength: 100
+      description: As it is written in the book
+    get:
+      summary: Look up a word of a book
+      operationId: listBookDefinitions
+      tags:
+      - Dictionaries
+      description: Case, accents, punctuation and most inflections do not matter.
+        The dictionaries of the server answer first. Only when they know nothing and
+        an admin allowed it, the word alone is sent to Wiktionary.
+      security:
+      - bearer: []
+      responses:
+        '200':
+          description: the entries, none when no dictionary knows the word
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DefinitionList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: no word, or one that is too long
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/duplicate_groups":
     get:
       summary: List duplicates
@@ -8410,6 +8497,8 @@ components:
       - identification_sources
       - automatic_identification
       - public_url
+      - wiktionary_lookup
+      - dictionaries
       properties:
         ai_identification:
           type: boolean
@@ -8454,6 +8543,47 @@ components:
           type: string
           nullable: true
           description: Public address configured on the server
+        wiktionary_lookup:
+          type: boolean
+          description: Words that no dictionary of the server knows are sent to Wiktionary
+        dictionaries:
+          type: array
+          items:
+            "$ref": "#/components/schemas/AdminDictionary"
+          description: StarDict files found in `storage/dictionaries`
+    AdminDictionary:
+      type: object
+      required:
+      - name
+      - language
+      - words
+      - state
+      - error
+      properties:
+        name:
+          type: string
+        language:
+          type: string
+          nullable: true
+          description: 'Two-letter code. Null: used for every book'
+        words:
+          type: integer
+        state:
+          type: string
+          enum:
+          - waiting
+          - ready
+          - unreadable
+        error:
+          type: string
+          nullable: true
+          enum:
+          - missing_file
+          - not_dictzip
+          - damaged
+          - too_large
+          -
+          description: Why it is unreadable
     AiBackend:
       type: string
       enum:
@@ -8473,6 +8603,8 @@ components:
           type: boolean
           description: Must be true to turn the reading assistant on with a cloud
             backend; ignored, and kept false, otherwise
+        wiktionary_lookup:
+          type: boolean
     TrashEntry:
       type: object
       required:
@@ -9309,6 +9441,78 @@ components:
           nullable: true
           description: '1 is the first; clamped to the list. Null: a new book goes
             last, a book already there stays'
+    BookDictionaries:
+      type: object
+      required:
+      - dictionaries
+      - wiktionary
+      properties:
+        dictionaries:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Dictionary"
+        wiktionary:
+          type: boolean
+          description: 'Words that no dictionary knows are looked up on Wiktionary:
+            tell the user that the word leaves the server'
+    Dictionary:
+      type: object
+      required:
+      - name
+      - language
+      - words
+      properties:
+        name:
+          type: string
+        language:
+          type: string
+          nullable: true
+          description: 'Two-letter code. Null: used for every book'
+        words:
+          type: integer
+    DefinitionList:
+      type: object
+      required:
+      - word
+      - definitions
+      - wiktionary_unavailable
+      properties:
+        word:
+          type: string
+          description: The word that was looked up, without the punctuation around
+            it
+        definitions:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Definition"
+          description: 'Empty: no entry'
+        wiktionary_unavailable:
+          type: boolean
+          description: 'No dictionary knows the word and Wiktionary did not answer:
+            worth another try later'
+    Definition:
+      type: object
+      required:
+      - headword
+      - html
+      - source
+      - url
+      properties:
+        headword:
+          type: string
+          description: 'The entry that was found: `study` for `studies`'
+        html:
+          type: string
+          description: 'Text with simple formatting only: no link, image, style or
+            script'
+        source:
+          type: string
+          description: Name of the dictionary, or `Wiktionary`
+        url:
+          type: string
+          nullable: true
+          description: Page of the entry on Wiktionary, to credit and link (CC BY-SA
+            4.0). Null for a dictionary of the server
     ReaderFont:
       type: string
       enum:

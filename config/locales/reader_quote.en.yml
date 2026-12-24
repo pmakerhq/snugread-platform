@@ -1,0 +1,15 @@
+---
+en:
+  reader:
+    quote:
+      action: Share quote
+      close: Close the quote
+      copied: Copied with its title and author
+      copy_text: Copy as text
+      cut: The image holds the beginning of this passage. The text has all of it.
+      download: Download image
+      filename: quote
+      share_failed: This device could not share it.
+      share_image: Share image
+      share_text: Share as text
+      title: Share quote

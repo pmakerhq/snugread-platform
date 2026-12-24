@@ -1,0 +1,36 @@
+<section class="grid gap-3" aria-labelledby="dictionaries_heading">
+  <h2 class="sr-h3" id="dictionaries_heading"><%= t(".heading") %></h2>
+  <p class="text-ink-muted"><%= t(".description") %></p>
+  <% dictionaries = Dictionaries.all %>
+  <%# i18n-tasks-use t("dictionaries.errors.damaged") %>
+  <%# i18n-tasks-use t("dictionaries.errors.missing_file") %>
+  <%# i18n-tasks-use t("dictionaries.errors.not_dictzip") %>
+  <%# i18n-tasks-use t("dictionaries.errors.too_large") %>
+  <% if dictionaries.any? %>
+    <ul class="m-0 grid list-none gap-2 p-0" id="dictionaries">
+      <% dictionaries.each do |dictionary| %>
+        <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md bg-sunk px-4 py-3">
+          <div class="min-w-0">
+            <p class="m-0 break-words font-semibold"><%= dictionary.name %></p>
+            <p class="m-0 text-body-sm text-ink-muted">
+              <%= dictionary.error ? t("dictionaries.errors.#{dictionary.error}") : t(".words", count: dictionary.words, number: number_with_delimiter(dictionary.words)) %>
+              · <%= dictionary.language ? language_name(dictionary.language) : t(".every_language") %>
+            </p>
+          </div>
+          <% if dictionary.ready? %><span class="sr-pill sr-pill--success"><%= sr_icon "check", small: true %><%= t(".ready") %></span>
+          <% elsif dictionary.state == :waiting %><span class="sr-pill"><%= sr_icon "clock", small: true %><%= t(".waiting") %></span>
+          <% else %><span class="sr-pill sr-pill--danger"><%= sr_icon "exclamation-triangle", small: true %><%= t(".unreadable") %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="m-0" id="dictionaries"><%= t(".none") %></p>
+  <% end %>
+  <p class="sr-help"><%= t(".folder_html", folder: tag.code("storage/dictionaries"), example: tag.code("storage/dictionaries/en")) %></p>
+  <label class="sr-check">
+    <%= form.check_box :wiktionary_lookup, "aria-describedby": "wiktionary_lookup_help" %>
+    <%= Setting.human_attribute_name(:wiktionary_lookup) %>
+  </label>
+  <p class="sr-help" id="wiktionary_lookup_help"><%= t(".wiktionary") %></p>
+</section>

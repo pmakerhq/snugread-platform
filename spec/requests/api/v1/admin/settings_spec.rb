@@ -1,7 +1,7 @@
 require "swagger_helper"
 # rubocop:disable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/VariableName, RSpec/MultipleMemoizedHelpers -- rswag response groups each need their own setup
 
-RSpec.describe "API v1 admin settings" do
+RSpec.describe "API v1 admin settings", :dictionaries do
   include_context "with an API token"
 
   path "/api/v1/admin/settings" do
@@ -16,13 +16,16 @@ RSpec.describe "API v1 admin settings" do
         schema "$ref" => "#/components/schemas/AdminSettings"
         before do
           use_ai_backend(:claude)
+          build_stardict(dictionaries_root.join("en/words.ifo"), { "cat" => "Purrs" }, name: "Words")
           allow(Identification).to receive(:available?) { |command| command == "tesseract" }
         end
 
         run_test! do |response|
           expect(response.parsed_body).to eq("ai_identification" => true, "write_corrections" => true, "reading_assistant" => false, "reading_assistant_cloud" => false,
                                              "reading_assistant_available" => true, "ai_backend" => "claude", "public_url" => nil,
-                                             "identification_sources" => %w[ isbn_text ocr cover_match open_library google_books bnf ai ], "automatic_identification" => true)
+                                             "identification_sources" => %w[ isbn_text ocr cover_match open_library google_books bnf ai ], "automatic_identification" => true,
+                                             "wiktionary_lookup" => false,
+                                             "dictionaries" => [ { "name" => "Words", "language" => "en", "words" => 1, "state" => "waiting", "error" => nil } ])
           expect(response.body).not_to include("sk-test")
         end
       end
@@ -61,6 +64,13 @@ RSpec.describe "API v1 admin settings" do
       end
 
       include_context "with refusals of non-admins"
+
+      response "200", "the lookup on Wiktionary", document: false do
+        schema "$ref" => "#/components/schemas/AdminSettings"
+        let(:payload) { { wiktionary_lookup: true } }
+
+        run_test! { |response| expect(response.parsed_body).to include("wiktionary_lookup" => true) }
+      end
 
       response "200", "the reading assistant, confirmed for a cloud model", document: false do
         schema "$ref" => "#/components/schemas/AdminSettings"

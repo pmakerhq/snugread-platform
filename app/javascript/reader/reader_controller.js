@@ -12,6 +12,11 @@ const FONTS = {
 }
 const BASE_FONT_SIZE = 20
 
+const measurable = anchor => {
+  const element = anchor?.startContainer?.nodeType === Node.ELEMENT_NODE && anchor.startContainer
+  return element && !anchor.getClientRects().length ? element : anchor
+}
+
 // Mounts foliate-js on the book file, wires keyboard, touch and edge buttons, and announces each
 // position with a `reader:relocate` event carrying a Readium locator (docs/decisions/0001-web-reader.md).
 export default class extends Controller {
@@ -48,6 +53,17 @@ export default class extends Controller {
     this.view?.goTo(href)
   }
 
+  // Shows a place without taking it for the reading position: a search result, a note. It is held until the
+  // reader turns a page or goes somewhere else. target: { index, anchor }, as foliate-js resolves them.
+  async peek({ detail: { target } }) {
+    this.held = "going"
+    try {
+      await this.view.renderer.goTo(target)
+    } finally {
+      this.held = "there"
+    }
+  }
+
   // Fetches the whole file (foliate-js reads it as a Blob), reporting progress when the size is known.
   async download() {
     const response = await fetch(this.fileUrlValue, { credentials: "same-origin" })
@@ -73,7 +89,7 @@ export default class extends Controller {
     this.view = view
     this.stageTarget.append(view)
     await view.open(file)
-    this.dispatch("open", { detail: { view } })
+    this.dispatch("open", { detail: { view, styles: () => this.bookStyles() } })
 
     const { renderer } = view
     // foliate-js race (paginator.js, pinned SHA and upstream HEAD alike): the paginator re-renders on every
@@ -85,6 +101,13 @@ export default class extends Controller {
       renderer.render = () => {
         const [content] = renderer.getContents()
         if (!content || content.doc?.body) render()
+      }
+      // A place on a page without text (a cover) is a range that covers nothing, which the paginator does not go to:
+      // the page stays blank. Its element stands in for it.
+      const goTo = renderer.goTo.bind(renderer)
+      renderer.goTo = async target => {
+        const { anchor, ...rest } = await target
+        return goTo({ ...rest, anchor: typeof anchor === "function" ? doc => measurable(anchor(doc)) : anchor })
       }
     }
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) renderer.setAttribute("animated", "")
@@ -168,6 +191,7 @@ export default class extends Controller {
       body *:not(a):not(img):not(svg) { color: inherit !important; background-color: transparent !important; }
       ${family ? `body, body *:not(pre):not(code):not(kbd):not(samp):not(tt) { font-family: ${family} !important; }` : ""}
       a:any-link { color: ${accent} !important; }
+      ::highlight(reader-search) { background-color: ${accent}; color: ${paper}; }
       img, svg { max-width: 100%; height: auto; }`
   }
 
@@ -176,7 +200,9 @@ export default class extends Controller {
     this.dispatch("toc", { detail: { toc: toc ?? [] } })
   }
 
-  relocated({ index, fraction, size, reason }) {
+  relocated({ index, fraction, size, range, reason }) {
+    // Resizing, restyling and selecting text move nothing.
+    if (this.held === "there" && ![ "anchor", "selection" ].includes(reason)) this.held = null
     const location = this.view.lastLocation ?? {}
     const sections = this.view.book.sections
     const section = sections[index]
@@ -197,7 +223,8 @@ export default class extends Controller {
     }
     this.show(title, total)
     // span: share of the section one page covers, to tell whether a bookmark is on the current page.
-    this.dispatch("relocate", { detail: { locator, tocItem: location.tocItem, span: size ?? 0, reason } })
+    // held: shown by peek(), not read.
+    this.dispatch("relocate", { detail: { locator, tocItem: location.tocItem, span: size ?? 0, index, range, reason, held: Boolean(this.held) } })
   }
 
   show(chapter, total) {

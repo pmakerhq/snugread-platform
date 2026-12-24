@@ -1,0 +1,35 @@
+<div data-controller="dialog reader-lookup" data-reader-lookup-url-value="<%= book_definitions_path(@book) %>" data-reader-lookup-action-value="look_up_action"
+     data-action="reader:selection@window->reader-lookup#select turbo:frame-missing->reader-lookup#fail turbo:fetch-request-error->reader-lookup#fail turbo:frame-load->reader-lookup#settled">
+  <dialog id="dictionary_panel" class="sr-sheet" aria-labelledby="dictionary-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose reader-tools:opened->reader-lookup#start">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="dictionary-title"><%= t("reader.lookup.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.lookup.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <div class="sr-sheet__body">
+      <form class="flex gap-2" data-action="submit->reader-lookup#submit">
+        <label class="sr-sr-only" for="reader-lookup-word"><%= t("reader.lookup.field") %></label>
+        <input type="text" id="reader-lookup-word" class="sr-input min-w-0 flex-1" lang="<%= @book.language.presence %>" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+               maxlength="<%= Dictionaries::Lookup::MAX_LENGTH %>" data-reader-lookup-target="word">
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit)) { t("reader.lookup.submit") } %>
+      </form>
+      <div aria-live="polite">
+        <turbo-frame id="definitions" data-reader-lookup-target="frame"></turbo-frame>
+        <div class="grid justify-items-start gap-4" data-reader-lookup-target="offline" hidden>
+          <div class="sr-banner w-full">
+            <%= sr_icon "signal-slash" %>
+            <div class="sr-banner__body">
+              <p class="sr-banner__title m-0"><%= t("offline.page.offline.title") %></p>
+              <p class="m-0"><%= t("reader.lookup.offline_text") %></p>
+            </div>
+          </div>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "arrow-path", data: { action: "reader-lookup#retry" })) { t("recaps.try_again") } %>
+        </div>
+        <div class="sr-banner sr-banner--danger" data-reader-lookup-target="failed" hidden>
+          <%= sr_icon "exclamation-triangle" %>
+          <p class="sr-banner__body m-0"><%= t("reader.lookup.failed") %></p>
+        </div>
+      </div>
+    </div>
+    <template data-reader-lookup-target="loading"><p class="m-0 flex items-center gap-2 text-ink-muted"><%= sr_icon "arrow-path", class: "sr-icon sr-spin" %><%= t("reader.lookup.loading") %></p></template>
+  </dialog>
+</div>

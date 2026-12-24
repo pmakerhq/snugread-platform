@@ -22,7 +22,8 @@ export default class extends Controller {
     this.stopListening()
   }
 
-  relocated({ detail: { locator } }) {
+  relocated({ detail: { locator, held } }) {
+    if (held) return
     const opening = !this.here
     this.here = { locator, percentage: locator.locations?.totalProgression ?? 0 }
     if (opening) this.offer()

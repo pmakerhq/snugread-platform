@@ -73,6 +73,8 @@
     <p class="sr-help" id="write_corrections_help"><%= t(".write.help") %></p>
   </section>
 
+  <%= render "admin/settings/dictionaries", form: form %>
+
   <section class="grid gap-3" aria-labelledby="public_url_heading">
     <h2 class="sr-h3" id="public_url_heading"><%= t(".public_url.heading") %></h2>
     <% if public_url %>

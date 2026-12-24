@@ -66,6 +66,7 @@ en:
       comic_cache_cleanup_job: Cleaning the comic page cache
       comic_page_hash_job: Comparing comic pages
       database_backup_job: Backing up the database
+      dictionary_index_job: Indexing dictionaries
       duplicate_detection_job: Looking for duplicates
       epub_repair_job: Repairing an EPUB
       library_deletion_job: Deleting a library
