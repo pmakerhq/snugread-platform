@@ -1,0 +1,54 @@
+<li class="border-b border-line py-4 last:border-b-0" id="shared_goal_<%= goal.id %>"<% if member %> data-stop="<%= goal.percentage.to_f %>" data-reached="<%= member.reached? %>"<% end %>>
+  <div class="<%= "grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4" if show_book? %>">
+    <% if show_book? %>
+      <%= link_to helpers.book_path(book), class: "self-start", tabindex: -1, aria: { hidden: true } do %><%= render Sr::CoverComponent.new(book:, variants: %i[ thumb ], sizes: "56px", initial: true) %><% end %>
+    <% end %>
+    <div class="min-w-0">
+      <% if show_book? %>
+        <h3 class="sr-h3 break-words"><%= link_to book_title, helpers.book_path(book), class: "text-ink no-underline hover:underline" %></h3>
+      <% end %>
+      <% if member %>
+        <p class="m-0 mt-1 break-words font-semibold"><%= stop %></p>
+        <p class="m-0 text-ink-muted"><%= position %></p>
+        <ul class="m-0 mt-2 list-none p-0">
+          <% members.each do |other| %>
+            <li class="flex min-h-11 items-center gap-2">
+              <span class="min-w-0 flex-1 break-words"><%= other.user_id == user.id ? t("reading_together.goal.you") : other.user.name %></span>
+              <% if other.reached? %>
+                <span class="sr-pill sr-pill--success flex-none"><%= sr_icon "check-circle", small: true %><%= t("reading_together.goal.there") %></span>
+              <% else %>
+                <span class="sr-pill flex-none"><%= sr_icon "book-open", small: true %><%= t("reading_together.goal.on_the_way") %></span>
+              <% end %>
+              <% if mine? && other.user_id != user.id %>
+                <%= button_to helpers.shared_goal_member_path(goal, other.user_id), method: :delete, class: "sr-icon-btn", "aria-label": t("reading_together.goal.remove", name: other.user.name),
+                      form: { data: { turbo_confirm: t("reading_together.goal.confirm_remove", name: other.user.name) } } do %><%= sr_icon "x-mark" %><% end %>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+        <% if mine? && members.one? %><p class="sr-help m-0"><%= t("reading_together.goal.waiting") %></p><% end %>
+        <div class="mt-2 flex flex-wrap gap-2">
+          <% if mine? %>
+            <%= link_to t("reading_together.goal.next"), helpers.new_book_shared_goal_path(book), class: "sr-btn sr-btn--secondary", data: (helpers.try(:together_panel?) ? {} : { turbo_frame: "_top" }) %>
+            <%= button_to t("reading_together.goal.end"), helpers.shared_goal_path(goal), method: :delete, class: "sr-btn sr-btn--ghost", form: { data: { turbo_confirm: t("reading_together.goal.confirm_end") } } %>
+          <% else %>
+            <%= button_to t("reading_together.goal.leave"), helpers.shared_goal_membership_path(goal), method: :delete, class: "sr-btn sr-btn--ghost -ml-3.5 px-3" %>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="m-0 mt-1 break-words"><%= t("reading_together.goal.invitation", name: goal.user.name) %> <span class="font-semibold"><%= stop %></span></p>
+        <p class="sr-help m-0 mt-1"><%= t("reading_together.goal.what_they_see") %></p>
+        <%= form_with url: helpers.shared_goal_membership_path(goal), method: :put, class: "mt-3 flex flex-col gap-3" do %>
+          <%= helpers.render "reading_together/name_field", id: "join_name_#{goal.id}" if user.name.blank? %>
+          <div class="flex flex-wrap gap-2">
+            <%= render(Sr::ButtonComponent.new(variant: :secondary, type: :submit)) { t("reading_together.goal.join") } %>
+            <% if goal.members.none? { _1.user_id == user.id && _1.declined? } %>
+              <button type="submit" class="sr-btn sr-btn--ghost" form="decline_<%= goal.id %>"><%= t("reading_together.goal.decline") %></button>
+            <% end %>
+          </div>
+        <% end %>
+        <%= form_with url: helpers.shared_goal_membership_path(goal), method: :delete, id: "decline_#{goal.id}", hidden: true do %><% end %>
+      <% end %>
+    </div>
+  </div>
+</li>

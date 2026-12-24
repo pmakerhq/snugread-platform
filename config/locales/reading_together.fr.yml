@@ -1,0 +1,95 @@
+---
+fr:
+  activerecord:
+    attributes:
+      annotation:
+        shared: Le partage
+      shared_goal:
+        percentage: Le point d’arrêt
+      user:
+        name: Nom
+    errors:
+      models:
+        annotation:
+          attributes:
+            shared:
+              name_missing: demande votre nom, qui accompagne la note
+              note_missing: demande une note sur le surlignage
+        shared_goal:
+          attributes:
+            percentage:
+              greater_than: n’est pas dans le livre
+              less_than_or_equal_to: n’est pas dans le livre
+        shared_goal_member:
+          attributes:
+            base:
+              name_missing: Choisissez d’abord le nom que verront les autres lecteurs
+        user:
+          attributes:
+            name:
+              in_use: accompagne ce que vous partagez. Choisissez-en un autre, ou arrêtez d’abord de partager
+    models:
+      shared_goal: Point d’arrêt
+      shared_goal_member: Lecteur
+  reading_together:
+    arrived:
+      body: Les autres personnes qui l’ont choisi voient que vous y êtes.
+      title: Vous êtes au point d’arrêt
+    cancel: Annuler
+    choose: Choisir un point d’arrêt
+    close: Fermer
+    goal:
+      at_percent: À %{percent} % du livre.
+      confirm_end: Mettre fin à ce point d’arrêt pour toutes les personnes qui l’ont rejoint ?
+      confirm_remove: Retirer %{name} ? Cette personne ne verra plus ce point d’arrêt.
+      decline: Non merci
+      end: Y mettre fin
+      everyone: Tout le monde y est.
+      invitation: "%{name} propose de lire ensemble :"
+      join: Rejoindre
+      leave: Quitter
+      next: Choisir le suivant
+      on_the_way: En chemin
+      reached: Vous y êtes.
+      remove: Retirer %{name}
+      there: Au rendez-vous
+      up_to_chapter: Jusqu’à la fin de « %{title} »
+      up_to_end: Jusqu’à la fin du livre
+      up_to_page: Jusqu’à la page %{page}
+      up_to_percent: Jusqu’à %{percent} % du livre
+      waiting: Les autres lecteurs voient ce point d’arrêt et peuvent le rejoindre.
+      what_they_see: Les personnes qui rejoignent voient le nom des autres, et si elles y sont arrivées. Personne ne voit votre position.
+      you: Vous
+      you_are_at: Vous en êtes à %{percent} %.
+    intro: Convenez d’un endroit où vous arrêter, et voyez quand les autres y arrivent. Personne ne voit où vous en êtes.
+    name: Votre nom
+    name_help: Les autres lecteurs le voient avec ce que vous partagez, jamais votre adresse e-mail.
+    new:
+      at: "%{percent} %"
+      end_of_book: Fin du livre
+      intro: Chacun lit à son rythme, jusqu’au même endroit.
+      page: Page où s’arrêter, de 1 à %{count}
+      replaces: Il remplace votre point d’arrêt actuel.
+      stop: Lire jusqu’à la fin de
+      stop_share: Lire jusqu’à
+      submit: Proposer
+      the_book: ce livre
+      title: Choisir un point d’arrêt
+      who: Les autres lecteurs de cette bibliothèque voient votre nom et cet endroit, et peuvent vous rejoindre. Chacun voit alors si les autres y sont arrivés, jamais où ils en sont.
+    notes:
+      cue: "%{name} a laissé une note"
+      cue_many: Notes d’autres lecteurs
+      none: Les notes que partagent les autres lecteurs apparaissent ici une fois le passage lu.
+      quote: "« %{text} »"
+      title: Notes des autres lecteurs
+    offline: Ce que partagent les lecteurs demande une connexion. Votre livre et vos notes restent disponibles.
+    share:
+      confirm: Partager la note
+      help: Les autres lecteurs la voient une fois ce passage lu.
+      offline: Le partage demande une connexion. Cette note reste privée.
+      shared: Partagée
+      start: Partager avec les autres lecteurs
+      stop: Ne plus partager
+    start_own: Vous pouvez aussi proposer un autre endroit.
+    title: Lire ensemble
+    try_again: Réessayer

@@ -3,6 +3,7 @@
 <%= render "shared/live_books" %>
 
 <%= render TonightComponent.new(tonight: @tonight, class: "mb-12") if @tonight %>
+<%= render Together::HomeComponent.new(goals: @shared_goals, class: "mb-12") if @shared_goals %>
 <%= render Annotations::ReturningComponent.new(returns: @highlight_returns, class: "mb-12") if @highlight_returns %>
 
 <div class="flex flex-wrap items-end justify-between gap-4">

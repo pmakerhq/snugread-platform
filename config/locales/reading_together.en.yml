@@ -1,0 +1,95 @@
+---
+en:
+  activerecord:
+    attributes:
+      annotation:
+        shared: Sharing
+      shared_goal:
+        percentage: Stopping point
+      user:
+        name: Name
+    errors:
+      models:
+        annotation:
+          attributes:
+            shared:
+              name_missing: needs your name, which goes with the note
+              note_missing: needs a note on the highlight
+        shared_goal:
+          attributes:
+            percentage:
+              greater_than: is not in the book
+              less_than_or_equal_to: is not in the book
+        shared_goal_member:
+          attributes:
+            base:
+              name_missing: Choose the name other readers will see first
+        user:
+          attributes:
+            name:
+              in_use: goes with what you share. Choose another one, or stop sharing first
+    models:
+      shared_goal: Stopping point
+      shared_goal_member: Reader
+  reading_together:
+    arrived:
+      body: The others who chose it can see that you got there.
+      title: You reached the stopping point
+    cancel: Cancel
+    choose: Choose a stopping point
+    close: Close
+    goal:
+      at_percent: At %{percent}% of the book.
+      confirm_end: End this stopping point for everyone who joined?
+      confirm_remove: Remove %{name}? They will no longer see this stopping point.
+      decline: No thanks
+      end: End it
+      everyone: Everyone is there.
+      invitation: "%{name} suggests reading together:"
+      join: Join
+      leave: Leave
+      next: Choose the next one
+      on_the_way: On the way
+      reached: You are there.
+      remove: Remove %{name}
+      there: There
+      up_to_chapter: Up to the end of %{title}
+      up_to_end: Up to the end of the book
+      up_to_page: Up to page %{page}
+      up_to_percent: Up to %{percent}% of the book
+      waiting: The other readers can see this stopping point and join.
+      what_they_see: Those who join see each other's name, and whether each got there. Nobody sees your position.
+      you: You
+      you_are_at: You are at %{percent}%.
+    intro: Agree on a place to stop, and see when the others get there. Nobody sees where you are.
+    name: Your name
+    name_help: The other readers see it with what you share, never your email address.
+    new:
+      at: "%{percent}%"
+      end_of_book: End of the book
+      intro: Everyone reads at their own pace, up to the same place.
+      page: Page to stop at, from 1 to %{count}
+      replaces: This one replaces your current stopping point.
+      stop: Read up to the end of
+      stop_share: Read up to
+      submit: Suggest it
+      the_book: the book
+      title: Choose a stopping point
+      who: The other readers of this library see your name and this place, and can join. If they do, each sees whether the others got there, never where they are.
+    notes:
+      cue: "%{name} left a note"
+      cue_many: Notes from other readers
+      none: The notes other readers share appear here once you have read past them.
+      quote: "“%{text}”"
+      title: Notes from other readers
+    offline: What readers share needs a connection. Your book and your own notes are still here.
+    share:
+      confirm: Share the note
+      help: The other readers see it once they have read past this passage.
+      offline: Sharing needs a connection. This note stays private.
+      shared: Shared
+      start: Share with other readers
+      stop: Stop sharing
+    start_own: You can also suggest a place of your own.
+    title: Reading together
+    try_again: Try again

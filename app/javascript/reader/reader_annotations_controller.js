@@ -393,6 +393,7 @@ export default class extends Controller {
     this.deleteButtonTarget.hidden = !this.current
     const label = this.current?.note ? this.editNoteValue : this.addNoteValue
     this.noteButtonTarget.lastChild.textContent = label
+    this.dispatch("current", { detail: { annotation: this.current } }) // for the actions about the note
   }
 
   // ---- Create, update, delete ----
@@ -474,12 +475,12 @@ export default class extends Controller {
 
   async update(annotation, changes) {
     const ref = this.reference(annotation)
-    const body = "note" in changes ? { ...changes, previous_note: annotation.note ?? null } : changes
+    const body = "note" in changes ? { ...changes, previous_note: annotation.note ?? null, previous_shared: Boolean(annotation.shared) } : changes
     const answer = await this.send({ method: "PATCH", ref, path: `${this.urlValue}/${ref}`, body })
     if (!answer) return null
 
-    const { color = annotation.color, note = annotation.note, pending } = { ...changes, ...answer }
-    Object.assign(annotation, { color, note, pending })
+    const { color = annotation.color, note = annotation.note, shared = annotation.shared, pending } = { ...changes, ...answer }
+    Object.assign(annotation, { color, note, shared, pending })
     this.drawOne(annotation)
     this.syncControls()
     this.reloadPanel()

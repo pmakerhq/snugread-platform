@@ -32,7 +32,7 @@ Back, title, contents, bookmark, display settings, Tools. Comics have no content
    </div>
    ```
 
-2. **Add its row** to `Reader::ToolsComponent`, in each view that supports it: `readers/show.html.erb` (EPUB, MOBI, AZW3), `readers/pdf.html.erb`, `reader/comic_component.html.erb`. Order: Search in this book, Listen, Story so far, Characters, Notes and highlights, Bookmarks, Sleep timer.
+2. **Add its row** to `Reader::ToolsComponent`, in each view that supports it: `readers/show.html.erb` (EPUB, MOBI, AZW3), `readers/pdf.html.erb`, `reader/comic_component.html.erb`. Order: Search in this book, Listen, Story so far, Characters, Reading together, Notes and highlights, Bookmarks, Sleep timer.
 
    ```erb
    <% tools.with_tool(icon: "magnifying-glass", label: t("..."), panel: "search_panel", toolbar: true) %>
@@ -85,6 +85,8 @@ Always go through this event or `reader-tools#open`, never through `showModal()`
    | `range` | The DOM `Range` in the book's document. Its `toString()` is the raw text of the file. |
    | `doc` | The document of the section |
    | `index` | The position of the section in the book, from 0 |
+
+   An action about the note of a highlight listens to `reader-annotations:current@window` instead: `event.detail.annotation` is the highlight that is open (`id`, `note`, `shared`), or null, each time it is created, changed or deleted. `Reader::NoteShareComponent` uses it, on a line of its own under the actions.
 
    The event comes before the popover is placed, so an action may set `this.element.hidden` to leave when it does not apply (a dictionary for a whole paragraph).
 

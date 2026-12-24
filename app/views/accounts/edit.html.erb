@@ -9,6 +9,7 @@
       <%= form.select :locale, [ [ t(".automatic"), "" ], *I18n.available_locales.map { |locale| [ t(".locales.#{locale}"), locale ] } ], {}, class: "sr-select", "aria-describedby": "user_locale_help" %>
       <p class="sr-help" id="user_locale_help"><%= t(".language_help") %></p>
     </div>
+    <%= render Sr::TextFieldComponent.new(form:, attribute: :name, label: t(".name"), help: t(".name_help"), autocomplete: "nickname") %>
     <div class="flex flex-wrap gap-3">
       <%= render(Sr::ButtonComponent.new(type: :submit)) { t(".submit") } %>
     </div>

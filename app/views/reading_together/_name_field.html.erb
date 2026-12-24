@@ -1,0 +1,7 @@
+<%# Asked once, the first time the user shares something. %>
+<% error = Current.user.errors[:name].first %>
+<div class="sr-field">
+  <label class="sr-label" for="<%= id %>"><%= t("reading_together.name") %></label>
+  <input class="sr-input" type="text" id="<%= id %>" name="name" value="<%= params[:name] %>" maxlength="40" required autocomplete="nickname" aria-describedby="<%= id %>_help"<% if error %> aria-invalid="true"<% end %>>
+  <p class="sr-help" id="<%= id %>_help"><%= t("reading_together.name_help") %></p>
+</div>

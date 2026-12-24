@@ -53,8 +53,9 @@ export default class extends Controller {
   }
 
   // Shows a place without taking it for the reading position: a search result, a note. It is held until the
-  // reader turns a page or goes somewhere else. target: { index, anchor }, as foliate-js resolves them.
-  async peek({ detail: { target } }) {
+  // reader turns a page or goes somewhere else. target: { index, anchor }, as foliate-js resolves them, or a locator.
+  async peek({ detail: { target, locator } }) {
+    target ??= this.view.resolveNavigation(await this.locatorTarget(this.view, locator, 0) ?? { fraction: 0 })
     this.held = "going"
     try {
       await this.view.renderer.goTo(target)

@@ -16,6 +16,7 @@
       <%= render Reader::SettingsComponent.new(settings: @user.reader_settings_with_defaults.symbolize_keys, reflowable: false) %>
       <%= render Reader::ComicLayoutComponent.new(book: @book) %>
       <%= render Reader::ToolsComponent.new do |tools| %>
+        <% tools.with_tool(icon: "chat-bubble-left-right", label: t("reading_together.title"), panel: "together_panel") if ReadingTogether.available? %>
         <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
       <% end %>
     <% end %>
@@ -65,4 +66,5 @@
   <%= render Reader::OfflineComponent.new(book: @book, progress: @progress, device_name: @device_name) %>
 
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
+  <%= helpers.render "readers/together_panel", book: @book if ReadingTogether.available? %>
 </div>

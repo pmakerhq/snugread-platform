@@ -8,6 +8,8 @@ fr:
       locales:
         en: English
         fr: Français
+      name: Nom
+      name_help: Les autres lecteurs le voient avec ce que vous partagez avec eux. Sans nom, vous ne partagez rien.
       submit: Enregistrer
       title: Compte
     update:

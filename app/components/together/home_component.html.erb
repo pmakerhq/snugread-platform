@@ -1,0 +1,9 @@
+<%= helpers.render "reading_together/stream" %>
+<% if @goals.any? %>
+  <section aria-labelledby="together_title" <%= tag.attributes(@html_options) %>>
+    <h2 class="sr-h2" id="together_title"><%= t("reading_together.title") %></h2>
+    <ul class="m-0 mt-2 grid list-none gap-x-14 p-0 lg:grid-cols-2">
+      <% @goals.each do |goal| %><%= render Together::GoalComponent.new(goal:, user:, percentage: positions[goal.book_id], show_book: true) %><% end %>
+    </ul>
+  </section>
+<% end %>

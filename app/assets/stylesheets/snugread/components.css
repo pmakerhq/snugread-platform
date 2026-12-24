@@ -173,9 +173,9 @@
   .sr-pill--danger { background: var(--danger-soft); color: var(--danger); }
   .sr-pill--info { background: var(--info-soft); color: var(--info); }
   .sr-pill--count { padding: 2px 8px; font-variant-numeric: tabular-nums; }
-  /* On a card, narrower than the longest labels: they wrap, and the corners stay those of one line. */
-  .sr-book .sr-pill { white-space: normal; border-radius: var(--radius-lg); }
-  .sr-book .sr-pill .sr-icon { flex: none; }
+  /* On a card or in a panel, narrower than the longest labels: they wrap, and the corners stay those of one line. */
+  :is(.sr-book, .sr-annot) .sr-pill { white-space: normal; border-radius: var(--radius-lg); }
+  :is(.sr-book, .sr-annot) .sr-pill .sr-icon { flex: none; }
 
   /* ---------- Progress ---------- */
   .sr-progress { display: flex; align-items: center; gap: 12px; }
@@ -617,6 +617,16 @@
   .sr-fold > summary { min-height: 44px; box-sizing: border-box; padding: 10px 0; font-weight: 600; cursor: pointer; }
   .sr-fold > summary:hover { color: var(--accent-ink); }
   a.sr-drawer__item { box-sizing: border-box; text-decoration: none; }
+}
+
+/* ---------- Reading together (see docs/design-system/components/ReadingTogether.md) ---------- */
+@layer components {
+  /* A line of the reader's footer: 20px high like the text it replaces, so the page is not laid out again, with a 44px target. */
+  .sr-together-cue { position: relative; display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); font: 600 14px/20px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sr-together-cue[hidden] { display: none; }
+  .sr-together-cue::before { content: ""; position: absolute; inset: -12px -8px; }
+  .sr-together-cue:hover { color: var(--accent-ink); }
+  .sr-annot:has(> .sr-annot__share) { flex-wrap: wrap; }
 }
 
 /* ---------- Comic reader (see docs/design-system/components/ComicReader.md) ---------- */

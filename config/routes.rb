@@ -68,6 +68,7 @@ Rails.application.routes.draw do
         resource :read_status, only: %i[ show update destroy ]
         resource :comic_settings, only: %i[ show update ]
         resources :dictionaries, :definitions, only: :index
+        resources :shared_notes, :stopping_points, only: :index
         resource :readable_file, only: %i[ show create ] do
           get :download
         end
@@ -90,6 +91,10 @@ Rails.application.routes.draw do
           patch :dismiss
           patch :restore
         end
+      end
+      resources :shared_goals, only: %i[ index create destroy ] do
+        resource :membership, only: %i[ update destroy ], controller: "shared_goal_memberships"
+        resources :members, only: :destroy, param: :user_id, controller: "shared_goal_members"
       end
       resources :collections, only: %i[ index create update destroy ] do
         resources :books, only: %i[ update destroy ], param: :book_id, controller: "collection_books"
@@ -221,6 +226,10 @@ Rails.application.routes.draw do
       patch :restore
     end
   end
+  resources :shared_goals, only: :destroy do
+    resource :membership, only: %i[ update destroy ], controller: "shared_goal_memberships"
+    resources :members, only: :destroy, param: :user_id, controller: "shared_goal_members"
+  end
   resource :stats, only: :show do
     resources :years, only: %i[ index show ], param: :year, constraints: { year: /\d{4}/ }, module: :stats
   end
@@ -244,7 +253,11 @@ Rails.application.routes.draw do
     get :related, on: :member
     resource :reader, only: :show
     resource :progress, only: :update
-    resources :annotations, only: %i[ index create update destroy ]
+    resources :annotations, only: %i[ index create update destroy ] do
+      resource :share, only: %i[ show update destroy ], controller: "annotation_shares"
+    end
+    resource :reading_together, only: :show, controller: "reading_together"
+    resources :shared_goals, only: %i[ new create ]
     resource :read_status, only: %i[ update destroy ]
     resource :comic_settings, only: :update
     resource :recap, only: %i[ show create ]

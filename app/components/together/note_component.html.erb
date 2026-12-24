@@ -1,0 +1,9 @@
+<li class="border-b border-line py-4 last:border-b-0" id="shared_note_<%= note.id %>" data-note="<%= note.id %>" data-cue="<%= t("reading_together.notes.cue", name: note.author) %>">
+  <p class="m-0 break-words font-semibold"><%= note.author %></p>
+  <p class="m-0 mt-1 whitespace-pre-line [overflow-wrap:anywhere]"><%= note.note %></p>
+  <blockquote class="m-0 mt-2 font-reading text-ink-muted [overflow-wrap:anywhere]"><%= t("reading_together.notes.quote", text: note.text.squish.truncate(300)) %></blockquote>
+  <p class="m-0 flex flex-wrap items-center gap-x-4 text-body-sm text-ink-muted">
+    <% if note.chapter %><span><%= note.chapter %></span><% end %>
+    <%= link_to t("highlights.open"), href, class: "sr-link inline-flex min-h-11 items-center", data: link_data, aria: { describedby: "shared_note_#{note.id}" } %>
+  </p>
+</li>

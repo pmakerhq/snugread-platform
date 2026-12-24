@@ -8,8 +8,9 @@ module Api
 
       # Generated clients send null for the fields they leave out, so null means unchanged and "auto" clears the choice.
       def update
-        locale = params.permit(:locale)[:locale]
-        Current.user.update!(locale: (locale unless locale == AUTOMATIC_LOCALE)) unless locale.nil?
+        changes = params.permit(:locale, :name).to_h.compact
+        changes[:locale] = nil if changes[:locale] == AUTOMATIC_LOCALE
+        Current.user.update!(changes) if changes.any?
         # Answered in the new language.
         switch_locale { render :show }
       end
