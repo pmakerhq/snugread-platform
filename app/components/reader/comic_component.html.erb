@@ -18,6 +18,7 @@
       <%= render Reader::ToolsComponent.new do |tools| %>
         <% tools.with_tool(icon: "chat-bubble-left-right", label: t("reading_together.title"), panel: "together_panel") if ReadingTogether.available? %>
         <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
+        <% tools.with_tool(icon: "moon", label: t("reader.sleep.title"), panel: "sleep_panel") { tag.span(data: { sleep_left: true }) } %>
       <% end %>
     <% end %>
   </div>
@@ -50,6 +51,7 @@
     <span class="sr-comic__counter" dir="ltr" aria-hidden="true" data-reader-comic-target="counter"></span>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-right", label: t("reader.next_page"), disabled: true, data: { reader_comic_target: "next", action: "reader-comic#next" }) %>
     <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.comic.last"), disabled: true, data: { reader_comic_target: "last", action: "reader-comic#last" }) %>
+    <span class="contents max-sm:hidden"><%= render Reader::SleepChipComponent.new %></span>
     <%= render Reader::SyncPillsComponent.new(compact: true) %>
   </div>
 
@@ -65,6 +67,7 @@
 
   <%= render Reader::OfflineComponent.new(book: @book, progress: @progress, device_name: @device_name) %>
 
+  <%= render Reader::SleepComponent.new %>
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
   <%= helpers.render "readers/together_panel", book: @book if ReadingTogether.available? %>
 </div>

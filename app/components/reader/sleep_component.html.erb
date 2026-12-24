@@ -1,0 +1,33 @@
+<div data-controller="reader-sleep dialog" data-action="<%= actions %>" data-reader-sleep-labels-value="<%= labels.to_json %>">
+  <dialog id="sleep_panel" class="sr-sheet" aria-labelledby="sleep-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="sleep-title"><%= t("reader.sleep.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.sleep.close"), data: { action: "dialog#close" }) %>
+    </div>
+    <div class="min-h-0 flex-1 overflow-y-auto p-3">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 px-3 pb-2" data-reader-sleep-target="running" hidden>
+        <p class="m-0 text-body-strong tabular-nums" data-reader-sleep-target="until"></p>
+        <%= render(Sr::ButtonComponent.new(variant: :quiet, data: { action: "reader-sleep#off dialog#close" })) { t("reader.sleep.off") } %>
+      </div>
+      <ul class="m-0 list-none p-0">
+        <% if chapters? %>
+          <li data-reader-sleep-target="chapter"><button type="button" class="sr-menu__item" data-action="reader-sleep#set dialog#close"><%= t("reader.sleep.chapter") %></button></li>
+        <% end %>
+        <% MINUTES.each do |count| %>
+          <li><button type="button" class="sr-menu__item" data-action="reader-sleep#set dialog#close" data-reader-sleep-minutes-param="<%= count %>"><%= t("reader.sleep.minutes", count:) %></button></li>
+        <% end %>
+      </ul>
+    </div>
+  </dialog>
+
+  <div class="sr-dim" aria-hidden="true" data-reader-sleep-target="dim"></div>
+  <section class="sr-rest" aria-labelledby="rest-title" data-reader-sleep-target="card" hidden>
+    <h2 class="sr-h3 m-0" id="rest-title"><%= t("reader.sleep.stop") %></h2>
+    <div class="flex flex-wrap items-center gap-3">
+      <%= render Sr::ButtonComponent.new(data: { reader_sleep_target: "keep", action: "reader-sleep#keep" }) %>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "bookmark", data: { reader_sleep_target: "bookmark", action: "reader-sleep#bookmark" })) { t("reader.sleep.bookmark") } %>
+      <p class="m-0 flex items-center gap-2" role="status" data-reader-sleep-target="marked" hidden><%= sr_icon "check" %><%= t("reader.sleep.bookmarked") %></p>
+    </div>
+  </section>
+  <p class="sr-sr-only m-0" role="status" data-reader-sleep-target="announcer"></p>
+</div>

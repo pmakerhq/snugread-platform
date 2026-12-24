@@ -1086,6 +1086,14 @@ RSpec.configure do |config|
               time_zone: { type: :string, nullable: true, example: 'Europe/Paris', description: 'IANA name of the time zone of the device, which says when today ends. Without it the book stays away for 24 hours.' }
             }
           },
+          ReadingTime: {
+            type: :object, required: %w[ book_id minutes measured ],
+            properties: {
+              book_id: { type: :integer, format: :int64 },
+              minutes: { type: :integer, minimum: 1, nullable: true, description: 'For the whole book; null when its length is not known. Multiply by a share of the book for the time left in a chapter.' },
+              measured: { type: :boolean, description: "True when `minutes` follows the pace measured on the user's own reading, false for an average pace" }
+            }
+          },
           ComicSettings: { type: :object, required: %w[ direction layout standalone_pages ], properties: comic_settings },
           ComicSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: comic_settings },
           ReaderSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: reader_settings }

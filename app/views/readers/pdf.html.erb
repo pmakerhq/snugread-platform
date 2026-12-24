@@ -24,6 +24,7 @@
       <% end %>
       <% tools.with_tool(icon: "chat-bubble-left-right", label: t("reading_together.title"), panel: "together_panel") if ReadingTogether.available? %>
       <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
+      <% tools.with_tool(icon: "moon", label: t("reader.sleep.title"), panel: "sleep_panel") { tag.span(data: { sleep_left: true }) } %>
     <% end %>
   <% end %>
 
@@ -39,6 +40,7 @@
       <%= render Sr::IconButtonComponent.new(icon: "chevron-double-right", label: t("reader.pdf.last"), disabled: true, data: { reader_pdf_target: "last", action: "reader-pdf#last" }) %>
     </div>
     <div class="flex items-center gap-1">
+      <%= render Reader::SleepChipComponent.new %>
       <%= render Reader::SyncPillsComponent.new(compact: true) %>
       <%= render Sr::IconButtonComponent.new(icon: "magnifying-glass-minus", label: t("reader.pdf.zoom_out"), disabled: true, data: { reader_pdf_target: "zoomOut", action: "reader-pdf#zoomOut" }) %>
       <label for="pdf-zoom" class="sr-sr-only"><%= t("reader.pdf.zoom") %></label>
@@ -84,6 +86,7 @@
 
   <div class="sr-sr-only" aria-live="polite" data-reader-pdf-target="announcer"></div>
   <%= render Reader::TocComponent.new %>
+  <%= render Reader::SleepComponent.new %>
   <%= render Reader::BookmarksDrawerComponent.new(book: @book, bookmarks: @bookmarks) %>
   <%= render Reader::SearchPanelComponent.new(book: @book, finished: @finished) %>
   <%= render "readers/recall_panels", book: @book if @recall %>
