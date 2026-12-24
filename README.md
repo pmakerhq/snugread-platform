@@ -59,6 +59,11 @@
   page. How it works: [decision 0005](docs/decisions/0005-koreader-sync.md).
 - **Tonight**: the home page suggests one book and says why, and answers "How long do you have?" with what
   fits, at your own pace. Nothing leaves the server.
+- **Story so far and characters**: back after two weeks, the reader offers to show where you stopped, your
+  last highlights and the chapters behind you. Select a name to see every passage you have read that mentions
+  it. Nothing comes from pages you have not reached. An optional reading assistant (off by default, see
+  [Privacy](#privacy)) adds a recap of each chapter and says who someone is so far. How it works:
+  [decision 0008](docs/decisions/0008-story-so-far.md).
 - **Statistics**: reading activity over time, with CSV export, and a private page per year with a poster to download.
 - **Multi-user**: the first account is the admin, who invites or creates the others. Each user has their
   own progress, statuses, bookmarks, annotations and lists. Sign in with a password or a magic link.
@@ -217,9 +222,9 @@ to it. All are optional.
 | `SNUGREAD_WATCH_POLLING` | `false` | Set to `true` to watch libraries by polling instead of filesystem events (network mounts). |
 | `SNUGREAD_AUTO_ENRICH` | `true` | Completes missing metadata (authors, description, cover, publisher...) automatically after each import, from [Open Library](https://openlibrary.org), [Google Books](https://books.google.com) and the [BnF catalogue](https://catalogue.bnf.fr) (strong on French books and comics). Comics without author are looked up by series and title. Files of managed libraries are organized once the lookup is done. The title, author, series and ISBN of each book are sent to these services: set to `false` to keep everything on your server; admins can still click "Find missing metadata" on a book page. |
 | `GOOGLE_BOOKS_API_KEY` | none | Optional Google Books API key; without it, requests are keyless. Recommended with automatic enrichment: the shared keyless quota is often exhausted. A provider that answers "too many requests" or fails is skipped for a while (its `Retry-After`, else 15 minutes) and the other providers still complete the book. |
-| `OLLAMA_URL` | none | Optional, for AI identification on your own hardware: the URL of an [Ollama](https://ollama.com) server, e.g. `http://ollama:11434`. Takes precedence over `ANTHROPIC_API_KEY`. Nothing leaves your network. |
-| `OLLAMA_MODEL` | `gemma3` | The Ollama model to ask. It must read images (a vision model such as `gemma3`, `qwen2.5vl` or `llama3.2-vision`); pull it first with `ollama pull`. |
-| `ANTHROPIC_API_KEY` | none | Optional, for AI identification with Claude Haiku (Anthropic). **Privacy:** for each book it identifies, SnugRead sends Anthropic up to four images it renders itself (the cover, and the first pages of comics and PDFs, at most 1024 px), the file name and the current metadata. Never the file, never its text. |
+| `OLLAMA_URL` | none | Optional, for AI identification and the reading assistant on your own hardware: the URL of an [Ollama](https://ollama.com) server, e.g. `http://ollama:11434`. Takes precedence over `ANTHROPIC_API_KEY`. Nothing leaves your network. |
+| `OLLAMA_MODEL` | `gemma3` | The Ollama model to ask. For AI identification it must read images (a vision model such as `gemma3`, `qwen2.5vl` or `llama3.2-vision`); pull it first with `ollama pull`. |
+| `ANTHROPIC_API_KEY` | none | Optional, for AI identification and the reading assistant with Claude Haiku (Anthropic). **Privacy:** for each book it identifies, SnugRead sends Anthropic up to four images it renders itself (the cover, and the first pages of comics and PDFs, at most 1024 px), the file name and the current metadata. Never the file, never its text. The reading assistant does send text, and needs a confirmation of its own: see [Privacy](#privacy). |
 | `LITESTREAM_REPLICA_BUCKET` | none | Enables continuous SQLite replication to this S3 bucket. |
 | `LITESTREAM_ACCESS_KEY_ID` / `LITESTREAM_SECRET_ACCESS_KEY` | none | Credentials for the replica bucket. |
 | `SNUGREAD_HOST` / `SNUGREAD_PROTOCOL` | none / `https` | Deprecated, use `SNUGREAD_URL`. Still used for links when `SNUGREAD_URL` is not set, without restricting hosts or enforcing HTTPS. |
@@ -247,6 +252,11 @@ Everything runs on your server unless you enable a feature that needs a remote s
   `OLLAMA_URL` those go to your own Ollama server and nothing leaves your network. With
   `ANTHROPIC_API_KEY` they go to Anthropic. Only books that local identification and the catalogues
   could not name are sent.
+- **Reading assistant** (off by default, an admin turns it on under **Settings** once a backend is
+  configured): when a reader asks for a recap or who a character is, the text of that book up to their
+  position is sent, a part at a time. With `OLLAMA_URL` it goes to your own Ollama server and nothing leaves
+  your network. With `ANTHROPIC_API_KEY` it goes to Anthropic, and an admin has to confirm that separately.
+  Nothing is sent until a reader asks, and never a page they have not reached.
 
 ### Email
 
@@ -325,7 +335,7 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 
 REST JSON API under `/api/v1`: server identifier, limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
 ([converted](docs/decisions/0003-readable-files.md) from CBR, MOBI and AZW3 when a native client needs it), cover, reading progress (Readium Locator format), bookmarks, highlights, read status, collections, reading lists,
-series, authors, smart shelves, book filters, saved filters, a suggestion for tonight, reading statistics, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
+series, authors, smart shelves, book filters, saved filters, a suggestion for tonight, reading statistics, story so far and characters, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
 metadata editing, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API
 tokens and send it as `Authorization: Bearer <token>`. A native client gets its own token by signing in with
 a password or a [magic link](docs/decisions/0002-native-sign-in.md). Interactive OpenAPI documentation, generated from

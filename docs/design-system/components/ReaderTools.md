@@ -64,7 +64,7 @@ From a shortcut, or from a selection action, dispatch `reader:open-panel` on any
 this.dispatch("open-panel", { prefix: "reader", detail: { panel: "search_panel" } })
 ```
 
-Always go through this event or `reader-tools#open`, never through `showModal()`: they close the open panel and the selection popover first. When the last panel closes, the focus goes to the page. A shortcut must not run while a panel is open: check `document.querySelector("dialog[open]")`.
+Always go through this event or `reader-tools#open`, never through `showModal()`: they close the open panel and the selection popover first. The panel then receives `reader-tools:opened`, whose detail is the one of the event, so an action can say more than which panel to open (`{ panel: "characters_panel", name: "Mr. Darcy" }`). When the last panel closes, the focus goes to the page. A shortcut must not run while a panel is open: check `document.querySelector("dialog[open]")`.
 
 ## Add a selection action
 

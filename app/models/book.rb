@@ -86,6 +86,8 @@ class Book < ApplicationRecord
   has_many :annotations, dependent: :destroy
   has_one :readable_file, dependent: :delete
   has_many :book_digests, dependent: :delete_all
+  has_many :assistant_requests, dependent: :delete_all
+  has_many :recaps, dependent: :delete_all
   has_many :book_changes, -> { order(created_at: :desc, id: :desc) }, dependent: :delete_all
 
   # Covers live on the disposable `images` service, regenerable from the book file.

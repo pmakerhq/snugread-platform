@@ -4,10 +4,13 @@
 module ReadingAssistant
   # Features that use it, named under admin.settings.show.assistant.uses in the locale files. While there is
   # none, the setting stays out of the settings page and cannot be turned on.
-  USES = [].freeze
+  USES = %i[ recap characters ].freeze
 
   # Room for a chapter summary and the model's own reasoning.
   MAX_TOKENS = 8000
+
+  # The model refused or answered nothing usable.
+  class NoAnswer < StandardError; end
 
   module_function
 

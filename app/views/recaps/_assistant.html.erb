@@ -1,0 +1,25 @@
+<%# What the reading assistant is doing: at work (the frame around is loaded again until it is done), stuck, or a
+    button to ask it. %>
+<% if request&.waiting? %>
+  <p class="m-0 flex items-start gap-2 text-ink-muted outline-none" tabindex="-1" data-focus data-announce data-reader-recall-target="waiting" data-url="<%= url %>">
+    <%= sr_icon "arrow-path", class: "sr-icon sr-spin mt-0.5" %>
+    <span><%= request.retry_at&.future? ? t("recaps.assistant.later", time: distance_of_time_in_words_to_now(request.retry_at)) : waiting %></span>
+  </p>
+<% else %>
+  <% if askable && request&.gave_up? %>
+    <div class="sr-banner sr-banner--warning outline-none" tabindex="-1" data-focus>
+      <%= sr_icon "exclamation-triangle" %>
+      <div class="sr-banner__body">
+        <p class="sr-banner__title m-0" data-announce><%= t("recaps.assistant.#{request.status}.title") %></p>
+        <p class="m-0"><%= t("recaps.assistant.#{request.status}.text") %></p>
+      </div>
+    </div>
+  <% elsif done %>
+    <span class="sr-sr-only" tabindex="-1" data-focus data-announce><%= t("recaps.assistant.ready") %></span>
+  <% end %>
+  <% if askable %>
+    <%= form_with url: url do %>
+      <%= render(Sr::ButtonComponent.new(type: :submit, variant: :secondary)) { request&.gave_up? ? t("recaps.try_again") : label } %>
+    <% end %>
+  <% end %>
+<% end %>

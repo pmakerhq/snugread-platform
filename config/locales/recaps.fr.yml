@@ -1,0 +1,70 @@
+---
+fr:
+  character:
+    passages:
+      more: Afficher d’autres passages
+      page: Page %{page}
+    show:
+      again: Redemander avec les dernières pages
+      also: 'Aussi écrit :'
+      ask: Demander à l’assistant qui c’est
+      back: Tous les personnages
+      empty:
+        text: La recherche ne porte que sur les pages que vous avez lues.
+        title: Absent de ce que vous avez lu
+      passages: Où vous avez croisé ce nom
+      shared: 'Partagé par :'
+      waiting: L’assistant lit les passages. Vous pouvez continuer à lire.
+  characters:
+    index:
+      earlier: Seulement dans les tomes précédents
+      empty:
+        text: Les noms apparaissent ici au fil de la lecture. Vous pouvez aussi en chercher un ci-dessus.
+        title: Aucun nom pour l’instant
+      find: Trouver un nom
+      others: Dans ce livre
+      recent: Dans les dernières pages
+      search: Rechercher
+    select: Personnage
+    title: Personnages
+  recaps:
+    assistant:
+      disclaimer: Rédigé par l’assistant à partir des pages que vous avez lues. Il peut se tromper.
+      failed:
+        text: L’assistant n’a donné aucune réponse utilisable pour ce passage.
+        title: Cela n’a pas fonctionné
+      later: L’assistant est occupé. Nouvel essai dans %{time}. Vous pouvez continuer à lire.
+      ready: L’assistant a répondu.
+      unavailable:
+        text: Plusieurs essais ont échoué. Le reste de ce panneau fonctionne sans lui.
+        title: L’assistant est injoignable
+    chapters:
+      from_page: À partir de la page %{page}
+      untitled: Chapitre sans titre
+    close: Fermer %{panel}
+    loading: Retour sur ce que vous avez lu
+    nothing_read:
+      text: L’histoire apparaît ici une fois la première page passée.
+      title: Rien de lu pour l’instant
+    offer:
+      body: Vous avez lu ce livre pour la dernière fois il y a %{time}.
+      title: Besoin d’un rappel ?
+    recap:
+      ask: Résumer ce que j’ai lu
+      chapters: Chapitres lus
+      continue: Ajouter les dernières pages
+      earlier_chapters:
+        one: "%{count} chapitre précédent"
+        other: "%{count} chapitres précédents"
+      happened: Ce qui s’est passé
+      nothing_to_tell: L’assistant n’a trouvé aucune histoire à résumer dans ces pages.
+      waiting: Résumé de la partie %{step} sur %{total}. Vous pouvez continuer à lire.
+    show:
+      ended: Comment il se terminait
+      highlights: Vos derniers surlignages
+      previously: Précédemment dans cette série
+      stopped: Où vous en étiez
+    title: L’histoire jusqu’ici
+    try_again: Réessayer
+    unavailable: Chargement impossible
+    unavailable_text: Vérifiez la connexion à votre serveur.

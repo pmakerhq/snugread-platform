@@ -70,6 +70,9 @@ Rails.application.routes.draw do
         resource :readable_file, only: %i[ show create ] do
           get :download
         end
+        resource :recap, only: %i[ show create ]
+        resources :characters, only: :index
+        resource :character, only: %i[ show create ], controller: "character"
       end
       resources :progresses, only: :index
       resources :read_statuses, only: :index
@@ -242,6 +245,9 @@ Rails.application.routes.draw do
     resources :annotations, only: %i[ index create update destroy ]
     resource :read_status, only: %i[ update destroy ]
     resource :comic_settings, only: :update
+    resource :recap, only: %i[ show create ]
+    resources :characters, only: :index
+    resource :character, only: %i[ show create ], controller: "character"
     resources :bookmarks, only: %i[ index create edit update destroy ]
     resource :file, only: :show, module: :books
     resource :cover, only: %i[ update destroy ], module: :books
