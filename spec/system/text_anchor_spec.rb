@@ -123,7 +123,7 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
       open_reader
       expect_drawn(found, "closed the door", element: "it")
 
-      click_button "Highlights"
+      open_tool "Notes and highlights"
       [ lost, malformed ].each do |annotation|
         expect(page).to have_css("[data-annotation-id='#{annotation.id}']", text: annotation.text)
         expect(page).to have_css("[data-annotation-id='#{annotation.id}'] [data-annotation-missing]")
@@ -187,7 +187,7 @@ RSpec.describe "Text anchor of highlights", :library_roots, type: :system do
         annotation = native_highlight(highlight: words, href: href, before: before.last(200), after: after.first(200))
 
         open_reader
-        click_button "Highlights"
+        open_tool "Notes and highlights"
         find("[data-annotation-id='#{annotation.id}'] a").click
         expect_drawn(annotation, words)
       end
