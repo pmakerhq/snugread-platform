@@ -170,7 +170,7 @@ export default class extends Controller {
     this.dispatch("toc", { detail: { toc: toc ?? [] } })
   }
 
-  relocated({ index, fraction, size }) {
+  relocated({ index, fraction, size, reason }) {
     const location = this.view.lastLocation ?? {}
     const sections = this.view.book.sections
     const section = sections[index]
@@ -191,7 +191,7 @@ export default class extends Controller {
     }
     this.show(title, total)
     // span: share of the section one page covers, to tell whether a bookmark is on the current page.
-    this.dispatch("relocate", { detail: { locator, tocItem: location.tocItem, span: size ?? 0 } })
+    this.dispatch("relocate", { detail: { locator, tocItem: location.tocItem, span: size ?? 0, reason } })
   }
 
   show(chapter, total) {

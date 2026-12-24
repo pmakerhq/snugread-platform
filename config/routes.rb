@@ -30,6 +30,15 @@ Rails.application.routes.draw do
 
   namespace :account do
     resources :api_tokens, only: %i[ index create destroy ]
+    resource :koreader, only: %i[ show create destroy ], controller: "koreader"
+  end
+
+  # The KOReader sync protocol, at the paths its plugin adds to the server address.
+  namespace :koreader, defaults: { format: :json }, format: false do
+    get "users/auth", to: "users#show"
+    post "users/create", to: "users#create"
+    put "syncs/progress", to: "progresses#update"
+    get "syncs/progress/:document", to: "progresses#show"
   end
 
   namespace :api, defaults: { format: :json } do
@@ -41,6 +50,7 @@ Rails.application.routes.draw do
       resource :server, only: :show
       resource :me, only: %i[ show update ], controller: "me"
       resources :api_tokens, only: %i[ index destroy ]
+      resource :koreader, only: %i[ show create destroy ], controller: "koreader"
       resources :books, only: %i[ index show update destroy ] do
         member do
           get :download
@@ -56,14 +66,30 @@ Rails.application.routes.draw do
         resources :file_restores, only: :create
         resource :progress, only: %i[ show update ]
         resource :read_status, only: %i[ show update destroy ]
+        resource :comic_settings, only: %i[ show update ]
         resource :readable_file, only: %i[ show create ] do
           get :download
         end
+        resource :recap, only: %i[ show create ]
+        resources :characters, only: :index
+        resource :character, only: %i[ show create ], controller: "character"
       end
       resources :progresses, only: :index
       resources :read_statuses, only: :index
       resources :bookmarks, only: %i[ index create update destroy ]
-      resources :highlights, only: %i[ index create update destroy ]
+      resources :highlights, only: %i[ index create update destroy ] do
+        collection do
+          get :search
+          get :export
+        end
+      end
+      resources :returning_highlights, only: :index do
+        member do
+          patch :keep
+          patch :dismiss
+          patch :restore
+        end
+      end
       resources :collections, only: %i[ index create update destroy ] do
         resources :books, only: %i[ update destroy ], param: :book_id, controller: "collection_books"
       end
@@ -81,9 +107,14 @@ Rails.application.routes.draw do
         get :books, on: :member
       end
       resources :saved_filters, only: %i[ index show create update destroy ]
+      resource :tonight, only: :show, controller: "tonight" do
+        get :fits
+        resource :refusals, only: %i[ create destroy ], controller: "tonight_refusals"
+      end
       resource :stats, only: :show do
         get :books
         get :export
+        resources :years, only: %i[ index show ], param: :year, constraints: { year: /\d{4}/ }, module: :stats
       end
       resources :epub_repairs, only: %i[ index show ]
       resources :duplicate_groups, only: %i[ index show ] do
@@ -178,7 +209,20 @@ Rails.application.routes.draw do
   end
 
   get "my_books", to: "my_books#index"
-  resource :stats, only: :show
+  resources :kept_books, only: :index
+  resource :tonight, only: :show, controller: "tonight" do
+    resource :refusals, only: %i[ create destroy ], controller: "tonight_refusals"
+  end
+  resources :highlights, only: :index do
+    member do
+      patch :keep
+      patch :dismiss
+      patch :restore
+    end
+  end
+  resource :stats, only: :show do
+    resources :years, only: %i[ index show ], param: :year, constraints: { year: /\d{4}/ }, module: :stats
+  end
   resources :libraries, only: %i[ index show ], param: :slug
   resources :series, only: %i[ index show ] do
     get :duplicated_pages, on: :member
@@ -201,6 +245,10 @@ Rails.application.routes.draw do
     resource :progress, only: :update
     resources :annotations, only: %i[ index create update destroy ]
     resource :read_status, only: %i[ update destroy ]
+    resource :comic_settings, only: :update
+    resource :recap, only: %i[ show create ]
+    resources :characters, only: :index
+    resource :character, only: %i[ show create ], controller: "character"
     resources :bookmarks, only: %i[ index create edit update destroy ]
     resource :file, only: :show, module: :books
     resource :cover, only: %i[ update destroy ], module: :books

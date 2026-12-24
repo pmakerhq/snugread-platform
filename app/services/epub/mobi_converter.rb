@@ -84,7 +84,7 @@ module Epub
       files = root.glob("**/*").select { _1.file? && !_1.symlink? && _1.extname != ".epub" && _1.basename.to_s != "mimetype" }.sort
       raise Extractors::UnreadableFile, :conversion_too_large if files.sum(&:size) > MAX_BYTES
 
-      Zip::OutputStream.open(@target) do |zip|
+      Zip::OutputStream.open(@target, suppress_extra_fields: :zip64) do |zip|
         put(zip, "mimetype", "application/epub+zip", Zip::Entry::STORED)
         files.each do |file|
           put(zip, file.relative_path_from(root).to_s, file.extname.match?(/\A\.x?html\z/) ? well_formed(file.read) : file.binread)

@@ -20,7 +20,8 @@ RSpec.describe "API v1 admin settings" do
         end
 
         run_test! do |response|
-          expect(response.parsed_body).to eq("ai_identification" => true, "write_corrections" => true, "ai_backend" => "claude", "public_url" => nil,
+          expect(response.parsed_body).to eq("ai_identification" => true, "write_corrections" => true, "reading_assistant" => false, "reading_assistant_cloud" => false,
+                                             "reading_assistant_available" => true, "ai_backend" => "claude", "public_url" => nil,
                                              "identification_sources" => %w[ isbn_text ocr cover_match open_library google_books bnf ai ], "automatic_identification" => true)
           expect(response.body).not_to include("sk-test")
         end
@@ -60,6 +61,33 @@ RSpec.describe "API v1 admin settings" do
       end
 
       include_context "with refusals of non-admins"
+
+      response "200", "the reading assistant, confirmed for a cloud model", document: false do
+        schema "$ref" => "#/components/schemas/AdminSettings"
+        let(:payload) { { reading_assistant: true, reading_assistant_cloud: true } }
+        before do
+          stub_const("ReadingAssistant::USES", %i[ recap ])
+          use_ai_backend(:claude)
+        end
+
+        run_test! do |response|
+          expect(response.parsed_body).to include("reading_assistant" => true, "reading_assistant_cloud" => true, "reading_assistant_available" => true)
+        end
+      end
+
+      response "422", "the reading assistant with a cloud model and no confirmation", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:payload) { { reading_assistant: true } }
+        before do
+          stub_const("ReadingAssistant::USES", %i[ recap ])
+          use_ai_backend(:claude)
+        end
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "details").keys).to eq([ "reading_assistant_cloud" ])
+          expect(Setting.instance).not_to be_reading_assistant
+        end
+      end
 
       response "422", "AI identification without a configured backend" do
         schema "$ref" => "#/components/schemas/ApiError"

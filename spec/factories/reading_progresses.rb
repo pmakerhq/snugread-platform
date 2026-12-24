@@ -2,14 +2,16 @@
 #
 # Table name: reading_progresses
 #
-#  id          :integer          not null, primary key
-#  device_name :string(100)
-#  locator     :json             not null
-#  percentage  :decimal(5, 4)    default(0.0), not null
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  book_id     :integer          not null
-#  user_id     :integer          not null
+#  id               :integer          not null, primary key
+#  device_name      :string(100)
+#  locator          :json             not null
+#  percentage       :decimal(5, 4)    default(0.0), not null
+#  recap_offered_at :datetime
+#  read_at          :datetime
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#  book_id          :integer          not null
+#  user_id          :integer          not null
 #
 # Indexes
 #

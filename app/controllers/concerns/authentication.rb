@@ -35,7 +35,8 @@ module Authentication
     end
 
     def request_authentication
-      session[:return_to_after_authenticating] = request.url
+      # Only a page: what scripts ask for in the background is no place to return to.
+      session[:return_to_after_authenticating] = request.url if request.get? && request.format.html?
       redirect_to new_session_path
     end
 

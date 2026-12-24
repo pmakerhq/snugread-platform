@@ -1,6 +1,6 @@
 module Reader
-  # Reader toolbar actions for bookmarks: the toggle for the current location (`b`) and the button that
-  # opens the bookmarks panel. State comes from the reader-bookmark Stimulus controller.
+  # Bookmark toggle of the reader toolbar for the current location (`b`). State comes from the reader-bookmark
+  # Stimulus controller. The bookmarks panel opens from Tools.
   class BookmarkButtonComponent < ApplicationComponent
   end
 end

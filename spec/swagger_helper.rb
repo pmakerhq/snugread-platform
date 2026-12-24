@@ -9,6 +9,13 @@ reader_settings = {
   margins: { '$ref' => '#/components/schemas/ReaderMargins' }
 }
 
+comic_settings = {
+  direction: { '$ref' => '#/components/schemas/ComicDirection' },
+  layout: { '$ref' => '#/components/schemas/ComicLayout' },
+  standalone_pages: { type: :array, maxItems: ComicSetting::MAX_STANDALONE_PAGES, items: { type: :integer, minimum: 1 },
+                      description: 'Pages (Locator `position`) shown alone in the `double` layout, besides the first page and the wide ones. The pages after one pair up again, which fixes a badly cut scan.' }
+}
+
 job = {
   id: { type: :integer, format: :int64 }, kind: { type: :string, description: 'Stable name, such as `library_scan_job`. New kinds may appear.' },
   label: { type: :string, description: 'What the job does, in the language of the account' },
@@ -41,6 +48,11 @@ book_filter = {
   published_to: { type: :integer, minimum: 1, maximum: 9999, nullable: true },
   sort: { '$ref' => '#/components/schemas/BookSort' },
   direction: { '$ref' => '#/components/schemas/SortDirection' }
+}
+year_book = {
+  id: { type: :integer, format: :int64 }, title: { type: :string, description: 'The file name when the book has no title' },
+  authors: { type: :array, items: { '$ref' => '#/components/schemas/BookAuthor' } },
+  cover: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/BookCover' } ] }
 }
 nullable = ->(schema) { schema.key?('$ref') ? { nullable: true, allOf: [ schema ] } : schema.merge(nullable: true) }
 
@@ -195,6 +207,86 @@ RSpec.configure do |config|
               download_url: { type: :string, nullable: true, description: 'Null unless `ready`' },
               error: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ApiErrorDetail' } ], description: 'Null unless `failed`' }
             }
+          },
+          AssistantState: {
+            type: :object, required: %w[ available askable status retry_at done total ],
+            description: 'What the reading assistant is doing about this. The admin turns it on, everything else works without it.',
+            properties: {
+              available: { type: :boolean, description: 'The admin turned the assistant on. When false, do not mention it' },
+              askable: { type: :boolean, description: 'There is something to ask it for' },
+              status: { type: :string, enum: %w[ idle waiting failed unavailable ], description: '`waiting`: at work, read this again in a few seconds. ' \
+                '`failed`: no usable answer to the last request. `unavailable`: it could not be reached after several tries' },
+              retry_at: { type: :string, format: 'date-time', nullable: true, description: 'While `waiting`: the model is busy, the next try is at this time' },
+              done: { type: :integer, nullable: true, description: 'Parts of the book summed up; null for a character' },
+              total: { type: :integer, nullable: true, description: 'Parts of the book read; null for a character' }
+            }
+          },
+          BookRecap: {
+            type: :object, required: %w[ book_id title series_position started stopped_in excerpt summary chapters assistant ],
+            properties: {
+              book_id: { type: :integer, format: :int64 }, title: { type: :string, nullable: true }, series_position: { type: :number, nullable: true },
+              started: { type: :boolean, description: 'False until the user reads past the first page' },
+              stopped_in: { type: :string, nullable: true, description: 'Title of the chapter where the user stopped' },
+              excerpt: { type: :array, items: { type: :string }, description: 'The last paragraphs before the position, plain text' },
+              summary: { type: :string, nullable: true, description: 'The story so far, written by the assistant. Plain text that can be wrong: say so' },
+              chapters: { type: :array, description: 'Chapters read, in order', items: {
+                type: :object, required: %w[ title href complete summary ],
+                properties: { title: { type: :string, nullable: true }, href: { type: :string }, complete: { type: :boolean, description: 'False for the chapter being read' },
+                              summary: { type: :string, nullable: true, description: 'Written by the assistant' } }
+              } },
+              assistant: { '$ref' => '#/components/schemas/AssistantState' }
+            }
+          },
+          Recap: {
+            description: 'The story so far of a book, up to the position of the user.',
+            allOf: [ { '$ref' => '#/components/schemas/BookRecap' }, {
+              type: :object, required: %w[ highlights earlier_volumes ],
+              properties: {
+                highlights: { type: :array, items: { '$ref' => '#/components/schemas/Highlight' }, description: 'The last three among the pages read' },
+                earlier_volumes: { type: :array, items: { '$ref' => '#/components/schemas/BookRecap' }, description: 'Volumes of the series before this one, once finished; `excerpt` is how each ended' }
+              }
+            } ]
+          },
+          CharacterName: {
+            type: :object, required: %w[ name full_name recent earlier_volume ],
+            properties: {
+              name: { type: :string, description: 'As the book writes it most; the `name` parameter of `getCharacter`' }, full_name: { type: :string, nullable: true },
+              recent: { type: :boolean, description: 'Named in the latest pages' }, earlier_volume: { type: :boolean, description: 'Only named in earlier volumes of the series' }
+            }
+          },
+          CharacterNameList: {
+            type: :object, required: %w[ data ], properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/CharacterName' } } }
+          },
+          Character: {
+            type: :object, required: %w[ name full_name also_written description assistant data meta ],
+            properties: {
+              name: { type: :string }, full_name: { type: :string, nullable: true },
+              also_written: { type: :array, items: { type: :string }, description: 'Other names this one shares a part with, such as `Mr. Bennet` for `Bennet`' },
+              description: { type: :string, nullable: true, description: 'Who this is so far, written by the assistant. Plain text that can be wrong: say so' },
+              assistant: { '$ref' => '#/components/schemas/AssistantState' },
+              data: { type: :array, description: 'Passages, first appearance first', items: {
+                type: :object, required: %w[ book_id chapter page text ],
+                properties: { book_id: { type: :integer, format: :int64, description: 'This book, or an earlier volume of the series' }, chapter: { type: :string, nullable: true },
+                              page: { type: :integer, nullable: true, description: 'PDF only' }, text: { type: :string } }
+              } },
+              meta: { '$ref' => '#/components/schemas/PageMeta' }
+            }
+          },
+          KoreaderSync: {
+            type: :object, required: %w[ enabled server_address username password_created_at last_used_at last_device ],
+            properties: {
+              enabled: { type: :boolean, description: 'Whether a KOReader password exists' },
+              server_address: { type: :string, description: 'The custom sync server to type in KOReader' },
+              username: { type: :string, description: 'The email address of the account' },
+              password_created_at: { type: :string, format: 'date-time', nullable: true },
+              last_used_at: { type: :string, format: 'date-time', nullable: true, description: 'Last request of a device, to the minute' },
+              last_device: { type: :string, nullable: true, description: 'Name KOReader gives the device of the latest position' }
+            }
+          },
+          KoreaderPassword: {
+            type: :object, required: %w[ password ],
+            allOf: [ { '$ref' => '#/components/schemas/KoreaderSync' } ],
+            properties: { password: { type: :string, pattern: '^[a-z]{16}$' } }
           },
           BookAuthor: {
             type: :object, required: %w[ id name role ],
@@ -446,6 +538,47 @@ RSpec.configure do |config|
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ReadBook' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
           },
+          ReadingYearList: {
+            type: :object, required: %w[ data ],
+            properties: {
+              data: { type: :array, items: {
+                type: :object, required: %w[ year current ],
+                properties: { year: { type: :integer }, current: { type: :boolean, description: 'The year is not over' } }
+              } }
+            }
+          },
+          ReadingYear: {
+            type: :object, required: %w[ year current seconds books_count books_finished longest_evening authors finished also_read_count also_read marked_read_count marked_read ],
+            properties: {
+              year: { type: :integer }, current: { type: :boolean, description: 'The year is not over' },
+              seconds: { type: :integer, format: :int64, description: 'Reading time of the sessions started in the year' },
+              books_count: { type: :integer, description: 'Books with reading time in the year' },
+              books_finished: { type: :integer, description: 'Books whose last page was first reached in the year' },
+              longest_evening: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/ReadingEvening' } ], description: 'Null when no evening had 15 minutes of reading' },
+              authors: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearAuthor' }, description: 'Most reading time first, 5 at most' },
+              finished: { type: :array, items: { '$ref' => '#/components/schemas/FinishedBook' }, description: 'In the order they were finished' },
+              also_read_count: { type: :integer },
+              also_read: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Books with reading time, neither finished nor marked as read in the year. Most time first, 12 at most' },
+              marked_read_count: { type: :integer },
+              marked_read: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Books marked as read in the year without their last page being read here; not in `books_finished`. Latest first, 12 at most' }
+            }
+          },
+          ReadingEvening: {
+            type: :object, required: %w[ date seconds books ], description: 'Reading from 18:00 to 05:00 the next morning',
+            properties: {
+              date: { type: :string, format: :date }, seconds: { type: :integer, format: :int64 },
+              books: { type: :array, items: { '$ref' => '#/components/schemas/ReadingYearBook' }, description: 'Most time first' }
+            }
+          },
+          ReadingYearAuthor: {
+            type: :object, required: %w[ id name seconds ],
+            properties: { id: { type: :integer, format: :int64 }, name: { type: :string }, seconds: { type: :integer, format: :int64 } }
+          },
+          ReadingYearBook: { type: :object, required: %w[ id title authors cover ], description: 'It may have been removed from its library since.', properties: year_book },
+          FinishedBook: {
+            type: :object, required: %w[ id title authors cover finished_on ], description: 'It may have been removed from its library since.',
+            properties: year_book.merge(finished_on: { type: :string, format: :date })
+          },
           Locator: {
             type: :object, description: 'Readium Locator; `href` or `locations` is required, 10 KB at most. See docs/decisions/0001-web-reader.md',
             properties: {
@@ -468,17 +601,37 @@ RSpec.configure do |config|
             properties: { before: { type: :string, nullable: true }, highlight: { type: :string, nullable: true }, after: { type: :string, nullable: true } }
           },
           Progress: {
-            type: :object, required: %w[ book_id locator percentage device_name updated_at ],
+            type: :object, required: %w[ book_id locator percentage device_name read_at updated_at ],
             properties: {
               book_id: { type: :integer, format: :int64 }, locator: { '$ref' => '#/components/schemas/Locator' },
               percentage: { type: :number, format: :double, minimum: 0, maximum: 1 }, device_name: { type: :string, nullable: true },
-              updated_at: { type: :string, format: 'date-time', description: 'ISO 8601 with milliseconds' }
+              read_at: { type: :string, format: 'date-time', description: 'When the position was read. The latest one wins between devices.' },
+              updated_at: { type: :string, format: 'date-time', description: 'When the server last changed it: the time for `updated_since`' },
+              other: { description: 'Only in the answer to `updateBookProgress`, when the request has `known_at`: the position of another device ' \
+                                    'that this one replaced, or that was kept because it was read later. Offer it to the reader.',
+                       allOf: [ { '$ref' => '#/components/schemas/OtherPosition' } ] }
+            }
+          },
+          OtherPosition: {
+            type: :object, required: %w[ locator percentage device_name read_at ],
+            properties: {
+              locator: { '$ref' => '#/components/schemas/Locator' }, percentage: { type: :number, format: :double, minimum: 0, maximum: 1 },
+              device_name: { type: :string, nullable: true }, read_at: { type: :string, format: 'date-time' }
             }
           },
           ProgressUpdate: {
             type: :object, required: %w[ locator percentage ],
             properties: { locator: { '$ref' => '#/components/schemas/Locator' }, percentage: { type: :number, format: :double, minimum: 0, maximum: 1 },
-                          device_name: { type: :string, maxLength: 100, nullable: true } }
+                          device_name: { type: :string, maxLength: 100, nullable: true },
+                          read_at: { type: :string, format: 'date-time', nullable: true,
+                                     description: 'When the position was read, for one sent later. Default: now. Never in the future. An older position than the stored one does not replace it.' },
+                          known_at: { type: :string, format: 'date-time', nullable: true,
+                                      description: 'The `read_at` of the last position this device received from the server. With it, the answer has `other` when another device read since.' },
+                          trail: { type: :array, maxItems: ClientTimes::MAX_TRAIL, nullable: true,
+                                   description: 'Positions read offline before this one, oldest first, one per minute at most. They only count as reading time. Sent twice, they count once.',
+                                   items: { type: :object, required: %w[ percentage read_at ],
+                                            properties: { percentage: { type: :number, format: :double, minimum: 0, maximum: 1 }, read_at: { type: :string, format: 'date-time' },
+                                                          position: { type: :integer, nullable: true, description: 'Page, in PDF and comics' } } } } }
           },
           ProgressList: {
             type: :object, required: %w[ data meta ],
@@ -540,9 +693,12 @@ RSpec.configure do |config|
             properties: { name: { type: :string }, writable: { type: :boolean, description: 'Ignored for a managed library' } }
           },
           AdminSettings: {
-            type: :object, required: %w[ ai_identification write_corrections ai_backend identification_sources automatic_identification public_url ],
+            type: :object, required: %w[ ai_identification write_corrections reading_assistant reading_assistant_cloud reading_assistant_available ai_backend identification_sources automatic_identification public_url ],
             properties: {
               ai_identification: { type: :boolean }, write_corrections: { type: :boolean, description: 'Write metadata corrections into the book files' },
+              reading_assistant: { type: :boolean, description: 'Sends the text a reader has already read to the AI backend' },
+              reading_assistant_cloud: { type: :boolean, description: 'Confirmation that book text may leave the server. While it is false, nothing is sent to a cloud backend (`claude`).' },
+              reading_assistant_available: { type: :boolean, description: 'False: no feature of this version uses it, or no backend is configured. It cannot be turned on.' },
               ai_backend: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/AiBackend' } ], description: 'Configured on the server. Null: AI identification cannot be turned on.' },
               identification_sources: { type: :array, items: { type: :string, enum: %w[ isbn_text isbn_barcode ocr cover_match open_library google_books bnf ai ] },
                                         description: 'What can identify a book on this server' },
@@ -553,7 +709,8 @@ RSpec.configure do |config|
           AiBackend: { type: :string, enum: %w[ claude ollama ] },
           AdminSettingsUpdate: {
             type: :object, description: 'An omitted or null field keeps its current value.',
-            properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean } }
+            properties: { ai_identification: { type: :boolean }, write_corrections: { type: :boolean }, reading_assistant: { type: :boolean },
+                          reading_assistant_cloud: { type: :boolean, description: 'Must be true to turn the reading assistant on with a cloud backend; ignored, and kept false, otherwise' } }
           },
           TrashEntry: {
             type: :object, required: %w[ id title book_id library_id path cover file_size removed_at removed_by ],
@@ -645,7 +802,8 @@ RSpec.configure do |config|
             properties: {
               uuid: { type: :string, format: :uuid, nullable: true, description: 'Generated by the client, unique per user: makes the create safe to retry' },
               book_id: { type: :integer, format: :int64 }, locator: { '$ref' => '#/components/schemas/Locator' },
-              label: { type: :string, maxLength: Bookmark::MAX_LABEL_LENGTH, nullable: true, description: 'Default: the chapter title, the page or the percentage' }
+              label: { type: :string, maxLength: Bookmark::MAX_LABEL_LENGTH, nullable: true, description: 'Default: the chapter title, the page or the percentage' },
+              created_at: { type: :string, format: 'date-time', nullable: true, description: 'When it was made, for one sent later. Default: now. Never in the future.' }
             }
           },
           BookmarkUpdate: {
@@ -680,7 +838,8 @@ RSpec.configure do |config|
                                       'they find it again in another reader.', allOf: [ { '$ref' => '#/components/schemas/Locator' } ] },
               text: { type: :string, description: "The highlighted text, cut after #{Annotation::MAX_TEXT_LENGTH} characters" },
               color: { description: 'Default: yellow', allOf: [ { '$ref' => '#/components/schemas/HighlightColor' } ] },
-              note: { type: :string, maxLength: Annotation::MAX_NOTE_LENGTH, nullable: true }
+              note: { type: :string, maxLength: Annotation::MAX_NOTE_LENGTH, nullable: true },
+              created_at: { type: :string, format: 'date-time', nullable: true, description: 'When it was made, for one sent later. Default: now. Never in the future.' }
             }
           },
           HighlightUpdate: {
@@ -691,6 +850,22 @@ RSpec.configure do |config|
           HighlightList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Highlight' } }, meta: { '$ref' => '#/components/schemas/SyncMeta' } }
+          },
+          HighlightPage: {
+            type: :object, required: %w[ data meta ],
+            properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Highlight' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          ReturningHighlights: {
+            type: :object, required: %w[ data ],
+            properties: { data: { type: :array, maxItems: HighlightReturn::PER_DAY, items: { '$ref' => '#/components/schemas/Highlight' } } }
+          },
+          HighlightReturn: {
+            type: :object, required: %w[ highlight_id due_on dismissed ], description: 'What happens next to a highlight that came back.',
+            properties: {
+              highlight_id: { type: :integer, format: :int64 },
+              due_on: { type: :string, format: :date, nullable: true, description: 'The day from which it can come back; null without an answer' },
+              dismissed: { type: :boolean, description: 'It does not come back any more' }
+            }
           },
           ReadStatusValue: { type: :string, enum: ReadStatus.statuses.keys },
           ReadStatus: {
@@ -777,7 +952,48 @@ RSpec.configure do |config|
           ReaderFont: { type: :string, enum: User::READER_FONTS },
           ReaderTheme: { type: :string, enum: User::READER_THEMES },
           ReaderMargins: { type: :string, enum: User::READER_MARGINS },
+          ComicDirection: { type: :string, enum: ComicSetting::DIRECTIONS, description: 'Side the next page comes from: `ltr` right, `rtl` left' },
+          ComicLayout: { type: :string, enum: ComicSetting::LAYOUTS, description: '`single` one page, `double` two facing pages, `scroll` one strip without gaps' },
           ReaderSettings: { type: :object, required: %w[ font font_size theme margins ], properties: reader_settings },
+          Tonight: {
+            type: :object, required: %w[ suggestion refused ],
+            properties: {
+              suggestion: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/TonightSuggestion' } ], description: 'Null when nothing is left to suggest today, or when there is no book to read' },
+              refused: { type: :boolean, description: 'True while books refused today are kept away: `bringBackTonightBooks` undoes it' }
+            }
+          },
+          TonightSuggestion: {
+            type: :object, required: %w[ book reason ],
+            properties: { book: { '$ref' => '#/components/schemas/Book' }, reason: { '$ref' => '#/components/schemas/TonightReason' } }
+          },
+          TonightReason: {
+            type: :object, required: %w[ code text ], description: 'Why this book: a fact from the reading data of the user.',
+            properties: {
+              code: { type: :string, example: 'next_in_series', description: 'Stable name. New ones may appear.' },
+              text: { type: :string, example: 'Next in Sherlock Holmes. You finished The Memoirs 2 days ago.', description: 'For people, in the language of the account' }
+            }
+          },
+          TonightFit: {
+            type: :object, required: %w[ book kind text count minutes measured ],
+            properties: {
+              book: { '$ref' => '#/components/schemas/Book' },
+              kind: { type: :string, example: 'chapter', description: '`book` (all of it), `rest` (to its end), `chapter` (to the end of the current one), `chapters` or `pages` (`count` of them). New kinds may appear.' },
+              text: { type: :string, example: 'To the end of your chapter', description: 'For people, in the language of the account' },
+              count: { type: :integer, minimum: 1 },
+              minutes: { type: :integer, minimum: 1, description: 'Estimated reading time, never more than the time given' },
+              measured: { type: :boolean, description: "True when `minutes` follows the pace measured on the user's own reading, false for an average pace" }
+            }
+          },
+          TonightFits: { type: :object, required: %w[ data ], properties: { data: { type: :array, maxItems: Tonight::Fits::SIZE, items: { '$ref' => '#/components/schemas/TonightFit' } } } },
+          TonightRefusal: {
+            type: :object, required: %w[ book_id ],
+            properties: {
+              book_id: { type: :integer, format: :int64 },
+              time_zone: { type: :string, nullable: true, example: 'Europe/Paris', description: 'IANA name of the time zone of the device, which says when today ends. Without it the book stays away for 24 hours.' }
+            }
+          },
+          ComicSettings: { type: :object, required: %w[ direction layout standalone_pages ], properties: comic_settings },
+          ComicSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: comic_settings },
           ReaderSettingsUpdate: { type: :object, description: 'An omitted or null field keeps its current value.', properties: reader_settings }
         },
         securitySchemes: {

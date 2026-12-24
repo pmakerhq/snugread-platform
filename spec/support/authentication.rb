@@ -20,6 +20,7 @@ module AccountMenuHelpers
   def sign_out
     open_account_menu
     click_button "Sign out"
+    expect(page).to have_button("Sign in")
   end
 end
 

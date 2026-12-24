@@ -23,17 +23,14 @@ class ReadingStats
   def pages = scope.sum(:pages_read)
 
   # A book counts in the period holding the session where its progression first reached ReadStatus::FINISHED_AT.
-  def books_finished
-    first = @user.reading_sessions.where(finished: true).group(:book_id).minimum(:started_at)
-    first.values.count { |time| since.nil? || time >= since }
-  end
+  def books_finished = finishes.size
 
   # Consecutive days with reading, ending today (or yesterday while today has none yet).
   def streak
-    days = @user.reading_sessions.distinct.pluck(Arel.sql(local("%Y-%m-%d"))).to_set
-    day = days.include?(@today.iso8601) ? @today : @today - 1
+    days = @user.reading_sessions.pluck(:started_at).to_set { |time| time.in_time_zone(@zone).to_date }
+    day = days.include?(@today) ? @today : @today - 1
     count = 0
-    while days.include?(day.iso8601)
+    while days.include?(day)
       count += 1
       day -= 1
     end
@@ -43,8 +40,10 @@ class ReadingStats
   # Zero-filled bars, oldest first: one per day (week, month), per month (year, all) or per year (long "all").
   def buckets
     @buckets ||= begin
-      totals = scope.group(local(format)).sum(DURATION)
-      dates.map { |date| Bucket.new(date, totals.fetch(date.strftime(format), 0).to_i) }
+      # In Ruby, not SQL: SQLite knows no time zones, and the offset changes with daylight saving.
+      totals = Hash.new(0)
+      scope.pluck(:started_at, DURATION).each { |time, seconds| totals[time.in_time_zone(@zone).strftime(format)] += seconds.to_i }
+      dates.map { |date| Bucket.new(date, totals[date.strftime(format)]) }
     end
   end
 
@@ -74,15 +73,18 @@ class ReadingStats
     end
   end
 
+  # End of the period, excluded. Nil: up to now.
+  def before = nil
+
   private
     def scope
-      @scope ||= since ? @user.reading_sessions.where(started_at: since..) : @user.reading_sessions
+      @scope ||= since || before ? @user.reading_sessions.where(started_at: since...before) : @user.reading_sessions
     end
 
-    # ponytail: the zone's current UTC offset is applied to every row, so days within an hour of a
-    # daylight-saving change can land on the wrong side of midnight. Per-row offsets if it matters.
-    def local(pattern)
-      "strftime('#{pattern}', started_at, '#{@zone.now.utc_offset} seconds')"
+    # { book id => start of the session that finished it }, for the books finished in the period.
+    def finishes
+      @finishes ||= @user.reading_sessions.where(finished: true).group(:book_id).minimum(:started_at)
+        .select { |_, time| (since.nil? || time >= since) && (before.nil? || time < before) }
     end
 
     def format

@@ -133,7 +133,7 @@ module Enrichment
       # With suggest_only (the bulk "Identify" action) nothing is applied, confirmed answers go to the queue too,
       # and failures are raised for the bulk summary.
       def identify_with_ai(suggest_only: false)
-        backend = AiIdentification.backend::SOURCE
+        backend = LanguageModel.backend::SOURCE
         if (until_time = Enrichment.cooling_until(backend))
           raise Unavailable, until_time if suggest_only
 

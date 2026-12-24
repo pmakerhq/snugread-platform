@@ -1,0 +1,29 @@
+<% if menu? %>
+  <div class="contents" role="none" data-controller="keep-book" data-keep-book-book-value="<%= value.to_json %>" hidden>
+    <hr class="sr-menu__sep">
+    <button type="button" class="sr-menu__item" role="menuitem" data-keep-book-target="keep" data-action="keep-book#keep" hidden><%= sr_icon "arrow-down-on-square" %><%= t("offline.keep.action") %></button>
+    <button type="button" class="sr-menu__item" role="menuitem" data-keep-book-target="downloading" data-action="keep-book#cancel" hidden>
+      <%= sr_icon "x-mark" %><%= t("offline.keep.cancel_download") %><span class="ml-auto text-body-sm tabular-nums text-ink-muted" data-keep-book-target="percent"></span>
+    </button>
+    <button type="button" class="sr-menu__item" role="menuitem" data-keep-book-target="kept" data-action="keep-book#remove" hidden><%= sr_icon "trash" %><%= t("offline.keep.remove") %></button>
+  </div>
+<% else %>
+  <div class="contents" data-controller="keep-book" data-keep-book-book-value="<%= value.to_json %>" data-keep-book-errors-value="<%= errors.to_json %>"
+       data-keep-book-waiting-value="<%= t("offline.keep.waiting") %>" hidden>
+    <div data-keep-book-target="keep" class="contents" hidden>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "arrow-down-on-square", data: { action: "keep-book#keep" })) { t("offline.keep.action") } %>
+    </div>
+    <div data-keep-book-target="downloading" class="flex flex-wrap items-center gap-3" hidden>
+      <div class="sr-progress w-40" role="progressbar" aria-label="<%= t("offline.keep.downloading") %>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-keep-book-target="bar">
+        <div class="sr-progress__track"><div class="sr-progress__fill" style="width: 0%"></div></div>
+        <span class="sr-progress__value" data-keep-book-target="percent"></span>
+      </div>
+      <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "keep-book#cancel" })) { t("offline.keep.cancel") } %>
+    </div>
+    <div data-keep-book-target="kept" class="flex items-center gap-1" hidden>
+      <span class="sr-pill sr-pill--success"><%= sr_icon "check-circle", small: true %><%= t("offline.keep.kept") %></span>
+      <%= render Sr::IconButtonComponent.new(icon: "trash", label: t("offline.keep.remove"), data: { action: "keep-book#remove" }) %>
+    </div>
+    <span class="sr-pill sr-pill--warning whitespace-normal" role="status" data-keep-book-target="notice" hidden><%= sr_icon "exclamation-triangle", small: true %><span data-keep-book-target="noticeText"></span></span>
+  </div>
+<% end %>

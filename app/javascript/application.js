@@ -1,6 +1,10 @@
 // Entry point for the build script in your package.json
 import "@hotwired/turbo-rails"
 import "./controllers"
+import { start } from "./offline/page"
+
+// The statistics count days and years where the reader is (ReaderTimeZone).
+document.cookie = `time_zone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}; path=/; max-age=31536000; samesite=lax`
 
 // A live page refresh (Books::LiveUpdates) carries no flash: keep the toasts already on screen.
 addEventListener("turbo:before-morph-element", (event) => {
@@ -22,6 +26,4 @@ function markBusy(button, busy) {
 addEventListener("turbo:submit-start", ({ detail }) => markBusy(detail.formSubmission.submitter, true))
 addEventListener("turbo:submit-end", ({ detail }) => markBusy(detail.formSubmission.submitter, false))
 
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/service-worker.js", { scope: "/" })
-}
+start()

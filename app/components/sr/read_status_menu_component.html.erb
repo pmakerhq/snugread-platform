@@ -15,5 +15,6 @@
         <%= sr_icon "x-mark" %><%= t("read_status.clear") %>
       <% end %>
     <% end %>
+    <%= render Sr::KeepOfflineComponent.new(book: @book, variant: :menu) %>
   </div>
 </div>

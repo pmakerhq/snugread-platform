@@ -4,6 +4,8 @@
     <span class="truncate text-label sm:text-body-strong"><%= title %></span>
     <span class="truncate text-caption text-ink-muted sm:text-body-sm" data-reader-target="chapter"></span>
   </p>
-  <%= render Sr::IconButtonComponent.new(icon: "list-bullet", label: t("reader.toc.open"), hidden: true, data: { reader_toc_target: "button", action: "dialog#open" }, aria: { haspopup: "dialog" }) %>
-  <div class="flex items-center gap-1" data-reader-slot="actions"><%= content %></div>
+  <div class="flex items-center gap-1" data-reader-slot="actions">
+    <%= render Sr::IconButtonComponent.new(icon: "list-bullet", label: t("reader.toc.open"), hidden: true, data: { reader_toc_target: "button", action: "reader-tools#open", reader_tools_panel_param: "toc_panel" }, aria: { haspopup: "dialog" }) %>
+    <%= content %>
+  </div>
 </header>

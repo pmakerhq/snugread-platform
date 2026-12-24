@@ -1,0 +1,5 @@
+<%= tag.div(class: "sr-poster", hidden: true, data: controller_data) do %>
+  <canvas class="sr-poster__picture" width="<%= WIDTH %>" height="<%= HEIGHT %>" role="img" aria-label="<%= t("stats.poster.alt", year: @year.year, text: @lines.join(". ")) %>" data-year-poster-target="canvas"></canvas>
+  <%= render(Sr::ButtonComponent.new(icon: "arrow-down-tray", block: true, disabled: true, data: { year_poster_target: "download", action: "year-poster#download" })) { t("stats.poster.download") } %>
+  <p class="sr-help"><%= t("stats.poster.private") %></p>
+<% end %>

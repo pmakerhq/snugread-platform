@@ -56,7 +56,7 @@ RSpec.describe "Read status components", :library_roots, type: :component do # r
       render_inline(described_class.new(book:, read_status: status(:read)))
 
       expect(page).to have_css("button[role=menuitemradio][aria-checked=true]", text: "Read")
-      expect(page).to have_css("button[aria-label='Reading status for Emma']")
+      expect(page).to have_css("button[aria-label='Options for Emma']")
     end
   end
 end

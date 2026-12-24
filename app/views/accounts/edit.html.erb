@@ -14,3 +14,11 @@
     </div>
   <% end %>
 </div>
+
+<section class="mt-8 grid max-w-lg justify-items-start gap-4 rounded-xl bg-surface p-6 shadow-sm" aria-labelledby="koreader_title">
+  <div>
+    <h2 class="font-display text-display-xs" id="koreader_title"><%= t("account.koreader.show.title") %></h2>
+    <p class="mt-2 text-ink-muted"><%= t("account.koreader.show.intro") %></p>
+  </div>
+  <%= render(Sr::ButtonComponent.new(variant: :secondary, href: account_koreader_path, icon: "device-tablet")) { @user.koreader_credential ? t(".koreader_manage") : t(".koreader_set_up") } %>
+</section>

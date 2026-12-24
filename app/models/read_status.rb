@@ -39,6 +39,9 @@ class ReadStatus < ApplicationRecord
   enum :status, { to_read: 0, reading: 1, read: 2 }, validate: true
   enum :source, { manual: 0, automatic: 1 }, validate: true
 
+  # When the status was reached, for finished_at: earlier than now when the reading was offline.
+  attr_accessor :reached_at
+
   before_save :track_finished_at, if: :will_save_change_to_status?
   # The book has a status again: clients get this row only, not the deletion of the previous one.
   after_create { Deletion.where(user: user, record_type: self.class.name, record_id: book_id).delete_all }
@@ -46,9 +49,10 @@ class ReadStatus < ApplicationRecord
   scope :recent_first, -> { order(updated_at: :desc, id: :desc) }
 
   # Concurrent writers (two devices) meet on the unique index; the last write wins.
-  def self.set(user:, book:, status:, source: :manual)
-    record = user.read_statuses.create_or_find_by!(book: book) { |new_record| new_record.assign_attributes(status:, source:) }
-    record.update!(status:, source:) unless record.previously_new_record?
+  def self.set(user:, book:, status:, source: :manual, at: Time.current)
+    attributes = { status:, source:, reached_at: at }
+    record = user.read_statuses.create_or_find_by!(book: book) { |new_record| new_record.assign_attributes(attributes) }
+    record.update!(attributes) unless record.previously_new_record?
     record
   end
 
@@ -57,15 +61,15 @@ class ReadStatus < ApplicationRecord
   end
 
   # Automatic rules, called with the progress fraction (0.0-1.0) of the user's reading.
-  # They only move forward and never touch a status that is already read.
-  def self.record_progress(user:, book:, percentage:)
+  # They only move forward, and never touch a status that is already read or that the user chose after `at`.
+  def self.record_progress(user:, book:, percentage:, at: Time.current)
     current = user.read_statuses.find_by(book: book)
-    return if current&.read?
+    return if current&.read? || (current&.manual? && current.updated_at > at)
 
     if percentage >= FINISHED_AT
-      set(user:, book:, status: :read, source: :automatic)
+      set(user:, book:, status: :read, source: :automatic, at:)
     elsif percentage.positive? && (current.nil? || current.to_read?)
-      set(user:, book:, status: :reading, source: :automatic)
+      set(user:, book:, status: :reading, source: :automatic, at:)
     end
   end
 
@@ -78,6 +82,6 @@ class ReadStatus < ApplicationRecord
 
   private
     def track_finished_at
-      self.finished_at = read? ? (finished_at || Time.current) : nil
+      self.finished_at = read? ? (finished_at || reached_at || Time.current) : nil
     end
 end

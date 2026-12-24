@@ -29,7 +29,7 @@ fr:
       reading: En cours
       to_read: À lire
     label: Statut de lecture
-    menu_label: Statut de lecture de %{title}
+    menu_label: Options pour %{title}
     read: Lu
     reading: En cours
     reading_percent: En cours, %{percent}

@@ -38,6 +38,7 @@ class Annotation < ApplicationRecord
 
   belongs_to :user
   belongs_to :book
+  has_one :highlight_return # deleted by the database
 
   enum :color, { yellow: "yellow", green: "green", blue: "blue", pink: "pink" }, validate: true
 
@@ -51,11 +52,23 @@ class Annotation < ApplicationRecord
   validate :locator_shape
   validate :reflowable_book
 
+  after_save -> { AnnotationSearchEntry.replace(self) }, if: -> { saved_change_to_text? || saved_change_to_note? }
+  after_destroy -> { AnnotationSearchEntry.delete_for(id) }
+
   # Reading order: position in the whole book, then creation.
   scope :in_reading_order, -> { order(Arel.sql("COALESCE(json_extract(annotations.locator, '$.locations.totalProgression'), 0)"), :id) }
 
   def chapter = locator.is_a?(Hash) ? locator["title"].presence : nil
   def cfi = locations["cfi"]
+
+  # The note about to be saved replaces `seen`, the note its author was looking at. If the stored one changed since, it is
+  # someone's text too (the same user, on another device): it stays above the new one. Sent twice, it changes nothing.
+  def keep_both_notes(seen)
+    stored = note_in_database
+    return if note.nil? || stored.nil? || stored == seen.presence || note.include?(stored)
+
+    self.note = stored.include?(note) ? stored : "#{stored}\n\n#{note}"
+  end
 
   private
     def locations = locator.is_a?(Hash) && locator["locations"].is_a?(Hash) ? locator["locations"] : {}

@@ -1,0 +1,42 @@
+<%# "Story so far" and "Characters": loaded each time they open, for the position of that moment. %>
+<% { story: [ t("recaps.title"), book_recap_path(book) ], characters: [ t("characters.title"), book_characters_path(book) ] }.each do |id, (title, url)| %>
+  <div data-controller="dialog">
+    <dialog id="<%= id %>_panel" class="sr-drawer" aria-labelledby="<%= id %>-title" data-dialog-target="dialog" data-controller="reader-recall"
+            data-action="click->dialog#backdropClose reader-tools:opened->reader-recall#open turbo:submit-start->reader-recall#submitting turbo:before-frame-render->reader-recall#rendering turbo:frame-render->reader-recall#rendered turbo:frame-missing->reader-recall#failed turbo:fetch-request-error->reader-recall#failed"
+            data-reader-recall-url-value="<%= url %>" data-reader-recall-name-url-value="<%= book_character_path(book) %>">
+      <div class="sr-drawer__head">
+        <h2 class="sr-h3" id="<%= id %>-title"><%= title %></h2>
+        <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("recaps.close", panel: title), data: { action: "dialog#close" }) %>
+      </div>
+      <div class="sr-drawer__body px-6 py-5" data-reader-recall-target="body">
+        <turbo-frame id="<%= id %>" class="block" data-reader-recall-target="frame"></turbo-frame>
+      </div>
+      <p class="sr-sr-only" role="status" data-reader-recall-target="status"></p>
+      <template data-reader-recall-target="loading">
+        <p class="m-0 flex items-center gap-2 text-ink-muted" data-announce><%= sr_icon "arrow-path", class: "sr-icon sr-spin" %><%= t("recaps.loading") %></p>
+      </template>
+      <template data-reader-recall-target="offline">
+        <div data-no-network data-reader-recall-target="waiting">
+          <div class="sr-banner">
+            <%= sr_icon "signal-slash" %>
+            <div class="sr-banner__body">
+              <p class="sr-banner__title m-0 outline-none" tabindex="-1" data-focus data-announce><%= t("offline.page.offline.title") %></p>
+              <p class="m-0"><%= t("recaps.offline_text") %></p>
+            </div>
+          </div>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "arrow-path", class: "mt-4", data: { action: "reader-recall#retry" })) { t("recaps.try_again") } %>
+        </div>
+      </template>
+      <template data-reader-recall-target="error">
+        <div class="sr-banner sr-banner--danger">
+          <%= sr_icon "exclamation-circle" %>
+          <div class="sr-banner__body">
+            <p class="sr-banner__title m-0" data-announce><%= t("recaps.unavailable") %></p>
+            <p class="m-0"><%= t("recaps.unavailable_text") %></p>
+          </div>
+        </div>
+        <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "arrow-path", class: "mt-4", data: { action: "reader-recall#retry" })) { t("recaps.try_again") } %>
+      </template>
+    </dialog>
+  </div>
+<% end %>

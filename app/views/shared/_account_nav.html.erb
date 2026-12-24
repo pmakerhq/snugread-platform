@@ -4,6 +4,8 @@
 <% if upload_library %>
   <%= link_to new_library_upload_path(upload_library), class: link_class, role: item_role do %><%= sr_icon "arrow-up-tray" %><%= t("uploads.nav") %><% end %>
 <% end %>
+<%= link_to highlights_path, class: link_class, role: item_role do %><%= sr_icon "pencil-square" %><%= t("highlights.nav") %><% end %>
+<%= link_to kept_books_path, class: link_class, role: item_role do %><%= sr_icon "device-phone-mobile" %><%= t("offline.page.nav") %><% end %>
 <%= link_to stats_path, class: link_class, role: item_role do %><%= sr_icon "chart-bar" %><%= t("stats.nav") %><% end %>
 <%= link_to account_api_tokens_path, class: link_class, role: item_role do %><%= sr_icon "key" %><%= t("shared.api_tokens") %><% end %>
 <%= link_to edit_account_path, class: link_class, role: item_role do %><%= sr_icon "user-circle" %><%= t("shared.account") %><% end %>
@@ -32,6 +34,6 @@
   </div>
 <% end %>
 <%= tag.hr(class: "sr-menu__sep", role: "separator") if item_role %>
-<%= button_to session_path, method: :delete, class: local_assigns.fetch(:sign_out_class, "sr-btn sr-btn--secondary"), role: item_role, form: { class: ("contents" if item_role) } do %>
+<%= button_to session_path, method: :delete, class: local_assigns.fetch(:sign_out_class, "sr-btn sr-btn--secondary"), role: item_role, form: { class: ("contents" if item_role), data: { controller: "sign-out", action: "submit->sign-out#submit" } } do %>
   <%= sr_icon "arrow-right-on-rectangle" %><%= t("shared.sign_out") %>
 <% end %>

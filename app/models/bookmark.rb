@@ -44,11 +44,11 @@ class Bookmark < ApplicationRecord
   }
 
   # Bookmarks this place. A place already bookmarked, or a create sent again, returns the existing bookmark.
-  def self.place!(user:, book:, locator:, label: nil, uuid: nil)
+  def self.place!(user:, book:, locator:, label: nil, uuid: nil, created_at: nil)
     bookmarks = user.bookmarks
     (bookmarks.find_by(uuid: uuid) if uuid.present?) ||
       bookmarks.where(book: book).in_reading_order.detect { |bookmark| bookmark.same_place?(locator) } ||
-      bookmarks.create_once!(uuid: uuid, book: book, locator: locator, label: label)
+      bookmarks.create_once!(uuid: uuid, book: book, locator: locator, label: label, created_at: created_at)
   end
 
   # Chapter title, else "Page N" (PDF, comics), else "N%" of the book.

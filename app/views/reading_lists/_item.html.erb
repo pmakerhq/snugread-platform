@@ -6,7 +6,7 @@
   <button class="sr-drag__handle" type="button" aria-label="<%= t("reading_lists.item.drag", title: book.title) %>" aria-describedby="<%= hint_id %>"><%= sr_icon "bars-3" %></button>
   <span class="sr-drag__pos" aria-hidden="true"><%= item.position %></span>
   <div class="flex min-w-0 items-center gap-3">
-    <div class="w-10 flex-none [&_.sr-book\_\_generated]:hidden [&_.sr-book\_\_cover]:block"><%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: "40px") if available %></div>
+    <div class="w-10 flex-none [&_.sr-book\_\_generated]:hidden"><%= render Sr::CoverComponent.new(book: book, variants: %i[ thumb ], sizes: "40px") if available %></div>
     <div class="min-w-0">
       <% if available %>
         <%= link_to book.title, book_path(book), class: "sr-link block truncate font-semibold" %>

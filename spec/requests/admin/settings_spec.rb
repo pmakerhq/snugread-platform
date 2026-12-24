@@ -44,6 +44,50 @@ RSpec.describe "Admin settings" do
       expect(Setting.ai_identification?).to be(true)
     end
 
+    it "keeps the reading assistant off the page while no feature uses it" do
+      stub_const("ReadingAssistant::USES", [])
+      use_ai_backend(:claude, enabled: false)
+      get admin_settings_path
+      expect(response.body).not_to include("Reading assistant")
+    end
+
+    describe "reading assistant, with a feature that uses it" do
+      around do |example|
+        I18n.backend.store_translations(:en, admin: { settings: { show: { assistant: { uses: { recap: "Story so far" } } } } })
+        example.run
+      ensure
+        I18n.reload!
+      end
+
+      before { stub_const("ReadingAssistant::USES", %i[ recap ]) }
+
+      it "says plainly that text goes to Anthropic, and takes both boxes" do
+        use_ai_backend(:claude, enabled: false)
+        get admin_settings_path
+        expect(response.body).to include("Used for: Story so far.", "is sent to Anthropic. Without this confirmation")
+
+        patch admin_settings_path, params: { setting: { reading_assistant: "1", reading_assistant_cloud: "0" } }
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.body).to include("must be ticked to use the reading assistant with Claude")
+        expect(Setting.instance).not_to be_reading_assistant
+
+        patch admin_settings_path, params: { setting: { reading_assistant: "1", reading_assistant_cloud: "1" } }
+        expect(Setting).to be_reading_assistant
+      end
+
+      it "asks for no confirmation with a local model, and is disabled without a backend" do
+        use_ai_backend(:ollama, enabled: false)
+        get admin_settings_path
+        expect(response.body).to include("Used for: Story so far.")
+        expect(response.body).not_to include("Book text leaves your server")
+
+        use_ai_backend(nil)
+        get admin_settings_path
+        expect(Nokogiri::HTML(response.body).at_css("input[type=checkbox]#setting_reading_assistant")["disabled"]).to be_present
+        expect(response.body).to include("Set up an AI backend first")
+      end
+    end
+
     describe "public address" do
       after { Snugread::PublicUrl.current = nil }
 

@@ -1,4 +1,6 @@
 class HomeController < ApplicationController
+  include ReaderTimeZone
+
   # One library: straight to its books. Otherwise the list of libraries.
   def show
     libraries = Library.order(:name).to_a
@@ -7,6 +9,8 @@ class HomeController < ApplicationController
     @libraries = libraries
     @stats = Library.stats
     @shelves = Library.shelves
+    @tonight = Tonight.new(Current.user)
+    @highlight_returns = HighlightReturn.today(Current.user)
     render "libraries/index"
   end
 end

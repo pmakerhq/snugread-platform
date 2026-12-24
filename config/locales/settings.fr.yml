@@ -4,6 +4,8 @@ fr:
     attributes:
       setting:
         ai_identification: Identifier les livres avec l’IA
+        reading_assistant: Utiliser l’assistant de lecture
+        reading_assistant_cloud: Envoyer le texte des livres à Anthropic
         write_corrections: Écrire les métadonnées corrigées dans les fichiers
     errors:
       models:
@@ -11,6 +13,11 @@ fr:
           attributes:
             ai_identification:
               no_key: nécessite ANTHROPIC_API_KEY ou OLLAMA_URL dans l’environnement du serveur
+            reading_assistant:
+              no_key: nécessite ANTHROPIC_API_KEY ou OLLAMA_URL dans l’environnement du serveur
+              unused: 'ne peut pas être activé : aucune fonction ne l’utilise encore'
+            reading_assistant_cloud:
+              unconfirmed: doit être coché pour utiliser l’assistant de lecture avec Claude
   admin:
     settings:
       nav: Réglages
@@ -26,6 +33,16 @@ fr:
           privacy_local: Tourne sur votre propre serveur ; rien n’en sort.
           unavailable: Définissez ANTHROPIC_API_KEY (Claude) ou OLLAMA_URL (un serveur Ollama local) dans l’environnement du serveur, puis redémarrez SnugRead.
           unavailable_title: Aucun service d’IA configuré
+        assistant:
+          cloud: À chaque utilisation de l’assistant, le texte du livre jusqu’à la position du lecteur est envoyé à Anthropic. Sans cette confirmation, l’assistant reste désactivé.
+          cloud_title: Le texte des livres quitte votre serveur
+          description: 'Un modèle de langage vous aide avec le livre en cours, à partir du seul texte situé avant votre position. Utilisé pour : %{uses}.'
+          heading: Assistant de lecture
+          help: Désactivé par défaut, pour toutes les personnes de ce serveur. Il utilise le service d’IA indiqué plus haut.
+          unavailable: Configurez d’abord un service d’IA, comme expliqué plus haut.
+          uses:
+            characters: qui sont les personnages
+            recap: l’histoire jusqu’ici
         public_url:
           deprecated: Défini par SNUGREAD_HOST, obsolète et utilisé seulement pour les liens. Définissez plutôt SNUGREAD_URL pour aussi restreindre les hôtes et imposer HTTPS.
           heading: Adresse publique

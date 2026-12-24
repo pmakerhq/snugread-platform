@@ -67,6 +67,10 @@ Ring geometry: viewBox 48, `r="21"`, circumference 131.95; the component compute
 - No controller. Import jobs update the bar with Turbo Streams from Solid Queue (`broadcast_replace_to` on the import, every few files, not every file) over Solid Cable.
 - Reading progress is server rendered from the stored Readium locator; the reader updates its own bar locally.
 
+- Page loading: Turbo Drive's own bar (`.turbo-progress-bar`, 3px at the top of the window, after 500 ms) takes the
+  `accent` of the current theme. Its rule stays outside `@layer`, or Turbo's default blue wins. It moves without
+  easing under reduced motion.
+
 ## Accessibility
 
 - `role="progressbar"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and a label naming what progresses. Use `aria-valuetext` for counts ("38 of 120 books").

@@ -1,0 +1,40 @@
+<div data-controller="dialog">
+  <%= render Sr::IconButtonComponent.new(icon: "view-columns", label: t("reader.comic.layout.title"), disabled: true, data: { reader_comic_target: "layoutButton", action: "reader-tools#open", reader_tools_panel_param: "comic_layout" }, aria: { haspopup: "dialog" }) %>
+
+  <dialog id="comic_layout" class="sr-sheet sr-sheet--clear" aria-labelledby="comic-layout-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+    <div class="sr-sheet__head">
+      <h2 class="sr-h3" id="comic-layout-title"><%= t("reader.comic.layout.title") %></h2>
+      <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("reader.comic.layout.close"), data: { action: "dialog#close" }) %>
+    </div>
+
+    <div class="sr-sheet__body">
+      <% CHOICES.each do |name, values| %>
+        <fieldset class="sr-sheet__group" data-reader-comic-target="<%= name %>Group">
+          <legend class="sr-label"><%= t("reader.comic.layout.#{name}.label") %></legend>
+          <div class="sr-segmented sr-segmented--radio">
+            <% values.each do |value| %>
+              <label class="sr-segmented__item"><input type="radio" name="<%= name %>" value="<%= value %>" autocomplete="off" data-reader-comic-target="choice" data-action="reader-comic#choose"><%= t("reader.comic.layout.#{name}.#{value}") %></label>
+            <% end %>
+          </div>
+          <% if name == :layout %>
+            <p class="sr-help" role="status" data-reader-comic-target="upright"></p>
+          <% end %>
+        </fieldset>
+      <% end %>
+
+      <div class="sr-sheet__group" data-reader-comic-target="shiftGroup" hidden>
+        <button type="button" class="sr-toggle" role="switch" aria-checked="false" aria-describedby="comic-shift-help" data-reader-comic-target="shift" data-action="reader-comic#toggleShift">
+          <span class="sr-toggle__track"></span>
+          <span><%= t("reader.comic.layout.shift.label") %></span>
+          <span class="sr-toggle__state" aria-hidden="true" data-on="<%= t("reader.comic.layout.shift.on") %>" data-off="<%= t("reader.comic.layout.shift.off") %>"></span>
+        </button>
+        <p class="sr-help" id="comic-shift-help"><%= t("reader.comic.layout.shift.help") %></p>
+      </div>
+
+      <% if @book.series_id %>
+        <p class="sr-help"><%= t("reader.comic.layout.series") %></p>
+      <% end %>
+      <span class="sr-pill sr-pill--warning self-start" role="status" data-reader-comic-target="unsaved" hidden><%= sr_icon "exclamation-triangle", small: true %><%= t("reader.settings_component.not_saved") %></span>
+    </div>
+  </dialog>
+</div>
