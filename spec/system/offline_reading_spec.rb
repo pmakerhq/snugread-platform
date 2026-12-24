@@ -75,7 +75,7 @@ RSpec.describe "Offline reading", :library_roots, type: :system do
     expect_epub_open
     expect(page).to have_css("[data-reader-target='chapter']", text: "Chapter 3")
     expect(page).to have_css("[data-reader-bookmark-target='button'][aria-pressed='true']")
-    click_button "Highlights"
+    open_tool "Notes and highlights"
     expect(page).to have_css(".sr-annot", text: "On the train")
     expect(page).to have_css(".sr-annot", text: "Waiting to be sent")
     expect(user.reading_progresses).to be_none
