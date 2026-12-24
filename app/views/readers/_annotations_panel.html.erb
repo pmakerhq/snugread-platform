@@ -1,7 +1,5 @@
 <div data-controller="dialog" data-reader-annotations-target="panel">
-  <%= render Sr::IconButtonComponent.new(icon: "pencil-square", label: t("annotations.panel.open"), data: { action: "dialog#open" }, aria: { haspopup: "dialog" }) %>
-
-  <dialog class="sr-drawer" aria-labelledby="annotations-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
+  <dialog id="annotations_panel" class="sr-drawer" aria-labelledby="annotations-title" data-dialog-target="dialog" data-action="click->dialog#backdropClose">
     <div class="sr-drawer__head">
       <h2 class="sr-h3" id="annotations-title"><%= t("annotations.panel.title") %></h2>
       <%= render Sr::IconButtonComponent.new(icon: "x-mark", label: t("annotations.panel.close"), data: { action: "dialog#close" }) %>

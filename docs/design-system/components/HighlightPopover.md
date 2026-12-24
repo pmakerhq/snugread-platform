@@ -4,7 +4,7 @@ Reader highlights (issue #47). Two parts: the popover that appears over selected
 
 ## When to use
 
-- Popover: after a text selection in a reflowable book (EPUB, MOBI, AZW3), or a click on a highlight, to pick a color, write a note or delete.
+- Popover: after a text selection in a reflowable book (EPUB, MOBI, AZW3), or a click on a highlight, to pick a color, write a note or delete. The actions row takes other actions on the passage: see [ReaderTools](ReaderTools.md).
 - Item (`.sr-annot`): one stored highlight in a list, in reading order.
 
 When not to use: PDF and comics have no highlights in V1.
@@ -17,7 +17,11 @@ When not to use: PDF and comics have no highlights in V1.
     <div class="sr-hl-popover__colors" role="group" aria-label="Highlight color">
       <button type="button" class="sr-hl-swatch sr-hl--yellow" aria-pressed="true"><svg class="sr-icon sr-icon--sm">...</svg><span class="sr-sr-only">Yellow highlight</span></button>
     </div>
-    <button class="sr-btn sr-btn--ghost">Add note</button>
+    <button type="button" class="sr-icon-btn" aria-label="Delete highlight">...</button>
+  </div>
+  <div class="sr-hl-popover__actions">
+    <button type="button" class="sr-hl-action"><svg class="sr-icon">...</svg><span>Add note</span></button>
+    <button type="button" class="sr-hl-action"><svg class="sr-icon">...</svg><span>Copy text</span></button>
   </div>
   <form class="sr-hl-popover__note" hidden>...</form>
 </div>
@@ -40,7 +44,7 @@ When not to use: PDF and comics have no highlights in V1.
 | State | What changes | Driven by |
 | --- | --- | --- |
 | Swatch selected | Check icon and `ink` ring inside the 44px target | `aria-pressed="true"` |
-| Note form | Textarea with Save and Cancel under the bar | `hidden` removed |
+| Note form | Textarea with Save and Cancel under the actions | `hidden` removed |
 | Save error | Message in `danger` in a `role="status"` line | text set by the controller |
 | Item hover | `hover` background | `:hover` |
 | Not found | Warning pill "Location not found in this version of the book" | `hidden` removed |

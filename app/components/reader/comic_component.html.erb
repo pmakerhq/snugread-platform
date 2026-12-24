@@ -1,5 +1,5 @@
-<div class="sr-comic" data-controller="reader-comic bookmarks-dialog reader-bookmark reading-progress" data-mode="single" data-fit="height"
-     data-action="reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-bookmark:goto->reader-comic#goToLocator"
+<div class="sr-comic" data-controller="reader-comic bookmarks-dialog reader-bookmark reading-progress reader-tools" data-mode="single" data-fit="height"
+     data-action="close->reader-tools#closed:capture reader:open-panel->reader-tools#open reader:relocate->reading-progress#relocated reader:relocate->reader-bookmark#relocated reader:toggle-bookmark->reader-bookmark#toggle reader-bookmark:goto->reader-comic#goToLocator"
      data-reader-comic-resume-value="<%= @resume_locator.to_json %>"
      data-reader-comic-resume-percentage-value="<%= @resume_percentage %>"
      data-reader-bookmark-url-value="<%= book_bookmarks_path(@book) %>"
@@ -15,11 +15,14 @@
       <%= render Reader::BookmarkButtonComponent.new %>
       <%= render Reader::SettingsComponent.new(settings: @user.reader_settings_with_defaults.symbolize_keys, reflowable: false) %>
       <%= render Reader::ComicLayoutComponent.new(book: @book) %>
+      <%= render Reader::ToolsComponent.new do |tools| %>
+        <% tools.with_tool(icon: "bookmark-square", label: t("bookmarks.button.open_list"), panel: "bookmarks_panel") %>
+      <% end %>
     <% end %>
   </div>
 
   <div class="sr-comic__body">
-    <div class="sr-comic__stage" tabindex="-1" data-reader-comic-target="stage"
+    <div class="sr-comic__stage" tabindex="-1" data-reader-comic-target="stage" data-reader-tools-target="page"
          data-action="scroll->reader-comic#scrolled click->reader-comic#tap touchstart->reader-comic#swipeStart touchend->reader-comic#swipeEnd"></div>
 
     <div class="sr-comic__overlay" role="status" data-reader-comic-target="loading">

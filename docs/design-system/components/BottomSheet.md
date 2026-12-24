@@ -5,6 +5,7 @@ A native `<dialog>` docked to the bottom edge on phones, a panel under the toolb
 ## When to use
 
 - Reader display settings (theme, font, size, margins), opened from a toolbar icon button.
+- The Tools of the reader: see [ReaderTools](ReaderTools.md).
 - Page layout of a comic, with `sr-sheet--clear`: no scrim, because each choice is judged on the page behind it.
 
 When not to use:
@@ -37,7 +38,7 @@ When not to use:
 
 ## Accessibility
 
-- `showModal()` traps focus, makes the page inert, closes on Escape and returns focus to the opener.
+- `showModal()` traps focus, makes the page inert, closes on Escape and returns focus to the opener. In the reader the focus goes to the page instead (ReaderTools).
 - Height is capped at 85dvh (the room under the toolbar from 640px, for a phone held sideways) and the body scrolls; the bottom safe-area inset is respected.
 - Controls inside follow their own cards (SegmentedControl, IconButton); every target is at least 44px.
 
