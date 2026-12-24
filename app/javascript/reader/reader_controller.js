@@ -196,6 +196,7 @@ export default class extends Controller {
   // Colors come from the app theme (the reader chrome and the book always match). Size and font override
   // the book's own CSS with !important, including fixed px sizes: ponytail: block-level text elements
   // inherit the base size, so a book's small print (footnotes in a div, say) is scaled with the body.
+  // Many books justify their text: without hyphens it is full of holes on a phone.
   bookStyles() {
     const css = getComputedStyle(this.element)
     const paper = css.getPropertyValue("--paper").trim() || "Canvas"
@@ -207,7 +208,9 @@ export default class extends Controller {
     const fontFace = font === "dyslexic" ? `@font-face { font-family: "OpenDyslexic"; src: url("${new URL(this.dyslexicUrlValue, location.href).href}") format("woff2"); }\n      ` : ""
     return `${fontFace}html { background: ${paper} !important; color: ${ink} !important; font-size: ${BASE_FONT_SIZE * (size || 100) / 100}px !important; line-height: 1.6; font-family: ${FONTS.serif}; }
       body, p, li, dd, dt, blockquote, td, th, div { font-size: inherit !important; }
-      body *:not(a):not(img):not(svg) { color: inherit !important; background-color: transparent !important; }
+      html { -webkit-hyphens: auto; hyphens: auto; }
+      h1, h2, h3, h4, h5, h6, pre { -webkit-hyphens: manual; hyphens: manual; }
+      body, body *:not(a):not(img):not(svg) { color: inherit !important; background-color: transparent !important; }
       ${family ? `body, body *:not(pre):not(code):not(kbd):not(samp):not(tt) { font-family: ${family} !important; }` : ""}
       a:any-link { color: ${accent} !important; }
       ::highlight(reader-search) { background-color: ${accent}; color: ${paper}; }

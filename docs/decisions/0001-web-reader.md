@@ -362,7 +362,7 @@ Impact on follow-up issues:
   default-src 'self';
   script-src 'self' 'wasm-unsafe-eval';
   worker-src 'self';
-  style-src 'self' 'unsafe-inline';
+  style-src 'self' 'unsafe-inline' blob:;
   img-src 'self' blob: data:;
   font-src 'self' blob: data:;
   media-src 'self' blob:;
@@ -371,9 +371,9 @@ Impact on follow-up issues:
   object-src 'none';
   base-uri 'none';
   form-action 'self';
-  frame-ancestors 'none'
+  frame-ancestors 'self'
   ```
 
-  Notes: no `unsafe-eval` (PDF.js `isEvalSupported: false`); `unsafe-inline` for styles is required because foliate-js and books inject `<style>`; `wasm-unsafe-eval` is for the PDF.js image decoders only and can be dropped on the EPUB-only page; `script-src` deliberately has no `blob:`, which is what blocks scripts inside book iframes.
+  Notes: no `unsafe-eval` (PDF.js `isEvalSupported: false`); `unsafe-inline` for styles is required because foliate-js and books inject `<style>`, and `blob:` because the style sheets of a book are loaded from such addresses (what they can fetch stays limited by `img-src` and `font-src`); `frame-ancestors` is `'self'` and not `'none'` because the frames of a book inherit the policy and WebKit applies it to them: with `'none'` no reflowable book opens in Safari; `wasm-unsafe-eval` is for the PDF.js image decoders only and can be dropped on the EPUB-only page; `script-src` deliberately has no `blob:`, which is what blocks scripts inside book iframes.
 - **Archive extraction**: see section 2. `bsdtar` refuses path traversal by default and is never called with `-P`; extraction targets only the per-book cache directory; entries are addressed by page index from the precomputed list; `rubyzip` 3 rejects entries that resolve outside the destination, and CBZ pages are streamed from memory, not extracted.
 - **Book bytes** are authorized through the `Book` record and served from a path built server-side. No request parameter ever contributes to a file path.

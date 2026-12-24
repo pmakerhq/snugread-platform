@@ -32,6 +32,13 @@ RSpec.describe "Reader", :library_roots, type: :request do
       end
     end
 
+    it "lets the frames of the book show in Safari, use the book's style sheets, and nothing else frame the page" do
+      get book_reader_path(add_book("emma.epub", format: "epub"))
+
+      expect(response.headers["Content-Security-Policy"]).to match(/style-src 'self' 'unsafe-inline' blob:(;|$)/).and match(/frame-ancestors 'self'(;|$)/)
+      expect(response.headers["Content-Security-Policy"]).to match(/script-src 'self'(;|$)/)
+    end
+
     it "offers the dictionary only when there is one for the book, or when an admin allowed Wiktionary", :dictionaries do
       book = add_book("emma.epub", format: "epub")
       get book_reader_path(book)

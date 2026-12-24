@@ -1,11 +1,12 @@
 class ReadersController < ApplicationController
   # Book content is untrusted HTML rendered in blob: iframes, which inherit this policy: no script
-  # (no blob: in script-src), no network beyond this origin.
+  # (no blob: in script-src), no network beyond this origin. Its own style sheets are blob: too. frame_ancestors is not
+  # :none, which Safari applies to these iframes: no book would open.
   content_security_policy only: :show do |policy|
     policy.default_src :self
     policy.script_src :self
     policy.worker_src :self
-    policy.style_src :self, :unsafe_inline
+    policy.style_src :self, :unsafe_inline, :blob
     policy.img_src :self, :blob, :data
     policy.font_src :self, :blob, :data
     policy.media_src :self, :blob
@@ -14,7 +15,7 @@ class ReadersController < ApplicationController
     policy.object_src :none
     policy.base_uri :none
     policy.form_action :self
-    policy.frame_ancestors :none
+    policy.frame_ancestors :self
   end
 
   before_action :set_book
