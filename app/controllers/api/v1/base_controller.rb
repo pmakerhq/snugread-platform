@@ -145,8 +145,11 @@ module Api
           @pagy.records(scope)
         end
 
+        # A controller can have its own DEFAULT_PER_PAGE and MAX_PER_PAGE. A list or an object counts as not given.
         def per_page
-          (params[:per_page].presence || DEFAULT_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
+          given = params[:per_page].presence
+          given = self.class::DEFAULT_PER_PAGE unless given.is_a?(String) || given.is_a?(Integer)
+          given.to_i.clamp(1, self.class::MAX_PER_PAGE)
         end
     end
   end

@@ -1674,7 +1674,13 @@ paths:
               schema:
                 "$ref": "#/components/schemas/ApiError"
         '422':
-          description: "`q` is too long, or invalid cursor"
+          description: "`q` is too long, `whole` is not a boolean, or invalid cursor"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: rate limited (60 per minute)
           content:
             application/json:
               schema:

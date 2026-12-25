@@ -105,11 +105,36 @@ RSpec.describe "API v1 search in the books", :library_roots do
         run_test!
       end
 
-      response "422", "`q` is too long, or invalid cursor" do
+      response "422", "`q` is too long, `whole` is not a boolean, or invalid cursor" do
         schema "$ref" => "#/components/schemas/ApiError"
         let(:q) { "a" * 501 }
 
         run_test!
+      end
+
+      response "422", "`whole` is neither true nor false", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:q) { "wickham" }
+        let(:whole) { "no" }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "details").keys).to eq([ "whole" ])
+          %w[ whole[]=true whole[a]=true whole=foo ].each do |whole|
+            get "/api/v1/books/search?q=wickham&#{whole}", headers: { "Authorization" => self.Authorization }
+            expect(self.response).to have_http_status(:unprocessable_content), whole
+          end
+          { "1" => 1, "0" => 0, "false" => 0, "" => 0 }.each do |value, count|
+            get "/api/v1/books/search", params: { q:, whole: value }, headers: { "Authorization" => self.Authorization }
+            expect(self.response.parsed_body["data"].sole["passages"].size).to eq(count), value
+          end
+        end
+      end
+
+      response "429", "rate limited (60 per minute)" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        before { allow(Api::V1::BookSearchesController.cache_store).to receive(:increment).and_return(61) }
+
+        run_test! { |response| expect(response.parsed_body.dig("error", "code")).to eq("rate_limited") }
       end
 
       response "401", "missing or invalid token" do

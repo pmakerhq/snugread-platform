@@ -27,6 +27,15 @@ RSpec.describe "API v1 errors" do
     expect(response).to have_http_status(:ok)
   end
 
+  it "takes a page size that is not a number for a missing one" do
+    { "/api/v1/api_tokens" => 100, "/api/v1/books/search?q=whale" => 20 }.each do |path, default|
+      %w[ per_page[]=1 per_page[a]=1 per_page= ].each do |query|
+        get "#{path}#{path.include?("?") ? "&" : "?"}#{query}", headers: headers
+        expect(response.parsed_body.dig("meta", "per_page")).to eq(default), "#{path} #{query}"
+      end
+    end
+  end
+
   it "limits unauthenticated attempts per IP" do
     300.times { get "/api/v1/me" }
     get "/api/v1/me"

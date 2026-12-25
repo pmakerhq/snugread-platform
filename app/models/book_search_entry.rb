@@ -10,9 +10,8 @@ class BookSearchEntry < ApplicationRecord
   # Sentinels around matches inside snippets: escaped text never contains them (control characters).
   MARK_START = "\u0002".freeze
   MARK_END = "\u0003".freeze
-  # Around matches in a whole text: Unicode noncharacters, as the text of a PDF can hold control characters.
-  BODY_MARK_START = "\u{FDD0}".freeze
-  BODY_MARK_END = "\u{FDD1}".freeze
+  # How the table cuts text into words (db/schema.rb), for an index of a part of it.
+  TOKENIZER = "unicode61 remove_diacritics 2".freeze
 
   class << self
     def delete_for(book_id)
@@ -50,12 +49,6 @@ class BookSearchEntry < ApplicationRecord
 
       where("book_search_entries MATCH ?", expression).where(rowid: book_ids)
         .pluck(:rowid, Arel.sql("snippet(book_search_entries, -1, '#{MARK_START}', '#{MARK_END}', '…', 12)")).to_h
-    end
-
-    # The stored text of a book with its matches between BODY_MARK_START and BODY_MARK_END, nil when it does not match. The text is column 5.
-    def marked_body(book_id, expression)
-      where("book_search_entries MATCH ?", expression).where(rowid: book_id)
-        .pick(Arel.sql("highlight(book_search_entries, 5, char(0xFDD0), char(0xFDD1))"))
     end
 
     # Escaped snippet with only <mark> tags: untrusted book text never reaches the page as markup.

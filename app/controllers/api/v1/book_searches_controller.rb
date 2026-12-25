@@ -5,6 +5,8 @@ module Api
       DEFAULT_PER_PAGE = 20
       # Finding the passages reads the whole text of each book.
       MAX_PER_PAGE = 50
+      # Anything else is a mistake of the client, never a yes: the end of a story is at stake.
+      WHOLE = { "true" => true, "1" => true, "false" => false, "0" => false }.freeze
 
       self.default_rate_limit = false
       api_rate_limit to: 60
@@ -13,14 +15,11 @@ module Api
         query = params.expect(:q).to_s.squish
         return render_invalid(%w[ q ]) if query.length > ClosestBooksController::MAX_LENGTH
 
-        expression = Search::Query.new(query).to_fts
-        @books = paginate_by_offset(expression ? BookSearchEntry.matching(Book.browsable.with_api_data, expression) : [])
-        whole = ActiveModel::Type::Boolean.new.cast(params[:whole])
-        @passages = @books.to_h { |book| [ book.id, Search::Passages.new(book, expression, user: Current.user, whole:).locators ] }
+        whole = WHOLE.fetch(params[:whole].presence || "false") { return render_invalid(%w[ whole ]) }
+        search = Search::Query.new(query)
+        @books = paginate_by_offset(search.blank? ? [] : BookSearchEntry.matching(Book.browsable.with_api_data, search.to_fts))
+        @passages = @books.to_h { |book| [ book.id, Search::Passages.new(book, search, user: Current.user, whole:).locators ] }
       end
-
-      private
-        def per_page = (params[:per_page].presence || DEFAULT_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
     end
   end
 end

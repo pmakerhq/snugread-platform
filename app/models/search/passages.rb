@@ -3,87 +3,108 @@ module Search
   # and the anchor that opens the book there (docs/decisions/0004-text-anchor.md).
   #
   # Same rule as the search in the open book: only what this user has read (Books::ReadText), unless they ask for the whole book.
+  #
+  # The text goes piece by piece through a small index in memory that cuts words as the search index does, and no further than
+  # needed. highlight() and snippet() on the whole text of a book take a time that grows with the square of the matches:
+  # seconds for a common word in a long book.
   class Passages
     SIZE = 3
     CONTEXT = 200
-    MARK_START = BookSearchEntry::BODY_MARK_START
-    MARK_END = BookSearchEntry::BODY_MARK_END
-    MARKS = "#{MARK_START}#{MARK_END}".freeze
+    PIECE = 20_000
+    # A phrase can go on in the next piece.
+    OVERLAP = 1_000
+    # Unicode noncharacters: the text of a PDF can hold the control characters that mark the snippets.
+    MARK_START = "\u{FDD0}".freeze
+    MARK_END = "\u{FDD1}".freeze
 
-    # start: offset in the stored text.
-    Hit = Data.define(:start, :words)
+    # start: offset in the text of its section.
+    Hit = Data.define(:section, :text, :start, :words) do
+      def close_to?(other) = section == other.section && (start - other.start).abs < CONTEXT
+    end
 
-    def initialize(book, expression, user:, whole: false)
+    def initialize(book, query, user:, whole: false)
       @book = book
-      @expression = expression
+      @query = query
       @user = user
       @whole = whole
     end
 
-    # The places with the most different words of the query, in reading order.
+    # The first places with all the words close to each other, then those with some of them, in reading order.
     def locators
-      return [] if readable.empty?
-
-      marked = BookSearchEntry.marked_body(@book.id, @expression) or return []
-      # Words that follow each other are one match.
-      marked = marked.gsub(/#{MARK_END}([[:space:]]+)#{MARK_START}/o, '\1')
-      @text = marked.delete(MARKS)
-      best(hits(marked)).map { locator(it) }
+      together = []
+      others = []
+      pieces do |section, text, offset, piece, length|
+        id = add(piece)
+        some = hits(id, @query.any)
+        all = some.any? ? hits(id, @query.near) : []
+        list = all.any? ? together : others
+        (all.presence || some).each do |start, words|
+          hit = Hit.new(section:, text:, start: offset + start, words:)
+          list << hit if start < length && list.size < SIZE && list.none? { it.close_to?(hit) }
+        end
+        break if together.size == SIZE
+      end
+      others.reject! { |hit| together.any? { it.close_to?(hit) } }
+      [ *together, *others ].first(SIZE).sort_by { [ it.section.position, it.start ] }.map { locator(it) }
+    ensure
+      @index&.close
     end
 
     private
 
-    # [ section, number of characters from its start that may be shown ]
+    # Sections in order, with the part of their text that may be shown.
     def readable
-      @readable ||= begin
-        read = Books::ReadText.new(book: @book, user: @user).sections.to_h { [ it.position, it.text.length ] } unless @whole
-        @book.sections.filter_map do |section|
-          characters = @whole ? section.characters : read[section.position]
-          [ section, characters ] if characters.to_i.positive?
+      return Books::ReadText.new(book: @book, user: @user).sections.lazy.map { [ rows[it.position], it.text ] } unless @whole
+
+      body = BookSearchEntry.where(rowid: @book.id).pick(:body).to_s
+      rows.each_value.lazy.map { [ it, body[it.text_offset, it.characters].to_s ] }
+    end
+
+    def rows = @rows ||= @book.sections.index_by(&:position)
+
+    # Cut before spaces, never in a word. length: without the overlap.
+    def pieces
+      readable.each do |section, text|
+        offset = 0
+        cut = text.scan(/.{1,#{PIECE}}[^[:space:]]*/mo)
+        cut.each_with_index do |piece, index|
+          yield section, text, offset, "#{piece}#{cut[index + 1]&.slice(/\A.{0,#{OVERLAP}}[^[:space:]]*/mo)}", piece.length
+          offset += piece.length
         end
       end
     end
 
-    def hits(marked)
-      before, *parts = marked.split(MARK_START, -1)
-      offset = before.delete(MARKS).length
-      parts.filter_map do |part|
+    # [ [ offset, words ] ] of the matches of an expression in a piece.
+    def hits(id, expression)
+      marked = index.get_first_value("SELECT highlight(piece, 0, ?, ?) FROM piece WHERE piece MATCH ? AND rowid = ?", [ MARK_START, MARK_END, expression, id ]) or return []
+      # Words that follow each other are one match.
+      before, *parts = marked.gsub(/#{MARK_END}([[:space:]]+)#{MARK_START}/o, '\1').split(MARK_START, -1)
+      offset = before.length
+      parts.map do |part|
         words, rest = part.split(MARK_END, 2)
-        start = offset
-        offset += words.to_s.length + rest.to_s.delete(MARKS).length
-        Hit.new(start:, words:) if words.present? && section_at(start, words.length)
+        [ offset, words ].tap { offset += words.length + rest.length }
       end
     end
 
-    def section_at(start, length)
-      after = readable.bsearch_index { |section, _| section.text_offset > start } || readable.size
-      section, characters = readable[after - 1] if after.positive?
-      section if section && start + length <= section.text_offset + characters
+    # A null byte would end the text for SQLite.
+    def add(piece)
+      index.execute("INSERT INTO piece (body) VALUES (?)", [ piece.tr("\0", " ") ])
+      index.last_insert_row_id
     end
 
-    def best(hits)
-      ranked = hits.each_with_index.sort_by { |_, index| [ -different_words(hits, index), index ] }.map(&:first)
-      ranked.each_with_object([]) do |hit, chosen|
-        break chosen if chosen.size == SIZE
-
-        chosen << hit if chosen.none? { (it.start - hit.start).abs < CONTEXT }
-      end.sort_by(&:start)
-    end
-
-    def different_words(hits, index)
-      start = hits[index].start
-      hits[index..].lazy.take_while { it.start < start + CONTEXT }.flat_map { it.words.downcase.split }.to_a.uniq.size
+    # In one transaction, never committed: several times faster.
+    def index
+      @index ||= SQLite3::Database.new(":memory:").tap do |index|
+        index.execute("CREATE VIRTUAL TABLE piece USING fts5(body, tokenize='#{BookSearchEntry::TOKENIZER}')")
+        index.execute("BEGIN")
+      end
     end
 
     # The fields the web reader writes (docs/decisions/0001-web-reader.md, section 4), without the ones of its engine.
     def locator(hit)
-      section = section_at(hit.start, hit.words.length)
-      characters = readable.assoc(section).last
-      text = @text[section.text_offset, characters]
-      start = hit.start - section.text_offset
-      finish = start + hit.words.length
-      { **place(section, start.fdiv(section.characters)),
-        text: { before: text[[ start - CONTEXT, 0 ].max...start], highlight: hit.words, after: text[finish, CONTEXT] } }
+      finish = hit.start + hit.words.length
+      { **place(hit.section, hit.start.fdiv(hit.section.characters)),
+        text: { before: hit.text[[ hit.start - CONTEXT, 0 ].max...hit.start], highlight: hit.words, after: hit.text[finish, CONTEXT] } }
     end
 
     def place(section, progression)
