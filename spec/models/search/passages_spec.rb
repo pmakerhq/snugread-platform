@@ -40,6 +40,15 @@ RSpec.describe Search::Passages, :library_roots do
     end
   end
 
+  it "keeps the matches of a piece when all the words are together only after its end" do
+    start = "a whale. "
+    text = "#{start}#{("b " * described_class::PIECE).first(described_class::PIECE - start.length - 1)}c captain whale."
+    expect(text.index(" captain")).to eq(described_class::PIECE)
+
+    places = locators(indexed(text), "captain whale").map { [ it.dig(:locations, :progression), it.dig(:text, :highlight) ] }
+    expect(places).to eq([ [ 2.fdiv(text.length), "whale" ], [ text.index("captain").fdiv(text.length), "captain whale" ] ])
+  end
+
   it "cuts words as the search index does" do
     expect(ActiveRecord::Base.connection.select_value("SELECT sql FROM sqlite_master WHERE name = 'book_search_entries'")).to include("tokenize='#{BookSearchEntry::TOKENIZER}'")
   end
@@ -52,6 +61,11 @@ RSpec.describe Search::Passages, :library_roots do
   it "is not misled by control characters in the text of a book" do
     text = locators(indexed("odd \u0002 text \u0003 and a whale here"), "whale").sole[:text]
     expect(text).to eq(before: "odd \u0002 text \u0003 and a ", highlight: "whale", after: " here")
+  end
+
+  it "is not misled by the characters that mark the matches in the text of a book" do
+    text = locators(indexed("odd \u{FDD0} text \u{FDD1} and a whale\u{FDD0} here \u{FDD1}"), "whale").sole[:text]
+    expect(text).to eq(before: "odd \u{FDD0} text \u{FDD1} and a ", highlight: "whale", after: "\u{FDD0} here \u{FDD1}")
   end
 
   it "opens a PDF at its page" do

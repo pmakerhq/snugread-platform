@@ -35,12 +35,13 @@ module Search
       others = []
       pieces do |section, text, offset, piece, length|
         id = add(piece)
-        some = hits(id, @query.any)
-        all = some.any? ? hits(id, @query.near) : []
+        # What starts in the overlap belongs to the next piece.
+        some = hits(id, @query.any).select { |start, _| start < length }
+        all = some.any? ? hits(id, @query.near).select { |start, _| start < length } : []
         list = all.any? ? together : others
         (all.presence || some).each do |start, words|
           hit = Hit.new(section:, text:, start: offset + start, words:)
-          list << hit if start < length && list.size < SIZE && list.none? { it.close_to?(hit) }
+          list << hit if list.size < SIZE && list.none? { it.close_to?(hit) }
         end
         break if together.size == SIZE
       end
@@ -86,9 +87,9 @@ module Search
       end
     end
 
-    # A null byte would end the text for SQLite.
+    # A null byte would end the text for SQLite, and the text of a book can hold the marks too.
     def add(piece)
-      index.execute("INSERT INTO piece (body) VALUES (?)", [ piece.tr("\0", " ") ])
+      index.execute("INSERT INTO piece (body) VALUES (?)", [ piece.tr("\0#{MARK_START}#{MARK_END}", " ") ])
       index.last_insert_row_id
     end
 
