@@ -8,3 +8,9 @@ json.automatic_identification Enrichment.auto?
 json.public_url Snugread::PublicUrl.current&.to_s
 json.external_library_roots Library.external_roots.map(&:to_s)
 json.dictionaries(Dictionaries.all) { |dictionary| json.(dictionary, :name, :language, :words, :state, :error) }
+if Setting.search_by_meaning?
+  done, total = BookMeaning.progress
+  json.search_by_meaning({ model: Embeddings.model, done:, total:, problem: MeaningIndexJob.problem })
+else
+  json.search_by_meaning nil
+end

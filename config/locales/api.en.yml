@@ -59,3 +59,4 @@ en:
       unknown_name: This name is not in what you have read
       unknown_route: Route not found
       unreadable_file: The file cannot be read
+      wrong_password: Wrong password

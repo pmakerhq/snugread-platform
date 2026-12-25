@@ -10,6 +10,8 @@ class BookSearchEntry < ApplicationRecord
   # Sentinels around matches inside snippets: escaped text never contains them (control characters).
   MARK_START = "\u0002".freeze
   MARK_END = "\u0003".freeze
+  # How the table cuts text into words (db/schema.rb), for an index of a part of it.
+  TOKENIZER = "unicode61 remove_diacritics 2".freeze
 
   class << self
     def delete_for(book_id)

@@ -399,8 +399,8 @@ rake tasks are in [docs/backups.md](docs/backups.md).
 
 REST JSON API under `/api/v1`: server identifier, limits and features (`/api/v1/server`, no token needed), book list (paginated, `updated_since` for incremental sync), download
 ([converted](docs/decisions/0003-readable-files.md) from CBR, MOBI and AZW3 when a native client needs it), cover, reading progress (Readium Locator format), bookmarks, highlights, read status, collections, reading lists,
-series, authors, smart shelves, closest books, library map, book filters, saved filters, a suggestion for tonight, reading times, reading statistics, story so far and characters, shared notes and stopping points, highlight search and export, highlights that come back, KOReader sync, account, upload, and for admins
-metadata editing, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API
+series, authors, smart shelves, search in the books, closest books, library map, book filters, saved filters, a suggestion for tonight, reading times, reading statistics, story so far and characters, shared notes and stopping points, highlight search and export, highlights that come back, KOReader sync, account, API tokens, duplicated pages of comics, upload, and for admins
+metadata editing, the history and verified state of a book, library care (duplicates, reviews, problem files, repairs, bulk operations) and administration. Create a token in your account settings under API
 tokens and send it as `Authorization: Bearer <token>`. A native client gets its own token by signing in with
 a password or a [magic link](docs/decisions/0002-native-sign-in.md). Interactive OpenAPI documentation, generated from
 the specs, is served at `/api-docs`.

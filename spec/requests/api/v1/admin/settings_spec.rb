@@ -25,7 +25,7 @@ RSpec.describe "API v1 admin settings", :dictionaries, :library_roots do
                                              "reading_assistant_available" => true, "transcription" => false, "transcription_available" => false, "ai_backend" => "claude", "public_url" => nil,
                                              "identification_sources" => %w[ isbn_text ocr cover_match open_library google_books bnf ai ], "automatic_identification" => true,
                                              "wiktionary_lookup" => false, "external_library_roots" => [ external_root.to_s ],
-                                             "dictionaries" => [ { "name" => "Words", "language" => "en", "words" => 1, "state" => "waiting", "error" => nil } ])
+                                             "dictionaries" => [ { "name" => "Words", "language" => "en", "words" => 1, "state" => "waiting", "error" => nil } ], "search_by_meaning" => nil)
           expect(response.body).not_to include("sk-test")
         end
       end
@@ -37,6 +37,22 @@ RSpec.describe "API v1 admin settings", :dictionaries, :library_roots do
         run_test! do |response|
           expect(response.parsed_body).to include("ai_identification" => false, "ai_backend" => "ollama")
           expect(response.parsed_body["identification_sources"]).not_to include("ai")
+          expect(response.body).not_to include("ollama.example.com")
+        end
+      end
+
+      response "200", "how far search by meaning is", document: false do
+        schema "$ref" => "#/components/schemas/AdminSettings"
+        before do
+          allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+          use_embeddings
+          books = create_list(:book, 2, status: "ready", title: "Emma", search_indexed_at: Time.current)
+          BookMeaning.describe([ books.first ])
+          Rails.cache.write(MeaningIndexJob::PROBLEM, "unreachable")
+        end
+
+        run_test! do |response|
+          expect(response.parsed_body["search_by_meaning"]).to eq("model" => "embeddinggemma", "done" => 1, "total" => 2, "problem" => "unreachable")
           expect(response.body).not_to include("ollama.example.com")
         end
       end

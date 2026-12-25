@@ -19,7 +19,8 @@ RSpec.describe "API v1 server" do
 
         run_test! do |response|
           expect(response.parsed_body).to eq("identifier" => Setting.first.server_identifier, "can_send_email" => false, "max_upload_size" => 1234,
-                                             "upload_formats" => %w[ epub pdf cbz cbr mobi azw3 ], "finished_percentage" => 0.98)
+                                             "upload_formats" => %w[ epub pdf cbz cbr mobi azw3 ], "finished_percentage" => 0.98,
+                                             "features" => %w[ book_text_search book_changes api_token_creation duplicated_pages book_verification search_by_meaning_state ])
         end
       end
     end

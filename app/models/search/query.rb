@@ -11,19 +11,25 @@ module Search
     end
 
     # nil when nothing searchable is left.
-    def to_fts
-      items = parts
-      items.reject! { |kind, text| kind == :term && text.length < 2 } if items.size > 1
-      return if items.empty?
+    def to_fts = (expressions.join(" ") if expressions.any?)
 
-      expressions = items.map { |_, text| %("#{text.gsub('"', '""')}") }
-      expressions[-1] += "*" if items.last.first == :term
-      expressions.join(" ")
-    end
+    # Some of the terms, and all of them within a few lines: to find the places of a text that has them all.
+    def any = expressions.join(" OR ")
+    def near = "NEAR(#{expressions.join(" ")}, 30)"
 
     def blank? = to_fts.nil?
 
     private
+
+    def expressions
+      @expressions ||= begin
+        items = parts
+        items.reject! { |kind, text| kind == :term && text.length < 2 } if items.size > 1
+        quoted = items.map { |_, text| %("#{text.gsub('"', '""')}") }
+        quoted[-1] += "*" if items.any? && items.last.first == :term
+        quoted
+      end
+    end
 
     # [[:phrase, text] | [:term, text]] in input order. A lone quote is a separator, never part of a term.
     def parts

@@ -28,8 +28,6 @@ module Api
           @name = @characters.find(params.expect(:name).to_s) or return render_invalid([ "name" ])
           @all = @characters.passages(@name.label)
         end
-
-        def per_page = (params[:per_page].presence || DEFAULT_PER_PAGE).to_i.clamp(1, MAX_PER_PAGE)
     end
   end
 end

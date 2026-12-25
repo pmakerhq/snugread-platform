@@ -26,10 +26,16 @@ module Api
 
       # The filters and sorts of the web book list.
       def filter
+        return require_admin if params[:review].present? && !Current.user.admin?
+
+        review = params[:review].to_s.presence_in(::LibrariesController::REVIEW_FILTERS)
         rejected = BookFilter.rejected_keys(params)
+        rejected << "review" if params[:review].present? && review.nil?
         return render_invalid(rejected) if rejected.any?
 
-        render_books BookFilter.new(params).to_relation
+        books = BookFilter.new(params).to_relation
+        books = books.public_send(review) if review
+        render_books books
       end
 
       def show

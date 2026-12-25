@@ -43,6 +43,12 @@ class BookMeaning < ApplicationRecord
     # Books still to be read for the first time, latest first.
     def missing = Book.browsable.where.not(search_indexed_at: nil).where.not(id: current.select(:book_id)).order(id: :desc)
 
+    # How many books were read, out of how many.
+    def progress
+      total = Book.browsable.where.not(search_indexed_at: nil).count
+      [ total - missing.count, total ]
+    end
+
     # [ [ meaning, sections ] ] of the books somebody has read further than their vectors go. sections: how many the
     # reader who is furthest has read to their end; nobody else is ever shown more than they have read themselves.
     def behind

@@ -3,7 +3,7 @@ module Api
     class SeriesController < BaseController
       include BookListing
 
-      before_action :set_series, only: %i[ show books ]
+      before_action :set_series, only: %i[ show books duplicated_pages ]
       before_action :refuse_unknown_status, only: :books
 
       def index
@@ -17,6 +17,11 @@ module Api
 
       def books
         render_books filter_by_read_status(@record.books.browsable.in_series_order)
+      end
+
+      def duplicated_pages
+        @books = @record.books.browsable.comics.in_series_order.to_a
+        @flags = Books::DuplicatedPages.call(@books)
       end
 
       private
