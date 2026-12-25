@@ -49,7 +49,7 @@ Rails.application.routes.draw do
       end
       resource :server, only: :show
       resource :me, only: %i[ show update ], controller: "me"
-      resources :api_tokens, only: %i[ index destroy ]
+      resources :api_tokens, only: %i[ index create destroy ]
       resource :koreader, only: %i[ show create destroy ], controller: "koreader"
       resources :books, only: %i[ index show update destroy ] do
         member do
@@ -59,6 +59,7 @@ Rails.application.routes.draw do
         collection do
           get :filter
           get :closest, to: "closest_books#index"
+          get :search, to: "book_searches#index"
         end
         resource :cover, only: %i[ create update destroy ], controller: "book_covers"
         resource :enrichment, only: %i[ show create ], controller: "book_enrichments"
@@ -66,6 +67,9 @@ Rails.application.routes.draw do
         resources :epub_repairs, only: :create
         resource :pdf_repair, only: %i[ show create ]
         resources :file_backups, only: :index
+        resources :changes, only: :index, controller: "book_changes"
+        resource :verification, only: :show, controller: "book_verifications"
+        resources :duplicated_pages, only: :index
         resources :file_restores, only: :create
         resource :progress, only: %i[ show update ]
         resource :read_status, only: %i[ show update destroy ]
@@ -116,6 +120,9 @@ Rails.application.routes.draw do
       end
       resources :series, :authors, only: %i[ index show ] do
         get :books, on: :member
+      end
+      resources :series, only: [] do
+        get :duplicated_pages, on: :member
       end
       resources :shelves, only: :index do
         get :books, on: :member

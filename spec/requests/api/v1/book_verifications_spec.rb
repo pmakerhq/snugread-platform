@@ -1,5 +1,5 @@
 require "swagger_helper"
-# rubocop:disable RSpec/EmptyExampleGroup, RSpec/VariableName -- rswag response groups each need their own setup
+# rubocop:disable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/VariableName -- rswag response groups each need their own setup
 
 RSpec.describe "API v1 verified books", :library_roots do
   include_context "with an API token"
@@ -44,4 +44,4 @@ RSpec.describe "API v1 verified books", :library_roots do
     end
   end
 end
-# rubocop:enable RSpec/EmptyExampleGroup, RSpec/VariableName
+# rubocop:enable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/VariableName

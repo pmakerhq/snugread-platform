@@ -1,7 +1,7 @@
 require "swagger_helper"
 # rubocop:disable RSpec/EmptyExampleGroup, RSpec/MultipleMemoizedHelpers, RSpec/ScatteredSetup, RSpec/VariableName -- rswag response groups each need their own setup
 
-RSpec.describe "API v1 history of a book", :library_roots do
+RSpec.describe "API v1 history of a book", :backup_root, :library_roots do
   include_context "with an API token"
 
   let(:library) { create(:library) }
@@ -11,7 +11,7 @@ RSpec.describe "API v1 history of a book", :library_roots do
   def change(**attributes) = book.book_changes.create!(field: "title", old_value: "Ema", new_value: "Emma", source: "user", **attributes)
 
   def backup
-    book.file_backups.create!(original_path: "/books/emma.epub", backup_path: "/backups/emma.epub", reason: "write_back", file_size: 12, checksum: "a" * 64)
+    book.file_backups.create!(original_path: "/books/emma.epub", backup_path: FileBackups.root.join("emma.epub").to_s, reason: "write_back", file_size: 12, checksum: "a" * 64)
   end
 
   path "/api/v1/books/{id}/changes" do

@@ -198,8 +198,9 @@ and one pull request per issue.
 ## API
 - REST JSON: server identifier, limits and features, book list (pagination, filter by update date), download, conversion for native clients (CBR to CBZ, MOBI and AZW3
   to EPUB: `docs/decisions/0003-readable-files.md`), cover, progress,
-  bookmarks, highlights, read status, collections, reading lists, series, authors, smart shelves, closest books, library map, book filters,
-  saved filters, reading statistics, upload and book management, library care, libraries, reader settings, comic settings, KOReader sync, dictionaries, account,
+  bookmarks, highlights, read status, collections, reading lists, series, authors, smart shelves, search in the books, closest books, library map, book filters,
+  saved filters, reading statistics, upload and book management, library care, libraries, reader settings, comic settings, KOReader sync, dictionaries, account, API tokens,
+  duplicated pages of comics, history and verified state of a book,
   administration (`/api/v1/admin`). Admin actions answer members with 403.
 - Progress stored in Readium Locator format.
 - Best practices:

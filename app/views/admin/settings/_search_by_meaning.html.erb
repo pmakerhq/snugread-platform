@@ -1,6 +1,5 @@
 <%# How far search by meaning is (MeaningIndexJob): these books are computed in the background, which can take hours. %>
-<% total = Book.browsable.where.not(search_indexed_at: nil).count %>
-<% done = total - BookMeaning.missing.count %>
+<% done, total = BookMeaning.progress %>
 <% problem = MeaningIndexJob.problem %>
 <%# i18n-tasks-use t("admin.settings.show.meaning.unknown_model") %>
 <%# i18n-tasks-use t("admin.settings.show.meaning.unknown_model_title") %>

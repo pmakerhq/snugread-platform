@@ -6,7 +6,9 @@ module Search
   class Passages
     SIZE = 3
     CONTEXT = 200
-    MARKS = "#{BookSearchEntry::MARK_START}#{BookSearchEntry::MARK_END}".freeze
+    MARK_START = BookSearchEntry::BODY_MARK_START
+    MARK_END = BookSearchEntry::BODY_MARK_END
+    MARKS = "#{MARK_START}#{MARK_END}".freeze
 
     # start: offset in the stored text.
     Hit = Data.define(:start, :words)
@@ -24,7 +26,7 @@ module Search
 
       marked = BookSearchEntry.marked_body(@book.id, @expression) or return []
       # Words that follow each other are one match.
-      marked = marked.gsub(/#{BookSearchEntry::MARK_END}([[:space:]]+)#{BookSearchEntry::MARK_START}/o, '\1')
+      marked = marked.gsub(/#{MARK_END}([[:space:]]+)#{MARK_START}/o, '\1')
       @text = marked.delete(MARKS)
       best(hits(marked)).map { locator(it) }
     end
@@ -43,10 +45,10 @@ module Search
     end
 
     def hits(marked)
-      before, *parts = marked.split(BookSearchEntry::MARK_START, -1)
+      before, *parts = marked.split(MARK_START, -1)
       offset = before.delete(MARKS).length
       parts.filter_map do |part|
-        words, rest = part.split(BookSearchEntry::MARK_END, 2)
+        words, rest = part.split(MARK_END, 2)
         start = offset
         offset += words.to_s.length + rest.to_s.delete(MARKS).length
         Hit.new(start:, words:) if words.present? && section_at(start, words.length)

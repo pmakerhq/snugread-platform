@@ -59,3 +59,4 @@ fr:
       unknown_name: Ce nom n’est pas dans ce que vous avez lu
       unknown_route: Route inconnue
       unreadable_file: Le fichier ne peut pas être lu
+      wrong_password: Mot de passe incorrect

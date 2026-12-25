@@ -1,5 +1,5 @@
 require "swagger_helper"
-# rubocop:disable RSpec/EmptyExampleGroup, RSpec/MultipleMemoizedHelpers, RSpec/VariableName -- rswag response groups each need their own setup
+# rubocop:disable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/MultipleMemoizedHelpers, RSpec/VariableName -- rswag response groups each need their own setup
 
 RSpec.describe "API v1 duplicated pages", :library_roots do
   include_context "with an API token"
@@ -95,4 +95,4 @@ RSpec.describe "API v1 duplicated pages", :library_roots do
     end
   end
 end
-# rubocop:enable RSpec/EmptyExampleGroup, RSpec/MultipleMemoizedHelpers, RSpec/VariableName
+# rubocop:enable RSpec/EmptyExampleGroup, RSpec/ScatteredSetup, RSpec/MultipleMemoizedHelpers, RSpec/VariableName
