@@ -937,6 +937,56 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+    post:
+      summary: Create an API token for the current user
+      operationId: createApiToken
+      tags:
+      - Account
+      description: 'For another device or a script: it gives the same rights as the
+        account. The password is asked again, so that a stolen token cannot make others
+        that would outlive it. Attempts share the limit of password sign-ins: 10 in
+        3 minutes for each address. A user who never chose a password creates tokens
+        on the web.'
+      security:
+      - bearer: []
+      parameters: []
+      responses:
+        '201':
+          description: the token, readable this time only
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CreatedApiToken"
+        '400':
+          description: missing name or password
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: wrong password (`details.password`), or invalid name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: too many attempts, sign-ins included
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/ApiTokenCreate"
+        required: true
   "/api/v1/api_tokens/{id}":
     parameters:
     - name: id
@@ -1360,6 +1410,68 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/changes":
+    get:
+      summary: List the changes made to the details of a book
+      operationId: listBookChanges
+      tags:
+      - Books
+      description: 'Admins only. Newest first: one entry for each field, covers excluded.
+        A single change cannot be undone; `restoreFileBackup` with its `file_backup_id`
+        puts the file back as it was before it, with every change written at the same
+        time, and the details are read from the file again.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 100, clamped to 1..500
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of changes
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookChangeList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
   "/api/v1/books/filter":
     get:
       summary: Filter and sort books
@@ -1466,6 +1578,13 @@ paths:
           "$ref": "#/components/schemas/SortDirection"
         required: false
         description: Default asc, desc for the added sort
+      - name: review
+        in: query
+        schema:
+          "$ref": "#/components/schemas/BookReviewState"
+        required: false
+        description: 'Admins only: the books whose details need a look, or the verified
+          ones'
       - name: cursor
         in: query
         required: false
@@ -1485,6 +1604,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/BookPage"
+        '403':
+          description: "`review` without being an admin"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
         '401':
           description: missing or invalid token
           content:
@@ -1493,6 +1618,113 @@ paths:
                 "$ref": "#/components/schemas/ApiError"
         '422':
           description: invalid criterion or cursor
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/search":
+    get:
+      summary: Search the details and the text of every book
+      operationId: searchBooks
+      tags:
+      - Books
+      description: |-
+        The search page of the web: books that have every word of `q` in their title, authors, series, description, subjects or text, best first. The last word can be the beginning of one; words between double quotes are looked for as they are, in order. Accents and case do not count. `listClosestBooks` is for a description.
+
+        The books are the same for everyone. The passages are only those of pages the user has read, as in the search inside an open book: ask before sending `whole=true`, which can tell the end of a story. The section being read counts up to the page on screen, and only when the position comes from the web reader. Limited to 60 requests per minute.
+      security:
+      - bearer: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          maxLength: 500
+        description: Without any letter or digit, nothing is found
+      - name: whole
+        in: query
+        required: false
+        schema:
+          type: boolean
+        description: Also give passages of pages the user has not read. Default false
+      - name: cursor
+        in: query
+        required: false
+        description: Opaque, from meta.next_cursor
+        schema:
+          type: string
+      - name: per_page
+        in: query
+        required: false
+        description: Default 20, clamped to 1..50
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: a page of books
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookSearchPage"
+        '400':
+          description: missing `q`
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: "`q` is too long, or invalid cursor"
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/verification":
+    get:
+      summary: Whether the server vouches for the details of a book
+      operationId: getBookVerification
+      tags:
+      - Books
+      description: 'Admins only. The server decides, nobody sets or clears it: it
+        is checked again after an edit, a lookup, a review or a write into the file,
+        in the background, so read it again a little later. It changes without a change
+        of the book''s `updated_at`. `filterBooks` with `review` lists these books.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the state of the book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/BookVerification"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '403':
+          description: not an admin
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
           content:
             application/json:
               schema:
@@ -3028,6 +3260,79 @@ paths:
                 "$ref": "#/components/schemas/ApiError"
         '404':
           description: unknown id
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/books/{id}/duplicated_pages":
+    get:
+      summary: List the duplicated pages of a comic
+      operationId: getBookDuplicatedPages
+      tags:
+      - Books
+      description: 'Pages that are several times in the archive, or shared with other
+        volumes of the series at one of its ends. For information: nothing removes
+        them. CBZ and CBR only, empty for another book and until the pages were compared,
+        in the background after the import.'
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the duplicated pages
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DuplicatedPageList"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown or removed book
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+  "/api/v1/series/{id}/duplicated_pages":
+    get:
+      summary: List the duplicated pages of the comics of a series
+      operationId: getSeriesDuplicatedPages
+      tags:
+      - Series
+      description: "`getBookDuplicatedPages` for every volume at once."
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        schema:
+          type: integer
+          format: int64
+        required: true
+      responses:
+        '200':
+          description: the volumes with duplicated pages
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SeriesDuplicatedPages"
+        '401':
+          description: missing or invalid token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: unknown series, or a series without books
           content:
             application/json:
               schema:
@@ -6866,6 +7171,21 @@ components:
           maximum: 1
           description: Progress `percentage` from which the server marks a book as
             `read`
+        features:
+          type: array
+          items:
+            type: string
+          example:
+          - book_text_search
+          - book_changes
+          description: 'What this version of the server has among the additions to
+            version 1 of the API; missing on a server older than this list. New names
+            may appear, ignore the unknown ones. `book_text_search`: `searchBooks`.
+            `book_changes`: `listBookChanges`. `api_token_creation`: `createApiToken`.
+            `duplicated_pages`: `getBookDuplicatedPages` and `getSeriesDuplicatedPages`.
+            `book_verification`: `getBookVerification` and `review` of `filterBooks`.
+            `search_by_meaning_state`: `search_by_meaning` in the server settings.
+            It says nothing of the rights of the user.'
     User:
       type: object
       required:
@@ -6957,6 +7277,28 @@ components:
             "$ref": "#/components/schemas/ApiToken"
         meta:
           "$ref": "#/components/schemas/PageMeta"
+    ApiTokenCreate:
+      type: object
+      required:
+      - name
+      - password
+      properties:
+        name:
+          "$ref": "#/components/schemas/TokenName"
+        password:
+          type: string
+          description: Current password of the user. Never store it.
+    CreatedApiToken:
+      type: object
+      required:
+      - token
+      allOf:
+      - "$ref": "#/components/schemas/ApiToken"
+      properties:
+        token:
+          type: string
+          description: 'Send it as `Authorization: Bearer <token>`. It is in this
+            answer only.'
     SessionCreate:
       type: object
       required:
@@ -8354,6 +8696,154 @@ components:
             "$ref": "#/components/schemas/FileBackup"
         meta:
           "$ref": "#/components/schemas/PageMeta"
+    BookChange:
+      type: object
+      required:
+      - id
+      - field
+      - old_value
+      - new_value
+      - source
+      - file_backup_id
+      - created_at
+      properties:
+        id:
+          type: integer
+          format: int64
+        field:
+          type: string
+          example: title
+          description: One of `title`, `authors`, `series`, `series_position`, `language`,
+            `publisher`, `published_on`, `isbn`, `description`, `tags`. New fields
+            may appear.
+        old_value:
+          type: string
+          nullable: true
+          description: 'As people read it: names separated by commas for authors and
+            tags, 500 characters at most for a description. Null when there was none'
+        new_value:
+          type: string
+          nullable: true
+          description: Same format. Null when the field was cleared
+        source:
+          type: string
+          example: user
+          description: 'Who or what wrote it: `user` (an admin), `file`, `path` (the
+            file name), `ai`, a catalogue (`open_library`, `google_books`, `bnf`)
+            or the way an ISBN was found (`isbn_text`, `isbn_barcode`, `ocr`, `cover_match`).
+            New sources may appear.'
+        file_backup_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: 'The version of the file from before this change, to give to
+            `restoreFileBackup`. Several changes written together share it. Null when
+            there is nothing to restore: the change was not written into the file,
+            or the library is read-only.'
+        created_at:
+          type: string
+          format: date-time
+    BookChangeList:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookChange"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    BookVerification:
+      type: object
+      required:
+      - book_id
+      - verified
+      - verified_at
+      - needs_review
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        verified:
+          type: boolean
+          description: The title and authors were confirmed by a catalogue, the ISBN
+            of the file or an admin, no suggestion waits for an answer, and the file
+            holds the confirmed values at its place in the library. Never true in
+            a read-only library.
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null unless `verified`
+        needs_review:
+          type: boolean
+          description: A suggestion waits in the review queue, or the title or authors
+            are a guess
+    BookReviewState:
+      type: string
+      enum:
+      - needs_review
+      - verified
+    DuplicatedPage:
+      type: object
+      required:
+      - page
+      - repeated
+      - volumes
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          description: The `position` of a Locator
+        repeated:
+          type: boolean
+          description: It is several times in this book
+        volumes:
+          type: integer
+          nullable: true
+          description: 'Number of volumes of the series that have this page among
+            their pages, when it is one of the first or last three here: often credits
+            or an advertisement. Null otherwise.'
+    DuplicatedPageList:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/DuplicatedPage"
+          description: In the order of the book
+    SeriesDuplicatedPages:
+      type: object
+      required:
+      - data
+      properties:
+        data:
+          type: array
+          description: Only the volumes with duplicated pages, in the order of the
+            series
+          items:
+            "$ref": "#/components/schemas/VolumeDuplicatedPages"
+    VolumeDuplicatedPages:
+      type: object
+      required:
+      - book_id
+      - title
+      - pages
+      properties:
+        book_id:
+          type: integer
+          format: int64
+        title:
+          type: string
+          description: The file name when the book has no title
+        pages:
+          type: array
+          items:
+            "$ref": "#/components/schemas/DuplicatedPage"
     FileRestoreCreate:
       type: object
       required:
@@ -8502,6 +8992,37 @@ components:
             "$ref": "#/components/schemas/Book"
         meta:
           "$ref": "#/components/schemas/PageMeta"
+    BookSearchPage:
+      type: object
+      required:
+      - data
+      - meta
+      properties:
+        data:
+          type: array
+          items:
+            "$ref": "#/components/schemas/BookSearchResult"
+        meta:
+          "$ref": "#/components/schemas/PageMeta"
+    BookSearchResult:
+      type: object
+      required:
+      - book
+      - passages
+      properties:
+        book:
+          "$ref": "#/components/schemas/Book"
+        passages:
+          type: array
+          maxItems: 3
+          items:
+            "$ref": "#/components/schemas/Locator"
+          description: 'Where the words are in the text, in reading order: the best
+            few, not all. `title` is the chapter. `text` is what to show, and the
+            anchor to open the book at: docs/decisions/0004-text-anchor.md. A PDF
+            has `locations.position`, the page. MOBI and AZW3 have `section/<index>`
+            as `href`: look for the text in the converted file. Empty when only the
+            details of the book match, or when no page read by the user does.'
     ClosestBooks:
       type: object
       required:
@@ -9672,6 +10193,38 @@ components:
           items:
             "$ref": "#/components/schemas/AdminDictionary"
           description: StarDict files found in `storage/dictionaries`
+        search_by_meaning:
+          nullable: true
+          allOf:
+          - "$ref": "#/components/schemas/SearchByMeaning"
+          description: 'Null while it is off: it comes with the reading assistant,
+            once an embedding model is configured on the server. Missing on an older
+            server.'
+    SearchByMeaning:
+      type: object
+      required:
+      - model
+      - done
+      - total
+      - problem
+      description: How far search by meaning is. It is ready when `done` reaches `total`;
+        books are read in the background, which can take hours.
+      properties:
+        model:
+          type: string
+          description: Name of the embedding model
+        done:
+          type: integer
+          description: Books read so far
+        total:
+          type: integer
+        problem:
+          type: string
+          nullable: true
+          example: unreachable
+          description: 'What keeps it waiting: `unknown_model` (the AI server does
+            not have the model) or `unreachable`. It tries again by itself. New values
+            may appear.'
     AdminDictionary:
       type: object
       required:

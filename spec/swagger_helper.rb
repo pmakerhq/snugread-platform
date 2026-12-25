@@ -110,7 +110,14 @@ RSpec.configure do |config|
               can_send_email: { type: :boolean, description: 'Whether magic links and invitations can be emailed' },
               max_upload_size: { type: :integer, format: :int64, description: 'Largest book file accepted, in bytes' },
               upload_formats: { type: :array, items: { '$ref' => '#/components/schemas/BookFormat' }, description: 'Detected from the content of the file' },
-              finished_percentage: { type: :number, format: :double, minimum: 0, maximum: 1, description: 'Progress `percentage` from which the server marks a book as `read`' }
+              finished_percentage: { type: :number, format: :double, minimum: 0, maximum: 1, description: 'Progress `percentage` from which the server marks a book as `read`' },
+              features: {
+                type: :array, items: { type: :string }, example: %w[ book_text_search book_changes ],
+                description: 'What this version of the server has among the additions to version 1 of the API; missing on a server older than this list. New names may appear, ignore the unknown ones. ' \
+                             '`book_text_search`: `searchBooks`. `book_changes`: `listBookChanges`. `api_token_creation`: `createApiToken`. ' \
+                             '`duplicated_pages`: `getBookDuplicatedPages` and `getSeriesDuplicatedPages`. `book_verification`: `getBookVerification` and `review` of `filterBooks`. ' \
+                             '`search_by_meaning_state`: `search_by_meaning` in the server settings. It says nothing of the rights of the user.'
+              }
             }
           },
           User: {
@@ -138,6 +145,14 @@ RSpec.configure do |config|
           ApiTokenList: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/ApiToken' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          ApiTokenCreate: {
+            type: :object, required: %w[ name password ],
+            properties: { name: { '$ref' => '#/components/schemas/TokenName' }, password: { type: :string, description: 'Current password of the user. Never store it.' } }
+          },
+          CreatedApiToken: {
+            type: :object, required: %w[ token ], allOf: [ { '$ref' => '#/components/schemas/ApiToken' } ],
+            properties: { token: { type: :string, description: 'Send it as `Authorization: Bearer <token>`. It is in this answer only.' } }
           },
           SessionCreate: {
             type: :object, required: %w[ email_address password name ],
@@ -478,6 +493,45 @@ RSpec.configure do |config|
             properties: { field: { type: :string, enum: BookChange::FIELDS }, old_value: { type: :string, nullable: true }, new_value: { type: :string, nullable: true } }
           },
           FileBackupList: list_of.call('FileBackup'),
+          BookChange: {
+            type: :object, required: %w[ id field old_value new_value source file_backup_id created_at ],
+            properties: {
+              id: { type: :integer, format: :int64 }, field: { type: :string, example: 'title', description: "One of #{BookChange::FIELDS.map { |field| "`#{field}`" }.join(', ')}. New fields may appear." },
+              old_value: { type: :string, nullable: true, description: 'As people read it: names separated by commas for authors and tags, 500 characters at most for a description. Null when there was none' },
+              new_value: { type: :string, nullable: true, description: 'Same format. Null when the field was cleared' },
+              source: { type: :string, example: 'user', description: "Who or what wrote it: `user` (an admin), `file`, `path` (the file name), `ai`, a catalogue (`open_library`, `google_books`, `bnf`) or the way an ISBN was found (`isbn_text`, `isbn_barcode`, `ocr`, `cover_match`). New sources may appear." },
+              file_backup_id: { type: :integer, format: :int64, nullable: true, description: 'The version of the file from before this change, to give to `restoreFileBackup`. Several changes written together share it. Null when there is nothing to restore: the change was not written into the file, or the library is read-only.' },
+              created_at: { type: :string, format: 'date-time' }
+            }
+          },
+          BookChangeList: list_of.call('BookChange'),
+          BookVerification: {
+            type: :object, required: %w[ book_id verified verified_at needs_review ],
+            properties: {
+              book_id: { type: :integer, format: :int64 },
+              verified: { type: :boolean, description: 'The title and authors were confirmed by a catalogue, the ISBN of the file or an admin, no suggestion waits for an answer, and the file holds the confirmed values at its place in the library. Never true in a read-only library.' },
+              verified_at: { type: :string, format: 'date-time', nullable: true, description: 'Null unless `verified`' },
+              needs_review: { type: :boolean, description: 'A suggestion waits in the review queue, or the title or authors are a guess' }
+            }
+          },
+          BookReviewState: { type: :string, enum: LibrariesController::REVIEW_FILTERS },
+          DuplicatedPage: {
+            type: :object, required: %w[ page repeated volumes ],
+            properties: {
+              page: { type: :integer, minimum: 1, description: 'The `position` of a Locator' }, repeated: { type: :boolean, description: 'It is several times in this book' },
+              volumes: { type: :integer, nullable: true, description: 'Number of volumes of the series that have this page among their pages, when it is one of the first or last three here: often credits or an advertisement. Null otherwise.' }
+            }
+          },
+          DuplicatedPageList: { type: :object, required: %w[ data ], properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/DuplicatedPage' }, description: 'In the order of the book' } } },
+          SeriesDuplicatedPages: {
+            type: :object, required: %w[ data ],
+            properties: { data: { type: :array, description: 'Only the volumes with duplicated pages, in the order of the series', items: { '$ref' => '#/components/schemas/VolumeDuplicatedPages' } } }
+          },
+          VolumeDuplicatedPages: {
+            type: :object, required: %w[ book_id title pages ],
+            properties: { book_id: { type: :integer, format: :int64 }, title: { type: :string, description: 'The file name when the book has no title' },
+                          pages: { type: :array, items: { '$ref' => '#/components/schemas/DuplicatedPage' } } }
+          },
           FileRestoreCreate: { type: :object, required: %w[ file_backup_id ], properties: { file_backup_id: { type: :integer, format: :int64 } } },
           BulkOperationType: { type: :string, enum: BulkOperation::ACTIONS },
           BulkOperationCreate: {
@@ -513,6 +567,19 @@ RSpec.configure do |config|
           BookPage: {
             type: :object, required: %w[ data meta ],
             properties: { data: { type: :array, items: { '$ref' => '#/components/schemas/Book' } }, meta: { '$ref' => '#/components/schemas/PageMeta' } }
+          },
+          BookSearchPage: list_of.call('BookSearchResult'),
+          BookSearchResult: {
+            type: :object, required: %w[ book passages ],
+            properties: {
+              book: { '$ref' => '#/components/schemas/Book' },
+              passages: {
+                type: :array, maxItems: Search::Passages::SIZE, items: { '$ref' => '#/components/schemas/Locator' },
+                description: 'Where the words are in the text, in reading order: the best few, not all. `title` is the chapter. `text` is what to show, and the anchor to open the book at: ' \
+                             'docs/decisions/0004-text-anchor.md. A PDF has `locations.position`, the page. MOBI and AZW3 have `section/<index>` as `href`: look for the text in the converted file. ' \
+                             'Empty when only the details of the book match, or when no page read by the user does.'
+              }
+            }
           },
           ClosestBooks: {
             type: :object, required: %w[ by data ],
@@ -811,7 +878,16 @@ RSpec.configure do |config|
               wiktionary_lookup: { type: :boolean, description: 'Words that no dictionary of the server knows are sent to Wiktionary' },
               external_library_roots: { type: :array, items: { type: :string }, description: 'Folders of the server where an external library can be created, themselves included. ' \
                                                                                               'Empty: none is mounted, only managed libraries can be created.' },
-              dictionaries: { type: :array, items: { '$ref' => '#/components/schemas/AdminDictionary' }, description: 'StarDict files found in `storage/dictionaries`' }
+              dictionaries: { type: :array, items: { '$ref' => '#/components/schemas/AdminDictionary' }, description: 'StarDict files found in `storage/dictionaries`' },
+              search_by_meaning: { nullable: true, allOf: [ { '$ref' => '#/components/schemas/SearchByMeaning' } ],
+                                   description: 'Null while it is off: it comes with the reading assistant, once an embedding model is configured on the server. Missing on an older server.' }
+            }
+          },
+          SearchByMeaning: {
+            type: :object, required: %w[ model done total problem ], description: 'How far search by meaning is. It is ready when `done` reaches `total`; books are read in the background, which can take hours.',
+            properties: {
+              model: { type: :string, description: 'Name of the embedding model' }, done: { type: :integer, description: 'Books read so far' }, total: { type: :integer },
+              problem: { type: :string, nullable: true, example: 'unreachable', description: 'What keeps it waiting: `unknown_model` (the AI server does not have the model) or `unreachable`. It tries again by itself. New values may appear.' }
             }
           },
           AdminDictionary: {

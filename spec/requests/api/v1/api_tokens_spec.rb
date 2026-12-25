@@ -46,6 +46,72 @@ RSpec.describe "API v1 tokens" do
         run_test!
       end
     end
+
+    post "Create an API token for the current user" do
+      operationId "createApiToken"
+      tags "Account"
+      description "For another device or a script: it gives the same rights as the account. The password is asked again, so that a stolen token cannot make others that would outlive it. " \
+                  "Attempts share the limit of password sign-ins: 10 in 3 minutes for each address. A user who never chose a password creates tokens on the web."
+      consumes "application/json"
+      produces "application/json"
+      security [ { bearer: [] } ]
+      parameter name: :payload, in: :body, required: true, schema: { "$ref" => "#/components/schemas/ApiTokenCreate" }
+      let(:password) { "correct horse battery" }
+      let(:user) { create(:user, password:) }
+      let(:payload) { { name: "Backup script", password: } }
+
+      response "201", "the token, readable this time only" do
+        schema "$ref" => "#/components/schemas/CreatedApiToken"
+
+        run_test! do |response|
+          created = ApiToken.authenticate(response.parsed_body["token"])
+          expect(created).to have_attributes(user:, name: "Backup script")
+          expect(response.parsed_body).to include("id" => created.id, "name" => "Backup script", "current" => false, "last_used_at" => nil, "revoked_at" => nil)
+          expect(response.headers["Cache-Control"]).to eq("no-store")
+        end
+      end
+
+      response "400", "missing name or password" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:payload) { { name: "Backup script" } }
+
+        run_test! { expect(user.api_tokens.count).to eq(1) }
+      end
+
+      response "401", "missing or invalid token" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:Authorization) { "Bearer nope" }
+
+        run_test! { expect(ApiToken.count).to eq(0) }
+      end
+
+      response "422", "wrong password (`details.password`), or invalid name" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:payload) { { name: "Backup script", password: "wrong" } }
+
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "details").keys).to eq([ "password" ])
+          expect(user.api_tokens.count).to eq(1)
+        end
+      end
+
+      response "422", "a name that is too long", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:payload) { { name: "a" * 101, password: } }
+
+        run_test! { |response| expect(response.parsed_body.dig("error", "details").keys).to eq([ "name" ]) }
+      end
+
+      response "429", "too many attempts, sign-ins included" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        before do
+          token_and_plaintext
+          10.times { post "/api/v1/session", params: { email_address: user.email_address, password: "wrong", name: "x" }, as: :json }
+        end
+
+        run_test! { expect(user.api_tokens.count).to eq(1) }
+      end
+    end
   end
 
   path "/api/v1/api_tokens/{id}" do

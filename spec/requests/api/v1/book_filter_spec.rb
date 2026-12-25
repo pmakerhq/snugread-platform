@@ -46,6 +46,8 @@ RSpec.describe "API v1 book filter", :library_roots do
       let(:published_to) { nil }
       let(:sort) { nil }
       let(:direction) { nil }
+      parameter name: :review, in: :query, schema: { "$ref" => "#/components/schemas/BookReviewState" }, required: false, description: "Admins only: the books whose details need a look, or the verified ones"
+      let(:review) { nil }
       parameter name: :cursor, in: :query, type: :string, required: false, description: "Opaque, from meta.next_cursor"
       parameter name: :per_page, in: :query, type: :integer, required: false, description: "Default 100, clamped to 1..500"
       let(:cursor) { nil }
@@ -57,6 +59,30 @@ RSpec.describe "API v1 book filter", :library_roots do
         let(:language) { "fr" }
 
         run_test! { |response| expect(response.parsed_body["data"].pluck("id")).to eq([ emma.id ]) }
+      end
+
+      response "200", "the verified books, for an admin", document: false do
+        schema "$ref" => "#/components/schemas/BookPage"
+        let(:user) { create(:user, :admin) }
+        let(:review) { "verified" }
+        before { emma.update_columns(verified_at: Time.current) }
+
+        run_test! { |response| expect(response.parsed_body["data"].pluck("id")).to eq([ emma.id ]) }
+      end
+
+      response "403", "`review` without being an admin" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:review) { "verified" }
+
+        run_test!
+      end
+
+      response "422", "an unknown review state", document: false do
+        schema "$ref" => "#/components/schemas/ApiError"
+        let(:user) { create(:user, :admin) }
+        let(:review) { "destroy_all" }
+
+        run_test! { |response| expect(response.parsed_body.dig("error", "details").keys).to eq([ "review" ]) }
       end
 
       response "200", "every criterion matches the web filter", document: false do
