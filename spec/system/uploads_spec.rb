@@ -48,6 +48,22 @@ RSpec.describe "Uploads", :library_roots, type: :system do
     expect(library.books.sole.checksum).to eq(Digest::SHA256.file(dir.join("first.epub")).hexdigest)
   end
 
+  it "sends the next files while the server adds the first ones" do
+    names = (1..5).map { |n| dir.join("book#{n}.epub").to_s.tap { |path| sample_books.epub(path, title: "Book #{n}", author: "Jane Doe") } }
+    received = Queue.new
+    allow_any_instance_of(ResumableUpload).to receive(:finish_upload!).and_wrap_original { |original, *args| original.call(*args).tap { received << true } } # rubocop:disable RSpec/AnyInstance
+    all_received = nil
+    allow(ResumableUpload).to receive(:take).and_wrap_original do |original, *args, **options, &block|
+      all_received = 50.times.any? { received.size == 5 || (sleep(0.1) && false) } if all_received.nil?
+      original.call(*args, **options, &block)
+    end
+    visit new_library_upload_path(library)
+    attach_file "files[]", names, make_visible: true
+
+    expect(page).to have_css(".sr-upload--done", count: 5, wait: 15)
+    expect(all_received).to be(true)
+  end
+
   it "waits out the upload rate limit instead of failing the file" do
     limited = true
     allow_any_instance_of(UploadsController).to receive(:create).and_wrap_original do |original, *args| # rubocop:disable RSpec/AnyInstance

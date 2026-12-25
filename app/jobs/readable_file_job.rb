@@ -1,7 +1,7 @@
 # Converts a book into a format native clients read (ReadableFile). Someone is waiting for the file: it runs before
 # the analyses of an import.
 class ReadableFileJob < ApplicationJob
-  queue_as :analysis
+  queue_as :requested
   queue_with_priority(-10)
   limits_concurrency to: 1, key: ->(book) { book }
 

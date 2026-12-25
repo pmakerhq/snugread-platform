@@ -371,7 +371,7 @@ class Book < ApplicationRecord
       DuplicateDetectionJob.perform_later(id, DuplicateGroup.keys_for(old).map(&:last))
     end
 
-    def index_later = SearchIndexJob.perform_later(id)
+    def index_later = SearchIndexJob.request(id)
     def compute_reading_time
       self.estimated_reading_minutes = Books::ReadingTime.minutes_for(self)
     end

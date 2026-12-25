@@ -27,6 +27,31 @@ RSpec.describe BookUpload, :library_roots do
     expect(tmp_files).to be_empty
   end
 
+  it "does not write the received file a second time" do
+    allow(FileUtils).to receive(:cp).and_call_original
+    received = dir.join("received").tap { |path| sample_books.epub(path, title: "Sample Novel", author: "Jane Doe") }
+    inode = received.stat.ino
+    file = received.open("rb") { ActionDispatch::Http::UploadedFile.new(tempfile: _1, filename: "a.epub") }
+
+    book = described_class.new(library:, file:).call.book
+
+    expect(FileUtils).not_to have_received(:cp)
+    expect(File.stat(book.absolute_path).ino).to eq(inode)
+  end
+
+  it "copies the received file when the library is on another disk" do
+    allow(File).to receive(:link).and_wrap_original do |original, from, to|
+      raise Errno::EXDEV if from.to_s.exclude?(".snugread-tmp")
+
+      original.call(from, to)
+    end
+    result = upload.call
+
+    expect(result).to be_created
+    expect(Digest::SHA256.file(result.book.absolute_path).hexdigest).to eq(result.book.checksum)
+    expect(tmp_files).to be_empty
+  end
+
   it "suffixes the path on collision" do
     upload.call
     second = upload("Sample Novel.epub") { |p| sample_books.epub(p, title: "Other", author: "Jane Doe") }.call

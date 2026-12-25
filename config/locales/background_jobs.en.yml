@@ -83,6 +83,7 @@ en:
       reading_assistant_job: Reading with the assistant
       search_index_job: Indexing for search
       solid_queue_recurring_job: Scheduled maintenance
+      upload_pause_job: Resuming work after an upload
     wait_reasons:
       cooling_down: Metadata services cooling down until %{time}
       database_busy: Database busy, retrying at %{time}

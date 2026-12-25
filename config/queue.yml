@@ -12,8 +12,9 @@ default: &default
       threads: 3
       processes: <%= ENV.fetch("JOB_CONCURRENCY", 1) %>
       polling_interval: 1
-    # Jobs that read or rewrite whole book files (analysis, scans, comic hashes, repairs, write-back).
-    - queues: analysis
+    # Jobs that read or rewrite whole book files (analysis, scans, comic hashes, repairs, write-back). Those
+    # somebody asked for (requested) go first, and go on while an upload pauses the analysis (UploadPause).
+    - queues: [ requested, analysis ]
       threads: <%= ENV.fetch("SNUGREAD_ANALYSIS_THREADS", 2) %>
       processes: 1
       polling_interval: 1

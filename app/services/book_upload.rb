@@ -66,7 +66,15 @@ class BookUpload
     def stage(root)
       dir = root.join(TMP_DIR)
       FileUtils.mkdir_p(dir)
-      dir.join(SecureRandom.uuid).to_s.tap { |path| FileUtils.cp(@source, path) }
+      dir.join(SecureRandom.uuid).to_s.tap { |path| link_or_copy(path) }
+    end
+
+    # The received file is deleted right after, so a second name for it is enough: nothing to write again.
+    # Another disk, or one without hard links, gets a copy.
+    def link_or_copy(path)
+      File.link(@source, path)
+    rescue NotImplementedError, Errno::EXDEV, Errno::EPERM, Errno::EACCES, Errno::ENOTSUP, Errno::EMLINK
+      FileUtils.cp(@source, path)
     end
 
     # Links the staged file to the first free layout path; the link is atomic and never overwrites.

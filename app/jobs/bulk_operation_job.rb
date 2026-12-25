@@ -1,7 +1,7 @@
 # Runs a BulkOperation book by book: each book in its own transaction, so one failure neither stops
 # nor rolls back the others. Re-running is safe, every action is idempotent.
 class BulkOperationJob < ApplicationJob
-  queue_as :analysis
+  queue_as :requested
 
   # A book that cannot take the action; the message is shown to the user.
   class Refused < StandardError; end
