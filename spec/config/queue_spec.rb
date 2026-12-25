@@ -14,6 +14,12 @@ RSpec.describe "config/queue.yml" do # rubocop:disable RSpec/DescribeClass
     expect(queues.uniq - polled).to be_empty
   end
 
+  it "goes on with what somebody asked for while an upload pauses the analysis" do
+    expect([ ReadableFileJob, BulkOperationJob, EpubRepairJob, PdfRepairJob ].map(&:queue_name).uniq).to eq([ "requested" ])
+    expect(UploadPause::QUEUES).to all(be_in(polled - %w[ requested default ]))
+    expect(workers.find { Array(_1["queues"]).include?("analysis") }["queues"]).to eq(%w[ requested analysis ])
+  end
+
   it "keeps whole-file work out of the quick jobs worker" do
     expect([ BookAnalysisJob, LibraryScanJob, ComicPageHashJob ].map(&:queue_name).uniq).to eq([ "analysis" ])
     expect(workers.find { Array(_1["queues"]).include?("default") }["queues"]).not_to include("analysis")

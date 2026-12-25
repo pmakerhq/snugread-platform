@@ -1,19 +1,24 @@
 import { Controller } from "@hotwired/stimulus"
 import { Upload } from "tus-js-client"
 
-// Uploads each file in chunks (tus), two files at a time, then asks the server to add it to the
-// library and fills the result list from the JSON answer. Without JavaScript the form posts every
-// file at once.
+const TRANSFERS = 4
+const ADDITIONS = 2
+
+// Uploads files in chunks (tus), then asks the server to add each one to the library and fills the
+// result list from the JSON answer. The next file leaves without waiting for that. Without JavaScript
+// the form posts every file at once.
 export default class extends Controller {
   static targets = [ "form", "zone", "input", "submit", "list", "template" ]
   static values = { url: String, endpoint: String, chunkSize: Number, maxSize: Number, tooLarge: String, networkError: String, bookUrl: String }
 
   connect() {
-    this.queue = []
-    this.running = 0
+    this.queue = [] // files to send
+    this.received = [] // files the server has, to add to the library
+    this.sending = 0
+    this.adding = 0
     this.submitTarget.hidden = true
     this.beforeUnload = (event) => {
-      if (this.running + this.queue.length > 0) event.preventDefault()
+      if (this.queue.length + this.received.length + this.sending + this.adding > 0) event.preventDefault()
     }
     window.addEventListener("beforeunload", this.beforeUnload)
   }
@@ -60,23 +65,31 @@ export default class extends Controller {
   }
 
   next() {
-    while (!this.paused && this.running < 2 && this.queue.length > 0) this.send(this.queue.shift())
+    while (this.sending < TRANSFERS && this.queue.length > 0) this.send(this.queue.shift())
+    while (!this.paused && this.adding < ADDITIONS && this.received.length > 0) this.addToLibrary(this.received.shift())
   }
 
   // The server limits uploads per minute (429): the file waits its turn again instead of failing.
   retryLater(entry) {
-    this.queue.unshift(entry)
+    this.received.unshift(entry)
     if (this.paused) return
     this.paused = true
     setTimeout(() => { this.paused = false; this.next() }, 5000)
   }
 
   send(entry) {
-    this.running++
-    const work = entry.uploadId ? this.store(entry) : this.transfer(entry).then(() => this.store(entry))
-    work
+    this.sending++
+    this.transfer(entry)
+      .then(() => this.received.push(entry))
       .catch(() => this.finish(entry.item, "error", this.networkErrorValue))
-      .finally(() => { this.running--; this.next() })
+      .finally(() => { this.sending--; this.next() })
+  }
+
+  addToLibrary(entry) {
+    this.adding++
+    this.store(entry)
+      .catch(() => this.finish(entry.item, "error", this.networkErrorValue))
+      .finally(() => { this.adding--; this.next() })
   }
 
   // tus retries a failed chunk from where the server stopped.

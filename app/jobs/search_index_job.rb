@@ -11,6 +11,19 @@ class SearchIndexJob < ApplicationJob
   # not have it. Above the longest novels (about 3.5 million); only omnibus editions are cut.
   MAX_BODY_CHARS = 5_000_000
 
+  # One waiting job per book is enough: it reads the book when it starts. A running one may have read it already.
+  def self.request(book_id)
+    ActiveRecord.after_all_transactions_commit { perform_later(book_id) unless waiting?(book_id) }
+  end
+
+  def self.waiting?(book_id)
+    return false unless BackgroundJob.available?
+
+    SolidQueue::Job.where(class_name: name, finished_at: nil, id: SolidQueue::ReadyExecution.select(:job_id))
+                   .exists?([ "json_extract(arguments, '$.arguments[0]') = ?", book_id ])
+  end
+  private_class_method :waiting?
+
   # Reads again every book indexed before its sections were recorded.
   def self.fill_sections
     books = Book.browsable.where(format: %w[ epub pdf mobi azw3 ]).where.not(id: BookSection.select(:book_id))

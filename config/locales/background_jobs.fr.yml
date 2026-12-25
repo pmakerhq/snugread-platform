@@ -83,6 +83,7 @@ fr:
       reading_assistant_job: Lecture avec l’assistant
       search_index_job: Indexation pour la recherche
       solid_queue_recurring_job: Maintenance planifiée
+      upload_pause_job: Reprise du travail après un envoi
     wait_reasons:
       cooling_down: Services de métadonnées en pause jusqu’à %{time}
       database_busy: Base de données occupée, nouvel essai à %{time}

@@ -100,6 +100,36 @@ RSpec.describe "Uploads", :library_roots do
         expect(cache.children).to be_empty
       end
 
+      it "pauses analysis and indexing until the last file is in" do
+        first = start(bytes.bytesize)
+        other = start(10)
+        expect(SolidQueue::Pause.pluck(:queue_name)).to match_array(UploadPause::QUEUES)
+
+        send_chunk(first, 0, bytes)
+        finish(first)
+        expect(SolidQueue::Pause.count).to eq(2)
+
+        send_chunk(other, 0, "not a book")
+        finish(other, filename: "b.epub")
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(SolidQueue::Pause.count).to eq(0)
+      end
+
+      it "resumes them once an interrupted upload received nothing for a while" do
+        expect { start(10) }.to have_enqueued_job(UploadPauseJob)
+        expect { UploadPauseJob.perform_now }.to have_enqueued_job(UploadPauseJob)
+        expect(SolidQueue::Pause.count).to eq(2)
+
+        travel_to(2.minutes.from_now) { expect { UploadPauseJob.perform_now }.not_to have_enqueued_job(UploadPauseJob) }
+        expect(SolidQueue::Pause.count).to eq(0)
+      end
+
+      it "takes files while the queue database is busy" do
+        allow(SolidQueue::Pause).to receive(:exists?).and_raise(ActiveRecord::StatementTimeout)
+        start(10)
+        expect(response).to have_http_status(:created)
+      end
+
       it "refuses an incomplete file and keeps it for the next chunk" do
         url = start(bytes.bytesize)
         send_chunk(url, 0, bytes.byteslice(0, 100))

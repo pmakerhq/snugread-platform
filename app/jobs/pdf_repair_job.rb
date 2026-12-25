@@ -7,7 +7,7 @@ require "tmpdir"
 # The status pill shows "Repairing" while it runs; the outcome is a toast for admins, in the
 # locale of the admin who asked.
 class PdfRepairJob < ApplicationJob
-  queue_as :analysis
+  queue_as :requested
   limits_concurrency to: 1, key: ->(book, _locale = nil) { book.library_id }, group: "library_files"
 
   discard_on ActiveJob::DeserializationError

@@ -1,7 +1,7 @@
 # Repairs the fixable defects of one EPUB (see Epub::Repair) in a writable library. The original
 # is backed up first and the new file replaces it only once it re-parses with the extractor.
 class EpubRepairJob < ApplicationJob
-  queue_as :analysis
+  queue_as :requested
   limits_concurrency to: 1, key: ->(book, _user = nil) { book.library_id }, group: "library_files"
 
   retry_on(Errno::EBUSY, wait: :polynomially_longer, attempts: 3) { |job, _error| job.give_up(job.arguments.first) }

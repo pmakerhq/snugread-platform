@@ -5,12 +5,16 @@
 class ResumableUpload < Tus::Server
   CHUNK_SIZE = 50.megabytes
   EXPIRATION = 1.day
+  # An upload that received nothing for this long no longer holds the background work (UploadPause).
+  IDLE = 1.minute
 
   opts[:expiration_time] = EXPIRATION
 
   class << self
     def call(env)
-      return super if authenticated?(ActionDispatch::Request.new(env))
+      if authenticated?(ActionDispatch::Request.new(env))
+        return super.tap { |status, *| UploadPause.hold if status.in?([ 201, 204 ]) && env["REQUEST_METHOD"].in?(%w[ POST PATCH ]) }
+      end
 
       [ 401, { "content-type" => "text/plain", "www-authenticate" => 'Bearer realm="SnugRead"' }, [ "Unauthorized" ] ]
     end
@@ -18,6 +22,15 @@ class ResumableUpload < Tus::Server
     def root = Rails.root.join("storage/cache/uploads")
     def storage = Tus::Storage::Filesystem.new(root)
     def expire! = storage.expire_files(EXPIRATION.ago)
+
+    # Whether a file is arriving, or waits to be added to its library.
+    def active?
+      root.glob("*").any? do |path|
+        path.mtime > IDLE.ago
+      rescue Errno::ENOENT
+        false
+      end
+    end
 
     # Yields the finished file, then deletes it. Nil when the id is unknown or the file incomplete.
     def take(uid, filename:)
@@ -30,6 +43,7 @@ class ResumableUpload < Tus::Server
         root.join(uid).open("rb") { |file| yield ActionDispatch::Http::UploadedFile.new(tempfile: file, filename: filename.to_s) }
       ensure
         storage.delete_file(uid)
+        UploadPause.release
       end
     rescue Tus::NotFound
       nil

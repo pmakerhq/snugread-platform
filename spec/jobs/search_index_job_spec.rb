@@ -138,6 +138,16 @@ RSpec.describe SearchIndexJob, :library_roots do
   end
 
   describe "triggers" do
+    it "keeps one waiting job per book, but adds one while another runs" do
+      other = create(:book, library:, status: "ready")
+      job = solid_queue_job(described_class.new(book.id))
+      expect { book.update!(title: "Other") }.not_to have_enqueued_job(described_class)
+      expect { other.update!(title: "Another") }.to have_enqueued_job(described_class).with(other.id)
+
+      job.ready_execution.destroy!
+      expect { book.update!(title: "Third") }.to have_enqueued_job(described_class).with(book.id)
+    end
+
     it "enqueues after an analysis, a title change and a restore, but not after unrelated changes" do
       book
       expect { book.update!(analyzed_at: Time.current) }.to have_enqueued_job(described_class).with(book.id)
