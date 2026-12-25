@@ -2,4 +2,6 @@
 # CVEs that are not relevant to the application can be enumerated on the ignore list below.
 
 ignore:
-  - CVE-THAT-DOES-NOT-APPLY
+  # pdf-reader <= 2.17.0: a crafted PDF keeps a CPU busy during text extraction. It does apply, and no
+  # fixed version exists yet (2026-12-25). Remove this line once one is released.
+  - CVE-2026-159134
