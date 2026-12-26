@@ -113,7 +113,7 @@
     .stage .desk { border-radius: 16px; overflow: hidden; box-shadow: var(--elevation-lg); background: var(--surface); border: 1px solid var(--line); }
     .stage .phone {
       position: absolute; right: -8px; bottom: 10px; width: 30%; max-width: 230px;
-      border-radius: 28px; overflow: hidden; box-shadow: var(--elevation-lg); border: 6px solid var(--ink);
+      filter: drop-shadow(0 12px 20px rgba(0,0,0,0.3));
     }
     /* The wooden shelf from the app: covers stand on it, here the screenshots do. */
     .shelf { position: relative; height: 14px; margin: -2px -16px 0; border-radius: 4px; background: var(--shelf); box-shadow: 0 10px 18px -10px rgba(36,28,23,0.5); }
@@ -192,7 +192,7 @@
       body { font-size: 17px; line-height: 26px; }
       .hero .lead, .head p { font-size: 18px; line-height: 28px; }
       .hero .actions .button { flex: 1 1 100%; }
-      .stage .phone { border-width: 4px; border-radius: 20px; right: 0; }
+      .stage .phone { right: 0; }
     }
     @media (prefers-reduced-motion: reduce) {
       .button { transition: none; }
@@ -243,7 +243,7 @@
           <img class="desk" src="screenshots/library-light.webp" width="1600" height="1112" fetchpriority="high"
                alt="A SnugRead library sorted by recently added: public-domain covers such as Frankenstein, Ozma of Oz and Pride and Prejudice, each with its author, page count, reading time and a read status pill.">
         </picture>
-        <img class="phone" src="screenshots/mobile-reader-sepia.webp" width="780" height="1688"
+        <img class="phone" src="screenshots/mobile-reader-sepia.webp" width="857" height="1815"
              alt="Pride and Prejudice open in the reader on a phone, in the sepia theme, 42% of the book read.">
         <div class="shelf" aria-hidden="true"></div>
       </div>
@@ -405,13 +405,11 @@
           <figcaption>An EPUB with a highlight</figcaption>
         </figure>
         <figure class="shot narrow">
-          <div class="frame">
-            <picture>
-              <source srcset="screenshots/mobile-dark.webp" media="(prefers-color-scheme: dark)">
-              <img src="screenshots/mobile-light.webp" width="780" height="1688" loading="lazy"
-                   alt="The library on a phone: search field, menu button and two columns of covers.">
-            </picture>
-          </div>
+          <picture>
+            <source srcset="screenshots/mobile-dark.webp" media="(prefers-color-scheme: dark)">
+            <img src="screenshots/mobile-light.webp" width="857" height="1815" loading="lazy"
+                 alt="The library on a phone: search field, menu button and two columns of covers.">
+          </picture>
           <figcaption>The library on a phone</figcaption>
         </figure>
       </div>
@@ -554,13 +552,13 @@
         <li><strong>Look after the library</strong><span>Add books from the phone, edit their details and sort out duplicates.</span></li>
       </ul>
       <figure class="shot wide">
-        <img src="screenshots/android-reading.webp" width="1904" height="1280" loading="lazy"
+        <img src="screenshots/android-reading.webp" width="1904" height="1300" loading="lazy"
              alt="Three phones: a page of The Secret Garden in light, the display settings in sepia with themes, fonts, text size and margins, and the same page at night.">
         <figcaption>Light, sepia and night pages, with your font, size and margins</figcaption>
       </figure>
       <div class="row even">
         <figure class="shot">
-          <img src="screenshots/android-listening.webp" width="1904" height="1280" loading="lazy"
+          <img src="screenshots/android-listening.webp" width="1904" height="1300" loading="lazy"
                alt="Three phones: a voice reading Alice's Adventures in Wonderland with the text marked, the player of the audiobook, and the page following the audiobook at night.">
           <figcaption>Listening to Alice, with the sentence marked on the page</figcaption>
         </figure>
@@ -641,7 +639,7 @@ curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
 
   <footer>
     <div class="wrap">
-      <span>SnugRead · sample books in the screenshots are public domain or generated</span>
+      <span>SnugRead · sample books in the screenshots are public domain or generated · phone frame: <a href="https://developer.android.com/distribute/marketing-tools/device-art-generator">Android device art</a>, <a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a></span>
       <ul>
         <li><a href="https://github.com/pmakerhq/snugread-platform">GitHub</a></li>
         <li><a href="https://github.com/pmakerhq/snugread-platform/blob/main/LICENSE">AGPL-3.0</a></li>

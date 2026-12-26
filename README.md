@@ -524,3 +524,7 @@ See [SECURITY.md](SECURITY.md) to report a vulnerability.
 ## License
 
 [AGPL-3.0](LICENSE)
+
+The phone frame in the screenshots comes from the
+[Android device art](https://developer.android.com/distribute/marketing-tools/device-art-generator) by Google,
+[CC BY 2.5](https://creativecommons.org/licenses/by/2.5/).
