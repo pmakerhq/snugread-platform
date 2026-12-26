@@ -240,7 +240,9 @@ paths:
       operationId: updateLibrary
       tags:
       - 'Administration: libraries'
-      description: The kind and the folder of a library never change.
+      description: The kind of a library and the folder of an external one never change.
+        A managed library renames its folder, `path` and `slug` after its new name,
+        in the background.
       security:
       - bearer: []
       parameters: []
@@ -2457,7 +2459,7 @@ paths:
       - Bulk operations
       description: |
         Runs in the background, book by book: read the operation again until its `status` is `completed` or `failed`. Every operation but `add_to_collection` is for admins.
-        `identify` asks the AI and puts its answers in the review queue. `remove_from_library` moves files to the trash, except in a read-only library. Rate limited to 20 per minute.
+        `identify` asks the AI and puts its answers in the review queue. `move_to_library` moves the files into the folder of another library: both must be writable, and the books keep their id and reading data. `remove_from_library` moves files to the trash, except in a read-only library. Rate limited to 20 per minute.
       security:
       - bearer: []
       parameters: []
@@ -8869,6 +8871,7 @@ components:
       - remove_tags
       - identify
       - add_to_collection
+      - move_to_library
       - remove_from_library
     BulkOperationCreate:
       type: object
@@ -8916,6 +8919,11 @@ components:
           format: int64
           nullable: true
           description: 'For `add_to_collection`: one of the user''s own collections'
+        library_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: 'For `move_to_library`: the library the files move to'
     BulkOperation:
       type: object
       required:

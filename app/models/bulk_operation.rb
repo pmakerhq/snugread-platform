@@ -27,13 +27,14 @@
 #  user_id  (user_id => users.id) ON DELETE => cascade
 #
 class BulkOperation < ApplicationRecord
-  ACTIONS = %w[ set_series set_authors add_author set_language add_tags remove_tags identify add_to_collection remove_from_library ].freeze
+  ACTIONS = %w[ set_series set_authors add_author set_language add_tags remove_tags identify add_to_collection move_to_library remove_from_library ].freeze
   # Every action but filing books into one's own collections changes the shared library.
   ADMIN_ACTIONS = (ACTIONS - %w[ add_to_collection ]).freeze
   # Request fields each action reads; anything else is dropped.
   PARAMS = { "set_series" => %w[ series_name number ], "set_authors" => %w[ authors ], "add_author" => %w[ authors ],
              "set_language" => %w[ language ], "add_tags" => %w[ tags ], "remove_tags" => %w[ tags ],
-             "identify" => [], "add_to_collection" => %w[ collection_id ], "remove_from_library" => [] }.freeze
+             "identify" => [], "add_to_collection" => %w[ collection_id ],
+             "move_to_library" => %w[ library_id ], "remove_from_library" => [] }.freeze
   MAX_BOOKS = 100
   RETENTION = 30.days
 
@@ -51,6 +52,7 @@ class BulkOperation < ApplicationRecord
   def self.build_for(user, action, attributes)
     # Someone else's collection looks missing, as everywhere else.
     user.collections.find(attributes["collection_id"]) if action == "add_to_collection"
+    Library.find(attributes["library_id"]) if action == "move_to_library"
 
     ids = Array(attributes["book_ids"]).map(&:to_i).uniq
     user.bulk_operations.new(action:, params: attributes.slice(*PARAMS.fetch(action, [])),

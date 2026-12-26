@@ -311,8 +311,8 @@ class Book < ApplicationRecord
     count
   end
 
-  # True when the file was organized elsewhere after this record was loaded.
-  def moved? = Book.where(id:).where.not(relative_path:).exists?
+  # True when the file was organized elsewhere, or moved to another library, after this record was loaded.
+  def moved? = Book.where(id:).where.not(library_id:, relative_path:).exists?
 
   # Absolute file path, guaranteed to stay inside the library folder.
   def absolute_path

@@ -22,7 +22,7 @@ RSpec.describe "Bulk operations", :library_roots, type: :request do
 
     BulkOperation::ADMIN_ACTIONS.each do |action|
       it "queues #{action}" do
-        expect { post_bulk(action, series_name: "S", authors: "A", language: "fr", tags: "t") }
+        expect { post_bulk(action, series_name: "S", authors: "A", language: "fr", tags: "t", library_id: books.first.library_id) }
           .to have_enqueued_job(BulkOperationJob)
 
         operation = BulkOperation.last

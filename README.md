@@ -33,6 +33,8 @@
   ("PDF Converter", "Unknown"...) found in files are never kept as authors or titles.
 - **Metadata**: title, authors, series, language, publisher, ISBN, description, subjects and cover
   extracted from the files, series inferred from paths, editing one book at a time or in bulk.
+- **Libraries**: move selected books and their files from one library to another without losing reading data.
+  Renaming a library renames its folder.
 - **Identification**: books without an ISBN are identified on your server first, from an ISBN printed in
   the text, the back-cover barcode (`zbarimg`) or scanned pages (`tesseract` OCR). Online catalogues
   (Open Library, Google Books, the BnF) then fill the gaps, and a cover comparison can pick the right

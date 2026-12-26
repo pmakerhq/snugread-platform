@@ -47,6 +47,38 @@ RSpec.describe "Bulk actions", :library_roots, type: :system do
     expect(Book.where(language: "fr").pluck(:title)).to contain_exactly("Alpha", "Bravo", "Charlie")
   end
 
+  it "moves books to another library" do # rubocop:disable RSpec/ExampleLength, RSpec/MultipleExpectations
+    Book.find_each { |book| File.write(File.join(library.path, book.relative_path).tap { FileUtils.mkdir_p(File.dirname(it)) }, book.title) }
+    comics = create(:library, name: "Comics")
+    sign_in(create(:user, :admin))
+    visit library_path(library.slug)
+
+    check "Select Alpha"
+    check "Select Bravo"
+    within(".sr-bulkbar") { click_button "Move" }
+    within("dialog[open]") do
+      expect(page).to have_css("h2", text: "Move to another library")
+      select "Comics", from: "Library"
+      click_button "Move books"
+    end
+    expect(page).to have_content("Working on 2 books.")
+
+    perform_enqueued_jobs(only: BulkOperationJob)
+    click_link "See the summary"
+    expect(page).to have_content("2 done, 0 failed")
+    expect(comics.books.pluck(:title)).to contain_exactly("Alpha", "Bravo")
+  end
+
+  it "offers to create a library when there is no other one" do
+    sign_in(create(:user, :admin))
+    visit library_path(library.slug)
+
+    check "Select Alpha"
+    within(".sr-bulkbar") { click_button "Move" }
+
+    within("dialog[open]") { expect(page).to have_link("Create a library", href: new_admin_library_path) }
+  end
+
   it "selects the whole page and clears the selection" do
     sign_in(create(:user, :admin))
     visit library_path(library.slug)

@@ -16,6 +16,7 @@ fr:
       add_author: Ajouter un auteur
       add_tags: Ajouter des étiquettes
       add_to_collection: Ajouter à une collection
+      move_to_library: Déplacer vers une bibliothèque
       remove_from_library: Retirer de la bibliothèque
       remove_tags: Retirer des étiquettes
       set_authors: Définir les auteurs
@@ -57,6 +58,13 @@ fr:
     errors:
       collection_gone: Cette collection n’existe plus.
       gone: Ce livre n’existe plus.
+      move:
+        busy: SnugRead travaille sur ce fichier. Réessayez dans un instant.
+        folder_gone: Le dossier de cette bibliothèque est inaccessible.
+        library_gone: Cette bibliothèque n’existe plus.
+        missing: Le fichier de ce livre est introuvable.
+        source_read_only: Ce livre est dans une bibliothèque en lecture seule, son fichier ne peut pas être déplacé.
+        target_read_only: Cette bibliothèque est en lecture seule, aucun fichier ne peut y être déplacé.
       not_allowed: Vous n’avez plus le droit d’exécuter cette action.
       not_available: Ce livre n’est pas disponible.
     language:
@@ -66,6 +74,15 @@ fr:
       submit: Définir la langue
       title: Définir la langue
       trigger: Langue
+    move:
+      create: Créer une bibliothèque
+      help: Les fichiers rejoignent le dossier de cette bibliothèque. Progression de lecture, signets et collections sont conservés.
+      label: Bibliothèque
+      none: Il n’y a pas d’autre bibliothèque où déplacer des livres.
+      prompt: Choisissez une bibliothèque
+      submit: Déplacer les livres
+      title: Déplacer vers une autre bibliothèque
+      trigger: Déplacer
     remove:
       keep: Garder les livres
       more: et %{count} autres
