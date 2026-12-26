@@ -26,6 +26,7 @@
 class ReadingList < ApplicationRecord
   include Syncable
   include ClientCreated
+  include LimitedInDemo
 
   belongs_to :user
   has_many :reading_list_items, -> { order(:position) }, dependent: :delete_all
@@ -34,6 +35,7 @@ class ReadingList < ApplicationRecord
   normalizes :name, with: ->(name) { name.to_s.strip }
 
   validates :name, presence: true, length: { maximum: 100 }, uniqueness: { scope: :user_id, case_sensitive: false }
+  validates :description, length: { maximum: 5_000 }, if: :description_changed?
 
   # Idempotent: adding a book twice keeps one row. New items go to the end. With a position (1-based, clamped into
   # 1..n), the book goes there, whether it is new or already in the list.

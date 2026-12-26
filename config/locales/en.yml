@@ -9,6 +9,8 @@ en:
         password_confirmation: Password confirmation
         role: Role
     errors:
+      messages:
+        demo_full: A demo account holds at most %{count} of these
       models:
         user:
           attributes:
@@ -73,6 +75,7 @@ en:
     reset: Your password has been reset.
     sent: If an account exists for this email address, reset instructions were sent.
   sessions:
+    demo_full: The demo has too many visitors right now. Try again later.
     invalid: Email address or password is incorrect.
     new:
       demo: Try the demo

@@ -2941,6 +2941,12 @@ paths:
             application/json:
               schema:
                 "$ref": "#/components/schemas/ApiError"
+        '503':
+          description: too many visitors at the moment (`demo_full`)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
         '429':
           description: too many accounts
           content:

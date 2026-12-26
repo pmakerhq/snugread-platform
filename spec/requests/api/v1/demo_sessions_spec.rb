@@ -62,6 +62,13 @@ RSpec.describe "API v1 demo session" do
         run_test! { expect(User.count).to eq(1) }
       end
 
+      response "503", "too many visitors at the moment (`demo_full`)" do
+        schema "$ref" => "#/components/schemas/ApiError"
+        before { stub_const("Demo::MAX_ACCOUNTS", 0) }
+
+        run_test! { |response| expect(response.parsed_body.dig("error", "code")).to eq("demo_full") }
+      end
+
       response "429", "too many accounts" do
         schema "$ref" => "#/components/schemas/ApiError"
         before { 10.times { post "/api/v1/demo_session", params: { name: "x" }, as: :json } }

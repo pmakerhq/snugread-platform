@@ -34,6 +34,7 @@
 class Annotation < ApplicationRecord
   include Syncable
   include ClientCreated
+  include LimitedInDemo
 
   MAX_TEXT_LENGTH = 5_000
   MAX_NOTE_LENGTH = 10_000

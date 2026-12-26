@@ -283,6 +283,8 @@ files. Use it on an instance made for that, never on your own library: every boo
 - Put books that you may give away in an external folder, mounted read-only.
 - Leave email and the language models off.
 - The proxy must send `X-Forwarded-For`: an address can open 10 accounts an hour.
+- Set `MAX_REQUEST_BODY=1048576`, or the same limit in your proxy: nobody but you sends files.
+- Database snapshots are off in this mode, so that a deleted account is really gone. Do not turn Litestream on.
 
 ## Configuration
 

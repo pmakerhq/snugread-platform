@@ -10,6 +10,9 @@ class DatabaseBackupJob < ApplicationJob
   class IntegrityError < StandardError; end
 
   def perform
+    # The accounts of its visitors are deleted for good (Demo).
+    return if Demo.enabled?
+
     dir = FileBackups.ensure_root!.join("db")
     FileUtils.mkdir_p(dir, mode: 0o700)
     target = free_target(dir)

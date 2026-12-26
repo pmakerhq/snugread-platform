@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # Never used here, and open to anyone: it would let them write files.
+  post "rails/active_storage/direct_uploads", to: ->(_env) { [ 404, {}, [] ] }
+
   resource :session, only: %i[ new create destroy ]
   resource :demo, only: :create
   resource :magic_link, only: %i[ new create ]

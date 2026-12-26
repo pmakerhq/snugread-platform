@@ -10,6 +10,11 @@ RSpec.describe "Demo" do
     expect(response).to have_http_status(:not_found)
   end
 
+  it "has no open door for files" do
+    post "/rails/active_storage/direct_uploads", params: { blob: { filename: "a", byte_size: 1, checksum: "a" } }, as: :json
+    expect(response).to have_http_status(:not_found)
+  end
+
   context "when it is on" do
     before { allow(Demo).to receive(:enabled?).and_return(true) }
 
@@ -39,6 +44,12 @@ RSpec.describe "Demo" do
       expect(response).to have_http_status(:forbidden)
       post "/uploads", headers: { "Tus-Resumable" => "1.0.0", "Upload-Length" => "10" }
       expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "says when it is full", :aggregate_failures do
+      stub_const("Demo::MAX_ACCOUNTS", 0)
+      post demo_path
+      expect(flash[:alert]).to eq(I18n.t("sessions.demo_full"))
     end
 
     it "limits the accounts of an address, with those of the API", :aggregate_failures do

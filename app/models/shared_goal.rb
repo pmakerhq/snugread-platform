@@ -38,6 +38,8 @@ class SharedGoal < ApplicationRecord
 
   # Of an active reader, on a book that opens, and that the user was not removed from.
   scope :visible_to, lambda { |user|
+    next none if Demo.enabled?
+
     joins(:book).merge(Book.browsable).where(user_id: User.active.select(:id))
       .where.not(id: SharedGoalMember.removed.where(user:).select(:shared_goal_id))
   }

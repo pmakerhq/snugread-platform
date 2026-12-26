@@ -81,8 +81,10 @@ class User < ApplicationRecord
   validates :margins, inclusion: { in: READER_MARGINS }
   validate :keep_one_active_admin, on: :update
   before_validation :drop_unknown_reader_settings
+  # A visitor of a demo who was made an admin stays.
+  before_save { self.expires_at = nil if admin? }
 
-  scope :active, -> { where(disabled_at: nil) }
+  scope :active, -> { where(disabled_at: nil).and(where(expires_at: nil).or(where(expires_at: Time.current..))) }
   scope :admins, -> { where(role: :admin) }
 
   # First account of a fresh instance. The transaction re-checks the table so that two
@@ -137,7 +139,7 @@ class User < ApplicationRecord
   end
 
   def active?
-    disabled_at.nil?
+    disabled_at.nil? && !expires_at&.past?
   end
 
   def disabled?
