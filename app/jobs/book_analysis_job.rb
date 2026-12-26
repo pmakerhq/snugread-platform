@@ -7,7 +7,9 @@ class BookAnalysisJob < ApplicationJob
   TRANSIENT_ERRORS = [ Errno::EBUSY, ActiveRecord::StatementTimeout, SQLite3::BusyException ].freeze
 
   retry_on(*TRANSIENT_ERRORS, wait: 5.seconds, attempts: 3)
-  discard_on ActiveJob::DeserializationError
+  # The book was deleted. Not DeserializationError: it also wraps a database locked while the book is
+  # loaded, and dropping that job would leave the book pending for good.
+  discard_on ActiveRecord::RecordNotFound
 
   def perform(book)
     return if book.missing?
