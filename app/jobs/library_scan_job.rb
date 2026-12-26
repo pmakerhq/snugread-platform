@@ -12,7 +12,7 @@ class LibraryScanJob < ApplicationJob
   SKIPPED_NAMES = %w[ @eaDir #recycle ].freeze
   SETTLE_SECONDS = 10
   BATCH_SIZE = 1000
-  STALLED_AFTER = 1.hour
+  STALLED_AFTER = 10.minutes
   NO_CHECKSUM = "0" * 64
 
   def perform(library)

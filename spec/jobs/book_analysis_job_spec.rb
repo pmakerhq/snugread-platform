@@ -97,6 +97,23 @@ RSpec.describe BookAnalysisJob, :library_roots do
     expect(book.reload).not_to be_failed
   end
 
+  it "retries when the database is locked while the book is loaded, instead of losing the job" do
+    described_class.perform_later(book)
+    allow(GlobalID::Locator).to receive(:locate).and_raise(ActiveRecord::StatementTimeout, "database is locked")
+
+    perform_enqueued_jobs(only: described_class)
+
+    expect(enqueued_jobs.count { it["job_class"] == described_class.name }).to eq(1)
+  end
+
+  it "drops the job of a deleted book" do
+    described_class.perform_later(book)
+    book.destroy!
+
+    expect { perform_enqueued_jobs(only: described_class) }.not_to raise_error
+    expect(enqueued_jobs.select { it["job_class"] == described_class.name }).to be_empty
+  end
+
   describe "with real EPUB files" do
     let(:library) { create(:library) }
 
