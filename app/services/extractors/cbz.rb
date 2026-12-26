@@ -21,7 +21,7 @@ module Extractors
 
     def read(name, max)
       Zip::File.open(@path) do |zip|
-        entry = zip.find_entry(name) or raise UnreadableFile.new(:archive_unreadable)
+        entry = zip.find_entry(name.b) or raise UnreadableFile.new(:archive_unreadable)
         raise DrmProtected.new(:archive_encrypted) if entry.gp_flags.anybits?(1)
 
         data = entry.get_input_stream { |io| io.read(max + 1) } || ""
