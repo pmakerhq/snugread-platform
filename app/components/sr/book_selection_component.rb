@@ -15,6 +15,9 @@ module Sr
 
     def collections = @collections ||= @user.collections.order(Arel.sql("name COLLATE NOCASE, id")).to_a
 
+    # Where books can move: every library SnugRead may write to.
+    def libraries = @libraries ||= Library.order(Arel.sql("name COLLATE NOCASE, id")).select(&:writable?)
+
     # Series names offered as suggestions in the "set series" dialog.
     def series_names = Series.order(Arel.sql("sort_name COLLATE NOCASE")).limit(1000).pluck(:name)
 
@@ -44,7 +47,7 @@ module Sr
 
     # The actions offered in the phone "More" menu, in the bar's order; each opens the dialog of the same name.
     def actions
-      all = { series: "queue-list", authors: "user", language: "language", tags: "tag", identify: "sparkles", collection: "folder-plus", remove: "trash" }
+      all = { series: "queue-list", authors: "user", language: "language", tags: "tag", identify: "sparkles", collection: "folder-plus", move: "folder-open", remove: "trash" }
       all.delete(:identify) unless identify?
       admin? ? all : all.slice(:collection)
     end

@@ -72,6 +72,7 @@ en:
       duplicate_detection_job: Looking for duplicates
       epub_repair_job: Repairing an EPUB
       library_deletion_job: Deleting a library
+      library_folder_job: Renaming a library folder
       library_scan_job: Scanning a library
       live_updates_job: Refreshing open pages
       meaning_index_job: Reading books for search by meaning

@@ -25,11 +25,12 @@ module Api
       private
         # As the web form sends them, which is how BulkOperationJob reads them.
         def attributes
-          @attributes ||= params.permit(:series_name, :number, :language, :collection_id, authors: [], tags: [], book_ids: []).to_h.compact.tap do |fields|
+          @attributes ||= params.permit(:series_name, :number, :language, :collection_id, :library_id, authors: [], tags: [], book_ids: []).to_h.compact.tap do |fields|
             fields["authors"] = fields["authors"].join("\n") if fields["authors"]
             fields["tags"] = fields["tags"].join(",") if fields["tags"]
             fields["number"] = "1" if fields["number"] == true
             fields["collection_id"] = fields["collection_id"].to_s if fields["collection_id"]
+            fields["library_id"] = fields["library_id"].to_s if fields["library_id"]
           end
         end
 

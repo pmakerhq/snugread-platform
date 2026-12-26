@@ -39,11 +39,13 @@ class BookUpload
 
   private
     def store(format, checksum, size)
-      root = Library.resolve(@library.path)
+      root = Library.resolve(@library.reload.path)
       staged = stage(root)
       outcome = nil
       # SQLite takes the write lock on entry: two parallel uploads of one file are serialized here.
       Book.transaction do
+        raise Errno::ENOENT unless @library.at?(@library.path) # its folder was renamed meanwhile
+
         existing = Book.where.not(status: "missing").find_by(checksum: checksum)
         next outcome = duplicate(existing) if existing
 

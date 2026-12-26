@@ -119,7 +119,7 @@ RSpec.describe "API v1 admin libraries", :library_roots do
     patch "Update a library" do
       operationId "updateLibrary"
       tags "Administration: libraries"
-      description "The kind and the folder of a library never change."
+      description "The kind of a library and the folder of an external one never change. A managed library renames its folder, `path` and `slug` after its new name, in the background."
       consumes "application/json"
       produces "application/json"
       security [ { bearer: [] } ]

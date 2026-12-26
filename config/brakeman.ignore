@@ -15,25 +15,48 @@
     {
       "warning_type": "File Access",
       "warning_code": 16,
-      "fingerprint": "b0750814ef3368fd08d71b43743d2afbd0080795daa4c56a2a7ab409a3ebb518",
+      "fingerprint": "ca9dc7a8a475d0761e62743779d48784fd90920f5881a240d5e7eda78c828ef4",
       "check_name": "FileAccess",
       "message": "Model attribute used in file name",
       "file": "app/services/book_upload.rb",
-      "line": 55,
+      "line": 57,
       "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
-      "code": "FileUtils.rm_f(claim(Library.resolve(library.path), stage(Library.resolve(library.path)), format, library.books.missing.find_by(:checksum => checksum)))",
+      "code": "FileUtils.rm_f(claim(Library.resolve(library.reload.path), stage(Library.resolve(library.reload.path)), format, library.books.missing.find_by(:checksum => checksum)))",
       "render_path": null,
       "location": {
         "type": "method",
         "class": "BookUpload",
         "method": "store"
       },
-      "user_input": "Library.resolve(library.path)",
+      "user_input": "Library.resolve(library.reload.path)",
       "confidence": "Weak",
       "cwe_id": [
         22
       ],
       "note": "Target built by BookUpload#claim from BookLayout-sanitized components and checked with real-path containment inside the library root; never from the raw client file name."
+    },
+    {
+      "warning_type": "File Access",
+      "warning_code": 16,
+      "fingerprint": "ddbc3bb1049ee39f43e8bf6bdb141a74c7d762255f9d56365bcf3c360bd37987",
+      "check_name": "FileAccess",
+      "message": "Model attribute used in file name",
+      "file": "app/services/books/library_move.rb",
+      "line": 35,
+      "link": "https://brakemanscanner.org/docs/warning_types/file_access/",
+      "code": "FileUtils.rm_f(claim(Pathname(book.absolute_path), Library.resolve(library.path), library, book.relative_path))",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Books::LibraryMove",
+        "method": "call"
+      },
+      "user_input": "Library.resolve(library.path)",
+      "confidence": "Weak",
+      "cwe_id": [
+        22
+      ],
+      "note": "Books::LibraryMove: the target is the book's own relative path (Book#absolute_path refuses absolute paths and '..') under the target library, checked with real-path containment in claim before anything is written."
     },
     {
       "warning_type": "File Access",

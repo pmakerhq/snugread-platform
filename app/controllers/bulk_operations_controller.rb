@@ -4,7 +4,7 @@ class BulkOperationsController < ApplicationController
   rate_limit to: 20, within: 1.minute, by: -> { Current.user.id }, only: :create
 
   def create
-    attributes = params.expect(bulk_operation: [ :action, :series_name, :number, :authors, :language, :tags, :collection_id, { book_ids: [] } ]).to_h
+    attributes = params.expect(bulk_operation: [ :action, :series_name, :number, :authors, :language, :tags, :collection_id, :library_id, { book_ids: [] } ]).to_h
     action = attributes["action"].to_s
     return head :forbidden if action.in?(BulkOperation::ADMIN_ACTIONS) && !Current.user.admin?
 

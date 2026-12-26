@@ -148,6 +148,31 @@
       <% end %>
     <% end %>
 
+    <% if admin? %>
+      <%= render Sr::ModalComponent.new(title: t("bulk_operations.move.title"), id: modal_id(:move)) do |modal| %>
+        <% modal.with_trigger do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, icon: "folder-open", class: "sr-bulkbar__wide", data: { action: "dialog#open" })) { t("bulk_operations.move.trigger") } %>
+        <% end %>
+        <% if libraries.many? %>
+          <%= form_with url: helpers.bulk_operations_path, **form_options(:move) do %>
+            <div data-bulk-selection-target="ids"></div>
+            <%= hidden_field_tag "bulk_operation[action]", "move_to_library" %>
+            <div class="sr-field">
+              <%= label_tag "bulk_library", t("bulk_operations.move.label"), class: "sr-label" %>
+              <%= select_tag "bulk_operation[library_id]", options_for_select(libraries.map { [ it.name, it.id ] }), prompt: t("bulk_operations.move.prompt"), required: true, id: "bulk_library", class: "sr-select", autofocus: true, "aria-describedby": "bulk_library_help" %>
+              <p class="sr-help" id="bulk_library_help"><%= t("bulk_operations.move.help") %></p>
+            </div>
+          <% end %>
+        <% else %>
+          <p><%= t("bulk_operations.move.none") %> <%= link_to t("bulk_operations.move.create"), helpers.new_admin_library_path, class: "sr-link" %></p>
+        <% end %>
+        <% modal.with_footer do %>
+          <%= render(Sr::ButtonComponent.new(variant: :secondary, data: { action: "dialog#close" })) { t("bulk_operations.cancel") } %>
+          <% if libraries.many? %><%= render(Sr::ButtonComponent.new(type: :submit, form: form_id(:move))) { t("bulk_operations.move.submit") } %><% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
     <details class="sr-bulkbar__more relative" data-controller="details-menu" data-action="keydown.esc->details-menu#close click@window->details-menu#clickOutside">
       <summary class="sr-btn sr-btn--secondary list-none [&::-webkit-details-marker]:hidden"><%= sr_icon "ellipsis-horizontal" %><%= t("bulk_operations.bar.more") %></summary>
       <div class="sr-menu absolute right-0 bottom-full mb-2">

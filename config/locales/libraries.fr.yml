@@ -59,10 +59,11 @@ fr:
   libraries:
     form:
       external_description: Un dossier existant monté dans le conteneur. En lecture seule par défaut.
-      kind_help: Le type et le dossier ne peuvent pas être modifiés après la création.
+      kind_help: Le type ne peut pas être modifié après la création, ni le dossier d’une bibliothèque externe.
       managed_description: Un dossier créé par SnugRead dans son propre stockage. Reçoit les envois.
       no_roots: Les dossiers externes sont désactivés, car aucun n'est monté. Montez un dossier et ajoutez-le à SNUGREAD_EXTERNAL_ROOTS.
       path_help: Chemin absolu dans l'un des dossiers autorisés, %{roots}.
+      rename_help: Le dossier sur le disque et l’adresse web de la bibliothèque suivent son nom.
       writable: Autoriser SnugRead à modifier les fichiers de ce dossier
       writable_help: Désactivé par défaut. Le dossier doit aussi être modifiable par le conteneur.
       writable_warning: SnugRead peut renommer, déplacer et réécrire les fichiers de ce dossier. Les originaux sont sauvegardés d'abord.

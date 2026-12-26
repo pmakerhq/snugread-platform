@@ -16,6 +16,7 @@ en:
       add_author: Add an author
       add_tags: Add tags
       add_to_collection: Add to a collection
+      move_to_library: Move to a library
       remove_from_library: Remove from library
       remove_tags: Remove tags
       set_authors: Set authors
@@ -57,6 +58,13 @@ en:
     errors:
       collection_gone: This collection no longer exists.
       gone: This book no longer exists.
+      move:
+        busy: SnugRead is working on this file. Try again in a moment.
+        folder_gone: The folder of this library cannot be reached.
+        library_gone: This library no longer exists.
+        missing: The file of this book is missing.
+        source_read_only: This book is in a read-only library, so its file cannot be moved.
+        target_read_only: This library is read-only, so no file can be moved into it.
       not_allowed: You are no longer allowed to run this action.
       not_available: This book is not available.
     language:
@@ -66,6 +74,15 @@ en:
       submit: Set language
       title: Set the language
       trigger: Language
+    move:
+      create: Create a library
+      help: The files move to the folder of that library. Reading progress, bookmarks and collections are kept.
+      label: Library
+      none: There is no other library to move books to.
+      prompt: Choose a library
+      submit: Move books
+      title: Move to another library
+      trigger: Move
     remove:
       keep: Keep books
       more: and %{count} more

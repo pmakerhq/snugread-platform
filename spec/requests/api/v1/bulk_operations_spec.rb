@@ -15,7 +15,7 @@ RSpec.describe "API v1 bulk operations", :backup_root, :library_roots do
       tags "Bulk operations"
       description <<~TEXT
         Runs in the background, book by book: read the operation again until its `status` is `completed` or `failed`. Every operation but `add_to_collection` is for admins.
-        `identify` asks the AI and puts its answers in the review queue. `remove_from_library` moves files to the trash, except in a read-only library. Rate limited to 20 per minute.
+        `identify` asks the AI and puts its answers in the review queue. `move_to_library` moves the files into the folder of another library: both must be writable, and the books keep their id and reading data. `remove_from_library` moves files to the trash, except in a read-only library. Rate limited to 20 per minute.
       TEXT
       consumes "application/json"
       produces "application/json"

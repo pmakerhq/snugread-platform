@@ -40,6 +40,7 @@ class Library < ApplicationRecord
   before_validation :resolve_external_path, if: -> { external? && new_record? }
   before_create :create_managed_directory, if: :managed?
   after_create_commit { LibraryScanJob.perform_later(self) }
+  after_update_commit -> { LibraryFolderJob.perform_later(self) }, if: -> { managed? && saved_change_to_name? }
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :slug, :path, presence: true, uniqueness: true
@@ -127,7 +128,50 @@ class Library < ApplicationRecord
     super
   end
 
+  # Gives the folder of a managed library, and its address, the name of the library. The folder stays where it is on
+  # disk, and never takes the place of another one: a taken name gets a "-2" suffix.
+  def rename_folder!
+    return unless managed? && (new_slug = slug_after_name) != slug
+
+    old_path = path
+    new_path = Pathname(old_path).dirname.join(new_slug).to_s
+    transaction do
+      # slug and path are read-only attributes: only this method changes them.
+      self.class.where(id:).update_all(slug: new_slug, path: new_path, updated_at: Time.current)
+      FileBackup.where("substr(original_path, 1, ?) = ?", old_path.length + 1, "#{old_path}/")
+                .update_all([ "original_path = ? || substr(original_path, ?)", new_path, old_path.length + 1 ])
+      File.rename(old_path, new_path)
+    end
+    reload.broadcast_refresh_later
+  end
+
+  # Whether the library is still in this folder: it may have been renamed since this record was loaded.
+  def at?(folder) = self.class.exists?(id:, path: folder)
+
+  # Removes a folder a file just left, and its parents, up to the library folder, as long as they are empty.
+  def remove_empty_directories(dir)
+    root = self.class.resolve(path)
+    dir = self.class.resolve(dir)
+    while self.class.inside?(dir, root) && dir != root && dir.directory? && dir.empty?
+      dir.rmdir
+      dir = dir.parent
+    end
+  rescue SystemCallError
+    nil
+  end
+
   private
+    # The first free slug for the current name; its own when that one already fits.
+    def slug_after_name
+      base = name.to_s.parameterize.presence || "library"
+      folder = Pathname(path).dirname
+      (1..).each do |n|
+        candidate = n == 1 ? base : "#{base}-#{n}"
+        return candidate if candidate == slug
+        return candidate unless self.class.exists?(slug: candidate) || folder.join(candidate).exist?
+      end
+    end
+
     def set_slug
       base = name.to_s.parameterize.presence || "library"
       self.slug = base

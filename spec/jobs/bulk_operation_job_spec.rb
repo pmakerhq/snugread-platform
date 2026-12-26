@@ -171,6 +171,79 @@ RSpec.describe BulkOperationJob, :backup_root, :library_roots do
     end
   end
 
+  describe "moving to another library" do
+    let(:target) { create(:library, name: "Comics") }
+
+    it "moves the file and keeps the book, its reading data and its folders" do
+      collection = create(:collection, user: admin)
+      collection.add(emma)
+      source = Pathname(emma.absolute_path)
+      File.delete(persuasion.absolute_path)
+
+      operation = run("move_to_library", emma, library_id: target.id)
+
+      expect(operation).to have_attributes(status: "completed", succeeded_count: 1, failed_count: 0)
+      moved = Book.find(emma.id)
+      expect(moved).to have_attributes(library: target, relative_path: "inbox/emma.epub", status: "ready", removed_at: nil)
+      expect(File.read(moved.absolute_path)).to eq("content of Emma")
+      expect(source.dirname).not_to exist # left empty
+      expect(Dir.exist?(library.path)).to be true
+      expect(collection.books).to contain_exactly(moved)
+      expect(BookOrganizeJob).to have_been_enqueued.with(moved)
+    end
+
+    it "never overwrites a file, tracked or not" do
+      taken = add_book(title: "Other", library: target, path: "inbox/emma.epub")
+      Pathname(target.path).join("inbox/emma (2).epub").write("unknown")
+
+      run("move_to_library", emma, library_id: target.id)
+
+      expect(emma.reload.relative_path).to eq("inbox/emma (3).epub")
+      expect(File.read(taken.absolute_path)).to eq("content of Other")
+    end
+
+    it "copies the file when the library is on another disk" do
+      allow(File).to receive(:link).and_raise(Errno::EXDEV)
+      source = emma.absolute_path
+
+      run("move_to_library", emma, library_id: target.id)
+
+      expect(File.read(Book.find(emma.id).absolute_path)).to eq("content of Emma")
+      expect(File.exist?(source)).to be false
+      expect(Dir.glob("#{target.path}/**/*.snugread-tmp", File::FNM_DOTMATCH)).to be_empty
+    end
+
+    it "leaves the file where it was when the book cannot be saved" do
+      target
+      allow(File).to receive(:delete).and_call_original
+      allow_any_instance_of(Book).to receive(:update!).and_raise(ActiveRecord::RecordInvalid) # rubocop:disable RSpec/AnyInstance
+
+      expect(run("move_to_library", emma, library_id: target.id).failed_count).to eq(1)
+      expect(emma.reload.library).to eq(library)
+      expect(File.file?(emma.absolute_path)).to be true
+      expect(Dir.glob("#{target.path}/**/*.epub")).to be_empty
+    end
+
+    it "refuses read-only libraries, missing files and books being worked on" do
+      read_only = create(:library, kind: :external, path: external_root.join("ro").tap(&:mkpath).to_s)
+      outside = add_book(title: "Walden", library: read_only, path: "walden.epub")
+      File.delete(persuasion.absolute_path)
+      busy = add_book(title: "Busy", activity: "repairing")
+
+      errors = run("move_to_library", [ outside, persuasion, busy ], library_id: target.id).failures.pluck("error")
+      expect(errors).to match([ /book is in a read-only library/, /is missing/, /working on this file/ ])
+      expect(run("move_to_library", emma, library_id: read_only.id).failures.sole["error"]).to include("no file can be moved into it")
+      expect(File.file?(outside.absolute_path)).to be true
+    end
+
+    it "is idempotent, and scans of both libraries leave the book alone" do
+      2.times { expect(run("move_to_library", emma, library_id: target.id).succeeded_count).to eq(1) }
+      [ library, target ].each { LibraryScanJob.perform_now(it) }
+
+      expect(Book.where(title: "Emma").sole).to have_attributes(id: emma.id, library: target, status: "ready")
+    end
+  end
+
   describe "removing from the library" do
     it "moves the file to the trash and keeps the book row with its user data" do
       collection = create(:collection, user: admin)

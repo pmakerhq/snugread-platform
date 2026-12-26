@@ -159,7 +159,8 @@ class LibraryScanJob < ApplicationJob
         Rails.logger.warn("LibraryScanJob: #{@root} has no book files but #{gone.size} books exist, treating the mount as unavailable")
         return
       end
-      Book.where(id: gone).update_all(status: "missing", removed_at: Time.current, updated_at: Time.current)
+      # Not the books moved to another library during the walk.
+      @library.books.where(id: gone).update_all(status: "missing", removed_at: Time.current, updated_at: Time.current)
       Books::LiveUpdates.notify
     end
 

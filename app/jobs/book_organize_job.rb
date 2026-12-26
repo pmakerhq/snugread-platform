@@ -33,7 +33,7 @@ class BookOrganizeJob < ApplicationJob
       File.rename(target, source)
       raise
     end
-    remove_empty_directories(File.dirname(source), root)
+    book.library.remove_empty_directories(File.dirname(source))
   ensure
     book.track(nil) if book.activity.present?
   end
@@ -76,15 +76,5 @@ class BookOrganizeJob < ApplicationJob
         File.rename(source, target)
       end
       true
-    end
-
-    def remove_empty_directories(dir, root)
-      dir = Pathname(dir)
-      while Library.inside?(dir, root) && dir != root && dir.directory? && dir.empty?
-        dir.rmdir
-        dir = dir.parent
-      end
-    rescue SystemCallError
-      nil
     end
 end

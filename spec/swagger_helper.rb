@@ -544,7 +544,8 @@ RSpec.configure do |config|
               authors: { type: :array, nullable: true, items: { type: :string }, description: 'For `set_authors` and `add_author`' },
               language: { type: :string, nullable: true, description: 'For `set_language`: ISO 639-1 code' },
               tags: { type: :array, nullable: true, items: { type: :string }, description: 'For `add_tags` and `remove_tags`' },
-              collection_id: { type: :integer, format: :int64, nullable: true, description: 'For `add_to_collection`: one of the user\'s own collections' }
+              collection_id: { type: :integer, format: :int64, nullable: true, description: 'For `add_to_collection`: one of the user\'s own collections' },
+              library_id: { type: :integer, format: :int64, nullable: true, description: 'For `move_to_library`: the library the files move to' }
             }
           },
           BulkOperation: {

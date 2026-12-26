@@ -72,6 +72,7 @@ fr:
       duplicate_detection_job: Recherche de doublons
       epub_repair_job: Réparation d’un EPUB
       library_deletion_job: Suppression d’une bibliothèque
+      library_folder_job: Renommage du dossier d’une bibliothèque
       library_scan_job: Analyse d’une bibliothèque
       live_updates_job: Rafraîchissement des pages ouvertes
       meaning_index_job: Lecture des livres pour la recherche par le sens

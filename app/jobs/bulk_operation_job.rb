@@ -46,8 +46,8 @@ class BulkOperationJob < ApplicationJob
       return record_failure(id, nil, I18n.t("bulk_operations.errors.gone")) unless book
 
       book.defer_organize = true
-      # The AI call can take a minute: never inside a transaction holding the database.
-      operation.action == "identify" ? apply(book, index) : Book.transaction { apply(book, index) }
+      # The AI call, or the copy of a file to another disk, can take a minute: never inside a transaction holding the database.
+      operation.action.in?(%w[ identify move_to_library ]) ? apply(book, index) : Book.transaction { apply(book, index) }
       @organize << book if organize?(book)
       record_success
     rescue Refused, ActiveRecord::RecordInvalid, FileBackups::Error, SystemCallError, ArgumentError => e
@@ -66,6 +66,7 @@ class BulkOperationJob < ApplicationJob
       when "remove_tags" then edit(book) { |form| form.subjects = form.subjects.reject { |tag| tags_param.any? { Tag.normalize(it) == Tag.normalize(tag) } } }
       when "identify" then identify(book)
       when "add_to_collection" then add_to_collection(book)
+      when "move_to_library" then move(book)
       when "remove_from_library" then remove(book)
       end
     end
@@ -99,6 +100,15 @@ class BulkOperationJob < ApplicationJob
       raise Refused, I18n.t("bulk_operations.errors.ai_unavailable")
     end
 
+    def move(book)
+      library = Library.find_by(id: param(:library_id)) or raise Refused, I18n.t("bulk_operations.errors.move.library_gone")
+      Books::LibraryMove.call(book.reload, library) # it may have changed since the operation started
+    rescue Books::LibraryMove::Refused => e
+      raise Refused, e.message
+    rescue ActiveRecord::RecordNotFound
+      raise Refused, I18n.t("bulk_operations.errors.gone")
+    end
+
     def remove(book)
       Trash.move!(book, by: operation.user)
     rescue Trash::Refused => e
@@ -106,6 +116,9 @@ class BulkOperationJob < ApplicationJob
     end
 
     def organize?(book)
+      # A managed library keeps its own layout; a file moved to an external one keeps its path.
+      return book.library.managed? && book.organizable? if operation.action == "move_to_library"
+
       operation.action != "remove_from_library" && book.organizable? &&
         (book.saved_changes.keys.intersect?(Book::LAYOUT_COLUMNS) || book.metadata_changes.include?("authors"))
     end

@@ -173,6 +173,54 @@ RSpec.describe Library, :library_roots do
     end
   end
 
+  describe "renaming the folder" do
+    let(:library) { described_class.create!(name: "Novels", kind: :managed) }
+
+    def backup_of(original_path)
+      FileBackup.create!(original_path:, backup_path: FileBackups.root.join("book.epub").to_s, checksum: "0" * 64, file_size: 4, reason: "removed")
+    end
+
+    it "follows the name of a managed library only" do
+      library
+      comics = external.tap(&:save!)
+      expect { library.update!(name: "Fiction") }.to have_enqueued_job(LibraryFolderJob).with(library)
+      expect { comics.update!(name: "Manga") }.not_to have_enqueued_job(LibraryFolderJob)
+      expect { comics.rename_folder! }.not_to change { comics.reload.path }
+    end
+
+    it "moves the files, the address and the origin of the backups" do
+      book = create(:book, library:, relative_path: "a/book.epub")
+      FileUtils.mkdir_p(File.dirname(book.absolute_path))
+      File.write(book.absolute_path, "text")
+      backup = backup_of(book.absolute_path)
+      other = backup_of("#{library.path}-2/a/book.epub")
+
+      library.update!(name: "Fiction")
+      LibraryFolderJob.perform_now(library)
+
+      expect(library.reload).to have_attributes(slug: "fiction", path: library_root.join("fiction").to_s)
+      expect(library_root.join("novels")).not_to exist
+      expect(File.read(Book.find(book.id).absolute_path)).to eq("text")
+      expect(backup.reload.original_path).to eq(library_root.join("fiction/a/book.epub").to_s)
+      expect(other.reload.original_path).to eq("#{library_root}/novels-2/a/book.epub")
+    end
+
+    it "never takes a folder that exists, nor changes one that already fits" do
+      library_root.join("fiction").mkpath
+      library.update!(name: "Fiction")
+      library.rename_folder!
+      expect(library.reload.slug).to eq("fiction-2")
+      expect { library.rename_folder! }.not_to change { library.reload.path }
+    end
+
+    it "changes nothing when the folder cannot be renamed" do
+      library.update!(name: "Fiction")
+      allow(File).to receive(:rename).and_raise(Errno::EACCES)
+      expect { library.rename_folder! }.to raise_error(Errno::EACCES)
+      expect(library.reload.slug).to eq("novels")
+    end
+  end
+
   it "leaves files in place on destroy" do
     library = described_class.create!(name: "Novels", kind: :managed)
     FileUtils.touch(File.join(library.path, "book.epub"))

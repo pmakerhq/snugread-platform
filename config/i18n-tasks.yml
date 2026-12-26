@@ -189,6 +189,7 @@ ignore_unused:
   - "book_form.roles.*"
   - "user_status.*"
   - "bulk_operations.actions.*"
+  - "bulk_operations.errors.move.*"
   - "bulk_operations.summary.{pending,running}"
   - "bulk_operations.bar.selected*"
   - "bulk_operations.remove.summary*"
