@@ -147,6 +147,7 @@
     .points.row { margin-top: 48px; }
 
     .shot { margin: 0; }
+    .shot.wide { max-width: 1000px; margin: 48px auto 0; }
     .shot .frame { border-radius: 16px; overflow: hidden; box-shadow: var(--elevation-md); border: 1px solid var(--line); background: var(--surface); }
     .shot figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 
@@ -211,6 +212,7 @@
     <nav aria-label="Site">
       <ul>
         <li><a href="#reading">Reader</a></li>
+        <li><a href="#android">Android</a></li>
         <li><a href="#self-hosting">Self-hosting</a></li>
         <li><a href="https://github.com/pmakerhq/snugread-platform">GitHub</a></li>
       </ul>
@@ -419,6 +421,7 @@
           <li><strong>Progress synced across devices</strong><span>Your position is stored as a Readium Locator and exposed by the API. The reader tells you when you continued from another device.</span></li>
           <li><strong>Bookmarks, highlights and notes</strong><span>Four highlight colors with notes on reflowable books, listed on the book page and exportable as Markdown.</span></li>
           <li><strong>Display your way</strong><span>Font, size, margins and a light, dark or sepia page. OpenDyslexic is one of the fonts.</span></li>
+          <li><strong>Offline too</strong><span>Keep on this device stores a book in the browser. What you read and highlight without network is sent when it is back.</span></li>
         </ul>
         <figure class="shot">
           <div class="frame">
@@ -433,25 +436,69 @@
       </div>
     </section>
 
-    <section class="wrap chapter" aria-labelledby="organize">
+    <section class="wrap chapter" id="companion" aria-labelledby="companions">
       <div class="head">
         <span class="num" aria-hidden="true">06</span>
+        <h2 id="companions">Company for the whole book</h2>
+        <p>What to read tonight, who that character was, and a voice when your eyes are tired. Everything here works from your own reading, on your own server.</p>
+      </div>
+      <div class="row flip">
+        <ul class="points">
+          <li><strong>Tonight</strong><span>The home page suggests one book and says why, then answers "How long do you have?" with what fits, at your own pace.</span></li>
+          <li><strong>Story so far and characters</strong><span>Back after two weeks, see where you stopped and what you highlighted. Select a name to find the passages you have read that mention it, never the ones ahead.</span></li>
+          <li><strong>Highlights that come back</strong><span>All your passages on one page, and up to three of them a day on the home page.</span></li>
+        </ul>
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/home-light.webp" width="1600" height="831" loading="lazy"
+                   alt="The home page: The Gods of Mars suggested for tonight because it follows A Princess of Mars, finished three days ago, a choice of reading times, and three past highlights from Frankenstein, The Time Machine and Pride and Prejudice.">
+            </picture>
+          </div>
+          <figcaption>The home page: one book for tonight, and highlights that come back</figcaption>
+        </figure>
+      </div>
+      <div class="row">
+        <ul class="points">
+          <li><strong>Listen</strong><span>The voices of your device read from the current page, and the page follows, sentence by sentence. A sleep timer stops at the end of the chapter.</span></li>
+          <li><strong>Audiobooks</strong><span>Attach an M4B file or a folder of MP3 files to its book. Page and audio share one position.</span></li>
+          <li><strong>Reading together</strong><span>Agree on a place to stop, and leave notes that the others see once they have read past the passage.</span></li>
+          <li><strong>KOReader sync</strong><span>An e-reader running KOReader shares its position with SnugRead, both ways.</span></li>
+        </ul>
+        <figure class="shot">
+          <div class="frame">
+            <picture>
+              <source srcset="screenshots/characters-dark.webp" media="(prefers-color-scheme: dark)">
+              <img src="screenshots/characters-light.webp" width="1600" height="1075" loading="lazy"
+                   alt="The reader open on Pride and Prejudice at 42%, with a Characters panel that lists the passages already read where Darcy is named, each with its chapter.">
+            </picture>
+          </div>
+          <figcaption>Who is this again? Only the pages you have read answer</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap chapter" aria-labelledby="organize">
+      <div class="head">
+        <span class="num" aria-hidden="true">07</span>
         <h2 id="organize">Find any book in a few keystrokes</h2>
         <p>Browse the way you think about your books, or search inside them.</p>
       </div>
       <ul class="points cols row">
         <li><strong>Series, authors and libraries</strong><span>Series in volume order, every author with their books, every library on its own shelf.</span></li>
         <li><strong>Full-text search</strong><span>Search titles, authors and the text of the books themselves, powered by SQLite FTS5.</span></li>
+        <li><strong>The book you half remember</strong><span>Describe it: "the novel with a lighthouse and two sisters". With an embedding model on your own Ollama server, the search goes by meaning, and a library map puts the books that go together side by side.</span></li>
         <li><strong>Collections and reading lists</strong><span>Group books freely, or keep an ordered list of what comes next.</span></li>
         <li><strong>Read status</strong><span>To read, reading, read: each person keeps their own.</span></li>
         <li><strong>Smart shelves and saved filters</strong><span>No cover, Incomplete series and Recently added are built in. Save any filter as your own shelf.</span></li>
-        <li><strong>Bulk edit</strong><span>Select a page of books, then set their series, authors, language or tags, or file them into a collection, in one go.</span></li>
+        <li><strong>Bulk edit</strong><span>Select a page of books, then set their series, authors, language or tags, file them into a collection, or move them with their files to another library, in one go.</span></li>
       </ul>
     </section>
 
     <section class="wrap chapter" aria-labelledby="stats">
       <div class="head">
-        <span class="num" aria-hidden="true">07</span>
+        <span class="num" aria-hidden="true">08</span>
         <h2 id="stats">See how you read</h2>
         <p>Books finished, time read, pages read and your current streak, by week, month, year or all time. Export it all as CSV.</p>
       </div>
@@ -475,7 +522,7 @@
 
     <section class="wrap chapter" aria-labelledby="people">
       <div class="head">
-        <span class="num" aria-hidden="true">08</span>
+        <span class="num" aria-hidden="true">09</span>
         <h2 id="people">One library for the whole household</h2>
         <p>Everyone shares the books. Everything personal stays personal.</p>
       </div>
@@ -487,9 +534,47 @@
       </ul>
     </section>
 
+    <section class="wrap chapter" id="android" aria-labelledby="android-app">
+      <div class="head">
+        <span class="num" aria-hidden="true">10</span>
+        <h2 id="android-app">A native app for Android</h2>
+        <p>The same library, place and highlights on your phone and tablet, connected to your own server. The app is in development and not on a store yet.</p>
+      </div>
+      <figure class="shot wide">
+        <picture>
+          <source srcset="screenshots/android-hero-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="screenshots/android-hero-light.webp" width="1776" height="1146" loading="lazy"
+               alt="The Android app on a tablet, with a library of public-domain books and the page of To the Lighthouse, and on a phone, with The Secret Garden to resume at 26%, a book for tonight and past highlights.">
+        </picture>
+      </figure>
+      <ul class="points cols row">
+        <li><strong>Read anywhere</strong><span>Open a book without downloading it first, or download it for the plane. Your place, highlights and notes are sent when the network is back.</span></li>
+        <li><strong>Phone and tablet</strong><span>On a tablet, the details of a book stand beside the library, and comics open on two pages.</span></li>
+        <li><strong>Listen on the go</strong><span>A voice of the phone or your own audiobook, with controls on the lock screen and a sleep timer.</span></li>
+        <li><strong>Look after the library</strong><span>Add books from the phone, edit their details and sort out duplicates.</span></li>
+      </ul>
+      <figure class="shot wide">
+        <img src="screenshots/android-reading.webp" width="1904" height="1280" loading="lazy"
+             alt="Three phones: a page of The Secret Garden in light, the display settings in sepia with themes, fonts, text size and margins, and the same page at night.">
+        <figcaption>Light, sepia and night pages, with your font, size and margins</figcaption>
+      </figure>
+      <div class="row even">
+        <figure class="shot">
+          <img src="screenshots/android-listening.webp" width="1904" height="1280" loading="lazy"
+               alt="Three phones: a voice reading Alice's Adventures in Wonderland with the text marked, the player of the audiobook, and the page following the audiobook at night.">
+          <figcaption>Listening to Alice, with the sentence marked on the page</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/android-comics.webp" width="1754" height="1139" loading="lazy"
+               alt="A tablet showing two facing pages of Little Nemo in Slumberland, by Winsor McCay.">
+          <figcaption>Little Nemo on two pages</figcaption>
+        </figure>
+      </div>
+    </section>
+
     <section class="wrap chapter" aria-labelledby="api">
       <div class="head">
-        <span class="num" aria-hidden="true">09</span>
+        <span class="num" aria-hidden="true">11</span>
         <h2 id="api">A REST API with real documentation</h2>
         <p>Build your own client or script your library. Tokens are created in your account, stored hashed and revocable at any time.</p>
       </div>
@@ -512,7 +597,7 @@ curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
 
     <section class="wrap chapter" id="self-hosting" aria-labelledby="hosting">
       <div class="head">
-        <span class="num" aria-hidden="true">10</span>
+        <span class="num" aria-hidden="true">12</span>
         <h2 id="hosting">One container, one volume</h2>
         <p>SnugRead is built to run on a small home server and to stay out of your way once it does.</p>
       </div>
@@ -528,7 +613,7 @@ curl -H "Authorization: Bearer $SNUGREAD_TOKEN" \
 
     <section class="wrap chapter" aria-labelledby="a11y">
       <div class="head">
-        <span class="num" aria-hidden="true">11</span>
+        <span class="num" aria-hidden="true">13</span>
         <h2 id="a11y">Comfortable for every reader</h2>
         <p>Accessibility is part of the design system, not an afterthought.</p>
       </div>

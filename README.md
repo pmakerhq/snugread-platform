@@ -8,6 +8,13 @@
 [![Docker](https://github.com/pmakerhq/snugread-platform/actions/workflows/docker.yml/badge.svg)](https://github.com/pmakerhq/snugread-platform/pkgs/container/snugread-platform)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/screenshots/library-dark.webp">
+    <img src="site/screenshots/library-light.webp" width="880" alt="A SnugRead library sorted by recently added, with public-domain covers, reading times and read statuses">
+  </picture>
+</p>
+
 ## Features
 
 - **Formats**: EPUB, MOBI, AZW3, PDF, CBZ and CBR, read in the browser. Comics read left to right or right to left,
@@ -92,6 +99,53 @@
 - **REST API**: `/api/v1` with bearer tokens, incremental sync and generated OpenAPI documentation.
 - **Safe by design**: originals are backed up before any change, daily database snapshots, optional
   continuous replication with Litestream.
+
+## Screenshots
+
+Every book shown is in the public domain. More on [snugread.com](https://snugread.com).
+
+**One book for tonight, and the highlights that come back**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/screenshots/home-dark.webp">
+    <img src="site/screenshots/home-light.webp" width="880" alt="The home page suggests The Gods of Mars for tonight, asks how long you have, and shows three past highlights">
+  </picture>
+</p>
+
+**The web reader, with the characters met so far**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/screenshots/characters-dark.webp">
+    <img src="site/screenshots/characters-light.webp" width="880" alt="Pride and Prejudice open in the reader, with a panel listing the passages already read that name Darcy">
+  </picture>
+</p>
+
+**Comics**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/screenshots/comic-dark.webp">
+    <img src="site/screenshots/comic-light.webp" width="880" alt="A Little Nemo in Slumberland page by Winsor McCay in the comic reader">
+  </picture>
+</p>
+
+## Android app
+
+A native app for phones and tablets, connected to your own server: read with or without network, listen, and find the
+same place and highlights as on the web. It is in development and not on a store yet.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="site/screenshots/android-hero-dark.webp">
+    <img src="site/screenshots/android-hero-light.webp" width="880" alt="The Android app on a tablet, with a library of books, and on a phone, with The Secret Garden to resume and a book for tonight">
+  </picture>
+</p>
+
+<p align="center">
+  <img src="site/screenshots/android-reading.webp" width="880" alt="Three phones: a page of The Secret Garden in light, the display settings in sepia, and the same page at night">
+</p>
 
 ## Quick start
 
