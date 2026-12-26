@@ -79,7 +79,7 @@ module Comics
       end
 
       Zip::File.open(@path) do |zip|
-        names.map { |name| size_of { |max| zip.find_entry(name)&.get_input_stream&.read(max) } }
+        names.map { |name| size_of { |max| zip.find_entry(name.b)&.get_input_stream&.read(max) } }
       end
     rescue Zip::Error
       []
@@ -102,7 +102,7 @@ module Comics
 
     def read_zip(index)
       Zip::File.open(@path) do |zip|
-        entry = zip.find_entry(names[index])
+        entry = zip.find_entry(names[index].b)
         raise PageNotFound unless entry&.file?
         raise Extractors::DrmProtected, :archive_encrypted if entry.gp_flags.anybits?(1)
         raise Extractors::UnreadableFile.new(:entry_too_large, name: names[index].scrub.truncate(80)) if entry.size > Extractors::ComicArchive::MAX_ENTRY_BYTES

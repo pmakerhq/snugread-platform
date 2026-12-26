@@ -28,6 +28,13 @@ RSpec.describe Comics::Archive, :library_roots do
     expect { book.page(0) }.to raise_error(described_class::PageNotFound)
   end
 
+  it "reads pages whose names have an accent in an old code page" do
+    book = archive(build_cbz(root.join("a.cbz"), entries: { "Pok\x82mon/page1.png".b => comic_page(1) }))
+
+    expect(book.page(1)).to eq(comic_page(1))
+    expect(book.pages.sole).to include(width: be_positive, height: be_positive)
+  end
+
   it "detects the archive type by content, not by extension" do
     zip_as_cbr = build_cbz(root.join("zip.cbr"))
     rar_as_cbz = build_cbr(root.join("rar.cbz"))
