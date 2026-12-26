@@ -28,6 +28,7 @@
 class Bookmark < ApplicationRecord
   include Syncable
   include ClientCreated
+  include LimitedInDemo
 
   MAX_LABEL_LENGTH = 200
 

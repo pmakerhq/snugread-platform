@@ -20,6 +20,8 @@
 #  user_id  (user_id => users.id) ON DELETE => cascade
 #
 class SavedFilter < ApplicationRecord
+  include LimitedInDemo
+
   MAX_PARAMS_BYTES = 2048
 
   belongs_to :user

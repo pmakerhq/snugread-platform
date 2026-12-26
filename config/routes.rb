@@ -1,5 +1,9 @@
 Rails.application.routes.draw do
+  # Never used here, and open to anyone: it would let them write files.
+  post "rails/active_storage/direct_uploads", to: ->(_env) { [ 404, {}, [] ] }
+
   resource :session, only: %i[ new create destroy ]
+  resource :demo, only: :create
   resource :magic_link, only: %i[ new create ]
   get "magic_link/:token", to: "magic_links#show", as: :magic_link_token
   post "magic_link/:token", to: "magic_links#update"
@@ -44,6 +48,7 @@ Rails.application.routes.draw do
   namespace :api, defaults: { format: :json } do
     namespace :v1 do
       resource :session, only: %i[ create destroy ]
+      resource :demo_session, only: :create
       resource :magic_link, only: :create do
         post :exchange
       end

@@ -31,12 +31,15 @@ class SharedGoal < ApplicationRecord
   has_many :members, -> { order(:id) }, class_name: "SharedGoalMember", inverse_of: :shared_goal # deleted by the database
 
   validates :percentage, numericality: { greater_than: 0, less_than_or_equal_to: 1 }
+  validate -> { errors.add(:base, :demo) if Demo.enabled? }, on: :create
 
   after_create_commit -> { ReadingTogether.refresh(User.active) }
   after_destroy_commit -> { ReadingTogether.refresh(User.active) }
 
   # Of an active reader, on a book that opens, and that the user was not removed from.
   scope :visible_to, lambda { |user|
+    next none if Demo.enabled?
+
     joins(:book).merge(Book.browsable).where(user_id: User.active.select(:id))
       .where.not(id: SharedGoalMember.removed.where(user:).select(:shared_goal_id))
   }

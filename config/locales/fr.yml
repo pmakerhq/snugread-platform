@@ -9,6 +9,8 @@ fr:
         password_confirmation: Confirmation du mot de passe
         role: Rôle
     errors:
+      messages:
+        demo_full: Un compte de démo en garde au plus %{count}
       models:
         user:
           attributes:
@@ -73,8 +75,12 @@ fr:
     reset: Votre mot de passe a été réinitialisé.
     sent: Si un compte existe pour cette adresse e-mail, les instructions ont été envoyées.
   sessions:
+    demo_full: La démo a trop de visiteurs pour le moment. Réessayez plus tard.
     invalid: L'adresse e-mail ou le mot de passe est incorrect.
     new:
+      demo: Essayer la démo
+      demo_help: Sans inscription. Vous recevez un compte à vous, supprimé avec vos lectures après 24 heures.
+      demo_submitting: Ouverture de la démo
       email: Adresse e-mail
       forgot: Mot de passe oublié ?
       password: Mot de passe

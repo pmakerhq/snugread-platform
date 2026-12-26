@@ -25,6 +25,9 @@ production:
   comic_cache_cleanup:
     class: ComicCacheCleanupJob
     schedule: every day at 4am
+  purge_demo_accounts:
+    command: "Demo.purge!"
+    schedule: every hour at minute 35
   purge_unfinished_uploads:
     command: "ResumableUpload.expire!"
     schedule: every hour at minute 25

@@ -26,6 +26,7 @@
 class Collection < ApplicationRecord
   include Syncable
   include ClientCreated
+  include LimitedInDemo
 
   belongs_to :user
   has_many :collection_books, -> { order(:id) }, dependent: :delete_all
@@ -34,6 +35,7 @@ class Collection < ApplicationRecord
   normalizes :name, with: ->(name) { name.to_s.strip }
 
   validates :name, presence: true, length: { maximum: 100 }, uniqueness: { scope: :user_id, case_sensitive: false }
+  validates :description, length: { maximum: 5_000 }, if: :description_changed?
 
   SORTS = {
     "added" => "collection_books.created_at DESC, books.id DESC",

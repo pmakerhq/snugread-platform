@@ -1,4 +1,5 @@
 class UploadsController < ApplicationController
+  before_action -> { head :forbidden unless Current.user.can_upload? }
   before_action :set_library
   rate_limit to: 120, within: 1.minute, only: :create, by: -> { Current.user.id }
 

@@ -9,6 +9,13 @@
     <%= render(Sr::ButtonComponent.new(type: :submit, block: true, data: { turbo_submits_with: t(".submitting") })) { t(".submit") } %>
   <% end %>
 
+  <% if Demo.enabled? %>
+    <div class="grid gap-2 border-t border-line pt-6">
+      <%= button_to demo_path, class: "sr-btn sr-btn--secondary sr-btn--block", form_class: "contents", data: { turbo_submits_with: t(".demo_submitting") } do %><%= t(".demo") %><% end %>
+      <p class="text-sm text-ink-muted"><%= t(".demo_help") %></p>
+    </div>
+  <% end %>
+
   <% if Snugread.mail_configured? %>
     <div class="grid">
       <%= link_to t(".magic_link"), new_magic_link_path, class: "sr-link inline-flex min-h-11 items-center justify-self-start" %>

@@ -22,6 +22,7 @@ class SharedNotes
 
   private
     def shared
+      return Annotation.none if Demo.enabled?
       return Annotation.none unless Book.browsable.exists?(@book.id)
 
       Annotation.shared.where(book: @book, user_id: User.active.select(:id)).where.not(user: @user).in_reading_order.preload(:user)

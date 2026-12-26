@@ -1,4 +1,4 @@
-<% nav_locals = { upload_library: Library.managed.order(:name).first } %>
+<% nav_locals = { upload_library: (Library.managed.order(:name).first if Current.user&.can_upload?) } %>
 <% attention = Attention.counts if Current.user.admin? %>
 <% nav_locals.merge!(problem_count: attention.problem_files, duplicate_count: attention.duplicates, review_count: attention.reviews, failed_jobs_count: attention.failed_jobs) if attention %>
 <%# One row. Below lg: brand, search, activity, and a menu button opening the navigation in a bottom sheet.

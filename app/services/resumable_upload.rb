@@ -67,11 +67,13 @@ class ResumableUpload < Tus::Server
 
       def authenticated?(request)
         token, = ActionController::HttpAuthentication::Token.token_and_options(request)
-        return ApiToken.authenticate(token).present? if token
+        return allowed?(ApiToken.authenticate(token)&.user) if token
 
         id = request.cookie_jar.signed[:session_id]
-        id.present? && Session.find_by(id: id)&.user&.disabled? == false
+        id.present? && allowed?(Session.find_by(id: id)&.user)
       end
+
+      def allowed?(user) = user.present? && user.active? && user.can_upload?
   end
 
   def storage = self.class.storage

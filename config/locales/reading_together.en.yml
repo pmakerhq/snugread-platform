@@ -13,10 +13,13 @@ en:
         annotation:
           attributes:
             shared:
+              demo: is not possible on a demo server
               name_missing: needs your name, which goes with the note
               note_missing: needs a note on the highlight
         shared_goal:
           attributes:
+            base:
+              demo: A demo server shares nothing between its visitors
             percentage:
               greater_than: is not in the book
               less_than_or_equal_to: is not in the book
