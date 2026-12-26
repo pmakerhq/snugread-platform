@@ -100,6 +100,47 @@ RSpec.describe "Uploads", :library_roots do
         expect(cache.children).to be_empty
       end
 
+      it "gives the same answer again when the first one got lost" do
+        allow(Rails).to receive(:cache).and_return(ActiveSupport::Cache::MemoryStore.new)
+        url = start(bytes.bytesize)
+        send_chunk(url, 0, bytes)
+        finish(url)
+        first = response.parsed_body
+        finish(url)
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body).to eq(first)
+        expect(library.books.count).to eq(1)
+      end
+
+      it "asks to wait while another request adds the same file" do
+        url = start(bytes.bytesize)
+        send_chunk(url, 0, bytes)
+        cache.join(url.split("/").last).open("rb") do |file|
+          file.flock(File::LOCK_EX)
+          finish(url)
+        end
+        expect(response).to have_http_status(:locked)
+
+        finish(url)
+        expect(response).to have_http_status(:created)
+      end
+
+      it "keeps the file when adding it failed" do
+        url = start(bytes.bytesize)
+        send_chunk(url, 0, bytes)
+        allow(Book).to receive(:transaction).and_raise(ActiveRecord::StatementTimeout)
+        begin
+          finish(url)
+        rescue ActiveRecord::StatementTimeout
+          nil
+        end
+        allow(Book).to receive(:transaction).and_call_original
+        finish(url)
+
+        expect(response).to have_http_status(:created)
+      end
+
       it "pauses analysis and indexing until the last file is in" do
         first = start(bytes.bytesize)
         other = start(10)

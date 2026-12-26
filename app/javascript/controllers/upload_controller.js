@@ -3,6 +3,9 @@ import { Upload } from "tus-js-client"
 
 const TRANSFERS = 4
 const ADDITIONS = 2
+// A file only fails after about six minutes without any progress.
+const RETRY_DELAYS = [ 0, 1000, 3000, 5000, 10000, 20000, 30000, 60000, 60000, 60000, 60000, 60000 ]
+const MAX_FAILED_ADDITIONS = 60 // five seconds apart
 
 // Uploads files in chunks (tus), then asks the server to add each one to the library and fills the
 // result list from the JSON answer. The next file leaves without waiting for that. Without JavaScript
@@ -69,7 +72,7 @@ export default class extends Controller {
     while (!this.paused && this.adding < ADDITIONS && this.received.length > 0) this.addToLibrary(this.received.shift())
   }
 
-  // The server limits uploads per minute (429): the file waits its turn again instead of failing.
+  // The file waits its turn again instead of failing.
   retryLater(entry) {
     this.received.unshift(entry)
     if (this.paused) return
@@ -99,6 +102,12 @@ export default class extends Controller {
         endpoint: this.endpointValue,
         chunkSize: this.chunkSizeValue,
         storeFingerprintForResuming: false,
+        retryDelays: RETRY_DELAYS,
+        // Unlike the default, also waits for the network to come back.
+        onShouldRetry: (error) => {
+          const status = error.originalResponse?.getStatus() || 0
+          return status < 400 || status >= 500 || [ 409, 423, 429 ].includes(status)
+        },
         onProgress: (sent, total) => { if (total) this.progress(entry.item, Math.round((sent / total) * 100)) },
         onError: reject,
         onSuccess: () => {
@@ -110,9 +119,11 @@ export default class extends Controller {
     })
   }
 
-  // Adds the received file to the library.
+  // Adds the received file to the library. Asking again is safe when the answer got lost (network cut, proxy
+  // timeout): the server gives the same one. It limits uploads per minute (429), and says when it is still
+  // busy with this file (423).
   async store(entry) {
-    const response = await fetch(this.urlValue, {
+    const request = fetch(this.urlValue, {
       method: "POST",
       headers: {
         "Accept": "application/json",
@@ -121,7 +132,13 @@ export default class extends Controller {
       },
       body: JSON.stringify({ upload_id: entry.uploadId, filename: entry.file.name })
     })
-    if (response.status === 429) return this.retryLater(entry)
+    const response = await request.catch(() => null)
+    if ([ 423, 429 ].includes(response?.status)) return this.retryLater(entry)
+    if (!response || response.status >= 500) {
+      entry.failures = (entry.failures || 0) + 1
+      if (entry.failures < MAX_FAILED_ADDITIONS) return this.retryLater(entry)
+      throw new Error("The server does not answer")
+    }
     const body = await response.json()
     const state = { created: "done", duplicate: "duplicate" }[body.status] || "error"
     this.finish(entry.item, state, body.message || this.networkErrorValue, body.book_id)

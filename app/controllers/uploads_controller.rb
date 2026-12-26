@@ -26,6 +26,8 @@ class UploadsController < ApplicationController
         redirect_to new_library_upload_path(@library), alert: t("uploads.results.no_file") if @results.empty?
       end
     end
+  rescue ResumableUpload::Busy
+    head :locked
   end
 
   private

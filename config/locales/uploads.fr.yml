@@ -23,6 +23,7 @@ fr:
       subtitle: Ajoutez des livres à %{library}.
       title: Envoyer des livres
     results:
+      busy: Ce fichier est en cours d'ajout. Redemandez dans quelques secondes.
       created: Ajouté
       disk_full: Le disque est plein. Libérez de la place et réessayez.
       duplicate: 'Déjà dans %{library} : %{title}'

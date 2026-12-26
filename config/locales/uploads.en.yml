@@ -23,6 +23,7 @@ en:
       subtitle: Add books to %{library}.
       title: Upload books
     results:
+      busy: This file is being added. Ask again in a few seconds.
       created: Added
       disk_full: The disk is full. Free some space and try again.
       duplicate: 'Already in %{library}: %{title}'

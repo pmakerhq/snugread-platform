@@ -236,7 +236,7 @@ to it. All are optional.
 | `SNUGREAD_BACKUP_PATH` | `/rails/storage/backups` | Backup root for database snapshots and original files. |
 | `SNUGREAD_DB_BACKUP_KEEP` | `14` | Number of daily database snapshots to keep. |
 | `SNUGREAD_TRASH_DAYS` | `30` | Days a deleted book stays in the trash before its file is deleted for good. |
-| `SNUGREAD_MAX_UPLOAD_SIZE` | `524288000` | Largest book file accepted by the web upload, in bytes (500 MB). Files are sent in 50 MB chunks, so a reverse proxy (or Thruster's `MAX_REQUEST_BODY`) only has to accept requests of that size; without JavaScript, whole files are sent in one request. |
+| `SNUGREAD_MAX_UPLOAD_SIZE` | `524288000` | Largest book file accepted by the web upload, in bytes (500 MB). Files are sent in 8 MB chunks, so a reverse proxy (or Thruster's `MAX_REQUEST_BODY`) only has to accept requests of that size; without JavaScript, whole files are sent in one request. |
 | `SNUGREAD_COMIC_CACHE_MAX_MB` | `2048` | Size cap of the extracted comic pages cache. |
 | `SNUGREAD_READABLE_CACHE_MAX_MB` | `2048` | Size cap of the cache of books converted for native clients (CBR to CBZ, MOBI and AZW3 to EPUB). |
 | `SNUGREAD_WATCH` | `true` | Set to `false` to disable the folder watcher. |
@@ -257,6 +257,7 @@ to it. All are optional.
 | `SNUGREAD_ANALYSIS_THREADS` | `2` | Books analyzed at the same time (whole-file work: analysis, scans, comic page hashes, repairs). Keep it at most `RAILS_MAX_THREADS`. Analysis and search indexing wait while books are being uploaded. |
 | `SNUGREAD_JOBS_NICE` | `10` | CPU niceness of background workers and the tools they run, so web pages stay fast during an import. `0` turns it off. |
 | `SNUGREAD_SLOW_TRANSACTION_MS` | `1000` | Logs every database transaction longer than this, with the job or page that ran it (`database is locked` errors start with one). `0` turns it off. |
+| `HTTP_READ_TIMEOUT` / `HTTP_WRITE_TIMEOUT` | `3600` | Longest time, in seconds, Thruster gives a request to arrive and its answer to leave. Low values cut large books on a slow network or disk. |
 | `RAILS_MAX_THREADS` | `3` | Threads per process (web server and database pool). |
 | `WEB_CONCURRENCY` | `1` | Number of web server worker processes. |
 

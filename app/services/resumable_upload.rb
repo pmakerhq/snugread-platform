@@ -3,10 +3,15 @@
 # API token. The finished file waits in the disposable cache until an uploads controller (web or
 # API) hands it to BookUpload.
 class ResumableUpload < Tus::Server
-  CHUNK_SIZE = 50.megabytes
+  # Small, so a slow disk or network finishes each request long before a proxy gives up on it, and a cut
+  # loses little.
+  CHUNK_SIZE = 8.megabytes
   EXPIRATION = 1.day
   # An upload that received nothing for this long no longer holds the background work (UploadPause).
   IDLE = 1.minute
+
+  # Another request is adding the same file to its library: ask again later.
+  Busy = Class.new(StandardError)
 
   opts[:expiration_time] = EXPIRATION
 
@@ -32,24 +37,34 @@ class ResumableUpload < Tus::Server
       end
     end
 
-    # Yields the finished file, then deletes it. Nil when the id is unknown or the file incomplete.
+    # Yields the finished file, deletes it, and returns the BookUpload::Result of the block. Nil when the id
+    # is unknown or the file incomplete. Safe to ask again when the answer got lost: a file already added
+    # gives the same result, one being added raises Busy, and one whose addition failed is still there.
     def take(uid, filename:)
       return unless uid.to_s.match?(/\A\h{32}\z/)
 
       info = Tus::Info.new(storage.read_info(uid))
       return unless info.offset == info.length
 
-      begin
-        root.join(uid).open("rb") { |file| yield ActionDispatch::Http::UploadedFile.new(tempfile: file, filename: filename.to_s) }
-      ensure
+      root.join(uid).open("r+b") do |file|
+        raise Busy unless file.flock(File::LOCK_EX | File::LOCK_NB)
+        return answered(uid) unless root.join(uid).exist? # added by another request just before the lock
+
+        result = yield ActionDispatch::Http::UploadedFile.new(tempfile: file, filename: filename.to_s)
+        Rails.cache.write("resumable_upload/#{uid}", [ result.status, result.message, result.book&.id ], expires_in: EXPIRATION)
         storage.delete_file(uid)
-        UploadPause.release
-      end
-    rescue Tus::NotFound
-      nil
+        result
+      end.tap { UploadPause.release }
+    rescue Tus::NotFound, Errno::ENOENT
+      answered(uid)
     end
 
     private
+      def answered(uid)
+        status, message, book_id = Rails.cache.read("resumable_upload/#{uid}")
+        BookUpload::Result.new(status, message, Book.find_by(id: book_id)) if status
+      end
+
       def authenticated?(request)
         token, = ActionController::HttpAuthentication::Token.token_and_options(request)
         return ApiToken.authenticate(token).present? if token
