@@ -5,6 +5,7 @@
 #  id                     :integer          not null, primary key
 #  disabled_at            :datetime
 #  email_address          :string           not null
+#  expires_at             :datetime
 #  highlights_returned_on :date
 #  locale                 :string
 #  magic_link_consumed_at :datetime
@@ -142,6 +143,9 @@ class User < ApplicationRecord
   def disabled?
     !active?
   end
+
+  # The visitors of a demo add no file: the others would see it.
+  def can_upload? = admin? || !Demo.enabled?
 
   def disable!
     transaction do

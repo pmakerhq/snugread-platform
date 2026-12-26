@@ -75,6 +75,9 @@ fr:
   sessions:
     invalid: L'adresse e-mail ou le mot de passe est incorrect.
     new:
+      demo: Essayer la démo
+      demo_help: Sans inscription. Vous recevez un compte à vous, supprimé avec vos lectures après 24 heures.
+      demo_submitting: Ouverture de la démo
       email: Adresse e-mail
       forgot: Mot de passe oublié ?
       password: Mot de passe

@@ -2898,6 +2898,61 @@ paths:
             schema:
               "$ref": "#/components/schemas/ComicSettingsUpdate"
         required: true
+  "/api/v1/demo_session":
+    post:
+      summary: Open a temporary account on a demo server
+      operationId: createDemoSession
+      tags:
+      - Session
+      description: Creates a member account and its token, without signing up. Both
+        are deleted a day later. Only on a demo server. Limited to 10 accounts per
+        hour and IP address, shared with the web page.
+      security: []
+      parameters: []
+      responses:
+        '201':
+          description: the new account and its token
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DemoSession"
+        '400':
+          description: missing name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '404':
+          description: not a demo server (`demo_unavailable`)
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '409':
+          description: 'the server has no account yet (`setup_required`): finish the
+            setup in a browser'
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '422':
+          description: invalid token name
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+        '429':
+          description: too many accounts
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ApiError"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/DemoSessionCreate"
+        required: true
   "/api/v1/books/{book_id}/dictionaries":
     parameters:
     - name: book_id
@@ -7337,6 +7392,36 @@ components:
             again.'
         name:
           type: string
+    DemoSessionCreate:
+      type: object
+      required:
+      - name
+      properties:
+        name:
+          "$ref": "#/components/schemas/TokenName"
+    DemoSession:
+      type: object
+      required:
+      - token
+      - name
+      - email_address
+      - expires_at
+      properties:
+        token:
+          type: string
+          description: 'Send it as `Authorization: Bearer <token>`. It cannot be read
+            again.'
+        name:
+          type: string
+        email_address:
+          type: string
+          description: Of the account that was created. No message reaches it, and
+            no password opens it.
+        expires_at:
+          type: string
+          format: date-time
+          description: From then on the account is deleted with all it holds, and
+            the token answers 401
     MagicLinkRequest:
       type: object
       required:

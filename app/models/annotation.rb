@@ -90,6 +90,8 @@ class Annotation < ApplicationRecord
 
   private
     def shareable
+      return errors.add(:shared, :demo) if Demo.enabled?
+
       errors.add(:shared, :note_missing) if note.blank?
       errors.add(:shared, :name_missing) if user&.name.blank?
     end

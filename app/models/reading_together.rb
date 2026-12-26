@@ -3,8 +3,8 @@
 module ReadingTogether
   STREAM = :reading_together
 
-  # Someone to share with. An instance with a single reader shows nothing of all this.
-  def self.available? = User.active.many?
+  # Someone to share with. An instance with a single reader shows nothing of all this, nor does a demo.
+  def self.available? = !Demo.enabled? && User.active.many?
 
   # Open pages of these users ask the server again. The message holds nothing: what each may see is decided when their
   # page asks, never when it is sent.

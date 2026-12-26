@@ -26,6 +26,7 @@ en:
       admins_only: Admins only
       already_joined: This user already joined
       assistant_off: The reading assistant is off on this server
+      demo_unavailable: This server is not a demo
       file_unavailable: File not available
       forbidden: Forbidden
       invalid_code: Invalid, expired or already used code

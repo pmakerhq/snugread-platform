@@ -273,6 +273,17 @@ location / {
 Traefik and Caddy forward these headers by default. If the proxy rewrites `Host`, SnugRead answers
 `403 Forbidden`: add that name to `SNUGREAD_EXTRA_HOSTS` or fix the proxy.
 
+### Run a public demo
+
+`SNUGREAD_DEMO=true` adds **Try the demo** to the sign-in page. Each visitor gets a member account of their own, without
+signing up; it is deleted with its reading after 24 hours. Visitors share nothing with each other, and only admins add
+files. Use it on an instance made for that, never on your own library: every book in it is open to anyone.
+
+- Finish the first-run setup, which creates the admin account, before you open the instance to the public.
+- Put books that you may give away in an external folder, mounted read-only.
+- Leave email and the language models off.
+- The proxy must send `X-Forwarded-For`: an address can open 10 accounts an hour.
+
 ## Configuration
 
 Everything is configured through environment variables, set in `docker-compose.yml` or an `.env` file next
@@ -289,6 +300,7 @@ to it. All are optional.
 | `SNUGREAD_IMAGES_PATH` | `/rails/storage/images` | Covers and thumbnails (disposable). |
 | `SNUGREAD_BACKUP_PATH` | `/rails/storage/backups` | Backup root for database snapshots and original files. |
 | `SNUGREAD_DB_BACKUP_KEEP` | `14` | Number of daily database snapshots to keep. |
+| `SNUGREAD_DEMO` | `false` | `true` makes this a public demo: anyone gets a member account without signing up, deleted after 24 hours. See [Run a public demo](#run-a-public-demo). |
 | `SNUGREAD_TRASH_DAYS` | `30` | Days a deleted book stays in the trash before its file is deleted for good. |
 | `SNUGREAD_MAX_UPLOAD_SIZE` | `524288000` | Largest book file accepted by the web upload, in bytes (500 MB). Files are sent in 8 MB chunks, so a reverse proxy (or Thruster's `MAX_REQUEST_BODY`) only has to accept requests of that size; without JavaScript, whole files are sent in one request. |
 | `SNUGREAD_COMIC_CACHE_MAX_MB` | `2048` | Size cap of the extracted comic pages cache. |

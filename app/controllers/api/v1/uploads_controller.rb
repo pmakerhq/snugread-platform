@@ -5,6 +5,7 @@ module Api
     class UploadsController < BaseController
       self.default_rate_limit = false
       api_rate_limit to: 120
+      before_action -> { forbidden unless Current.user.can_upload? }
 
       def create
         library = Library.managed.find(params[:library_id])

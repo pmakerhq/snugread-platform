@@ -9,12 +9,12 @@ module Api
         end
 
         # The plaintext is only ever in this response.
-        def issue_token(user)
+        def issue_token(user, template: "api/v1/sessions/create")
           api_token, plaintext = ApiToken.generate(user: user, name: params.expect(:name))
           raise ActiveRecord::RecordInvalid, api_token unless api_token.persisted?
 
           response.headers["Cache-Control"] = "no-store"
-          render "api/v1/sessions/create", status: :created, locals: { api_token: api_token, plaintext: plaintext }
+          render template, status: :created, locals: { api_token: api_token, plaintext: plaintext }
         end
     end
   end

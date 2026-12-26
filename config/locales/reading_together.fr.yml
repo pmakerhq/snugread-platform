@@ -13,10 +13,13 @@ fr:
         annotation:
           attributes:
             shared:
+              demo: n’est pas possible sur un serveur de démo
               name_missing: demande votre nom, qui accompagne la note
               note_missing: demande une note sur le surlignage
         shared_goal:
           attributes:
+            base:
+              demo: Un serveur de démo ne partage rien entre ses visiteurs
             percentage:
               greater_than: n’est pas dans le livre
               less_than_or_equal_to: n’est pas dans le livre

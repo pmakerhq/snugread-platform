@@ -163,6 +163,18 @@ RSpec.configure do |config|
             type: :object, required: %w[ token name ],
             properties: { token: { type: :string, description: 'Send it as `Authorization: Bearer <token>`. It cannot be read again.' }, name: { type: :string } }
           },
+          DemoSessionCreate: {
+            type: :object, required: %w[ name ],
+            properties: { name: { '$ref' => '#/components/schemas/TokenName' } }
+          },
+          DemoSession: {
+            type: :object, required: %w[ token name email_address expires_at ],
+            properties: {
+              token: { type: :string, description: 'Send it as `Authorization: Bearer <token>`. It cannot be read again.' }, name: { type: :string },
+              email_address: { type: :string, description: 'Of the account that was created. No message reaches it, and no password opens it.' },
+              expires_at: { type: :string, format: 'date-time', description: 'From then on the account is deleted with all it holds, and the token answers 401' }
+            }
+          },
           MagicLinkRequest: {
             type: :object, required: %w[ email_address code_challenge ],
             properties: {

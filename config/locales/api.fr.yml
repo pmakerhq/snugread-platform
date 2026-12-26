@@ -26,6 +26,7 @@ fr:
       admins_only: Réservé aux administrateurs
       already_joined: Cet utilisateur a déjà rejoint le serveur
       assistant_off: L’assistant de lecture est désactivé sur ce serveur
+      demo_unavailable: Ce serveur n’est pas une démo
       file_unavailable: Fichier indisponible
       forbidden: Accès refusé
       invalid_code: Code invalide, expiré ou déjà utilisé

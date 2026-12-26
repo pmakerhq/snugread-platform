@@ -31,6 +31,7 @@ class SharedGoal < ApplicationRecord
   has_many :members, -> { order(:id) }, class_name: "SharedGoalMember", inverse_of: :shared_goal # deleted by the database
 
   validates :percentage, numericality: { greater_than: 0, less_than_or_equal_to: 1 }
+  validate -> { errors.add(:base, :demo) if Demo.enabled? }, on: :create
 
   after_create_commit -> { ReadingTogether.refresh(User.active) }
   after_destroy_commit -> { ReadingTogether.refresh(User.active) }
