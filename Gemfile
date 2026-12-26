@@ -45,7 +45,7 @@ gem "ruby-vips", "~> 2.3"
 gem "rubyzip", "~> 3.0"
 gem "pdf-reader", "~> 2.16"
 # Optional AI identification with Claude (Identification::Claude)
-gem "anthropic", "~> 2.23"
+gem "anthropic", "~> 2.25"
 
 # Chunked, resumable book uploads (ResumableUpload)
 gem "tus-server", "~> 3.0", require: "tus/server"
