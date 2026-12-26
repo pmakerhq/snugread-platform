@@ -20,6 +20,8 @@ module Api
         return invalid(@result.message) unless @result.book
 
         render status: @result.created? ? :created : :ok
+      rescue ResumableUpload::Busy
+        render_error(:locked, "upload_busy", I18n.t("uploads.results.busy"))
       end
 
       private

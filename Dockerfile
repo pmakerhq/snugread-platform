@@ -95,6 +95,11 @@ USER 1000:1000
 # Run Solid Queue inside Puma: a single container serves web and background jobs
 ENV SOLID_QUEUE_IN_PUMA="true"
 
+# Thruster cuts any request after 30 seconds by default, in both directions: too short to send or download
+# a large book over a slow network or disk.
+ENV HTTP_READ_TIMEOUT="3600" \
+    HTTP_WRITE_TIMEOUT="3600"
+
 # Copy built artifacts: ffmpeg, gems, application
 COPY --from=ffmpeg /opt/ffmpeg/bin/ /usr/local/bin/
 COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
