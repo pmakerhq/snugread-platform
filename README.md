@@ -273,6 +273,22 @@ location / {
 Traefik and Caddy forward these headers by default. If the proxy rewrites `Host`, SnugRead answers
 `403 Forbidden`: add that name to `SNUGREAD_EXTRA_HOSTS` or fix the proxy.
 
+### Small servers
+
+By default, plan for 2 GB of memory: each kind of background job has its own process, and an import uses all of
+them. With 512 MB, set `SNUGREAD_LOW_MEMORY=true` in `.env` next to `docker-compose.yml`, then
+`docker compose up -d`.
+
+Background jobs then run inside the web process, with two workers: one for quick jobs (live updates,
+thumbnails), one for everything else, one book at a time. What it costs:
+
+- pages are slower while books are imported (about 90 ms instead of 65 ms in our tests), the same otherwise;
+- `JOB_CONCURRENCY` has no effect, and `WEB_CONCURRENCY` must stay at `1`;
+- a job that runs out of memory restarts the whole container instead of one worker.
+
+Very large books, text recognition of scanned PDFs and the conversion of MOBI files can need more than 512 MB for a
+moment: give the container 1 GB, or some swap, if it restarts during an import.
+
 ### Run a public demo
 
 `SNUGREAD_DEMO=true` adds **Try the demo** to the sign-in page. Each visitor gets a member account of their own, without
@@ -323,6 +339,7 @@ to it. All are optional.
 | `RAILS_LOG_LEVEL` | `info` | Log level. |
 | `JOB_CONCURRENCY` | `1` | Number of worker processes for quick background jobs (live updates, thumbnails, organizing). Analysis, metadata lookups and search indexing each run in a worker process of their own. |
 | `SNUGREAD_ANALYSIS_THREADS` | `2` | Books analyzed at the same time (whole-file work: analysis, scans, comic page hashes, repairs). Keep it at most `RAILS_MAX_THREADS`. Analysis and search indexing wait while books are being uploaded. |
+| `SNUGREAD_LOW_MEMORY` | `false` | `true` on a small server: background jobs run inside the web process, two at a time at most. See [Small servers](#small-servers). |
 | `SNUGREAD_JOBS_NICE` | `10` | CPU niceness of background workers and the tools they run, so web pages stay fast during an import. `0` turns it off. |
 | `SNUGREAD_SLOW_TRANSACTION_MS` | `1000` | Logs every database transaction longer than this, with the job or page that ran it (`database is locked` errors start with one). `0` turns it off. |
 | `HTTP_READ_TIMEOUT` / `HTTP_WRITE_TIMEOUT` | `3600` | Longest time, in seconds, Thruster gives a request to arrive and its answer to leave. Low values cut large books on a slow network or disk. |

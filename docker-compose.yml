@@ -16,6 +16,8 @@ services:
       SNUGREAD_EXTRA_HOSTS: ${SNUGREAD_EXTRA_HOSTS:-}
       # Optional: a secret is generated and stored in the volume on first boot.
       SECRET_KEY_BASE: ${SECRET_KEY_BASE:-}
+      # Optional: true on a small server (512 MB of memory), see "Small servers" in the README.
+      SNUGREAD_LOW_MEMORY: ${SNUGREAD_LOW_MEMORY:-}
       # Optional: continuous SQLite backups to an S3 bucket with Litestream.
       LITESTREAM_REPLICA_BUCKET: ${LITESTREAM_REPLICA_BUCKET:-}
       LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:-}

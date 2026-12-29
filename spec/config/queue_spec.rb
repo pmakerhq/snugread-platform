@@ -24,4 +24,17 @@ RSpec.describe "config/queue.yml" do # rubocop:disable RSpec/DescribeClass
     expect([ BookAnalysisJob, LibraryScanJob, ComicPageHashJob ].map(&:queue_name).uniq).to eq([ "analysis" ])
     expect(workers.find { Array(_1["queues"]).include?("default") }["queues"]).not_to include("analysis")
   end
+
+  context "with SNUGREAD_LOW_MEMORY" do
+    let(:all_queues) { YAML.load(ERB.new(Rails.root.join("config/queue.yml").read).result, aliases: true).dig("production", "workers").flat_map { Array(_1["queues"]) } }
+
+    it "polls the same queues with two workers, one job at a time each" do
+      usual = all_queues
+      allow(ENV).to receive(:[]).and_call_original
+      allow(ENV).to receive(:[]).with("SNUGREAD_LOW_MEMORY").and_return("true")
+
+      expect(workers.pluck("threads")).to eq([ 1, 1 ])
+      expect(polled).to match_array(usual)
+    end
+  end
 end

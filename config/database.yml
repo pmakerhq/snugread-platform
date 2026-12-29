@@ -4,9 +4,10 @@
 #   Ensure the SQLite 3 gem is defined in your Gemfile
 #   gem "sqlite3"
 #
+# With SNUGREAD_LOW_MEMORY the web server and every job worker share one pool, hence the 10 more connections.
 default: &default
   adapter: sqlite3
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5).to_i + (ENV["SNUGREAD_LOW_MEMORY"] == "true" ? 10 : 0) %>
   timeout: 5000
 
 development:

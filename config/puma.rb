@@ -37,6 +37,9 @@ plugin :tmp_restart
 # Run the Solid Queue supervisor inside of Puma for single-server deployments.
 plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]
 
+# Small servers: the jobs run in threads of this process instead of seven more processes.
+solid_queue_mode :async if ENV["SOLID_QUEUE_IN_PUMA"] && ENV["SNUGREAD_LOW_MEMORY"] == "true"
+
 # Enqueue a library scan when files change (SNUGREAD_WATCH=false disables it).
 plugin :library_watcher
 
