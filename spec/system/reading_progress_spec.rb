@@ -68,7 +68,9 @@ RSpec.describe "Reading progress", :library_roots, type: :system do
     visit book_reader_path(book)
     page.document.synchronize(10) do
       opened = page.evaluate_script("window.opened")
-      right = opened && opened["href"] == href && progression.cover?(opened.dig("locations", "progression"))
+      at = opened&.dig("locations", "progression")
+      # NaN until the page is laid out, and Range#cover? raises on it since Ruby 4.1.
+      right = at&.finite? && opened["href"] == href && progression.cover?(at)
       raise Capybara::ExpectationNotMet, "opened at #{opened.inspect}" unless right
     end
   end
