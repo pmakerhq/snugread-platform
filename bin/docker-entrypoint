@@ -8,6 +8,14 @@ if [ -z "${SECRET_KEY_BASE}" ]; then
   export SECRET_KEY_BASE="$(cat "$secret_file")"
 fi
 
+# Small servers: jemalloc keeps fewer arenas and gives freed memory back sooner, and Ruby collects after 16 MB of
+# new buffers (pages of comics, mostly) instead of up to 128 MB. Both are only read at startup.
+if [ "${SNUGREAD_LOW_MEMORY}" == "true" ]; then
+  export MALLOC_CONF="${MALLOC_CONF:-narenas:2,dirty_decay_ms:1000,muzzy_decay_ms:0}"
+  export RUBY_GC_MALLOC_LIMIT_MAX="${RUBY_GC_MALLOC_LIMIT_MAX:-16000000}"
+  export RUBY_GC_OLDMALLOC_LIMIT_MAX="${RUBY_GC_OLDMALLOC_LIMIT_MAX:-16000000}"
+fi
+
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
